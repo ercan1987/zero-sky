@@ -20,6 +20,8 @@ $GODOT_HEAD_INCLUDE
 if(/\.wasm(\?|$)/.test(s)){const r=await alt(s.replace(/\.wasm/,'.wasm.bin'),o);return r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'content-type':'application/wasm'}}):r}
 if(/\.pck(\?|$)/.test(s)){const t=await Promise.all([1,2].map(i=>alt(s.replace(/\.pck/,'.daten'+i+'.bin'),o)));const f=t.find(r=>!r.ok);if(f)return f;
 return new Response(new ReadableStream({async start(c){for(const r of t){const l=r.body.getReader();for(;;){const x=await l.read();if(x.done)break;c.enqueue(x.value)}}c.close()}}),{status:200})}
+// GitHub Pages schickt Stadtpakete gepackt; der Browser hat sie hier schon entpackt, also die alten Angaben weglassen.
+if(/\.stadt(\?|$)/.test(s)){const r=await alt(u,o);return r.ok?new Response(r.body,{status:200,headers:{'content-type':'application/octet-stream'}}):r}
 return alt(u,o)}}
 </script>
 <script src="$GODOT_URL"></script>

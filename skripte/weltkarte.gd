@@ -37,8 +37,8 @@ func _waehle(o: String) -> void:
 	_i.text = "%s\n%s\n%s\n%s" % [d.n, d.u, _stand(o), "Du bist hier." if o == Spiel.ort else "Flug: %d Stunden" % Spiel.reisezeit(Spiel.ort, o)]
 	_b.disabled = _wahl == ""; _s.queue_redraw()
 
-func laedt(teil: float) -> void:
-	_b.disabled = true; _i.text = "Der Kormoran nimmt Anlauf …\n%s: %d %%" % [Daten.ORTE[_wahl].n, int(teil * 100)]
+func laedt(mb: float) -> void:
+	_b.disabled = true; _i.text = "Der Kormoran nimmt Anlauf …\n%s lädt: %.1f MB" % [Daten.ORTE[_wahl].n, mb]
 
 func fehler(t: String) -> void:
 	_i.text = t; _b.disabled = false
