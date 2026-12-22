@@ -7,11 +7,13 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if modus != "bilder": Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau"]: Engine.time_scale = 8.0
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6)
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
+	elif modus == "angriff": await angriffe()
+	elif modus == "schau": await schau()
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -56,20 +58,34 @@ func bot_kampf() -> bool:
 			var heil := ""
 			for d in ["tran", "tang", "wasser", "fisch"]:
 				if Spiel.hat(d): heil = d; break
+			if Spiel.waffe != "faust" and Daten.GEGENSTAENDE[Spiel.waffe].has("mun") and not Spiel.hat(Daten.GEGENSTAENDE[Spiel.waffe].mun): Spiel.waffe = "messer" if Spiel.hat("messer") else "faust"
 			if Spiel.hp < Spiel.max_hp() * .4 and heil != "" and L.ap >= 2: k.heile_im_kampf(heil)
-			elif k.warum_nicht(z[0]) == "": await k.greife_an(z[0])
+			elif k.warum_nicht(z[0]) == "":
+				if OS.has_environment("LAUT"): print(r, " greift ", z[0].marke, " ap ", L.ap)
+				await k.greife_an(z[0])
 			else:
 				var best := L.zelle; var bd := 1e9
 				for q in k.reichweite:
 					for f in z:
 						var d: float = Karte.abstand(q, f.zelle) + (0.0 if H.karte.sicht(q, f.zelle) else 10.0) + k.reichweite[q] * .05
 						if d < bd: bd = d; best = q
+				if not H.karte.sicht(best, z[0].zelle): # dem echten Weg folgen statt der Luftlinie
+					best = L.zelle; var kurz := 999
+					for f in z:
+						var p: Array = H.karte.astar.get_id_path(L.zelle, f.zelle)
+						if p.is_empty() or p.size() >= kurz: continue
+						kurz = p.size(); best = L.zelle
+						for q in p:
+							if k.reichweite.has(q): best = q
 				if best == L.zelle or L.ap < 2: k.beende_zug()
 				else:
-					var alt := L.ap; await k.klick(best, null)
+					var alt := L.ap
+					if OS.has_environment("LAUT"): print(r, " Feinde ", z.map(func(f): return [f.marke, f.zelle, f.hp, f.flieht, f.ap, H.karte.sicht(L.zelle, f.zelle), H.karte.astar.get_id_path(L.zelle, f.zelle).size()]), " geht ", L.zelle, "->", best, " weg ", k._weg(best).size(), " ap ", L.ap)
+					await k.klick(best, null)
 					if L.ap == alt: k.beende_zug()
 		r += 1
-		if r > 60000: pruef(false, "Kampf haengt"); return false
+		if r > 12000:
+			pruef(false, "Kampf haengt, am Zug %s, beschaeftigt %s, übrig %s" % [k.am_zug.id if k.am_zug else "-", k.beschaeftigt, k.reihe.filter(func(f): return f.feindlich and not f.tot).map(func(f): return [f.marke, f.hp, f.flieht, f.zelle, L.zelle])]); return false
 		await get_tree().process_frame
 	return not L.tot
 
@@ -97,6 +113,73 @@ func kaempfe() -> void:
 			if fall[0] == "kuppel" and Spiel.hp > 0: pruef(Spiel.quest("kuppel") == 9, "Kuppel frei")
 			H._raeume(); await w(3.0); H._raeume()
 		print("KAMPF ", fall[0], " ", fall[1], " Stufe ", fall[2], ": ", siege, "/6 Siege, Rest-Leben im Schnitt ", rest / maxi(1, siege))
+
+func _figur(m: String) -> Figur:
+	for g in H.karte.figuren:
+		if g.marke == m or g.id == m: return g
+	return null
+
+## Bilder von Zielmodus, Schildern und Leiste. Die Maus wird dabei nur vorgetaeuscht.
+func schau() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder")
+	start(); Spiel.gib("nagler", 1, true); Spiel.gib("naegel", 40, true); Spiel.gib("tran", 1, true)
+	H.reise_an("alex"); await w(1.0); await foto("start")
+	_setze("kiste_c", Vector2i(-1, 2)); await w(1.2); H.karte.schwebt = "kiste_c"; await w(.6); await foto("koffer")
+	H.karte.schwebt = null; H.karte.zeige_alles = true; H.hud.frisch(); await w(.6); await foto("umsehen"); H.karte.zeige_alles = false
+	Spiel.ausruesten("nagler"); H.karte.kleide_an(); _setze("bolle", Vector2i(3, 1)); H.karte.ziele_an(true); H.karte.schwebt = _figur("bolle"); H.karte._saum(_figur("bolle")); await w(1.0); await foto("ziel")
+	H.karte.klick(_figur("bolle").position); await w(1.6); await foto("angriff")
+	var t := 0.0
+	while t < 14 and H.karte.kampf.aktiv and not (H.karte.kampf.am_zug == H.karte.strippe and H.karte.kampf.runde > 1): await w(.2); t += .2; if H.karte.kampf.am_zug == H.karte.strippe and not H.karte.kampf.beschaeftigt: H.karte.kampf.beende_zug()
+	await foto("runde2"); H._raeume(); await w(4); H._raeume()
+	start(); Spiel.flaggen["bruecke_frei"] = true; Spiel.quests["kuppel"] = 1; Spiel.flaggen["kuppel_aus"] = true
+	for o in [["alex", "kiste_a"], ["alex", "kiste_b"], ["quadriga", "folie"], ["quadriga", "kiste_b"], ["kuppel", "kiste_b"], ["kuppel", "regler"], ["oberbaum", "kiste_c"], ["oberbaum", "folie"], ["teufelsberg", "kiste_b"], ["teufelsberg", "kiste_c"]]:
+		H.reise_an(o[0]); H.karte.gesperrt = true; _setze(o[1], Vector2i(0, 0)); await w(1.3); await foto(o[0] + "_" + o[1])
+
+## Jede Person im Spiel einmal grundlos angreifen
+func angriffe() -> void:
+	for o: String in Karte.BESETZUNG:
+		for m: String in Karte.BESETZUNG[o]:
+			if m in ["frau2", "mann2", "krabbe2", "krabbe3", "krabbe4", "drohne2", "drohne3", "hai1"]: continue
+			for st in [1, 5]:
+				start(); Spiel.stufe = st; Spiel.hp = Spiel.max_hp(); Spiel.gib("harpune" if st == 5 else "nagler", 1, true); Spiel.gib("bolzen", 40, true); Spiel.gib("naegel", 60, true); Spiel.gib("kette", 1, true); Spiel.gib("tran", 6, true)
+				Spiel.ausruesten("harpune" if st == 5 else "nagler"); Spiel.ausruesten("kette"); Spiel.bonus.schiessen += 14 * (st - 1); Spiel.flaggen["losung"] = true; Spiel.flaggen["bruecke_frei"] = true
+				Spiel.quests = {"juno": 1, "dach": 1, "stromdieb": 1, "warnung": 1}
+				H.reise_an(o); await w(.4)
+				var f := _figur(m); if f == null: pruef(false, "fehlt: " + m); continue
+				var L: Figur = H.karte.strippe; L.zelle = H.karte.freie_zelle(f.zelle + Vector2i(2, 2)); L.position = H.karte.mitte(L.zelle)
+				H.karte.kampf.schnell = true; H.karte.ziele_an(true); pruef(H.karte.zielen, "Zielmodus")
+				H.karte.schwebt = f; H.karte.klick(f.position); await w(.3)
+				var t := 0.0
+				while not H.karte.kampf.aktiv and t < 12: await w(.2); t += .2
+				if m == "milo": pruef(not H.karte.kampf.aktiv, "Milo bleibt unangetastet"); continue
+				if m == "juno": pruef(not H.karte.kampf.aktiv, "Juno ist im Käfig geschützt"); continue
+				if not H.karte.kampf.aktiv: pruef(false, "kein Kampf mit %s/%s" % [o, m]); continue
+				var kaempft: Array = H.karte.figuren.filter(func(g): return g.feindlich and not g.flieht).map(func(g): return g.marke)
+				var flieht: Array = H.karte.figuren.filter(func(g): return g.flieht).map(func(g): return g.marke)
+				var sieg := await bot_kampf(); await w(.3)
+				var tot: Array = H.karte.figuren.filter(func(g): return g.tot and g != L).map(func(g): return g.marke) if H.karte else []
+				print("ANGRIFF %s/%s St.%d: kaempft %s | flieht %s | %s, tot %s, Leben %d" % [o, m, st, kaempft, flieht, "Sieg" if sieg else "Niederlage", tot, Spiel.hp])
+				if not sieg: await w(5); H._raeume(); await w(1); continue
+				if sieg:
+					pruef(not H.karte.kampf.aktiv, "Kampf zu Ende")
+					pruef(not "milo" in tot, "Milo lebt")
+					if o in ["alex", "kuppel"] and not m.begins_with("drohne"):
+						pruef(Spiel.wut.has(o), "Ort ist wuetend")
+						for q in tot:
+							if Daten.QUEST_PERSON.values().has(q): pruef(Spiel.f(q + "_tot"), "Person vermerkt " + q)
+					H.karte._faerbe_dinge(); H.reise_an(o); await w(.3)
+					for q in tot: pruef(_figur(q) == null, "bleibt tot: " + q)
+				await w(1.6)
+	# Beruhigung nach einem Tag ohne Tote
+	start(); Spiel.wut = {"alex": {"seit": 100, "tote": 0}}; Spiel.stunden = 80; H.reise_an("alex"); await w(.4)
+	pruef(not Spiel.wut.has("alex") and not _figur("bolle").feindlich, "Alex beruhigt sich")
+	start(); Spiel.wut = {"alex": {"seit": 100, "tote": 1}}; Spiel.stunden = 20; H.reise_an("alex"); await w(.4); pruef(_figur("bolle").feindlich and _figur("linh").angst, "Alex bleibt boese")
+	# Boot als Fluchtweg
+	await w(4); H._raeume(); start(); H.reise_an("alex"); await w(.4); var L: Figur = H.karte.strippe; H.karte.kampf.schnell = true; H.karte.kampf.provoziere(_figur("bolle")); await w(.2)
+	var t := 0.0
+	while H.karte.kampf.am_zug != L and t < 9: await w(.1); t += .1
+	while H.karte.kampf.beschaeftigt: await w(.1)
+	L.zelle = H.karte.marken["exit"]; H.karte.kampf.lege_ab(); await w(.2); pruef(H.fenster is Seekarte and not H.karte.kampf.aktiv, "Flucht mit dem Boot"); H.schliesse()
 
 func nach(o: String) -> void:
 	await H.reise(o); await w(.6)

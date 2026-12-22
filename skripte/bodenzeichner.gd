@@ -26,11 +26,10 @@ func _draw() -> void:
 				draw_colored_polygon(_raute(z, .46), Color(.33, .9, .85, .24 if k.reichweite[z] <= k.am_zug.ap - Kampf.waffe_ap() else .11))
 			for z in k.wegvorschau: draw_colored_polygon(_raute(z, .3), Color(Stil.SENF, .75))
 		for f in karte.figuren:
-			if f.tot or not f.visible: continue
-			if f.feindlich: _ring(f.position, 40, Color(Stil.KORALLE, .9), 3)
+			if f.tot or f.angst or not f.visible: continue
+			if f.feindlich: _ring(f.position, 40, Color(Stil.SENF if f.flieht else Stil.KORALLE, .9), 3)
 			elif f == karte.strippe or f == karte.kira: _ring(f.position, 40, Color(Stil.WASSER, .9), 3)
 			if f == k.am_zug: _ring(f.position, 48 + sin(Time.get_ticks_msec() * .006) * 3, Color(Stil.SENF, .95), 4)
 	else:
 		if _mt > 0: _ring(karte.mitte(_m), 14 + 40 * _mt, Color(Stil.SALZ, _mt * 1.4), 3)
-		if karte.schwebt is String and karte.marken.has(karte.schwebt): _ring(karte.mitte(karte.marken[karte.schwebt]), 44, Stil.SENF, 3)
 		if Spiel.schleicht: _ring(karte.strippe.position, 38, Color(Stil.WASSER, .7), 2)

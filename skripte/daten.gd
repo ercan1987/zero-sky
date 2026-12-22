@@ -58,27 +58,28 @@ const GEGENSTAENDE := {
 	"schrott": {"n": "Brauchbare Platine", "art": "kram", "wert": 12, "txt": "Zange nimmt so etwas immer."},
 }
 
+## "grp" haelt zusammen, "mut" 0..100 entscheidet mit der Staerke ueber Kampf oder Flucht (999 = flieht nie), "bildk" ist das bewaffnete Bild
 const FIGUREN := {
-	"hatice": {"n": "Hatice Brandt", "u": "Kugelwartin am Alex", "bild": "hatice_0", "por": "hatice"},
-	"zange": {"n": "Zange", "u": "Schrauber und Händler", "bild": "zange_0", "por": "zange"},
-	"linh": {"n": "Dr. Linh Voss", "u": "Implantatärztin", "bild": "linh_0", "por": "linh"},
-	"kira": {"n": "Kira Nowak", "u": "Harpunierin", "bild": "kira_3", "por": "kira", "hp": 46, "ap": 8, "waffe": "harpune", "fert": 66, "aus": 6, "rs": 2, "flink": 6},
-	"milo": {"n": "Milo", "u": "Junge aus den Containern", "bild": "milo_0", "por": "milo"},
-	"bolle": {"n": "Bolle", "u": "Stegwache", "bild": "bolle_2", "por": "bolle"},
-	"stulle": {"n": "Stulle", "u": "Herr über den Generator", "bild": "stulle_0", "por": "stulle"},
-	"krause": {"n": "Opa Krause", "u": "Letzter Busfahrer Berlins", "bild": "krause_6", "por": "krause"},
-	"frau": {"n": "Netzläuferin", "u": "Alex", "bild": "frau_0", "por": "frau"},
-	"mann": {"n": "Kabelträger", "u": "Alex", "bild": "mann_0", "por": "mann"},
-	"juno": {"n": "Juno Nowak", "u": "Codeleserin", "bild": "juno_0", "por": "juno"},
-	"edda": {"n": "Edda Falk", "u": "Kuppelgärtnerin", "bild": "edda_0", "por": "edda"},
-	"gaertner": {"n": "Kuppelgärtner", "u": "Reichstagskuppel", "bild": "gaertner_0", "por": "gaertner"},
-	"krabbe": {"n": "Schrottkrabbe", "u": "Trägt Elektronik als Panzer", "bild": "krabbe_0", "hp": 27, "ap": 7, "s": [5, 10], "wap": 3, "rw": 1, "fert": 58, "aus": 8, "rs": 1, "flink": 5, "xp": 45, "ton": "krabbe", "hack": 1, "beute": [["fisch", 1, .4], ["schrott", 1, .5]]},
-	"hai": {"n": "Spreehai", "u": "Vesnas Bande", "bild": "hai_5", "por": "hai", "hp": 36, "ap": 7, "waffe": "axt", "s": [7, 13], "wap": 4, "rw": 1, "fert": 60, "aus": 6, "rs": 2, "flink": 4, "xp": 60, "ton": "blech", "beute": [["tang", 1, .5], ["fisch", 1, .5], ["schrott", 1, .4]]},
-	"haiklinge": {"n": "Spreehai", "u": "Vesnas Bande", "bild": "hai_1", "por": "hai", "hp": 30, "ap": 8, "waffe": "messer", "s": [5, 9], "wap": 3, "rw": 1, "fert": 64, "aus": 10, "rs": 1, "flink": 6, "xp": 50, "ton": "treffer", "beute": [["messer", 1, .4], ["naegel", 8, .5]]},
-	"schuetze": {"n": "Brückenschützin", "u": "Vesnas Bande", "bild": "schuetze_7", "por": "schuetze", "hp": 27, "ap": 7, "waffe": "nagler", "s": [5, 9], "wap": 3, "rw": 9, "fert": 62, "aus": 8, "rs": 0, "flink": 5, "xp": 60, "ton": "nagler", "beute": [["naegel", 14, 1], ["nagler", 1, .5]]},
-	"vesna": {"n": "Vesna Stahl", "u": "Chefin der Spreehaie", "bild": "vesna_5", "por": "vesna", "hp": 74, "ap": 9, "waffe": "axt", "s": [9, 17], "wap": 4, "rw": 1, "fert": 76, "aus": 12, "rs": 3, "flink": 7, "xp": 180, "ton": "blech", "beute": [["axt", 1, 1], ["kette", 1, 1], ["tran", 1, 1]]},
-	"drohne": {"n": "Wachdrohne", "u": "Station Teufelsberg", "bild": "drohne_0", "hp": 48, "ap": 7, "s": [6, 11], "wap": 3, "rw": 9, "fert": 60, "aus": 0, "rs": 4, "flink": 3, "xp": 90, "ton": "boje", "blech": true, "hack": 2, "beute": [["schrott", 2, 1], ["leucht", 4, .5]]},
-	"horcher": {"n": "Der Horcher", "u": "Letzter Techniker von Station 9", "bild": "horcher_2", "por": "horcher", "hp": 95, "ap": 8, "waffe": "haken", "s": [9, 16], "wap": 4, "rw": 2, "fert": 72, "aus": 4, "rs": 5, "flink": 4, "xp": 220, "ton": "blitz", "beute": [["taucher", 1, 1], ["protokoll", 1, 1], ["chip", 1, 1]]},
+	"hatice": {"n": "Hatice Brandt", "u": "Kugelwartin am Alex", "bild": "hatice_0", "bildk": "hatice_4", "por": "hatice", "grp": "alex", "mut": 75, "hp": 44, "ap": 8, "waffe": "pistole", "s": [7, 12], "wap": 4, "rw": 8, "fert": 58, "aus": 8, "rs": 1, "flink": 5, "xp": 40, "ton": "leucht", "beute": [["pistole", 1, 1], ["leucht", 5, 1], ["tran", 1, 1]]},
+	"zange": {"n": "Zange", "u": "Schrauber und Händler", "bild": "zange_0", "bildk": "zange_5", "por": "zange", "grp": "alex", "mut": 65, "hp": 52, "ap": 7, "waffe": "axt", "s": [9, 16], "wap": 4, "rw": 1, "fert": 58, "aus": 4, "rs": 2, "flink": 3, "xp": 40, "ton": "blech", "beute": [["axt", 1, 1], ["naegel", 30, 1], ["bolzen", 6, 1], ["schrott", 3, 1]]},
+	"linh": {"n": "Dr. Linh Voss", "u": "Implantatärztin", "bild": "linh_0", "por": "linh", "grp": "alex", "mut": 15, "hp": 30, "ap": 7, "s": [3, 6], "wap": 3, "rw": 1, "fert": 46, "aus": 8, "rs": 0, "flink": 5, "xp": 15, "beute": [["tang", 4, 1], ["tran", 2, 1]]},
+	"kira": {"n": "Kira Nowak", "u": "Harpunierin", "bild": "kira_3", "por": "kira", "grp": "alex", "mut": 95, "xp": 60, "ton": "harpune", "beute": [["harpune", 1, 1], ["bolzen", 8, 1]], "hp": 46, "ap": 8, "waffe": "harpune", "fert": 66, "aus": 6, "rs": 2, "flink": 6},
+	"milo": {"n": "Milo", "u": "Junge aus den Containern", "bild": "milo_0", "por": "milo", "grp": "alex", "kind": true, "mut": 0, "hp": 18, "ap": 9, "flink": 8},
+	"bolle": {"n": "Bolle", "u": "Stegwache", "bild": "bolle_2", "por": "bolle", "grp": "alex", "mut": 85, "hp": 48, "ap": 7, "waffe": "haken", "s": [6, 12], "wap": 3, "rw": 2, "fert": 62, "aus": 6, "rs": 2, "flink": 4, "xp": 40, "ton": "blitz", "beute": [["haken", 1, 1], ["oelzeug", 1, 1], ["fisch", 1, 1]]},
+	"stulle": {"n": "Stulle", "u": "Herr über den Generator", "bild": "stulle_0", "bildk": "stulle_2", "por": "stulle", "grp": "alex", "mut": 45, "hp": 46, "ap": 7, "waffe": "haken", "s": [6, 11], "wap": 3, "rw": 2, "fert": 54, "aus": 2, "rs": 1, "flink": 3, "xp": 30, "ton": "blitz", "beute": [["haken", 1, 1], ["wasser", 2, 1], ["schrott", 2, 1]]},
+	"krause": {"n": "Opa Krause", "u": "Letzter Busfahrer Berlins", "bild": "krause_6", "por": "krause", "grp": "alex", "mut": 55, "hp": 24, "ap": 5, "s": [4, 8], "wap": 3, "rw": 1, "fert": 45, "aus": 0, "rs": 0, "flink": 1, "xp": 10, "beute": [["fisch", 1, 1]]},
+	"frau": {"n": "Netzläuferin", "u": "Alex", "bild": "frau_0", "por": "frau", "grp": "alex", "mut": 22, "hp": 28, "ap": 8, "s": [2, 6], "wap": 3, "rw": 1, "fert": 48, "aus": 10, "rs": 0, "flink": 6, "xp": 10, "beute": [["schrott", 1, 0.6], ["fisch", 1, 0.5]]},
+	"mann": {"n": "Kabelträger", "u": "Alex", "bild": "mann_0", "por": "mann", "grp": "alex", "mut": 45, "hp": 36, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 52, "aus": 4, "rs": 0, "flink": 4, "xp": 15, "beute": [["wasser", 1, 0.6], ["naegel", 5, 0.5]]},
+	"juno": {"n": "Juno Nowak", "u": "Codeleserin, 23", "bild": "juno_0", "por": "juno", "grp": "alex", "mut": 30, "hp": 28, "ap": 8, "s": [2, 5], "wap": 3, "rw": 1, "fert": 44, "aus": 10, "rs": 0, "flink": 6, "xp": 10, "beute": [["schrott", 1, 1]]},
+	"edda": {"n": "Edda Falk", "u": "Kuppelgärtnerin", "bild": "edda_0", "bildk": "edda_2", "por": "edda", "grp": "kuppel", "mut": 60, "hp": 40, "ap": 7, "waffe": "haken", "s": [6, 11], "wap": 3, "rw": 2, "fert": 55, "aus": 4, "rs": 0, "flink": 4, "xp": 30, "ton": "treffer", "beute": [["wasser", 3, 1], ["tran", 1, 1], ["folie", 1, 1]]},
+	"gaertner": {"n": "Kuppelgärtner", "u": "Reichstagskuppel", "bild": "gaertner_0", "bildk": "gaertner_1", "por": "gaertner", "grp": "kuppel", "mut": 38, "hp": 32, "ap": 7, "waffe": "messer", "s": [4, 8], "wap": 2, "rw": 1, "fert": 50, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["wasser", 1, 1], ["messer", 1, 0.6]]},
+	"krabbe": {"n": "Schrottkrabbe", "u": "Trägt Elektronik als Panzer", "bild": "krabbe_0", "grp": "krabbe", "mut": 999, "hp": 27, "ap": 7, "s": [5, 10], "wap": 3, "rw": 1, "fert": 58, "aus": 8, "rs": 1, "flink": 5, "xp": 45, "ton": "krabbe", "hack": 1, "beute": [["fisch", 1, .4], ["schrott", 1, .5]]},
+	"hai": {"n": "Spreehai", "u": "Vesnas Bande", "bild": "hai_5", "por": "hai", "grp": "haie", "mut": 72, "hp": 36, "ap": 7, "waffe": "axt", "s": [7, 13], "wap": 4, "rw": 1, "fert": 60, "aus": 6, "rs": 2, "flink": 4, "xp": 60, "ton": "blech", "beute": [["tang", 1, .5], ["fisch", 1, .5], ["schrott", 1, .4]]},
+	"haiklinge": {"n": "Spreehai", "u": "Vesnas Bande", "bild": "hai_1", "por": "hai", "grp": "haie", "mut": 58, "hp": 30, "ap": 8, "waffe": "messer", "s": [5, 9], "wap": 3, "rw": 1, "fert": 64, "aus": 10, "rs": 1, "flink": 6, "xp": 50, "ton": "treffer", "beute": [["messer", 1, .4], ["naegel", 8, .5]]},
+	"schuetze": {"n": "Brückenschützin", "u": "Vesnas Bande", "bild": "schuetze_7", "por": "schuetze", "grp": "haie", "mut": 55, "hp": 27, "ap": 7, "waffe": "nagler", "s": [5, 9], "wap": 3, "rw": 9, "fert": 62, "aus": 8, "rs": 0, "flink": 5, "xp": 60, "ton": "nagler", "beute": [["naegel", 14, 1], ["nagler", 1, .5]]},
+	"vesna": {"n": "Vesna Stahl", "u": "Chefin der Spreehaie", "bild": "vesna_5", "por": "vesna", "grp": "haie", "mut": 999, "hp": 74, "ap": 9, "waffe": "axt", "s": [9, 17], "wap": 4, "rw": 1, "fert": 76, "aus": 12, "rs": 3, "flink": 7, "xp": 180, "ton": "blech", "beute": [["axt", 1, 1], ["kette", 1, 1], ["tran", 1, 1]]},
+	"drohne": {"n": "Wachdrohne", "u": "Station Teufelsberg", "bild": "drohne_0", "grp": "drohne", "mut": 999, "hp": 48, "ap": 7, "s": [6, 11], "wap": 3, "rw": 9, "fert": 60, "aus": 0, "rs": 4, "flink": 3, "xp": 90, "ton": "boje", "blech": true, "hack": 2, "beute": [["schrott", 2, 1], ["leucht", 4, .5]]},
+	"horcher": {"n": "Der Horcher", "u": "Letzter Techniker von Station 9", "bild": "horcher_2", "por": "horcher", "grp": "horcher", "mut": 999, "hp": 95, "ap": 8, "waffe": "haken", "s": [9, 16], "wap": 4, "rw": 2, "fert": 72, "aus": 4, "rs": 5, "flink": 4, "xp": 220, "ton": "blitz", "beute": [["taucher", 1, 1], ["protokoll", 1, 1], ["chip", 1, 1]]},
 }
 
 const ORTE := {
@@ -103,22 +104,28 @@ const LADEN := {
 }
 
 const KISTEN := {
-	"alex/kiste_a": {"n": "Werkzeugkiste", "drin": [["naegel", 12], ["schrott", 1]]},
-	"alex/kiste_b": {"n": "Verschlossene Kiste", "schloss": 35, "drin": [["leucht", 4], ["tang", 2]], "geld": 25},
-	"alex/kiste_c": {"n": "Kiste an der Kugel", "drin": [["fisch", 2], ["schrott", 1]]},
-	"quadriga/folie": {"n": "Fässer am Fährwrack", "drin": [["folie", 2]]},
-	"quadriga/kiste_a": {"n": "Frachtkiste der Linie", "drin": [["bolzen", 6], ["tran", 1]], "geld": 20},
-	"quadriga/kiste_b": {"n": "Kiste mit Codeschloss", "schloss": 45, "drin": [["pistole", 1], ["leucht", 6]], "geld": 30},
-	"kuppel/kiste_a": {"n": "Kiste am Anleger", "drin": [["wasser", 2], ["naegel", 10]]},
-	"kuppel/kiste_b": {"n": "Saatkiste", "schloss": 40, "drin": [["tran", 1], ["tang", 2]], "geld": 20},
-	"oberbaum/kiste_a": {"n": "Beutekisten", "drin": [["naegel", 20], ["wasser", 2]], "geld": 45, "diebstahl": true},
-	"oberbaum/kiste_b": {"n": "Vorratskiste", "drin": [["tang", 3], ["fisch", 2]], "diebstahl": true},
-	"oberbaum/kiste_c": {"n": "Kiste unter dem Waggon", "schloss": 50, "drin": [["spule", 1], ["bolzen", 6]], "diebstahl": true},
+	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1]]},
+	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["tang", 2]], "geld": 25},
+	"alex/kiste_c": {"n": "Koffer hinter der Nudelbar", "drin": [["fisch", 2], ["schrott", 1]]},
+	"quadriga/folie": {"n": "Rollen vom Fährwrack", "drin": [["folie", 2]]},
+	"quadriga/kiste_a": {"n": "Frachtkoffer der Linie", "drin": [["bolzen", 6], ["tran", 1]], "geld": 20},
+	"quadriga/kiste_b": {"n": "Koffer mit Codeschloss", "schloss": 45, "drin": [["pistole", 1], ["leucht", 6]], "geld": 30},
+	"kuppel/kiste_a": {"n": "Koffer am Landeplatz", "drin": [["wasser", 2], ["naegel", 10]]},
+	"kuppel/kiste_b": {"n": "Saatkoffer", "schloss": 40, "drin": [["tran", 1], ["tang", 2]], "geld": 20},
+	"oberbaum/kiste_a": {"n": "Beutekoffer", "drin": [["naegel", 20], ["wasser", 2]], "geld": 45, "diebstahl": true},
+	"oberbaum/kiste_b": {"n": "Vorratskoffer", "drin": [["tang", 3], ["fisch", 2]], "diebstahl": true},
+	"oberbaum/kiste_c": {"n": "Koffer am Waggon", "schloss": 50, "drin": [["spule", 1], ["bolzen", 6]], "diebstahl": true},
 	"oberbaum/folie": {"n": "Zeltplane aus Spiegelfolie", "drin": [["folie", 1]], "diebstahl": true},
-	"teufelsberg/kiste_a": {"n": "Wartungskiste", "drin": [["tran", 2], ["bolzen", 5], ["naegel", 15]]},
-	"teufelsberg/kiste_b": {"n": "Spind im Container", "schloss": 40, "drin": [["taucher", 1], ["wasser", 2]]},
+	"teufelsberg/kiste_a": {"n": "Wartungskoffer", "drin": [["tran", 2], ["bolzen", 5], ["naegel", 15]]},
+	"teufelsberg/kiste_b": {"n": "Spind am Container", "schloss": 40, "drin": [["taucher", 1], ["wasser", 2]]},
 	"teufelsberg/kiste_c": {"n": "Serverschrank", "schloss": 45, "drin": [["schrott", 3]], "geld": 40},
 }
+
+## Wer fuer einen Auftrag gebraucht wird. Stirbt die Person, ist er gescheitert.
+const QUEST_PERSON := {"juno": "juno", "dach": "zange", "stromdieb": "stulle", "kuppel": "edda", "warnung": "hatice"}
+const GRUPPEN := {"alex": "Der Alex", "kuppel": "Die Kuppel", "haie": "Vesnas Bande", "drohne": "Die Station", "horcher": "Der Horcher", "krabbe": "Der Schwarm"}
+const RUFE_KAMPF := {"alex": ["Finger weg von uns!", "Alle zusammen!", "Das bereust du!", "Bist du irre?"], "kuppel": ["Nicht in meinem Garten!", "Raus hier!"], "haie": ["Den holen wir uns!", "Zu den Waffen!"]}
+const RUFE_FLUCHT := ["Hilfe!", "Weg hier!", "Bitte nicht!", "Lauft!"]
 
 const QUESTS := {
 	"zaehler": ["Der Zähler", {

@@ -15,7 +15,7 @@ position = Vector2(1600, 1648)
 gizmo_extents = 26.0
 
 [node name="exit" type="Marker2D" parent="Marken"]
-position = Vector2(1648, 1864)
+position = Vector2(1696, 1840)
 gizmo_extents = 26.0
 
 [node name="hatice" type="Marker2D" parent="Marken"]
@@ -67,21 +67,21 @@ position = Vector2(2560, 1456)
 gizmo_extents = 26.0
 
 [node name="kiste_a" type="Marker2D" parent="Marken"]
-position = Vector2(880, 760)
+position = Vector2(832, 736)
 gizmo_extents = 26.0
 
 [node name="kiste_b" type="Marker2D" parent="Marken"]
-position = Vector2(880, 1576)
+position = Vector2(976, 1576)
 gizmo_extents = 26.0
 
 [node name="kiste_c" type="Marker2D" parent="Marken"]
-position = Vector2(2176, 928)
+position = Vector2(2272, 928)
 gizmo_extents = 26.0
 
 [node name="leck" type="Marker2D" parent="Marken"]
-position = Vector2(1840, 1144)
+position = Vector2(1792, 1072)
 gizmo_extents = 26.0
 
 [node name="kugel" type="Marker2D" parent="Marken"]
-position = Vector2(1408, 736)
+position = Vector2(1456, 712)
 gizmo_extents = 26.0

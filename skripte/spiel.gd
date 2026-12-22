@@ -28,12 +28,14 @@ var tote := {}
 var ort := "alex"
 var stunden := START_STUNDEN
 var kira_hp := 46
+## Orte, an denen du jemanden angegriffen hast: {ort: {"seit": Stunden, "tote": Zahl}}
+var wut := {}
 var schleicht := false
 
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0
 	geld = 40; inv = {"messer": 1, "tang": 2, "fisch": 1}; waffe = "messer"; ruestung = ""
-	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "alex"; stunden = START_STUNDEN
+	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	kira_hp = 46; schleicht = false
 	hp = max_hp()
 
@@ -181,10 +183,22 @@ func wirke(liste: Array) -> void:
 	geaendert.emit()
 
 func setze_quest(id: String, st: int) -> void:
-	if quest(id) >= st: return
+	if quest(id) >= st or (st == 1 and f(str(Daten.QUEST_PERSON.get(id, "")) + "_tot")): return
 	quests[id] = st
-	meldung.emit(("Erledigt: " if st == 9 else "Auftrag: ") + Daten.QUESTS[id][0], Stil.SENF)
+	meldung.emit({9: "Erledigt: ", 8: "Gescheitert: "}.get(st, "Auftrag: ") + Daten.QUESTS[id][0], Stil.KORALLE if st == 8 else Stil.SENF)
 	Ton.fx("quest"); geaendert.emit()
+
+## Eine namentlich bekannte Person ist tot: merken und Auftraege scheitern lassen
+func person_tot(id: String) -> void:
+	flaggen[id + "_tot"] = true
+	for q in Daten.QUEST_PERSON:
+		if Daten.QUEST_PERSON[q] == id and quest(q) > 0: setze_quest(q, 8)
+	if id == "juno": flaggen.erase("juno_heim")
+
+func morde() -> int:
+	var n := 0
+	for o in wut: n += int(wut[o].tote)
+	return n
 
 func zeit_vergeht(n: int) -> void:
 	stunden -= n
@@ -196,7 +210,7 @@ func reisezeit(a: String, b: String) -> int:
 	return Daten.WEGE.get(k, Daten.WEGE.get("%s-%s" % [b, a], 10))
 
 # --- Speichern ----------------------------------------------------------------
-const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp"]
+const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp", "wut"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -219,6 +233,7 @@ func _hole_alten_stand() -> void:
 	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
 func laden() -> Vector2i:
+	wut = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:

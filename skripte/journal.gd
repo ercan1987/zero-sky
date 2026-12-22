@@ -6,7 +6,7 @@ static func neu(h: Node) -> Journal:
 	for durch in [false, true]:
 		for q: String in Spiel.quests:
 			var st := Spiel.quest(q)
-			if (st == 9) != durch: continue
-			v.add_child(Stil.text(Daten.QUESTS[q][0] + ("  (erledigt)" if durch else ""), 27, Stil.GRAU if durch else Stil.SENF, Stil.fett))
-			v.add_child(Stil.text(Daten.QUESTS[q][1].get(st, ""), 22, Stil.GRAU if durch else Stil.SALZ, Stil.schrift, true))
+			if (st >= 8) != durch: continue
+			v.add_child(Stil.text(Daten.QUESTS[q][0] + ({9: "  (erledigt)", 8: "  (gescheitert)"}.get(st, "")), 27, Stil.GRAU if durch else Stil.SENF, Stil.fett))
+			v.add_child(Stil.text(Daten.QUESTS[q][1].get(st, "Wer dir das aufgetragen hat oder dabei helfen konnte, lebt nicht mehr."), 22, Stil.GRAU if durch else Stil.SALZ, Stil.schrift, true))
 	return f

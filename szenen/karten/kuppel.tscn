@@ -15,7 +15,7 @@ position = Vector2(1600, 1696)
 gizmo_extents = 26.0
 
 [node name="exit" type="Marker2D" parent="Marken"]
-position = Vector2(1648, 1912)
+position = Vector2(1648, 1864)
 gizmo_extents = 26.0
 
 [node name="edda" type="Marker2D" parent="Marken"]
@@ -43,15 +43,15 @@ position = Vector2(2176, 1504)
 gizmo_extents = 26.0
 
 [node name="kiste_a" type="Marker2D" parent="Marken"]
-position = Vector2(2320, 1576)
+position = Vector2(2272, 1600)
 gizmo_extents = 26.0
 
 [node name="kiste_b" type="Marker2D" parent="Marken"]
-position = Vector2(2176, 880)
+position = Vector2(2368, 1120)
 gizmo_extents = 26.0
 
 [node name="beet" type="Marker2D" parent="Marken"]
-position = Vector2(1600, 1024)
+position = Vector2(2080, 1168)
 gizmo_extents = 26.0
 
 [node name="spiegel" type="Marker2D" parent="Marken"]
@@ -59,5 +59,5 @@ position = Vector2(1984, 1408)
 gizmo_extents = 26.0
 
 [node name="regler" type="Marker2D" parent="Marken"]
-position = Vector2(1600, 1456)
+position = Vector2(1744, 1432)
 gizmo_extents = 26.0

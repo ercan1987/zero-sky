@@ -24,7 +24,7 @@ func _zu(d := .35) -> void:
 
 func oeffne(c: Control) -> void:
 	schliesse(); fenster = c; ui.add_child(c)
-	if karte: karte.gesperrt = true
+	if karte: karte.ziele_an(false); karte.gesperrt = true
 
 func schliesse() -> void:
 	if is_instance_valid(fenster): fenster.queue_free()
@@ -36,6 +36,7 @@ func offen() -> bool:
 
 func _raeume() -> void:
 	schliesse()
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	if karte: karte.queue_free(); karte = null
 	hud.visible = false
 
@@ -110,7 +111,11 @@ func reise(o: String) -> void:
 	reise_an(o)
 
 func _kampfende(sieg: bool) -> void:
-	if sieg: hud.melde("Der Kampf ist vorbei."); karte.aktualisiere_feinde(); return
+	if sieg:
+		hud.melde("Der Kampf ist vorbei."); karte.aktualisiere_feinde()
+		if Spiel.wut.has(karte.ort):
+			hud.melde("%s vergisst das nicht. %s" % [Daten.GRUPPEN[karte.ort], "Es gab Tote. Hier redet niemand mehr mit dir." if int(Spiel.wut[karte.ort].tote) > 0 else "Bleib eine Weile weg, bis sich alle beruhigt haben."], Stil.SENF)
+		return
 	await get_tree().create_timer(1.4).timeout
 	await _zu(.8)
 	_raeume(); var n := Niederlage.neu(self); oeffne(n); _auf()
@@ -133,18 +138,22 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	match e.keycode:
 		KEY_ESCAPE:
 			if offen(): schliesse()
+			elif karte.zielen: karte.ziele_an(false)
 			else: oeffne(Menue.neu(self))
 		KEY_I: _umschalten("Tasche", func(): return Tasche.neu(self))
 		KEY_C: _umschalten("Bogen", func(): return Bogen.neu(self))
 		KEY_J: _umschalten("Journal", func(): return Journal.neu(self))
-		KEY_SPACE, KEY_ENTER: if not offen(): karte.kampf.beende_zug()
+		KEY_SPACE, KEY_ENTER: if not offen() and karte.kampf.aktiv: hud.beende()
+		KEY_A: if not offen(): hud.ziele()
+		KEY_Q: if not offen(): hud.wechsle_waffe()
+		KEY_H: if not offen(): hud.heile()
 		KEY_S: if not offen(): hud.schleichen()
 		KEY_1: if not offen(): hud.waehle_art("normal")
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
 		KEY_3: if not offen(): hud.waehle_art("laehmen")
 		KEY_4: if not offen(): hud.waehle_art("hacken")
 		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen dein Boot am Steg benutzen.")
-		KEY_TAB: karte.zeige_alles = not karte.zeige_alles
+		KEY_TAB: hud.umsehen()
 
 func _umschalten(n: String, f: Callable) -> void:
 	if offen() and fenster.name.begins_with(n): schliesse(); return

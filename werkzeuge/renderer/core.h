@@ -40,7 +40,7 @@ static int mat(int ty,unsigned c,unsigned c2,float spec,float gloss,float em,flo
 
 // ---- Primitive
 enum{P_ELL,P_BOX,P_CYL,P_CAP,P_TOR,P_HULL,P_CORR,P_BOAT};
-typedef struct{int ty,mat,sub;v3 o;float R[9];float a,b,c,r,k;v3 pa,pb;float disp,dfreq;}Prim;
+typedef struct{int ty,mat,sub,oid;v3 o;float R[9];float a,b,c,r,k;v3 pa,pb;float disp,dfreq;}Prim;
 typedef struct{int s,n;v3 lo,hi;}Group;
 #define MAXP 60000
 #define MAXG 12000

@@ -8,6 +8,7 @@ signal ausgang
 signal hinweis(text: String)
 signal ende(art: String)
 signal verloren
+signal zielwechsel
 
 const N := 88
 const OFF := 44
@@ -22,9 +23,9 @@ const BESETZUNG := {
 	"teufelsberg": {"drohne1": "drohne", "drohne2": "drohne", "drohne3": "drohne", "horcher": "horcher"},
 }
 const DINGE := {
-	"alex": {"leck": "Klemmen am Generator", "kugel": "Fernsehturmkugel", "exit": "Dein Boot"},
-	"quadriga": {"grab": "Grab unter dem Kabelrest", "quadriga": "Die Quadriga", "exit": "Dein Boot"},
-	"kuppel": {"beet": "Beete unter der Kuppel", "regler": "Laderegler", "exit": "Dein Boot"},
+	"alex": {"leck": "Klemmen am Generator", "kugel": "Eingang zur Kugel", "exit": "Dein Boot"},
+	"quadriga": {"grab": "Grab mit Lampe", "quadriga": "Die Quadriga", "exit": "Dein Boot"},
+	"kuppel": {"beet": "Hochbeete", "regler": "Laderegler", "exit": "Dein Boot"},
 	"oberbaum": {"kaefig": "Käfig", "exit": "Dein Boot"},
 	"teufelsberg": {"pult": "Steuerpult", "tuer": "Tür von Station 9", "mast": "Antennenschüssel", "exit": "Dein Boot"},
 }
@@ -52,6 +53,16 @@ var _folge := true
 var _wander := 3.0
 var schwebt: Variant = null
 var zeige_alles := false
+var dinge := {}
+## Zielmodus: der naechste Klick auf eine Person ist ein Angriff
+var zielen := false:
+	set(v):
+		if v == zielen: return
+		zielen = v; Input.set_default_cursor_shape(Input.CURSOR_CROSS if v else Input.CURSOR_ARROW)
+		if schwebt is Figur and is_instance_valid(schwebt): _saum(schwebt)
+		zielwechsel.emit()
+var _jagd: Figur
+var _dt := 0.0
 
 func lade(o: String, start := Vector2i(-1, -1)) -> void:
 	ort = o
@@ -78,6 +89,10 @@ func lade(o: String, start := Vector2i(-1, -1)) -> void:
 		if v == 1 or v == 3 or v == 4: astar.set_point_solid(Vector2i(i, j))
 		elif v == 2: astar.set_point_weight_scale(Vector2i(i, j), 1.6)
 	for k in sz.get_node("Marken").get_children(): marken[str(k.name)] = zelle_bei(k.position)
+	var dt: Texture2D = load("res://karten/%s_dinge.png" % o); var db := dt.get_image()
+	if db.is_compressed(): db.decompress()
+	for k: String in d.dinge:
+		var g := Ding.new(); g.setup(k, d.dinge[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
 	var asche := Asche.new(); add_child(asche)
 	_ebene.y_sort_enabled = true; add_child(_ebene)
@@ -166,14 +181,15 @@ func _bevoelkere(start: Vector2i) -> void:
 	var sz := freie_zelle(start if start.x >= 0 else marken["start"])
 	strippe.setup(self, "strippe", sz); _ebene.add_child(strippe); figuren.append(strippe)
 	strippe.schritt.connect(_nach_schritt)
-	kleide_an()
+	kleide_an(); _beruhigt()
 	var tote: Array = Spiel.tote.get(ort, [])
 	for m in BESETZUNG[ort]:
 		var id: String = BESETZUNG[ort][m]
 		if m in tote: continue
 		if id == "kira" and Spiel.f("begleiter"): continue
 		if id == "juno" and Spiel.f("juno_heim"): continue
-		var f := _neu(id, freie_zelle(marken[m]), m)
+		if Spiel.f(id + "_tot"): continue
+		var f := _neu(id, freie_zelle(marken[m]) if id == "juno" else freie_zelle(marken[m], strippe.zelle), m)
 		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] else 1
 	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
 	if Spiel.f("begleiter"): hole_kira()
@@ -194,12 +210,91 @@ func entlasse_kira() -> void:
 
 func aktualisiere_feinde() -> void:
 	for f in figuren:
-		if f.tot: continue
+		if f.tot or f.angst: continue
 		if f.id == "krabbe": f.feindlich = true
 		elif f.id == "drohne":
-			f.feindlich = not (Spiel.f("losung") or Spiel.f("drohnen_aus")) if ort == "teufelsberg" else Spiel.quest("kuppel") == 1
+			f.feindlich = not (Spiel.f("losung") or Spiel.f("drohnen_aus")) if ort == "teufelsberg" else (Spiel.quest("kuppel") in [1, 8] or Spiel.f("kuppel_sauer"))
 			if Spiel.f("drohnen_aus" if ort == "teufelsberg" else "kuppel_aus"): f.aus = true
+			elif Spiel.f("drohnen_sauer") and ort == "teufelsberg": f.feindlich = true
 		elif f.id in HAIE: f.feindlich = Spiel.f("bruecke_feind")
+		elif Spiel.wut.has(ort) and gruppe(f) == ort and not f.ist_begleiter:
+			if not f.angst and entschluss(f): empoere(f, false)
+			else: f.angst = true; f.feindlich = false
+		if f.id == "kira" and Spiel.f("kira_feind") and not f.angst: empoere(f, false)
+
+# --- Wer sich wehrt und wer davonlaeuft ------------------------------------------------
+func gruppe(f: Figur) -> String:
+	return "juno" if f.id == "juno" and ort == "oberbaum" else str(f.daten.get("grp", f.id))
+
+## Wie gefaehrlich wirkst du gerade?
+func drohung() -> float:
+	var s: Array = Daten.GEGENSTAENDE[Spiel.waffe].s
+	return 14.0 + Spiel.stufe * 6 + (s[0] + s[1]) * .7 + (8 if kira else 0) + 8 * int(Spiel.wut.get(ort, {}).get("tote", 0))
+
+## Kampf (true) oder Flucht (false): Mut, eigene Staerke und Freunde in der Naehe gegen deine Bedrohung
+func entschluss(f: Figur) -> bool:
+	var mut := int(f.daten.get("mut", 50))
+	if f.daten.get("kind", false): return false
+	if mut >= 999: return true
+	var s: Array = f.daten.get("s", Daten.GEGENSTAENDE[f.daten.get("waffe", "faust")].s)
+	var w: float = mut + 45.0 * f.hp / f.hp_max - 20 + (s[0] + s[1]) * .75 + int(f.daten.get("fert", 40)) * .2
+	var n := 0
+	for g in figuren:
+		if g != f and not g.tot and not g.angst and gruppe(g) == gruppe(f) and int(g.daten.get("mut", 0)) >= 60 and abstand(g.zelle, f.zelle) < 10: n += 1
+	return w + mini(n, 3) * 6 - drohung() >= 50
+
+## Wie viele aus derselben Gruppe mitkaempfen wuerden
+func helfer(f: Figur) -> int:
+	return figuren.filter(func(g): return g != f and g != strippe and not g.tot and not g.aus and not g.angst and not g.feindlich and gruppe(g) == gruppe(f) and abstand(g.zelle, f.zelle) < 22 and entschluss(g)).size()
+
+func empoere(f: Figur, laut := true) -> void:
+	if f.daten.get("kind", false): versteckt_sich(f); return
+	f.weg.clear(); f.feindlich = true; f.angst = false; f.flieht = not entschluss(f)
+	if not f.flieht and f.daten.has("bildk"): f.setze_bild(f.daten.bildk); f.spiele(0)
+	if laut:
+		var r: Array = Daten.RUFE_FLUCHT if f.flieht else Daten.RUFE_KAMPF.get(gruppe(f), [])
+		if not r.is_empty(): schwebetext(f.position, r.pick_random(), Stil.SENF if f.flieht else Stil.KORALLE, 26)
+
+## Kinder nehmen an keinem Kampf teil: Sie rennen weg und sind nie ein Ziel
+func versteckt_sich(f: Figur) -> void:
+	f.feindlich = false; f.flieht = false; f.angst = true
+	var best := f.zelle; var bw := abstand(f.zelle, strippe.zelle)
+	for i in 40:
+		var z := f.zelle + Vector2i(randi_range(-9, 9), randi_range(-9, 9))
+		if begehbar(z) and figur_auf(z) == null and abstand(z, strippe.zelle) > bw: bw = abstand(z, strippe.zelle); best = z
+	var p := astar.get_id_path(f.zelle, best)
+	if p.size() > 1: p.pop_front(); f.geschw = 7.0; f.gehe(p)
+
+## Nach einem Tag ohne Tote ist der Aerger verraucht
+func _beruhigt() -> void:
+	if not Spiel.wut.has(ort) or int(Spiel.wut[ort].tote) > 0 or int(Spiel.wut[ort].seit) - Spiel.stunden < 16: return
+	Spiel.wut.erase(ort); hinweis.emit.call_deferred("%s hat sich wieder beruhigt. Vergessen ist es nicht." % Daten.GRUPPEN.get(ort, "Der Ort"))
+
+func ziele_an(an: bool) -> void:
+	zielen = an and not gesperrt
+
+## Klick auf eine Person im Zielmodus: herangehen, bis die Waffe reicht, dann zuschlagen
+func greife_person_an(f: Figur) -> void:
+	if f.tot: return
+	if f.daten.get("kind", false): hinweis.emit("Nein. Nicht auf ein Kind."); Ton.fx("fehler", -10); return
+	if f.aus: hinweis.emit("Die Drohne ist abgeschaltet. Die tut keinem mehr etwas."); return
+	if kampf.aktiv:
+		if f.feindlich: kampf.greife_an(f)
+		elif kampf.warum_nicht(f) == "": kampf.provoziere(f)
+		else: hinweis.emit(kampf.warum_nicht(f))
+		return
+	strippe.ap = Spiel.max_ap(); var g := kampf.warum_nicht(f)
+	if g == "": _jagd = null; kampf.provoziere(f)
+	elif g.begins_with("Keine Mun") or g.begins_with("Zu wenig"): hinweis.emit(g); Ton.fx("fehler", -10)
+	else:
+		laufe_zu(nahe(f.zelle), _jagd_ende.bind(f))
+		_jagd = f
+
+func _jagd_ende(f: Figur) -> void:
+	_jagd = null
+	var g := kampf.warum_nicht(f)
+	if g == "": kampf.provoziere(f)
+	else: hinweis.emit(g)
 
 func kleide_an() -> void:
 	strippe.setze_bild("strippe_%d" % int(Daten.GEGENSTAENDE[Spiel.waffe].spr))
@@ -209,15 +304,14 @@ func entferne(marke: String) -> void:
 		if f.marke == marke or f.id == marke:
 			figuren.erase(f); f.queue_free(); return
 
-func ausblenden() -> void:
-	gesperrt = true; strippe.halt()
-
 # --- Erkundung ---------------------------------------------------------------------
 func _process(dt: float) -> void:
 	var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if not gesperrt and v != Vector2.ZERO:
 		_folge = false; kamera.position = _begrenzt(kamera.position + v * 900 * dt)
 	if strippe and strippe.laeuft() and _folge: kamera.position = _begrenzt(strippe.position)
+	_dt -= dt
+	if _dt < 0 and strippe: _dt = .12; _faerbe_dinge()
 	if kampf.aktiv or strippe == null: return
 	strippe.geschw = 2.6 if Spiel.schleicht else 4.6
 	if kira and not kira.tot and not kira.laeuft() and abstand(kira.zelle, strippe.zelle) > 3.2:
@@ -227,7 +321,7 @@ func _process(dt: float) -> void:
 	_wander -= dt
 	if _wander < 0:
 		_wander = randf_range(1.5, 4)
-		var w: Array = figuren.filter(func(f): return f.id in ["frau", "mann", "krabbe"] and not f.laeuft() and not f.tot)
+		var w: Array = figuren.filter(func(f): return f.id in ["frau", "mann", "krabbe"] and not f.laeuft() and not f.tot and not f.feindlich)
 		if not w.is_empty() and not gesperrt:
 			var f: Figur = w.pick_random()
 			var z := f.zelle + Vector2i(randi_range(-4, 4), randi_range(-4, 4))
@@ -251,6 +345,11 @@ func sichtweite() -> float:
 
 func _nach_schritt() -> void:
 	if kampf.aktiv: return
+	if _jagd != null and is_instance_valid(_jagd) and not _jagd.tot:
+		strippe.ap = Spiel.max_ap()
+		if kampf.warum_nicht(_jagd) == "":
+			var z := _jagd
+			_jagd = null; _ziel = Callable(); strippe.weg.clear(); kampf.provoziere(z); return
 	_wahrnehmung()
 
 func _wahrnehmung() -> void:
@@ -269,7 +368,7 @@ func _wahrnehmung() -> void:
 				strippe.halt(); hinweis.emit("Ein Fremder auf der Brücke! Die Spreehaie greifen an."); kampf.beginne("haie"); return
 
 func laufe_zu(z: Vector2i, danach := Callable()) -> void:
-	_folge = true; _ziel = danach
+	_folge = true; _ziel = danach; _jagd = null
 	if z == strippe.zelle:
 		if danach.is_valid(): danach.call()
 		return
@@ -306,11 +405,48 @@ func _unter_maus(p: Vector2) -> Variant:
 		if f == strippe or not f.visible: continue
 		if f.tot and f.beute.is_empty(): continue
 		if f.getroffen_von_maus(p) and (best == null or (best.tot and not f.tot) or (f.position.y > best.position.y and f.tot == best.tot)): best = f
-	if best: return best
+	if best and not (zielen and best.tot): return best
+	if zielen: # im Zielmodus zaehlt auch knapp daneben
+		var bd := 62.0; best = null
+		for f in figuren:
+			if f == strippe or f.tot or not f.visible: continue
+			var d := (f.position + Vector2(0, -52)).distance_to(p)
+			if d < bd: bd = d; best = f
+		if best: return best
 	if not kampf.aktiv:
-		for m in alle_dinge():
-			if marken.has(m) and mitte(marken[m]).distance_to(p + Vector2(0, 14)) < 58: return m
+		if zielen: return null
+		for m in dinge:
+			if dinge[m].getroffen(p): return m
+	elif dinge.has("exit") and dinge.exit.getroffen(p): return "exit"
 	return null
+
+func _saum(f: Figur) -> void:
+	f.saum(Stil.KORALLE if (f.feindlich or zielen) and not f.tot else Stil.SENF)
+
+## Leuchtraender der Dinge und Leichen auf den neuesten Stand bringen
+func _faerbe_dinge() -> void:
+	for m: String in dinge:
+		var g: Ding = dinge[m]; var an: bool = schwebt is String and schwebt == m
+		var leer: bool = g.kiste and Spiel.kisten.get(ort + "/" + m, false); var nah := abstand(g.kern, strippe.zelle) < 7
+		g.farbe(Stil.GRAU if leer else (Stil.SENF if g.kiste else Stil.WASSER))
+		var s := 0.0
+		if g.kiste and not leer: s = 1.0 if nah else .7
+		elif wichtig(m): s = .8
+		if zeige_alles and not leer: s = maxf(s, .9)
+		if kampf.aktiv: s = .8 if m == "exit" and kampf.kann_ablegen() else 0.0
+		if an: s = 1.0 if not leer else .6
+		g.soll = s; g.soll_fu = .16 if an else 0.0
+	for f in figuren:
+		if f.tot and not (schwebt is Figur and f == schwebt): f.saum(Color(Stil.SENF, .9) if not f.beute.is_empty() and not kampf.aktiv else Color(0, 0, 0, 0))
+
+## Dinge, die ein laufender Auftrag braucht, leuchten von selbst
+func wichtig(m: String) -> bool:
+	match m:
+		"leck": return Spiel.quest("stromdieb") == 1
+		"regler": return Spiel.quest("kuppel") == 1
+		"kaefig": return Spiel.quest("juno") == 1
+		"pult": return Spiel.f("horcher_tot") or not (Spiel.f("losung") or Spiel.f("drohnen_aus"))
+	return false
 
 func _unhandled_input(e: InputEvent) -> void:
 	if gesperrt or strippe == null: return
@@ -320,7 +456,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		if n is Figur != schwebt is Figur or n != schwebt:
 			if schwebt is Figur and is_instance_valid(schwebt): schwebt.saum(Color(0, 0, 0, 0))
 			schwebt = n
-			if n is Figur: n.saum(Stil.KORALLE if n.feindlich and not n.tot else Stil.SENF)
+			if n is Figur: _saum(n)
+			_dt = 0
 		kampf.maus(zelle_bei(p)); _unten.queue_redraw()
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoome(1.1)
@@ -328,6 +465,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			var p := get_global_mouse_position()
 			schwebt = _unter_maus(p); klick(p)
+		elif e.button_index == MOUSE_BUTTON_RIGHT and zielen: ziele_an(false)
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			var w = _unter_maus(get_global_mouse_position())
 			if w is Figur: hinweis.emit(beschreibe(w))
@@ -336,11 +474,18 @@ func _unhandled_input(e: InputEvent) -> void:
 func beschreibe(f: Figur) -> String:
 	if f.tot: return "%s. Rührt sich nicht mehr." % f.anzeigename()
 	var z := "unverletzt" if f.hp >= f.hp_max else ("angeschlagen" if f.hp > f.hp_max * .6 else ("schwer verletzt" if f.hp > f.hp_max * .25 else "fast am Ende"))
+	if f.angst: z += ", hat Angst vor dir"
 	return "%s, %s (%s)" % [f.anzeigename(), f.daten.get("u", ""), z]
 
 func klick(p: Vector2) -> void:
+	if zielen:
+		if schwebt is Figur and not schwebt.tot:
+			var z: Figur = schwebt; ziele_an(false); greife_person_an(z)
+		return
 	if kampf.aktiv:
-		kampf.klick(zelle_bei(p), schwebt); return
+		if schwebt is String and schwebt == "exit": kampf.lege_ab()
+		else: kampf.klick(zelle_bei(p), schwebt)
+		return
 	if schwebt is Figur:
 		var f: Figur = schwebt
 		if f.tot: laufe_zu(nahe(f.zelle), func(): pluendern.emit(f.anzeigename(), f.beute, 0, ""))
@@ -354,6 +499,7 @@ func klick(p: Vector2) -> void:
 
 func sprich_an(f: Figur) -> void:
 	if f.id in ["drohne", "krabbe"]: hinweis.emit("Die Drohne ist dunkel." if f.aus else "Die Drohne mustert dich und verliert das Interesse."); return
+	if f.angst: hinweis.emit(["»Komm mir nicht zu nahe!«", "»Ich habe nichts gesehen. Wirklich nichts.«", "»Bitte. Geh einfach.«"].pick_random()); f.blicke(strippe.zelle); return
 	laufe_zu(nahe(f.zelle, 2.3), func():
 		if f.tot or f.feindlich: return
 		f.weg.clear(); strippe.blicke(f.zelle); f.blicke(strippe.zelle)
@@ -364,10 +510,10 @@ func sprich_an(f: Figur) -> void:
 		rede.emit(id, f))
 
 func benutze(m: String) -> void:
-	laufe_zu(nahe(marken[m], 2.0), func(): _benutzt(m))
+	laufe_zu(nahe(marken[m], 1.5), func(): _benutzt(m))
 
 func _benutzt(m: String) -> void:
-	strippe.blicke(marken[m])
+	strippe.blicke(dinge[m].kern if dinge.has(m) else marken[m])
 	var k := ort + "/" + m
 	if Daten.KISTEN.has(k): _kiste(k); return
 	match m:

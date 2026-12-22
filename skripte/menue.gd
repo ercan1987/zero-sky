@@ -11,5 +11,5 @@ static func neu(h: Node) -> Menue:
 	var l := Stil.knopf("Letzten Stand laden", func(): h.weiter(), 26); l.disabled = not Spiel.gibt_stand(); i.add_child(l)
 	i.add_child(Stil.knopf("Musik an oder aus", func(): Ton.schalte_musik(), 26))
 	i.add_child(Stil.knopf("Zum Titel", func(): await h._zu(); h.titel(), 26))
-	i.add_child(Stil.text("Linksklick: gehen, reden, angreifen\nRechtsklick: ansehen\nMausrad: Zoom · Pfeiltasten: Kamera\nS: schleichen · Tab: alles Benutzbare zeigen\nI: Tasche · C: Werte · J: Aufträge\n1 bis 4: Angriffsart · Leertaste: Zug beenden", 21, Stil.GRAU))
+	i.add_child(Stil.text("Linksklick: gehen, reden, benutzen · Rechtsklick: ansehen\nWaffe anklicken oder A: jede Person angreifen\nMausrad: Zoom · Pfeiltasten: Kamera\nQ: Waffe wechseln · H: heilen · S: schleichen\nTab: alles Benutzbare zeigen\nI: Tasche · C: Werte · J: Aufträge\n1 bis 4: Angriffsart · Leertaste: Zug beenden", 21, Stil.GRAU))
 	return f

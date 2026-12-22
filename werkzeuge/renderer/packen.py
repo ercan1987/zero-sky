@@ -2,21 +2,58 @@ import numpy as np,cv2,json,os,sys,glob
 R='/home/claude/r2/';S='/home/claude/nach-der-ebbe/'
 def imp(p,kind,q):
     open(p+'.import','w').write(f'[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://{os.path.relpath(p,S)}"\n\n[params]\n\ncompress/mode={kind}\ncompress/high_quality=false\ncompress/lossy_quality={q}\nmipmaps/generate=false\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\ndetect_3d/compress_to=0\n')
+def dinge(n,d,m,Q):
+    # Umrisse der benutzbaren Dinge (Maske, Linie, Schein) in einen Atlas; Zugangsfeld aus dem Raster
+    from collections import deque
+    o=cv2.imread(Q+f'{n}_obj.pgm',0);g=d['grid'];N=88;ok=lambda i,j:0<=i<N and 0<=j<N and g[j*N+i] in '02'
+    sx,sy=m['start'];s=min(((abs(i)+abs(j),sx+i,sy+j) for i in range(-6,7) for j in range(-6,7) if ok(sx+i,sy+j)))[1:]
+    q=deque([s]);seen={s}
+    while q:
+        x,y=q.popleft()
+        for a,b in((1,0),(-1,0),(0,1),(0,-1)):
+            if ok(x+a,y+b) and (x+a,y+b) not in seen:seen.add((x+a,y+b));q.append((x+a,y+b))
+    P=24;W=2048;x=y=h=0;teile=[];aus={}
+    for k,name in enumerate(d['dinge']):
+        ma=(o==k+1).astype(np.uint8);ma=cv2.morphologyEx(ma,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))
+        c,l,st,_=cv2.connectedComponentsWithStats(ma);
+        for i in range(1,c):
+            if st[i,4]<60:ma[l==i]=0
+        ys,xs=np.where(ma);x0,x1,y0,y1=max(xs.min()-P,0),min(xs.max()+P+1,3200),max(ys.min()-P,0),min(ys.max()+P+1,2000);t=ma[y0:y1,x0:x1]
+        dist=cv2.distanceTransform(1-t,cv2.DIST_L2,5);li=np.where(t>0,0,np.clip(4.2-dist,0,1));sc=np.where(t>0,0,np.exp(-dist/8.)*np.clip((P-2-dist)/6,0,1))
+        b=np.dstack([sc*255,cv2.GaussianBlur(li.astype(np.float32),(0,0),.7)*255,t*255]).clip(0,255).astype(np.uint8)
+        # Fusspunkt je Spalte -> Feld auf dem Boden
+        fuss=[]
+        for cx in range(int(xs.min()),int(xs.max())+1,8):
+            r=ys[xs==cx]
+            if len(r):a=(cx-1600)/48;bb=(r.max()-6-1000)/24;fuss.append(((a+bb)/2+44,(bb-a)/2+44))
+        fuss=np.array(fuss);z=min(seen,key=lambda c:(((fuss-np.array([c[0]+.5,c[1]+.5]))**2).sum(1).min()+.0004*((c[0]+.5-fuss[:,0].mean())**2+(c[1]+.5-fuss[:,1].mean())**2)))
+        wt=((fuss-np.array([z[0]+.5,z[1]+.5]))**2).sum(1).min()**.5
+        if wt>2.2:print('WEIT WEG',n,name,round(wt,1))
+        m[name]=list(z);hh,ww=t.shape
+        if x+ww>W:x=0;y+=h;h=0
+        teile.append((b,x,y));kf=fuss[len(fuss)//2];aus[name]={'r':[int(x0),int(y0),ww,hh],'a':[x,y],'k':[int(kf[0]),int(kf[1])]};x+=ww;h=max(h,hh)
+    A=np.zeros((y+h,W,3),np.uint8)
+    for b,x,y in teile:A[y:y+b.shape[0],x:x+b.shape[1]]=b
+    cv2.imwrite(S+f'karten/{n}_dinge.png',A);imp(S+f'karten/{n}_dinge.png',0,1.0);print(n,'dinge',A.shape,list(aus));return aus
 def karten():
-    os.makedirs(S+'szenen/karten',exist_ok=True)
     for n in ('alex','quadriga','oberbaum','kuppel','teufelsberg'):
         im=cv2.imread(R+f'out/{n}.ppm').astype(np.float32);em=np.fromfile(R+f'out/{n}_em.raw',np.float32).reshape(2000,3200,3)[...,::-1]
         k=cv2.resize(em,(800,500),interpolation=cv2.INTER_AREA);g=cv2.GaussianBlur(k,(0,0),3)*1.0+cv2.GaussianBlur(k,(0,0),14)*1.7
         g=cv2.resize(np.ascontiguousarray(g),(3200,2000));im=255-(255-im)*np.exp(-g*1.1);bl=cv2.GaussianBlur(im,(0,0),1.0);im=np.clip(im+(im-bl)*.45,0,255)
         cv2.imwrite(S+f'karten/{n}.png',im.astype(np.uint8));imp(S+f'karten/{n}.png',1,0.9)
         t=cv2.imread(R+f'out/{n}_key.ppm');cv2.imwrite(S+f'karten/{n}_tiefe.png',t);imp(S+f'karten/{n}_tiefe.png',0,1.0)
-        d=json.load(open(R+f'out/{n}.json'));m=d['marks']
-        if n=='kuppel':m['regler']=[int(9.4)+44,int(9.2)+44]
-        json.dump({k:d[k] for k in('w','h','off','n','grid','light')},open(S+f'karten/{n}.json','w'),separators=(',',':'))
+        daten(n)
+def daten(n,Q=None):
+    if 1:
+        d=json.load(open((Q or R+'out/')+f'{n}.json'));m=d['marks']
+        dg=dinge(n,d,m,Q or R+'out/')
+        json.dump({**{k:d[k] for k in('w','h','off','n','grid','light')},'dinge':dg},open(S+f'karten/{n}.json','w'),separators=(',',':'))
         o=['[gd_scene load_steps=2 format=3]','',f'[ext_resource type="Texture2D" path="res://karten/{n}.png" id="1"]','',f'[node name="{n.capitalize()}" type="Node2D"]','','[node name="Bild" type="Sprite2D" parent="."]','texture = ExtResource("1")','centered = false','','[node name="Marken" type="Node2D" parent="."]','']
         for a,(i,j) in m.items():
             x,y=i-44+.5,j-44+.5;o+=[f'[node name="{a}" type="Marker2D" parent="Marken"]',f'position = Vector2({1600+(x-y)*48:g}, {1000+(x+y)*24:g})','gizmo_extents = 26.0','']
         open(S+f'szenen/karten/{n}.tscn','w').write('\n'.join(o))
+def probe():
+    for n in ('alex','quadriga','oberbaum','kuppel','teufelsberg'):daten(n,R+'outo/')
 NF=[4,8,5,1,6]
 def figuren():
     for p in sorted(glob.glob(R+'spr/*.raw')):

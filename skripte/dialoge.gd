@@ -314,6 +314,7 @@ func schluss(art: String) -> Array:
 	var S := Spiel
 	var r: Array = []
 	var hell := art != "zu"
+	var hatice: bool = S.f("hatice_tot"); var zange: bool = S.f("zange_tot"); var linh: bool = S.f("linh_tot"); var edda: bool = S.f("edda_tot"); var bolle: bool = S.f("bolle_tot")
 	match art:
 		"auf": r.append(["teufelsberg", .75, "Der Schwarm fällt. Hunderttausend Lichter, eine ganze Nacht lang, wie Regen aus Sternen. Dann kommt der Sturm. Und dann, um zehn nach sieben, etwas, das niemand mehr kannte: ein Schatten."])
 		"spaet": r.append(["teufelsberg", .8, "Der Zähler steht auf null. Du bist noch unterwegs, als die ersten Drohnen ins Wasser schlagen. Der Himmel hat nicht auf dich gewartet."])
@@ -321,7 +322,7 @@ func schluss(art: String) -> Array:
 		"zu": r.append(["teufelsberg", 0.0, "Die Startrampe läuft wieder. Jede Nacht steigen neue Drohnen auf, und die Asche bleibt, wo sie ist. In den Augen der Stadt erlischt der Zähler. Die meisten feiern."])
 	if hell and art != "langsam":
 		if S.f("evakuiert") and S.f("dach_dicht"):
-			r.append(["alex", .95, "Der Alex übersteht den Sturm in der Kugel. Als Hatice die Tür aufmacht, hängt darüber ein Dach aus Spiegeln, und tausend kleine Sonnen laufen über das Wasser. Zange lacht, bis er weint."])
+			r.append(["alex", .95, "Der Alex übersteht den Sturm in der Kugel. Als %s die Tür aufmacht, hängt darüber ein Dach aus Spiegeln, und tausend kleine Sonnen laufen über das Wasser. %s" % ["jemand" if hatice else "Hatice", "Zange hätte das gern gesehen." if zange else "Zange lacht, bis er weint."]])
 		elif S.f("evakuiert"):
 			r.append(["alex", .9, "In der Kugel wird es heiß wie in einem Ofen. Sie tränken Decken, Zelte, Hemden und hängen alles nach draußen. Am Abend kommen sie heraus, rot im Gesicht und vollzählig."])
 		elif S.f("dach_dicht"):
@@ -329,20 +330,22 @@ func schluss(art: String) -> Array:
 		else:
 			r.append(["alex", 1.0, "Niemand hatte den Alex gewarnt. Erst kommt der Sturm, dann das Licht. Wer es überlebt, erzählt später von beidem nur mit geschlossenen Augen."])
 	elif art == "langsam":
-		r.append(["alex", .5, "Hundert Tage lang wird es jeden Morgen ein wenig heller. Dr. Voss verteilt Brillen, Kinder verkaufen Schatten. " + ("Unter Zanges Spiegeldach eröffnet die erste Sonnenbar der Stadt." if S.f("dach_dicht") else "Zange spannt Decken über die Stege und nennt es Architektur.")])
+		r.append(["alex", .5, "Hundert Tage lang wird es jeden Morgen ein wenig heller. " + ("Kinder verkaufen Schatten. " if linh else "Dr. Voss verteilt Brillen, Kinder verkaufen Schatten. ") + ("Unter Zanges Spiegeldach eröffnet die erste Sonnenbar der Stadt." if S.f("dach_dicht") else ("Jemand spannt Decken über die Stege." if zange else "Zange spannt Decken über die Stege und nennt es Architektur."))])
 	else:
 		r.append(["alex", 0.0, "Am Alex summt der Generator, die Nudelbar dampft, das Neon brennt. Es ist warm genug, wenn man zusammenrückt. Niemand fragt mehr, was darüber ist."])
 	if S.f("vesna_freund"):
-		r.append(["oberbaum", .7 if hell else 0.0, "Vesna hält Wort. Vierzehn Spreehaie stehen am Steg, und Bolle lässt sie herein, ohne zu fragen. " + ("Seitdem hat der Alex die beste Bootsmannschaft der Spree." if hell else "Seitdem reicht der Strom für alle, wenn auch nur knapp.")])
+		r.append(["oberbaum", .7 if hell else 0.0, "Vesna hält Wort. Vierzehn Spreehaie stehen am Steg, und %s, ohne zu fragen. " % ("man lässt sie herein" if bolle else "Bolle lässt sie herein") + ("Seitdem hat der Alex die beste Bootsmannschaft der Spree." if hell else "Seitdem reicht der Strom für alle, wenn auch nur knapp.")])
 	elif S.f("haie_tot"):
 		r.append(["oberbaum", .7 if hell else 0.0, "An der Oberbaumbrücke brennt keine Tonne mehr. Das Neon flackert noch ein paar Nächte, dann geht es aus."])
 	else:
 		r.append(["oberbaum", .8 if hell else 0.0, "Die Oberbaumbrücke steht mitten im Wind. Von den Spreehaien findet man später nur ein Schild, das im Wasser leuchtet." if art in ["auf", "spaet"] else "Vesna und ihre Leute ziehen weiter. Manchmal fehlt nachts eine Batterie, und niemand fragt nach."])
 	if S.quest("kuppel") == 9:
-		r.append(["kuppel", .85 if hell else 0.0, "Edda schaltet die violetten Lampen aus, eine nach der anderen. Die Tomaten merken es nicht einmal." if hell else "In der Kuppel brennt weiter violettes Licht. Edda sortiert die Samen und schreibt auf jede Tüte: später."])
+		r.append(["kuppel", .85 if hell else 0.0, ("Jemand schaltet in der Kuppel die violetten Lampen aus. Edda fehlt, und niemand weiß mehr, welcher Samen wohin gehört." if edda else "Edda schaltet die violetten Lampen aus, eine nach der anderen. Die Tomaten merken es nicht einmal.") if hell else ("In der Kuppel brennt weiter violettes Licht. Die Beete werden kleiner, seit Edda fehlt." if edda else "In der Kuppel brennt weiter violettes Licht. Edda sortiert die Samen und schreibt auf jede Tüte: später.")])
 	if S.f("blume"):
 		var h := "Milo stellt Frieda auf den höchsten Container. Sie braucht keine Lampe mehr. Am Nachmittag wirft sie einen Schatten, und Milo malt ihn mit Kreide nach." if hell else "Frieda schaut weiter nach oben, jeden Tag. Milo schaut manchmal mit."
 		if S.f("milo_verraten"): h = "Milo redet lange nicht mit dir. " + ("Dann steht eines Morgens eine Sonnenblume vor deiner Koje, in einer alten Konservendose." if hell else "Seine Lampe steht jetzt bei Stulle, im Regal.")
 		r.append(["alex", .9 if hell else 0.0, h])
+	if S.morde() > 0:
+		r.append(["alex", .6 if hell else 0.0, "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab %s, und jeder kennt die Namen." % ("einen Toten durch deine Hand" if S.morde() == 1 else "%d Tote durch deine Hand" % S.morde())])
 	r.append(["quadriga", 1.0 if hell else 0.0, "Man nennt dich weiterhin die Strippe. " + ("Nur dass du jetzt im Sommer arbeitest. Und dass am Horizont, zum ersten Mal seit achtundvierzig Jahren, andere Städte zu sehen sind." if hell else "Und wenn nachts eine Drohne aufsteigt, schaust du ihr nach, und du weißt, was dahinter liegt.")])
 	return r

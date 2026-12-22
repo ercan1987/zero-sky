@@ -1,85 +1,153 @@
 class_name Hud extends Control
-## Anzeige im Spiel: Lebenszelle, Waffe und Angriffsart, Aktionsbalken, Windrose, Meldungen.
+## Anzeige im Spiel: Aktionsleiste (Leben, Waffe, Angriffsarten, Menue), Aktionspunkte, Windrose, Schilder, Meldungen.
 var haupt: Node
 var karte: Karte
 var _log: VBoxContainer
 var _leiste: Schild
-var _waffe: TextureRect
-var _wn: Label
-var _wd: Label
+var _waffe: Waffenkarte
 var _arten := {}
-var _ende: Button
+var _wechsel: Aktionsknopf
+var _heil: Aktionsknopf
+var _schl: Aktionsknopf
+var _zeig: Aktionsknopf
+var _ende: Aktionsknopf
+var _pegel: Control
 var _tage: Label
-var _schl: Button
 var _tag: Label
 var _namen: Control
 var _ort: Control
+var _belegt: Array[Rect2] = []
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; theme = Stil.thema
 	_namen = Control.new(); _namen.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _namen.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_namen); _namen.draw.connect(_male_namen)
 	_log = VBoxContainer.new(); _log.position = Vector2(26, 22); _log.custom_minimum_size.x = 560; _log.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_log)
-	_leiste = Schild.neu(18); _leiste.anchor_left = .5; _leiste.anchor_right = .5; _leiste.anchor_top = 1; _leiste.anchor_bottom = 1
-	_leiste.offset_left = -505; _leiste.offset_right = 505; _leiste.offset_top = -138; _leiste.offset_bottom = -16; add_child(_leiste)
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 18); _leiste.add_child(h)
-	var pegel := Control.new(); pegel.custom_minimum_size = Vector2(190, 84); pegel.draw.connect(_male_pegel.bind(pegel)); h.add_child(pegel); Spiel.geaendert.connect(pegel.queue_redraw); pegel.name = "Pegel"
-	_waffe = Stil.bild("", 84); h.add_child(_waffe)
-	var v := VBoxContainer.new(); v.custom_minimum_size.x = 196; v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 0); h.add_child(v)
-	_wn = Stil.text("", 25, Stil.SALZ, Stil.fett); _wd = Stil.text("", 20, Stil.WASSER); v.add_child(_wn); v.add_child(_wd)
-	var g := VBoxContainer.new(); g.alignment = BoxContainer.ALIGNMENT_CENTER; g.add_theme_constant_override("separation", 6); h.add_child(g)
-	var az := HBoxContainer.new(); az.add_theme_constant_override("separation", 6); g.add_child(az)
+	_leiste = Schild.neu(14); _leiste.anchor_left = .5; _leiste.anchor_right = .5; _leiste.anchor_top = 1; _leiste.anchor_bottom = 1
+	add_child(_leiste)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); _leiste.add_child(h)
+	_pegel = Control.new(); _pegel.custom_minimum_size = Vector2(164, 116); _pegel.draw.connect(_male_pegel.bind(_pegel)); h.add_child(_pegel); Spiel.geaendert.connect(_pegel.queue_redraw)
+	_waffe = Waffenkarte.new(); _waffe.hud = self; _waffe.pressed.connect(func(): Ton.fx("klick", -10)); _waffe.pressed.connect(ziele); h.add_child(_waffe)
+	var g := _raster(h, 2)
 	for a: String in Kampf.ARTEN:
-		var b := Stil.knopf(Kampf.ARTEN[a][0], func(): waehle_art(a), 20); _arten[a] = b; az.add_child(b)
-	_arten.normal.tooltip_text = "Kosten der Waffe (Taste 1)"; _arten.gezielt.tooltip_text = "+25 % Treffer, mehr kritische Treffer, +2 AP (Taste 2)"; _arten.laehmen.tooltip_text = "−10 % Treffer, +1 AP. Das Ziel verliert 3 AP (Taste 3)"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate (Taste 4)"
-	var bz := HBoxContainer.new(); bz.add_theme_constant_override("separation", 6); g.add_child(bz)
-	bz.add_child(Stil.knopf("Tasche", func(): haupt._umschalten("Tasche", func(): return Tasche.neu(haupt)), 20))
-	bz.add_child(Stil.knopf("Werte", func(): haupt._umschalten("Bogen", func(): return Bogen.neu(haupt)), 20))
-	bz.add_child(Stil.knopf("Aufträge", func(): haupt._umschalten("Journal", func(): return Journal.neu(haupt)), 20))
-	_schl = Stil.knopf("Schleichen", schleichen, 20)
-	_ende = Stil.knopf("Zug\nbeenden", func(): karte.kampf.beende_zug(), 22); _ende.add_theme_stylebox_override("normal", Stil.kasten(Stil.KORALLE.darkened(.12))); _ende.add_theme_stylebox_override("hover", Stil.kasten(Stil.KORALLE)); _ende.custom_minimum_size = Vector2(104, 0)
-	h.add_child(_schl); h.add_child(_ende)
-	_schl.custom_minimum_size = Vector2(104, 0)
-	var ap := Control.new(); ap.name = "AP"; ap.anchor_left = .5; ap.anchor_right = .5; ap.anchor_top = 1; ap.anchor_bottom = 1; ap.offset_left = -520; ap.offset_right = 520; ap.offset_top = -202; ap.offset_bottom = -158; ap.mouse_filter = MOUSE_FILTER_IGNORE; ap.draw.connect(_male_ap.bind(ap)); add_child(ap)
-	var r := Schild.neu(16); r.anchor_left = 1; r.anchor_right = 1; r.offset_left = -236; r.offset_right = -20; r.offset_top = 18; r.name = "Ecke"; add_child(r)
+		var b := Aktionsknopf.neu(a, Kampf.ARTEN[a][0], str(_arten.size() + 1), func(): waehle_art(a), Vector2(126, 54)); b.farbe = Stil.KORALLE; _arten[a] = b; g.add_child(b)
+	_arten.normal.tooltip_text = "Normaler Angriff zu den Kosten der Waffe"; _arten.gezielt.tooltip_text = "+25 % Treffer, mehr kritische Treffer, +2 AP"; _arten.laehmen.tooltip_text = "−10 % Treffer, +1 AP. Das Ziel verliert 3 AP"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate"
+	var v := _raster(h, 1)
+	_wechsel = Aktionsknopf.neu("wechseln", "Waffe", "Q", wechsle_waffe, Vector2(138, 54)); _wechsel.tooltip_text = "Nächste Waffe aus der Tasche. Im Kampf 1 AP"; v.add_child(_wechsel)
+	_heil = Aktionsknopf.neu("heilen", "Heilen", "H", heile, Vector2(138, 54)); _heil.tooltip_text = "Benutzt das passende Heilmittel aus der Tasche. Im Kampf 2 AP"; v.add_child(_heil)
+	var t := ColorRect.new(); t.color = Color(Stil.WASSER, .22); t.custom_minimum_size = Vector2(2, 0); t.mouse_filter = MOUSE_FILTER_IGNORE; h.add_child(t)
+	var m := _raster(h, 3); var gr := Vector2(128, 54)
+	m.add_child(Aktionsknopf.neu("tasche", "Tasche", "I", func(): haupt._umschalten("Tasche", func(): return Tasche.neu(haupt)), gr))
+	m.add_child(Aktionsknopf.neu("werte", "Werte", "C", func(): haupt._umschalten("Bogen", func(): return Bogen.neu(haupt)), gr))
+	m.add_child(Aktionsknopf.neu("auftrag", "Aufträge", "J", func(): haupt._umschalten("Journal", func(): return Journal.neu(haupt)), gr))
+	_schl = Aktionsknopf.neu("schleichen", "Schleichen", "S", schleichen, gr); m.add_child(_schl)
+	_zeig = Aktionsknopf.neu("zeigen", "Umsehen", "Tab", umsehen, gr); _zeig.tooltip_text = "Zeigt alle Dinge und Personen mit Namen"; m.add_child(_zeig)
+	m.add_child(Aktionsknopf.neu("menue", "Menü", "Esc", func(): haupt.oeffne(Menue.neu(haupt)), gr))
+	_ende = Aktionsknopf.neu("weiter", "Zug", "", beende, Vector2(142, 116)); _ende.farbe = Stil.KORALLE; _ende.an = true; h.add_child(_ende)
+	var ap := Control.new(); ap.name = "AP"; ap.anchor_left = .5; ap.anchor_right = .5; ap.anchor_top = 1; ap.anchor_bottom = 1; ap.offset_left = -520; ap.offset_right = 520; ap.offset_top = -212; ap.offset_bottom = -166; ap.mouse_filter = MOUSE_FILTER_IGNORE; ap.draw.connect(_male_ap.bind(ap)); add_child(ap)
+	var r := Schild.neu(16); r.anchor_left = 1; r.anchor_right = 1; r.offset_left = -236; r.offset_right = -20; r.offset_top = 18; r.grow_horizontal = GROW_DIRECTION_BEGIN; r.name = "Ecke"; add_child(r)
 	var rv := VBoxContainer.new(); rv.add_theme_constant_override("separation", 2); r.add_child(rv)
 	_tage = Stil.text("", 27, Stil.KORALLE, Stil.eng_fett); _tage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(_tage)
 	var wr := Control.new(); wr.name = "Wind"; wr.custom_minimum_size = Vector2(180, 142); wr.draw.connect(_male_wind.bind(wr)); rv.add_child(wr)
-	rv.add_child(Stil.knopf("Menü", func(): haupt.oeffne(Menue.neu(haupt)), 20))
-	_tag = Stil.text("", 23, Stil.SALZ, Stil.eng_fett); _tag.add_theme_stylebox_override("normal", Stil.kasten(Color(Stil.TINTE, .9), 5, 10, 3)); _tag.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_tag); _tag.visible = false
+	_tag = Stil.text("", 23, Stil.SALZ, Stil.eng_fett); _tag.add_theme_stylebox_override("normal", Stil.kasten(Color(Stil.TINTE, .92), 5, 12, 5)); _tag.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_tag); _tag.visible = false
 	Spiel.meldung.connect(melde); Spiel.geaendert.connect(frisch)
+
+func _raster(h: Control, n: int) -> GridContainer:
+	var g := GridContainer.new(); g.columns = n; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); h.add_child(g); return g
 
 func binde(k: Karte) -> void:
 	karte = k
-	for s in [k.kampf.gestartet, k.kampf.zug_gewechselt]: s.connect(frisch)
+	for s in [k.kampf.gestartet, k.kampf.zug_gewechselt, k.zielwechsel]: s.connect(frisch)
 	k.kampf.beendet.connect(func(_s): frisch())
 	k.kampf.gestartet.connect(func(): ortsschild("Kampf", "Achte auf den Wind"))
 	Fenster.leere(_log); frisch()
 
 func frisch() -> void:
 	if karte == null or not is_instance_valid(karte): return
-	var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
-	_waffe.texture = load("res://icons/%s.png" % Spiel.waffe) if Spiel.waffe != "faust" else null
-	_wn.text = w.n
-	var k := karte.kampf
-	if k.aktiv and k.art == "hacken": _wn.text = "Cortexlink"; _wd.text = "Hacken %d · %d AP\nReichweite %d" % [Spiel.fert("hacken"), Kampf.HACK_AP, Kampf.HACK_RW]
-	else: _wd.text = "%d–%d Schaden · %d AP" % [w.s[0], w.s[1], k.angriff_ap() if k.aktiv else int(w.ap)]
-	if w.has("mun") and not (k.aktiv and k.art == "hacken"): _wd.text += "\n%s: %d" % [Daten.GEGENSTAENDE[w.mun].n, int(Spiel.inv.get(w.mun, 0))]
+	var k := karte.kampf; var dran := not k.aktiv or (k.am_zug == karte.strippe)
+	_waffe.frisch(); _pegel.queue_redraw()
 	for a in _arten:
-		_arten[a].disabled = not k.aktiv
-		_arten[a].add_theme_stylebox_override("normal", Stil.kasten(Stil.KORALLE.darkened(.1) if k.aktiv and k.art == a else Stil.EMAILLE_HELL, 6, 14, 7))
+		_arten[a].disabled = not dran; _arten[a].an = k.art == a
+		_arten[a].setze(Kampf.ARTEN[a][0], "%d AP" % (Kampf.HACK_AP if a == "hacken" else Kampf.waffe_ap() + int(Kampf.ARTEN[a][1])))
+	var w := _waffen(); _wechsel.disabled = not dran or w.size() < 2
+	_wechsel.setze("Waffe", "%d dabei" % (w.size() - 1))
+	var hm := _heilmittel(); _heil.disabled = not dran or hm == "" or Spiel.hp >= Spiel.max_hp()
+	_heil.setze("Heilen", "%d dabei" % _heilzahl())
+	_schl.disabled = k.aktiv; _schl.an = Spiel.schleicht; _zeig.an = karte.zeige_alles
 	_ende.visible = k.aktiv; _ende.disabled = k.am_zug != karte.strippe
-	_schl.visible = not k.aktiv; _schl.text = "Schleichen\n%s" % ("an" if Spiel.schleicht else "aus")
+	if k.nur_fluechtende(): _ende.setze("Laufen", "lassen")
+	else: _ende.setze("Zug", "beenden")
 	_tage.text = "Zähler  %03d h" % maxi(0, Spiel.stunden)
 	get_node("Ecke").find_child("Wind", true, false).visible = k.aktiv
-	get_node("Ecke").reset_size.call_deferred()
+	_mittig.call_deferred()
+
+## Die Leiste wird im Kampf breiter und bleibt trotzdem in der Mitte
+func _mittig() -> void:
+	var m := _leiste.get_combined_minimum_size()
+	_leiste.offset_left = -m.x / 2; _leiste.offset_right = m.x / 2; _leiste.offset_top = -14 - m.y; _leiste.offset_bottom = -14
+	var e: Control = get_node("Ecke"); var n := e.get_combined_minimum_size()
+	e.offset_left = -20 - maxf(n.x, 216); e.offset_right = -20; e.offset_bottom = e.offset_top + n.y
+
+# --- Aktionen --------------------------------------------------------------------
+## Waffe anklicken: Zielmodus an oder aus
+func ziele() -> void:
+	if karte.kampf.aktiv and (karte.kampf.am_zug != karte.strippe or karte.kampf.beschaeftigt): return
+	karte.ziele_an(not karte.zielen)
 
 func waehle_art(a: String) -> void:
-	if karte.kampf.aktiv: karte.kampf.art = a; Ton.fx("klick", -10); frisch()
+	var k := karte.kampf
+	if k.aktiv and k.am_zug != karte.strippe: return
+	k.art = a; Ton.fx("klick", -10)
+	if not k.aktiv: karte.ziele_an(true)
+	frisch()
+
+func beende() -> void:
+	if karte.kampf.nur_fluechtende(): karte.kampf.lass_laufen()
+	else: karte.kampf.beende_zug()
+
+func umsehen() -> void:
+	karte.zeige_alles = not karte.zeige_alles; frisch()
 
 func schleichen() -> void:
 	if karte.kampf.aktiv: return
 	Spiel.schleicht = not Spiel.schleicht; frisch()
 
+func _waffen() -> Array:
+	var r: Array = ["faust"]
+	for d: String in Spiel.inv:
+		if Daten.GEGENSTAENDE[d].art == "waffe": r.append(d)
+	return r
+
+func wechsle_waffe() -> void:
+	var k := karte.kampf; var w := _waffen()
+	if w.size() < 2: return
+	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
+	if k.aktiv and karte.strippe.ap < 1: melde("Zu wenig Aktionspunkte (1 nötig)."); return
+	Spiel.waffe = w[(w.find(Spiel.waffe) + 1) % w.size()]
+	karte.kleide_an(); Ton.fx("klick"); k.waffenwechsel(); Spiel.geaendert.emit()
+
+func _heilzahl() -> int:
+	var n := 0
+	for d: String in Spiel.inv:
+		if Daten.GEGENSTAENDE[d].art == "heilung": n += int(Spiel.inv[d])
+	return n
+
+## Das staerkste Mittel, das nicht verschwendet wird, sonst das schwaechste
+func _heilmittel() -> String:
+	var fehlt := Spiel.max_hp() - Spiel.hp; var best := ""; var bw := -1; var klein := ""; var kw := 999
+	for d: String in Spiel.inv:
+		if Daten.GEGENSTAENDE[d].art != "heilung": continue
+		var n := int(Daten.GEGENSTAENDE[d].heil)
+		if n <= fehlt and n > bw: bw = n; best = d
+		if n < kw: kw = n; klein = d
+	return best if best != "" else klein
+
+func heile() -> void:
+	var d := _heilmittel()
+	if d == "" or Spiel.hp >= Spiel.max_hp(): return
+	if karte.kampf.aktiv: karte.kampf.heile_im_kampf(d)
+	else: Spiel.heile(d)
+
+# --- Meldungen -------------------------------------------------------------------
 func melde(t: String, c := Stil.SALZ) -> void:
 	var l := Stil.text(t, 22, c, null, true); l.custom_minimum_size.x = 560
 	l.add_theme_stylebox_override("normal", Stil.kasten(Color(Stil.TINTE, .78), 5, 12, 4)); l.mouse_filter = MOUSE_FILTER_IGNORE
@@ -97,67 +165,119 @@ func ortsschild(a: String, b: String) -> void:
 
 func _process(_dt: float) -> void:
 	if not visible or not is_instance_valid(karte): return
-	get_node("AP").queue_redraw()
+	get_node("AP").queue_redraw(); _namen.queue_redraw()
 	var w := get_node("Ecke").find_child("Wind", true, false)
 	if w.visible: w.queue_redraw()
-	_namen.queue_redraw()
+	if karte.zielen and not karte.kampf.aktiv: karte.strippe.ap = Spiel.max_ap()
 	var s = karte.schwebt
-	if s == null or haupt.offen() or (s is Figur and not is_instance_valid(s)): _tag.visible = false; return
-	var t := ""
-	if s is String: t = karte.ding_name(s)
-	else:
-		t = s.anzeigename()
-		if s.tot: t += " (durchsuchen)"
-		elif karte.kampf.aktiv and s.feindlich and karte.kampf.am_zug == karte.strippe:
-			var g := karte.kampf.warum_nicht(s)
-			t += "\n%d / %d Leben\n" % [s.hp, s.hp_max] + ("%d %% Treffer · %d AP" % [karte.kampf.chance(karte.strippe, s), karte.kampf.angriff_ap()] if g == "" else g)
-			var wi := karte.kampf.windwert(karte.strippe.zelle, s.zelle)
-			if g == "" and karte.kampf.art != "hacken" and int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2:
-				if wi != 0: t += "\nWind %+d %%" % wi
-				if karte.kampf.deckung(karte.strippe.zelle, s.zelle): t += "\nDeckung −18 %"
-	_tag.text = t; _tag.visible = true; _tag.reset_size(); _tag.position = (get_local_mouse_position() + Vector2(22, 14)).min(size - _tag.size - Vector2(8, 8))
+	if not (s is Figur) or not is_instance_valid(s) or haupt.offen(): _tag.visible = false; return
+	_tag.text = _figurtext(s); _tag.visible = true; _tag.reset_size(); var q: Vector2 = karte.get_viewport().get_canvas_transform() * s.scheitel() + Vector2(46, 4)
+	if q.x + _tag.size.x > size.x - 8: q.x -= 92 + _tag.size.x
+	_tag.position = q.clamp(Vector2(8, 8), size - _tag.size - Vector2(8, 170))
+	_tag.add_theme_color_override("font_color", Stil.KORALLE.lightened(.35) if karte.zielen and not s.tot else Stil.SALZ)
 
+func _figurtext(s: Figur) -> String:
+	var t := s.anzeigename(); var k := karte.kampf
+	if s.tot: return t + "\nDurchsuchen"
+	if not karte.zielen and not (k.aktiv and s.feindlich and k.am_zug == karte.strippe):
+		return t if k.aktiv or s.feindlich or s.angst or s.id in ["drohne", "krabbe"] else t + "\nReden"
+	if s.daten.get("kind", false): return t + "\nNein. Nicht auf ein Kind."
+	var g := k.warum_nicht(s)
+	t += "\n%d / %d Leben\n" % [s.hp, s.hp_max]
+	if g == "": t += "%d %% Treffer · %d AP" % [k.chance(karte.strippe, s), k.angriff_ap()]
+	elif not k.aktiv and not g.begins_with("Keine Mun"): t += "Du gehst erst näher heran"
+	else: t += g
+	if not s.feindlich and not s.ist_begleiter:
+		t += "\n" + ("Würde sich wehren" if karte.entschluss(s) else "Würde fliehen")
+		var n := karte.helfer(s)
+		if n > 0: t += "\n%d %s helfen" % [n, "würde" if n == 1 else "würden"]
+	elif s.flieht: t += "\nFlieht"
+	var wi := k.windwert(karte.strippe.zelle, s.zelle) if k.aktiv else 0
+	if g == "" and k.art != "hacken" and int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2:
+		if wi != 0: t += "\nWind %+d %%" % wi
+		if k.deckung(karte.strippe.zelle, s.zelle): t += "\nDeckung −18 %"
+	return t
+
+## Schilder sitzen auf der Oberkante dessen, was man sieht, und weichen einander aus
 func _male_namen() -> void:
 	if not is_instance_valid(karte): return
-	var tr := karte.get_viewport().get_canvas_transform()
-	if karte.kampf.aktiv:
+	var tr := karte.get_viewport().get_canvas_transform(); var k := karte.kampf; _belegt.clear()
+	if k.aktiv:
 		for f in karte.figuren:
-			if f.tot or not (f in karte.kampf.reihe) or not f.visible: continue
-			var p := tr * (f.position + Vector2(0, -200 if f.id == "drohne" else -140)); var c := Stil.KORALLE if f.feindlich else Stil.WASSER
-			_namen.draw_rect(Rect2(p - Vector2(33, 0), Vector2(66, 9)), Color(Stil.TINTE, .9)); _namen.draw_rect(Rect2(p - Vector2(31, -2), Vector2(62.0 * clampf(float(f.hp) / f.hp_max, 0, 1), 5)), c)
-	elif karte.zeige_alles:
-		for m in karte.alle_dinge(): _schildchen(tr * (karte.mitte(karte.marken[m]) + Vector2(0, -40)), karte.ding_name(m), Stil.SENF)
+			if f.tot or f.angst or not f.visible or not (f.feindlich or f == karte.strippe or f == karte.kira): continue
+			var p := tr * f.scheitel(); var c := Stil.WASSER if not f.feindlich else (Stil.SENF if f.flieht else Stil.KORALLE)
+			_namen.draw_rect(Rect2(p - Vector2(33, 9), Vector2(66, 9)), Color(Stil.TINTE, .9)); _namen.draw_rect(Rect2(p - Vector2(31, 7), Vector2(62.0 * clampf(float(f.hp) / f.hp_max, 0, 1), 5)), c)
+			if f.flieht: _schildchen(p - Vector2(0, 16), "flieht", Stil.SENF, 17)
+		if k.kann_ablegen() or (karte.schwebt is String and karte.schwebt == "exit"): _schildchen(tr * karte.dinge.exit.oben(), "Mit dem Boot fliehen", Stil.WASSER)
+	else:
+		for m: String in karte.dinge:
+			var g: Ding = karte.dinge[m]; var an: bool = karte.schwebt is String and karte.schwebt == m
+			var leer: bool = g.kiste and Spiel.kisten.get(karte.ort + "/" + m, false)
+			var nah: bool = g.kiste and not leer and Karte.abstand(g.kern, karte.strippe.zelle) < 6
+			if not (an or nah or karte.zeige_alles) or karte.zielen: continue
+			_schildchen(tr * g.oben(), karte.ding_name(m), Stil.GRAU if leer else (Stil.SENF if g.kiste else Stil.WASSER), 22 if an else 20, _schloss(m) if not leer else "")
 		for f in karte.figuren:
-			if f != karte.strippe and (not f.tot or not f.beute.is_empty()): _schildchen(tr * (f.position + Vector2(0, -135)), f.anzeigename(), Stil.KORALLE if f.feindlich else Stil.SALZ)
+			if f == karte.strippe or not f.visible or (karte.schwebt is Figur and f == karte.schwebt): continue
+			if f.tot:
+				if not f.beute.is_empty() and (karte.zeige_alles or Karte.abstand(f.zelle, karte.strippe.zelle) < 6): _schildchen(tr * f.scheitel(), "%s durchsuchen" % f.anzeigename(), Stil.SENF)
+			elif karte.zeige_alles: _schildchen(tr * f.scheitel(), f.anzeigename(), Stil.KORALLE if f.feindlich else Stil.SALZ)
+	if karte.zielen and not haupt.offen():
+		var p := _namen.get_local_mouse_position(); var c := Stil.KORALLE
+		_namen.draw_arc(p, 19, 0, TAU, 40, c, 2.2, true)
+		for i in 4: var v := Vector2.from_angle(i * PI / 2); _namen.draw_line(p + v * 13, p + v * 27, c, 2.2, true)
 
-func _schildchen(p: Vector2, t: String, c: Color) -> void:
-	var b := Stil.eng_fett.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	_namen.draw_style_box(Stil.kasten(Color(Stil.TINTE, .86), 4), Rect2(p - Vector2(b / 2 + 8, 20), Vector2(b + 16, 27))); _namen.draw_string(Stil.eng_fett, p - Vector2(b / 2, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, c)
+func _schloss(m: String) -> String:
+	var d: Dictionary = Daten.KISTEN.get(karte.ort + "/" + m, {})
+	if not d.has("schloss"): return ""
+	return "" if maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) >= int(d.schloss) else "Schloss %d" % d.schloss
+
+func _schildchen(p: Vector2, t: String, c: Color, gr := 20, zusatz := "") -> void:
+	var b := Stil.eng_fett.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var b2 := Stil.eng.get_string_size(zusatz, HORIZONTAL_ALIGNMENT_LEFT, -1, gr - 2).x + 10 if zusatz != "" else 0.0
+	var q := Rect2((p - Vector2((b + b2) / 2 + 9, gr + 14)).round(), Vector2(b + b2 + 18, gr + 8))
+	if not Rect2(Vector2.ZERO, size).grow(30).intersects(q): return
+	q.position = q.position.clamp(Vector2(6, 6), size - q.size - Vector2(6, 6))
+	for i in 6:
+		var stoss := false
+		for r in _belegt:
+			if r.intersects(q): q.position.y = r.position.y - q.size.y - 3; stoss = true
+		if not stoss: break
+	_belegt.append(q)
+	_namen.draw_style_box(Stil.kasten(Color(Stil.TINTE, .9), 4), q); _namen.draw_rect(Rect2(q.position + Vector2(0, q.size.y - 2), Vector2(q.size.x - 7, 2)), Color(c, .8))
+	var x := q.position + Vector2(9, gr + 1); _namen.draw_string(Stil.eng_fett, x, t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, c)
+	if zusatz != "": _namen.draw_string(Stil.eng, x + Vector2(b + 10, 0), zusatz, HORIZONTAL_ALIGNMENT_LEFT, -1, gr - 2, Stil.KORALLE.lightened(.2))
 
 func _male_pegel(c: Control) -> void:
 	# Lebenspunkte als Akkuzelle aus Segmenten
 	var mx := Spiel.max_hp(); var q := clampf(float(Spiel.hp) / mx, 0, 1); var fa := Stil.WASSER if q > .3 else Stil.KORALLE
-	c.draw_rect(Rect2(20, 0, 20, 6), Color(Stil.SALZ, .8)); c.draw_rect(Rect2(4, 7, 52, 76), Color(Stil.SALZ, .8), false, 2)
-	for i in 8:
-		var an := q * 8 > i; c.draw_rect(Rect2(9, 74 - i * 8.7, 42, 6.2), Color(fa, minf(1, q * 8 - i) * .9 + .1) if an else Color(1, 1, 1, .06))
-	c.draw_string(Stil.eng_fett, Vector2(74, 36), str(Spiel.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Stil.SALZ)
-	c.draw_string(Stil.eng, Vector2(76, 58), "von %d Leben" % mx, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Stil.GRAU)
-	c.draw_string(Stil.eng, Vector2(76, 80), "%d Watt" % Spiel.geld, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Stil.SENF)
+	c.draw_rect(Rect2(20, 2, 20, 6), Color(Stil.SALZ, .8)); c.draw_rect(Rect2(4, 9, 52, 104), Color(Stil.SALZ, .8), false, 2)
+	for i in 10:
+		var an := q * 10 > i; c.draw_rect(Rect2(9, 101 - i * 9.8, 42, 7), Color(fa, minf(1, q * 10 - i) * .9 + .1) if an else Color(1, 1, 1, .06))
+	c.draw_string(Stil.eng_fett, Vector2(70, 42), str(Spiel.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Stil.SALZ if q > .3 else Stil.KORALLE)
+	c.draw_string(Stil.eng, Vector2(71, 64), "von %d Leben" % mx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.GRAU)
+	c.draw_string(Stil.eng, Vector2(71, 86), "Schutz %d" % Spiel.schutz(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.GRAU)
+	c.draw_string(Stil.eng_fett, Vector2(71, 110), "%d Watt" % Spiel.geld, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Stil.SENF)
+
+func _spruch(c: Control, t: String, f: Color) -> void:
+	var b := Stil.fett.get_string_size(t, 0, -1, 24).x
+	c.draw_style_box(Stil.kasten(Color(Stil.TINTE, .9)), Rect2(520 - b / 2 - 16, 2, b + 32, 40)); c.draw_string(Stil.fett, Vector2(520 - b / 2, 30), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, f)
 
 func _male_ap(c: Control) -> void:
-	if not karte.kampf.aktiv: return
+	if not karte.kampf.aktiv:
+		if karte.zielen: _spruch(c, "Wen greifst du an?  Rechtsklick bricht ab.", Stil.KORALLE.lightened(.3))
+		return
 	var f := karte.kampf.am_zug
 	if f == null: return
-	if f != karte.strippe:
-		var t := "%s ist am Zug" % f.anzeigename(); var b := Stil.fett.get_string_size(t, 0, -1, 26).x
-		c.draw_style_box(Stil.kasten(Color(Stil.TINTE, .85)), Rect2(520 - b / 2 - 14, 2, b + 28, 38)); c.draw_string(Stil.fett, Vector2(520 - b / 2, 30), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Stil.SALZ); return
-	var n := Spiel.max_ap(); var x0 := 520 - n * 19.0
+	if f != karte.strippe: _spruch(c, "%s %s" % [f.anzeigename(), "flieht" if f.flieht else "ist am Zug"], Stil.SALZ); return
+	var n := Spiel.max_ap(); var x0 := 520 - (n * 34 + 96) / 2.0
+	c.draw_style_box(Stil.kasten(Color(Stil.TINTE, .9)), Rect2(x0 - 16, 2, n * 34 + 96 + 32, 40))
 	var kost := karte.kampf.reichweite.get(karte.zelle_bei(karte.get_global_mouse_position()), 0) as int
-	if karte.schwebt is Figur and is_instance_valid(karte.schwebt) and karte.schwebt.feindlich: kost = karte.kampf.angriff_ap()
+	if karte.schwebt is Figur and is_instance_valid(karte.schwebt) and (karte.schwebt.feindlich or karte.zielen) and not karte.schwebt.tot: kost = karte.kampf.angriff_ap()
+	elif karte.zielen: kost = karte.kampf.angriff_ap()
 	for i in n:
-		var x := x0 + i * 38; var an := i < f.ap; var weg := an and i >= f.ap - kost
-		var po := PackedVector2Array([Vector2(x + 9, 10), Vector2(x + 34, 10), Vector2(x + 25, 34), Vector2(x, 34)]); var fa := (Stil.KORALLE if weg else Stil.WASSER) if an else Color(Stil.TINTE, .8)
-		c.draw_colored_polygon(po, fa); po.append(po[0]); c.draw_polyline(po, Color(fa, .35) if an else Color(Stil.GRAU, .5), 4 if an else 1.5, true)
+		var x := x0 + i * 34; var an := i < f.ap; var weg := an and i >= f.ap - kost
+		var po := PackedVector2Array([Vector2(x + 8, 11), Vector2(x + 30, 11), Vector2(x + 22, 33), Vector2(x, 33)]); var fa := (Stil.KORALLE if weg else Stil.WASSER) if an else Color(Stil.EMAILLE_HELL, .9)
+		c.draw_colored_polygon(po, fa)
+	c.draw_string(Stil.eng_fett, Vector2(x0 + n * 34 + 12, 32), "%d / %d AP" % [f.ap, n], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Stil.SALZ)
 
 func _male_wind(c: Control) -> void:
 	var m := Vector2(90, 62); var k := karte.kampf

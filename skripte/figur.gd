@@ -28,6 +28,8 @@ var aus := false
 var brennt := 0
 var ist_strippe := false
 var ist_begleiter := false
+var flieht := false    # laeuft im Kampf davon
+var angst := false     # ist entkommen oder eingeschuechtert, redet nicht mehr
 var beute: Array = []
 var _bild := ""
 var _tex: Texture2D
@@ -144,10 +146,14 @@ func rahmen_rect() -> Rect2:
 	return Rect2(position + Vector2(f[4], f[5]), Vector2(f[2], f[3]))
 
 func getroffen_von_maus(p: Vector2) -> bool:
-	if tot: return position.distance_to(p) < 46
+	if tot: return position.distance_to(p) < 52
 	var h := 118.0 if not id in ["krabbe", "drohne"] else (95.0 if id == "krabbe" else 170.0)
 	var b := 26.0 if not id in ["krabbe", "drohne"] else 60.0
 	return Rect2(position + Vector2(-b, -h), Vector2(2 * b, h + 12)).has_point(p)
+
+## Punkt knapp ueber dem Kopf, fuer Schild und Lebensbalken
+func scheitel() -> Vector2:
+	return Vector2(position.x, minf(rahmen_rect().position.y, position.y - 40) - 8)
 
 func _draw() -> void:
 	if _tex == null: return
