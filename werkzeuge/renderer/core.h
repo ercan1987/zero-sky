@@ -1,4 +1,4 @@
-// SDF-Renderer fuer vorgerenderte Iso-Grafik ("Zero Sky")
+// SDF-Renderer fuer vorgerenderte Iso-Grafik ("Nach der Ebbe")
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -186,6 +186,7 @@ static v3 skycol(v3 d){float t=clampf(d.z,0,1);return mix3(mul(SKY,1.7f),mul(SKY
 static int march(v3 o,v3 d,float mx,float*tt,int*hit){float t=0;for(int i=0;i<220&&t<mx;i++){v3 p=add(o,mul(d,t));if(GROUND&&p.z<-1.6f)break;float h=mapd(p,hit);if(h<.0025f){*tt=t;return 1;}t+=h;}return 0;}
 static float FOGH=.0f;static v3 FOGC={.1f,.13f,.16f};
 static v3 shade(v3 p,v3 d,int hit,int depth,float*sv);
+static v3 WDEEP={.005f,.021f,.026f},WTRUB={.45f,.95f,1},WSCH={.20f,.25f,.27f};static float WOEL=1;
 static v3 water(v3 p,v3 d,int depth){float w1=noise(V(p.x*1.3f+p.y*.4f,p.y*1.9f,2)),e=.12f;
  #define WH(x,y) (.6f*noise(V((x)*1.1f+(y)*.35f,(y)*1.7f,2))+.3f*noise(V((x)*2.9f-(y)*.8f,(y)*4.1f,5))+.14f*noise(V((x)*7.f,(y)*8.5f,7)))
  float h=WH(p.x,p.y);v3 n=norm(V(-(WH(p.x+e,p.y)-h)*.34f/e*.32f,-(WH(p.x,p.y+e)-h)*.34f/e*.32f,1));
@@ -193,11 +194,11 @@ static v3 water(v3 p,v3 d,int depth){float w1=noise(V(p.x*1.3f+p.y*.4f,p.y*1.9f,
  if(march(add(p,V(0,0,.06f)),rd,16,&t,&h2)&&h2>=0)rc=shade(add(add(p,V(0,0,.06f)),mul(rd,t)),rd,h2,1,0);
  float fr=.12f+.80f*powf(1-clampf(-dot(n,d),0,1),2.4f);
  // Blick unter Wasser: nur Objekte, exponentiell gedaempft
- v3 q=add(p,mul(d,.03f)),dd=norm(add(d,V(n.x*.35f,n.y*.35f,0)));v3 deep=V(.005f,.021f,.026f);float tt=0;int hh=-1,got=0;for(int i=0;i<60&&tt<9;i++){float o=objd(add(q,mul(dd,tt)),&hh);if(o<.01f){got=1;break;}tt+=o;}
- v3 uc=deep;if(got&&hh>=0){v3 z=add(q,mul(dd,tt));Surf s;v3 nn=nrm(z,.01f);surf(&prims[hh],z,nn,&s);float at=expf(-tt*.30f);v3 lit=add(mulv(s.a,V(.16f,.34f,.35f)),mul(s.em,.5f));for(int i=0;i<nl;i++){v3 e2=sub(lights[i].p,z);float l=len(e2);if(l<lights[i].r){float a=1-l/lights[i].r;lit=add(lit,mul(mulv(s.a,lights[i].c),a*a*.35f));}}uc=add(mul(deep,1-at),mul(mulv(lit,V(.45f,.95f,1)),at));}
+ v3 q=add(p,mul(d,.03f)),dd=norm(add(d,V(n.x*.35f,n.y*.35f,0)));v3 deep=WDEEP;float tt=0;int hh=-1,got=0;for(int i=0;i<60&&tt<9;i++){float o=objd(add(q,mul(dd,tt)),&hh);if(o<.01f){got=1;break;}tt+=o;}
+ v3 uc=deep;if(got&&hh>=0){v3 z=add(q,mul(dd,tt));Surf s;v3 nn=nrm(z,.01f);surf(&prims[hh],z,nn,&s);float at=expf(-tt*.30f);v3 lit=add(mulv(s.a,V(.16f,.34f,.35f)),mul(s.em,.5f));for(int i=0;i<nl;i++){v3 e2=sub(lights[i].p,z);float l=len(e2);if(l<lights[i].r){float a=1-l/lights[i].r;lit=add(lit,mul(mulv(s.a,lights[i].c),a*a*.35f));}}uc=add(mul(deep,1-at),mul(mulv(lit,WTRUB),at));}
  v3 col=add(mul(uc,1-fr),mul(rc,fr*1.05f));
- float od=objd(p,0);float fo=sst(.34f,.02f,od+(noise(V(p.x*5,p.y*5,3))-.5f)*.3f)*.32f+sst(.80f,.92f,noise(V(p.x*.9f,p.y*2.1f,8))*noise(V(p.x*4,p.y*9,6))*1.8f)*.07f;col=mix3(col,V(.20f,.25f,.27f),clampf(fo,0,1));
- float oil=sst(.62f,.72f,fbm(V(p.x*.23f,p.y*.23f,31),3));if(oil>0){float ph=fbm(V(p.x*.8f,p.y*.8f,5),3)*14;col=add(col,mul(V(.5f+.5f*sinf(ph),.5f+.5f*sinf(ph+2.1f),.5f+.5f*sinf(ph+4.2f)),oil*.035f));}
+ float od=objd(p,0);float fo=sst(.34f,.02f,od+(noise(V(p.x*5,p.y*5,3))-.5f)*.3f)*.32f+sst(.80f,.92f,noise(V(p.x*.9f,p.y*2.1f,8))*noise(V(p.x*4,p.y*9,6))*1.8f)*.07f;col=mix3(col,WSCH,clampf(fo,0,1));
+ float oil=sst(.62f,.72f,fbm(V(p.x*.23f,p.y*.23f,31),3));if(oil>0){float ph=fbm(V(p.x*.8f,p.y*.8f,5),3)*14;col=add(col,mul(V(.5f+.5f*sinf(ph),.5f+.5f*sinf(ph+2.1f),.5f+.5f*sinf(ph+4.2f)),oil*.035f*WOEL));}
  for(int i=0;i<nl;i++){v3 e2=sub(lights[i].p,p);float l=len(e2);if(l>lights[i].r*1.4f)continue;v3 hv=norm(sub(mul(e2,1/l),d));float a=1-l/(lights[i].r*1.4f);col=add(col,mul(lights[i].c,powf(maxf(dot(n,hv),0),60)*a*a*.5f));}
  (void)w1;(void)g0;return col;}
 static v3 shade(v3 p,v3 d,int hit,int depth,float*sv){

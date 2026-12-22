@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func zeige(o: String, p: float) -> void:
 	ort = o; zeit = 0
-	_b.texture = load("res://karten/%s.png" % o); _m.set_shader_parameter("tiefe", load("res://karten/%s_tiefe.png" % o)); sonne = p
+	_b.texture = load(Daten.bild("res://karten/" + o)); _m.set_shader_parameter("tiefe", load(Daten.bild("res://karten/%s_tiefe" % o))); sonne = p
 
 func _process(dt: float) -> void:
 	zeit += dt

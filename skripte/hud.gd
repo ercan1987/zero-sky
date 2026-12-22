@@ -76,7 +76,7 @@ func frisch() -> void:
 	_ende.visible = k.aktiv; _ende.disabled = k.am_zug != karte.strippe
 	if k.nur_fluechtende(): _ende.setze("Laufen", "lassen")
 	else: _ende.setze("Zug", "beenden")
-	_tage.text = "Zähler  %03d h" % maxi(0, Spiel.stunden)
+	_tage.text = "Zähler  %03d h" % maxi(0, Spiel.stunden) if Spiel.kapitel == 1 else "Stationen  %d/10" % Spiel.entschieden()
 	get_node("Ecke").find_child("Wind", true, false).visible = k.aktiv
 	_mittig.call_deferred()
 

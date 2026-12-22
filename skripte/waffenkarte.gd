@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func frisch() -> void:
 	_w = Daten.GEGENSTAENDE[Spiel.waffe]
-	_bild.texture = load("res://icons/%s.png" % Spiel.waffe) if Spiel.waffe != "faust" else null
+	_bild.texture = load(Daten.icon(Spiel.waffe)) if Spiel.waffe != "faust" else null
 	queue_redraw()
 
 func _draw() -> void:

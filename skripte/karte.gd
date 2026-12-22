@@ -15,20 +15,26 @@ const OFF := 44
 const BREITE := 3200.0
 const HOEHE := 2000.0
 
-const BESETZUNG := {
+static var BESETZUNG := {
 	"alex": {"hatice": "hatice", "zange": "zange", "linh": "linh", "kira": "kira", "milo": "milo", "bolle": "bolle", "stulle": "stulle", "krause": "krause", "frau1": "frau", "frau2": "frau", "mann1": "mann", "mann2": "mann"},
 	"quadriga": {"krabbe1": "krabbe", "krabbe2": "krabbe", "krabbe3": "krabbe", "krabbe4": "krabbe"},
 	"kuppel": {"edda": "edda", "gaertner1": "gaertner", "gaertner2": "gaertner", "drohne1": "drohne", "drohne2": "drohne", "drohne3": "drohne"},
 	"oberbaum": {"wache": "hai", "hai1": "hai", "haifrau": "haiklinge", "schuetze1": "schuetze", "vesna": "vesna", "juno": "juno"},
 	"teufelsberg": {"drohne1": "drohne", "drohne2": "drohne", "drohne3": "drohne", "horcher": "horcher"},
 }
-const DINGE := {
+static var DINGE := {
 	"alex": {"leck": "Klemmen am Generator", "kugel": "Eingang zur Kugel", "exit": "Dein Boot"},
 	"quadriga": {"grab": "Grab mit Lampe", "quadriga": "Die Quadriga", "exit": "Dein Boot"},
 	"kuppel": {"beet": "Hochbeete", "regler": "Laderegler", "exit": "Dein Boot"},
 	"oberbaum": {"kaefig": "Käfig", "exit": "Dein Boot"},
 	"teufelsberg": {"pult": "Steuerpult", "tuer": "Tür von Station 9", "mast": "Antennenschüssel", "exit": "Dein Boot"},
 }
+## Die Staedte der Welt dazunehmen (einmal beim Start)
+static func nimm_staedte() -> void:
+	for o in Daten.STAEDTE:
+		var c: Dictionary = Daten.STAEDTE[o]; BESETZUNG[o] = c.BESETZUNG
+		DINGE[o] = c.DINGE.merged({"station": "Pult von Station %d" % c.STADT.nr, "exit": "Der Kormoran"})
+
 const HAIE := ["hai", "haiklinge", "schuetze", "vesna"]
 
 var ort := ""
@@ -68,7 +74,7 @@ func lade(o: String, start := Vector2i(-1, -1)) -> void:
 	ort = o
 	var info: Dictionary = Daten.ORTE[o]
 	_sonne = info.sonne; _schatten = info.schatten
-	tiefe = load("res://karten/%s_tiefe.png" % o)
+	tiefe = load(Daten.bild("res://karten/%s_tiefe" % o))
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karten/%s.json" % o))
 	raster = (d.grid as String).to_ascii_buffer()
 	for i in raster.size(): raster[i] -= 48
@@ -89,7 +95,7 @@ func lade(o: String, start := Vector2i(-1, -1)) -> void:
 		if v == 1 or v == 3 or v == 4: astar.set_point_solid(Vector2i(i, j))
 		elif v == 2: astar.set_point_weight_scale(Vector2i(i, j), 1.6)
 	for k in sz.get_node("Marken").get_children(): marken[str(k.name)] = zelle_bei(k.position)
-	var dt: Texture2D = load("res://karten/%s_dinge.png" % o); var db := dt.get_image()
+	var dt: Texture2D = load(Daten.bild("res://karten/%s_dinge" % o)); var db := dt.get_image()
 	if db.is_compressed(): db.decompress()
 	for k: String in d.dinge:
 		var g := Ding.new(); g.setup(k, d.dinge[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
@@ -189,10 +195,13 @@ func _bevoelkere(start: Vector2i) -> void:
 		if id == "kira" and Spiel.f("begleiter"): continue
 		if id == "juno" and Spiel.f("juno_heim"): continue
 		if Spiel.f(id + "_tot"): continue
-		var f := _neu(id, freie_zelle(marken[m]) if id == "juno" else freie_zelle(marken[m], strippe.zelle), m)
-		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] else 1
+		var zu: Array = Daten.stadt(ort).get("UMZUG", {}).get(id, [])
+		var platz: Vector2i = marken[zu[1] if not zu.is_empty() and Spiel.pruefe(zu[0]) else m]
+		var f := _neu(id, freie_zelle(platz) if id == "juno" else freie_zelle(platz, strippe.zelle), m)
+		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] or f.daten.get("bummelt", false) else 1
 	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
 	if Spiel.f("begleiter"): hole_kira()
+	elif Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind"): _neu("kira", freie_zelle(marken["exit"]), "kira")
 	aktualisiere_feinde()
 
 func hole_kira() -> void:
@@ -204,13 +213,16 @@ func hole_kira() -> void:
 func entlasse_kira() -> void:
 	if kira == null: return
 	kira.ist_begleiter = false
-	if ort != "alex":
+	if ort != "alex" and Spiel.kapitel == 1:
 		figuren.erase(kira); kira.queue_free()
 	kira = null
 
 func aktualisiere_feinde() -> void:
 	for f in figuren:
 		if f.tot or f.angst: continue
+		if f.daten.has("still") and Spiel.pruefe(f.daten.still): f.aus = true; f.feindlich = false; continue
+		if f.daten.has("feind"):
+			f.feindlich = Spiel.pruefe(f.daten.feind) and not Spiel.f(gruppe(f) + "_weg"); continue
 		if f.id == "krabbe": f.feindlich = true
 		elif f.id == "drohne":
 			f.feindlich = not (Spiel.f("losung") or Spiel.f("drohnen_aus")) if ort == "teufelsberg" else (Spiel.quest("kuppel") in [1, 8] or Spiel.f("kuppel_sauer"))
@@ -277,7 +289,7 @@ func ziele_an(an: bool) -> void:
 func greife_person_an(f: Figur) -> void:
 	if f.tot: return
 	if f.daten.get("kind", false): hinweis.emit("Nein. Nicht auf ein Kind."); Ton.fx("fehler", -10); return
-	if f.aus: hinweis.emit("Die Drohne ist abgeschaltet. Die tut keinem mehr etwas."); return
+	if f.aus: hinweis.emit("Abgeschaltet. Das tut keinem mehr etwas."); return
 	if kampf.aktiv:
 		if f.feindlich: kampf.greife_an(f)
 		elif kampf.warum_nicht(f) == "": kampf.provoziere(f)
@@ -321,7 +333,7 @@ func _process(dt: float) -> void:
 	_wander -= dt
 	if _wander < 0:
 		_wander = randf_range(1.5, 4)
-		var w: Array = figuren.filter(func(f): return f.id in ["frau", "mann", "krabbe"] and not f.laeuft() and not f.tot and not f.feindlich)
+		var w: Array = figuren.filter(func(f): return (f.id in ["frau", "mann", "krabbe"] or f.daten.get("bummelt", false)) and not f.laeuft() and not f.tot and not f.feindlich)
 		if not w.is_empty() and not gesperrt:
 			var f: Figur = w.pick_random()
 			var z := f.zelle + Vector2i(randi_range(-4, 4), randi_range(-4, 4))
@@ -441,6 +453,11 @@ func _faerbe_dinge() -> void:
 
 ## Dinge, die ein laufender Auftrag braucht, leuchten von selbst
 func wichtig(m: String) -> bool:
+	if Daten.STAEDTE.has(ort):
+		var fertig := Spiel.f(ort + "_offen") or Spiel.f(ort + "_zu")
+		if m == "station": return not fertig and Spiel.station_frei(ort)
+		if m == "exit": return fertig
+		return Daten.STAEDTE[ort].WICHTIG.has(m) and Spiel.pruefe(Daten.STAEDTE[ort].WICHTIG[m])
 	match m:
 		"leck": return Spiel.quest("stromdieb") == 1
 		"regler": return Spiel.quest("kuppel") == 1
@@ -498,6 +515,7 @@ func klick(p: Vector2) -> void:
 		_unten.markiere(z); laufe_zu(z)
 
 func sprich_an(f: Figur) -> void:
+	if f.aus: hinweis.emit("%s: abgeschaltet." % f.anzeigename()); return
 	if f.id in ["drohne", "krabbe"]: hinweis.emit("Die Drohne ist dunkel." if f.aus else "Die Drohne mustert dich und verliert das Interesse."); return
 	if f.angst: hinweis.emit(["»Komm mir nicht zu nahe!«", "»Ich habe nichts gesehen. Wirklich nichts.«", "»Bitte. Geh einfach.«"].pick_random()); f.blicke(strippe.zelle); return
 	laufe_zu(nahe(f.zelle, 2.3), func():
@@ -505,6 +523,7 @@ func sprich_an(f: Figur) -> void:
 		f.weg.clear(); strippe.blicke(f.zelle); f.blicke(strippe.zelle)
 		var id := f.id
 		if f.marke == "wache": id = "wache"
+		if Daten.SPRUECHE.has(id): schwebetext(f.position, "…", Stil.WASSER, 26); hinweis.emit(Daten.SPRUECHE[id].pick_random()); return
 		if id in ["hai", "haiklinge", "schuetze"]: hinweis.emit("»Red mit Vesna, nicht mit mir.«"); return
 		if id == "wache" and Spiel.f("bruecke_frei"): hinweis.emit("»Vesna sitzt unten am Feuer.«"); return
 		rede.emit(id, f))
@@ -516,6 +535,7 @@ func _benutzt(m: String) -> void:
 	strippe.blicke(dinge[m].kern if dinge.has(m) else marken[m])
 	var k := ort + "/" + m
 	if Daten.KISTEN.has(k): _kiste(k); return
+	if Daten.STAEDTE.has(ort) and m != "exit": _stadtding(m); return
 	match m:
 		"exit": ausgang.emit()
 		"leck":
@@ -538,6 +558,17 @@ func _benutzt(m: String) -> void:
 		"tuer": hinweis.emit("Hinter der Tür brummt es tief. An der Wand neun Namen, acht davon durchgestrichen.")
 		"mast": hinweis.emit("Die Schüssel zeigt senkrecht nach oben. Sie hört nicht zu. Sie sendet.")
 
+func _stadtding(m: String) -> void:
+	var c: Dictionary = Daten.STAEDTE[ort]
+	if m == "station":
+		if Spiel.f(ort + "_offen"): hinweis.emit("Der Hebel steht auf FREI. Über dir fehlt ein Stück Schwarm, und die Nachbarstationen haben die Lücke schon gestopft.")
+		elif Spiel.f(ort + "_zu"): hinweis.emit("Der Hebel steht auf HALTEN. Das Pult summt zufrieden.")
+		elif Spiel.station_frei(ort): rede.emit("station", null)
+		else:
+			Ton.fx("fehler", -12); hinweis.emit(c.STATION.zu); Spiel.setze_quest(ort, 1)
+	elif c.DIALOGDINGE.has(m): rede.emit(c.DIALOGDINGE[m], null)
+	else: hinweis.emit(c.HINWEISE.get(m, ding_name(m)))
+
 func _kiste(k: String) -> void:
 	var d: Dictionary = Daten.KISTEN[k]
 	if Spiel.kisten.get(k, false): hinweis.emit("Leer."); return
@@ -547,6 +578,10 @@ func _kiste(k: String) -> void:
 		for f in figuren:
 			if f.id in HAIE and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
 				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne("haie"); return
+	if d.get("diebstahl") is String and not Spiel.f(d.diebstahl + "_feind") and not Spiel.f(d.diebstahl + "_weg"):
+		for f in figuren:
+			if gruppe(f) == d.diebstahl and not f.tot and not f.angst and not f.aus and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
+				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne(d.diebstahl); return
 	if d.has("schloss"): Spiel.gib_xp(35)
 	Ton.fx("kiste")
 	pluendern.emit(d.n, d.drin.duplicate(true), int(d.get("geld", 0)), k)

@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Zero Sky"
-config/description="Rundenbasiertes Endzeit-Rollenspiel im überfluteten Berlin"
+config/description="Rundenbasiertes Endzeit-Rollenspiel im überfluteten Berlin und in zehn Städten der Welt"
 run/main_scene="res://szenen/haupt.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 boot_splash/bg_color=Color(0.031, 0.043, 0.067, 1)

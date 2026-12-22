@@ -7,13 +7,14 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau"]: Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau", "weltbilder"]: Engine.time_scale = 8.0
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6)
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
+	elif modus in ["welt", "weltkampf", "weltbilder"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -235,7 +236,7 @@ func ende(t: String) -> void:
 	for i in 12:
 		if H.fenster is Schlussbilder: H.fenster.weiter()
 		await w(.1)
-	await w(4); pruef(H.fenster is Titel, "zurueck zum Titel nach " + t)
+	await w(4); pruef((H.fenster is Weltkarte or H.fenster is Schlussbilder) and Spiel.kapitel == 2 and Spiel.f("berlin_zu" if t == "zu" else "berlin_offen"), "In die Welt nach " + t)
 
 func bilder() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/bilder")
@@ -265,3 +266,126 @@ func bilder() -> void:
 func _setze(m: String, d: Vector2i) -> void:
 	var L: Figur = H.karte.strippe; L.zelle = H.karte.freie_zelle(H.karte.marken[m] + d); L.position = H.karte.mitte(L.zelle); H.karte.kamera.position = H.karte._begrenzt(L.position); H.karte.kamera.reset_smoothing()
 	if H.karte.kira: H.karte.kira.zelle = H.karte.freie_zelle(L.zelle + Vector2i(1, 1)); H.karte.kira.position = H.karte.mitte(H.karte.kira.zelle)
+
+# --- Kapitel 2 -------------------------------------------------------------------------
+const KOPF := {"kraft": 3, "flink": 4, "auge": 4, "kopf": 7, "stimme": 7}
+const FAUST := {"kraft": 6, "flink": 7, "auge": 7, "kopf": 2, "stimme": 3}
+
+func welt_start(attr: Dictionary, spez: Array, tal: String, extra := {}) -> void:
+	start(attr, spez, tal); Spiel.kapitel = 2; Spiel.flaggen["berlin_offen"] = true; Spiel.flaggen["kira_getroffen"] = true
+	Spiel.gib_xp(1050); Spiel.geld = 260; Spiel.quests["schirm"] = 1
+	for k in {"nagler": 1, "harpune": 1, "naegel": 80, "bolzen": 30, "kette": 1, "tang": 4, "tran": 4}: Spiel.gib(k, {"nagler": 1, "harpune": 1, "naegel": 80, "bolzen": 30, "kette": 1, "tang": 4, "tran": 4}[k], true)
+	for k in extra: Spiel.bonus[k] = extra[k]
+	Spiel.ruestung = "kette"; Spiel.hp = Spiel.max_hp()
+
+## [Stadt, Art, Schritte]. Schritt: [Person oder Ding, Antworten] oder "kiste:x" oder "geld:n"
+const WEGE_WELT := [
+	["newyork", "streik", [["maeve", ["Verrückt", "Woher weiß", "Ich halte"]], "kiste:kiste_b", ["maeve", ["Kassenbuch", "Wenn ich", "Bis später"]]], true],
+	["newyork", "hack", [["tafel", ["Den Kurs", "Gern"]], ["maeve", ["Falls es", "Danke"]]], true],
+	["newyork", "kauf", ["geld:400", ["sterling", ["Dreihundert Watt", "Besten"]]], false],
+	["newyork", "rede", [["sterling", ["Niemandem", "Wenn ich", "Viel"]]], false],
+	["london", "pumpe", [["imogen", ["Warum nicht", "Und wenn die", "Ich kümmere"]], ["pip", ["Sie haben", "Ohne Pumpe", "Stundenlang"]], ["pumpe", ["Die neue", "Imogen"]], ["imogen", ["Die Pumpe läuft", "Falls der", "Gut"]]], true],
+	["london", "leute", [["imogen", ["Verstehe"]], ["pip", ["Ihre dreihundert", "Ein König", "Sehr"]], ["imogen", ["Pip lässt", "Danke"]]], true],
+	["paris", "brot", [["odile", ["Ich ziehe"]], ["bastien", ["Hier fehlen", "Von mir", "Ich sehe"]], ["ofen", ["Den Zünder", "Bastien"]], ["bastien", ["Der Ofen", "Ich weiß"]], ["odile", ["Einen Grund", "Ich habe Ihnen", "Und der", "Guten"]]], true],
+	["paris", "verrat", [["bastien", ["Hier fehlen", "Ich muss"]], ["odile", ["Ich muss in", "Bastien der", "Ich schaue"]]], false],
+	["paris", "hack", [["aufzug", ["Die Sperre", "Wieder"]], ["bastien", ["Vielleicht", "Genial"]]], true],
+	["istanbul", "brief", [["teemann", ["Was ist", "Hat ihnen", "Ich bringe"]], ["cemal", ["Ich brauche", "Lies das", "Vielleicht", "Pünktlich"]], ["defne", ["Ich bräuchte", "Ich bin schon"]], ["schloss", ["Beide", "Also"]]], true],
+	["istanbul", "spiel", [["cemal", ["Ich brauche", "Eine Partie", "Gutes"]], "geld:150", ["defne", ["Ich brauche", "Hundertzwanzig", "Viel"]], ["schloss", ["Beide", "Also"]], ["teemann", ["Dann erzähl", "Danke"]]], true],
+	["kairo", "fragen", [["samira", ["Ich suche", "Ich sehe"]], ["grube", ["Das Zahnrad", "Mitnehmen"]], ["samira", ["Ich habe die", "Dann rede"]], ["sphinx", ["Frag", "Die Sonne", "Wissen", "Für die"]], ["samira", ["Es könnte", "Danke"]]], true],
+	["kairo", "bombe", ["geld:150", ["yunus", ["Verkaufst", "Hier", "Aha"]], ["eingang", ["Den Sprengsatz", "Hoffentlich"]]], false],
+	["dubai", "wahrheit", [["kapseln", ["Genau", "Karim"]], ["karim", ["Ich muss", "Haben Sie", "Karim", "Es macht", "Du bist"]]], true],
+	["dubai", "ventil", [["ventil", ["Die Pagenbots", "Und jetzt", "Das Rad", "Umdrehen", "Danke"]], ["noura", ["Geht hinein", "Guten"]]], true],
+	["mumbai", "dosen", [["anaya", ["Ich suche", "Ich stelle", "Keine"]], ["dabba", ["Alle drei", "Losgehen"]], ["meera", ["schwere", "Entschuldigung", "leichte", "Guten"]], ["ismail", ["schwere", "Gern"]], ["rao", ["Ihr Mittag", "warme", "Das gebe"]], ["anaya", ["Alle drei", "Kannst du", "Unglaublich"]]], true],
+	["mumbai", "kasten", [["kasten", ["Die Leitung", "Schrank"]], ["anaya", ["Vielleicht", "Unglaublich"]]], true],
+	["shanghai", "vertrag", [["wei", ["Ich muss", "Mich"]], "kiste:kiste_b", ["shen", ["Ich muss", "Was halten", "Die Notlage", "Danke"]]], true],
+	["shanghai", "server", [["server", ["Alle Schulden", "Stecker"]], ["wei", ["Vielleicht", "Höchste"]]], true],
+	["shanghai", "verrat", [["shen", ["Ich muss", "Ich unterschreibe", "Nach"]]], false],
+	["tokio", "band", [["haruto", ["Was ist", "Kann man", "Ich bin"]], "kiste:kiste_a", ["zehn", ["Ich muss", "Ich komme"]], ["automat", ["Eine alte", "Sehr"]], ["zehn", ["Ich habe ihre", "Nichts", "Als"]]], true],
+	["tokio", "schrein", [["automat", ["Du siehst", "Bis"]], ["schrein", ["Das Tonband", "Das Gerät"]]], true],
+	["rio", "bass", [["luana", ["Was fehlt", "Ich rede"]], ["onca", ["Was ist", "Ich sehe"]], ["boxen", ["Die Spule", "Mit"]], ["onca", ["Dein Bass", "Dann sag", "Laut"]], ["luana", ["Hier ist", "Ich schaukle"]], ["gondel", ["Einsteigen", "Wieder"]]], true],
+	["rio", "spleiss", [["motor", ["Aus einem", "Zur"]], ["gondel", ["Einsteigen", "Wieder"]], ["luana", ["Vielleicht", "Bis"]]], true],
+]
+
+func _schritte(l: Array) -> void:
+	for s in l:
+		if s is String:
+			if s.begins_with("geld:"): Spiel.geld = maxi(Spiel.geld, int(s.get_slice(":", 1))); continue
+			var m: String = s.get_slice(":", 1); Spiel.flaggen["_ruhe"] = true
+			var L: Figur = H.karte.strippe
+			for g in H.karte.figuren: if Daten.FEINDGRUPPEN.has(H.karte.gruppe(g)): g.angst = true
+			L.weg.clear(); H.karte._benutzt(m); await w(.1)
+			pruef(H.fenster is Beutefenster, "Kiste offen: %s/%s" % [H.karte.ort, m])
+			if H.fenster is Beutefenster: H.fenster.alles(); await w(.1)
+			H.schliesse()
+			for g in H.karte.figuren: if Daten.FEINDGRUPPEN.has(H.karte.gruppe(g)): g.angst = false
+		else: await reden(s[0], s[1])
+		await w(.15)
+
+func welt() -> void:
+	var alles := {"hacken": 40, "mechanik": 45, "reden": 30, "schleichen": 30}
+	for p in WEGE_WELT:
+		welt_start(KOPF, ["reden", "hacken"], "feinmech", alles); var o: String = p[0]; H.reise_an(o); await w(.5)
+		var c: Dictionary = Daten.STAEDTE[o]
+		for m in c.BESETZUNG: pruef(_figur(m) != null, "Figur da: %s/%s" % [o, m])
+		for g in H.karte.figuren: pruef(not g.feindlich or g.id == "kaper", "friedlich: %s/%s" % [o, g.id])
+		for m in H.karte.alle_dinge(): pruef(H.karte.dinge.has(m) and H.karte.begehbar(H.karte.marken[m]) and (H.karte.marken[m] == H.karte.strippe.zelle or not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.marken[m]).is_empty()), "Ding erreichbar: %s/%s" % [o, m])
+		pruef(not Spiel.station_frei(o), "Station zu: " + o); H.karte._benutzt("station"); await w(.05); pruef(not H.offen(), "Pult bleibt zu " + o)
+		await _schritte(p[2]); pruef(Spiel.station_frei(o), "Zugang %s/%s" % [o, p[1]]); pruef(Spiel.f(o + "_bereit") == p[3], "gewarnt %s/%s" % [o, p[1]])
+		H.karte._faerbe_dinge(); pruef(H.karte.wichtig("station"), "Pult leuchtet"); await reden("station", ["freigeben", "FREI", "Weiter"]); pruef(Spiel.quest(o) == 9 and Spiel.f(o + "_offen"), "entschieden " + o)
+		pruef(H.karte.wichtig("exit"), "Kormoran leuchtet"); H.karte._benutzt("exit"); await w(.05); pruef(H.fenster is Weltkarte, "Weltkarte"); H.schliesse()
+		for i in c.FIGUREN: # jeder Startknoten nach dem Ende muss tragen
+			if Dialoge.D.has(i): pruef(Dialoge.D[i].has(Dialoge.start_knoten(i)), "Start " + i)
+		print("WEG ", o, "/", p[1], " ok, Stufe ", Spiel.stufe)
+	# Ganze Reise bis zum Schluss, mit Speichern und Laden dazwischen
+	for art in ["offen", "zu"]:
+		welt_start(KOPF, ["reden", "hacken"], "feinmech", alles); H.reise_an("newyork"); await w(.4)
+		for o in Daten.REIHE:
+			if o != "newyork": await H.reise(o); await w(.5)
+			pruef(H.karte != null and H.karte.ort == o, "angekommen " + o); Spiel.flaggen[o + "_zugang"] = true; Spiel.flaggen[o + "_bereit"] = o != "paris"
+			if o == "dubai": Spiel.speichern(H.karte.strippe.zelle); Spiel.kapitel = 1; H.weiter(); await w(2.5); pruef(Spiel.kapitel == 2 and H.karte.ort == "dubai", "Laden in der Welt")
+			await reden("station", ["freigeben" if art == "offen" else "halten", "FREI" if art == "offen" else "HALTEN", "Weiter"])
+		await w(6); pruef(H.fenster is Schlussbilder, "Schluss der Welt"); print("SCHLUSS ", art, " Bilder ", H.fenster.bilder.size() if H.fenster is Schlussbilder else 0, " offen ", Spiel.offene())
+		for i in 20:
+			if H.fenster is Schlussbilder: H.fenster.weiter()
+			await w(.1)
+		await w(4); pruef(H.fenster is Titel, "Titel nach der Welt")
+	# Von Berlin in die Welt
+	start(); H.reise_an("teufelsberg"); await w(.5); H.schluss("auf"); await w(4)
+	for i in 12:
+		if H.fenster is Schlussbilder and H.fenster._k.text != "Weiter: Die zehn anderen": H.fenster.weiter(); await w(.05)
+	H.fenster.weiter(); await w(3); pruef(Spiel.kapitel == 2 and H.fenster is Schlussbilder, "Vorspann Welt")
+	for i in 3: H.fenster.weiter()
+	await w(3); pruef(H.fenster is Weltkarte, "Weltkarte nach Berlin"); await H.reise("kairo"); await w(1); pruef(H.karte != null and H.karte.ort == "kairo" and _figur("kira") != null, "In Kairo, Kira dabei")
+
+## Alle Banden bekaempfen, Rest der Stadt bleibt friedlich
+func weltkampf() -> void:
+	for g: String in Daten.FEINDGRUPPEN:
+		if OS.has_environment("NUR") and OS.get_environment("NUR") != g: continue
+		for lage in [0, 6]:
+			var siege := 0; var rest := 0; var o: String = Daten.FEINDGRUPPEN[g]
+			for i in 4:
+				welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); Spiel.flaggen["begleiter"] = i < 3
+				Spiel.bonus.schiessen += 26 + lage * 5; Spiel.gib("harpune2" if lage else "harpune", 1, true); Spiel.waffe = "harpune2" if lage else "harpune"; Spiel.gib("bolzen", 40, true)
+				if lage: Spiel.gib_xp(1700); Spiel.gib("mantel", 1, true); Spiel.ruestung = "mantel"
+				Spiel.hp = Spiel.max_hp(); var n := 0
+				for q in Daten.REIHE: if q != o and n < lage: Spiel.flaggen[q + "_zu"] = true; n += 1
+				H.reise_an(o); await w(.4); var ziel: Figur = null
+				for f in H.karte.figuren: if H.karte.gruppe(f) == g and (ziel == null or f.daten.get("wer", false)): ziel = f
+				var L: Figur = H.karte.strippe; L.zelle = H.karte.freie_zelle(ziel.zelle + Vector2i(3, 3)); L.position = H.karte.mitte(L.zelle)
+				if H.karte.kira: H.karte.kira.zelle = H.karte.freie_zelle(L.zelle + Vector2i(1, 0))
+				H.karte.kampf.schnell = true; H.karte.kampf.beginne(g); pruef(H.karte.kampf.aktiv, "Kampf " + g)
+				if await bot_kampf():
+					siege += 1; rest += Spiel.hp; await w(.2); pruef(Spiel.f(g + "_weg"), "Bande weg " + g)
+					for w_ in Daten.SIEG.get(g, []): if w_.begins_with("set:"): pruef(Spiel.f(w_.trim_prefix("set:")), "Wirkung " + w_)
+					for f in H.karte.figuren: pruef(not f.feindlich or f.tot or f.id == "kaper", "Rest friedlich %s" % f.id)
+				await w(.2); H._raeume(); await w(3); H._raeume()
+			print("BANDE ", o, "/", g, " nach ", lage, " Städten: ", siege, "/4 Siege, Leben ", rest / maxi(1, siege), " von ", Spiel.max_hp())
+
+func weltbilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech"); Spiel.flaggen["begleiter"] = true
+	Spiel.ort = "berlin"; H._weltkarte_allein(); await w(1); H.fenster._waehle("tokio"); await w(.8); await foto("weltkarte")
+	var wo := {"newyork": "sterling", "london": "imogen", "paris": "bastien", "istanbul": "teemann", "kairo": "samira", "dubai": "karim", "mumbai": "anaya", "shanghai": "wei", "tokio": "zehn", "rio": "onca"}
+	for o in Daten.REIHE:
+		if not Pakete.da(o): continue
+		H.reise_an(o); await w(.3); var f := _figur(wo[o]); var m: String = f.marke; H.karte.marken[m] = f.zelle; _setze(m, Vector2i(2, 2)); await w(1.6); await foto(o)
+		await reden(wo[o], []); await w(1.8); await foto(o + "_rede"); H.schliesse()

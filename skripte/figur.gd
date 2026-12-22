@@ -42,14 +42,23 @@ var _halt := false
 
 static func atlas(n: String) -> Dictionary:
 	if not _atlas.has(n):
+		if not FileAccess.file_exists("res://figuren/%s.json" % n): push_warning("Bild fehlt: " + n); return atlas("strippe_1")
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://figuren/%s.json" % n))
-		d["tex"] = load("res://figuren/%s.png" % n)
+		d["tex"] = load(Daten.bild("res://figuren/" + n))
 		_atlas[n] = d
 	return _atlas[n]
+
+## Beim Ortswechsel in der Welt alles vergessen, was nicht mitreist
+static func vergiss() -> void:
+	for n: String in _atlas.keys():
+		if not n.begins_with("strippe") and not n.begins_with("kira"): _atlas.erase(n)
 
 func setup(k: Node2D, i: String, z: Vector2i, m := "") -> void:
 	karte = k; id = i; zelle = z; marke = m
 	daten = Daten.FIGUREN.get(i, {})
+	if Spiel.kapitel == 2 and Daten.STAEDTE.has(k.ort) and daten.has("grp") and i != "kira": # wer spaeter kommt, trifft auf Vorbereitete
+		var st := Spiel.entschieden(); daten = daten.duplicate(); daten.hp = int(daten.hp * (1.12 + .07 * st)); daten.fert = mini(int(daten.get("fert", 50)) + 3 + st, 82)
+		if daten.has("s"): daten.s = [int(daten.s[0]) + 1 + st / 3, int(daten.s[1]) + 1 + st / 2]
 	hp_max = int(daten.get("hp", 20)); hp = hp_max
 	beute = []
 	setze_bild(daten.get("bild", "strippe_1"))
@@ -147,8 +156,8 @@ func rahmen_rect() -> Rect2:
 
 func getroffen_von_maus(p: Vector2) -> bool:
 	if tot: return position.distance_to(p) < 52
-	var h := 118.0 if not id in ["krabbe", "drohne"] else (95.0 if id == "krabbe" else 170.0)
-	var b := 26.0 if not id in ["krabbe", "drohne"] else 60.0
+	var dreibein := _bild.begins_with("drohne"); var h := 95.0 if id == "krabbe" else (170.0 if dreibein else 118.0)
+	var b := 60.0 if id == "krabbe" or dreibein else 26.0
 	return Rect2(position + Vector2(-b, -h), Vector2(2 * b, h + 12)).has_point(p)
 
 ## Punkt knapp ueber dem Kopf, fuer Schild und Lebensbalken

@@ -31,12 +31,15 @@ var kira_hp := 46
 ## Orte, an denen du jemanden angegriffen hast: {ort: {"seit": Stunden, "tote": Zahl}}
 var wut := {}
 var schleicht := false
+## 1 = Berlin, 2 = die Welt
+var kapitel := 1
+var flugzeit := 0
 
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0
 	geld = 40; inv = {"messer": 1, "tang": 2, "fisch": 1}; waffe = "messer"; ruestung = ""
 	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
-	kira_hp = 46; schleicht = false
+	kira_hp = 46; schleicht = false; kapitel = 1; flugzeit = 0
 	hp = max_hp()
 
 func f(n: String) -> bool:
@@ -177,6 +180,7 @@ func wirke(liste: Array) -> void:
 			"ruhe":
 				hp = max_hp(); kira_hp = 46; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
+			"station": entscheide(t[1])
 			"beitritt": flaggen["begleiter"] = true; aktion.emit("beitritt", "")
 			"austritt": flaggen.erase("begleiter"); aktion.emit("austritt", "")
 			_: aktion.emit(t[0], t[1] if t.size() > 1 else "")
@@ -202,15 +206,45 @@ func morde() -> int:
 
 func zeit_vergeht(n: int) -> void:
 	stunden -= n
+	if kapitel == 2:
+		flugzeit += n; meldung.emit("%d Stunden vergangen. Tag %d der Reise." % [n, 1 + flugzeit / 24], Stil.SENF); return
 	meldung.emit("%d Stunden vergangen. Der Zähler steht auf %d." % [n, maxi(stunden, 0)], Stil.SENF)
 	if stunden <= 0 and not f("ende_da"): aktion.emit("ende", "spaet")
 
 func reisezeit(a: String, b: String) -> int:
+	if kapitel == 2: # Grosskreis, der Kormoran schafft 420 km/h
+		var p: Array = [a, b].map(func(o): return (Daten.STAEDTE[o].STADT.lage if Daten.STAEDTE.has(o) else Daten.BERLIN) * PI / 180.0)
+		return maxi(2, roundi(acos(clampf(sin(p[0].y) * sin(p[1].y) + cos(p[0].y) * cos(p[1].y) * cos(p[0].x - p[1].x), -1, 1)) * 6371 / 420.0))
 	var k := "%s-%s" % [a, b]
 	return Daten.WEGE.get(k, Daten.WEGE.get("%s-%s" % [b, a], 10))
 
+# --- Die Welt --------------------------------------------------------------------
+## Wie viele der zehn Stationen entschieden sind
+func entschieden() -> int:
+	return Daten.REIHE.filter(func(o): return f(o + "_offen") or f(o + "_zu")).size()
+
+## Freigegebene Stationen, Berlin zaehlt mit
+func offene() -> int:
+	return (["berlin"] + Daten.REIHE).filter(func(o): return f(o + "_offen")).size()
+
+func station_frei(o: String) -> bool:
+	return Daten.STAEDTE[o].STATION.frei.any(func(b): return pruefe(b))
+
+func entscheide(art: String) -> void:
+	if f(ort + "_offen") or f(ort + "_zu"): return
+	flaggen[ort + "_" + art] = true; setze_quest(ort, 9); gib_xp(150); Ton.fx("flut" if art == "offen" else "glocke", -4)
+	var n := entschieden()
+	if n >= Daten.REIHE.size(): setze_quest("schirm", 9); aktion.emit("ende", "welt")
+	else: meldung.emit("%d von 10 Stationen entschieden." % n, Stil.WASSER)
+
+## Berlin ist entschieden, die Welt geht auf
+func beginne_welt(berlin_offen: bool) -> void:
+	kapitel = 2; ort = "berlin"; flugzeit = 0; flaggen.erase("ende_da"); wut = {}
+	flaggen["berlin_offen" if berlin_offen else "berlin_zu"] = true; hp = max_hp(); kira_hp = 46
+	setze_quest("schirm", 1)
+
 # --- Speichern ----------------------------------------------------------------
-const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp", "wut"]
+const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp", "wut", "kapitel", "flugzeit"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -233,7 +267,7 @@ func _hole_alten_stand() -> void:
 	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
 func laden() -> Vector2i:
-	wut = {}
+	wut = {}; kapitel = 1; flugzeit = 0
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:

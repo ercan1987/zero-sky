@@ -1,0 +1,83 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/paris.webp" id="1"]
+
+[node name="Paris" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(592, 1000)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2656, 1216)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 1792)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 1624)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 976)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(928, 1216)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 1312)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(2656, 1120)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(1840, 1336)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(1264, 1240)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(2320, 1096)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(1552, 1096)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(640, 1168)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 1720)
+gizmo_extents = 26.0
+
+[node name="aufzug" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 736)
+gizmo_extents = 26.0
+
+[node name="ofen" type="Marker2D" parent="Marken"]
+position = Vector2(640, 1072)
+gizmo_extents = 26.0
+
+[node name="station" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 784)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(1360, 1768)
+gizmo_extents = 26.0

@@ -2,14 +2,16 @@
 
 **Im Browser spielen: https://ercan1987.github.io/zero-sky/**
 
-Rundenbasiertes Cyberpunk-Endzeit-Rollenspiel im überfluteten Berlin. Godot 4.5, GL Compatibility.
+Rundenbasiertes Cyberpunk-Endzeit-Rollenspiel im überfluteten Berlin und in zehn Städten der Welt. Godot 4.5, GL Compatibility.
 
 2049 schlug ein Meteorit in die Antarktis ein. Das Meer steht sechzig Meter höher, der Himmel ist zu. 2097 läuft in jedem Implantat der Stadt derselbe Zähler rückwärts.
 
 Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Chakra Petch und Barlow Condensed (SIL Open Font License, Lizenzen in `schrift/`).
 
 ## Schauplätze
-Alexanderplatz mit der abgestürzten Fernsehturmkugel, Brandenburger Tor (nur die Quadriga ragt heraus), Reichstagskuppel, Oberbaumbrücke, Teufelsberg.
+**Kapitel 1, Berlin:** Alexanderplatz mit der abgestürzten Fernsehturmkugel, Brandenburger Tor (nur die Quadriga ragt heraus), Reichstagskuppel, Oberbaumbrücke, Teufelsberg.
+
+**Kapitel 2, die Welt:** New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. Jede Stadt hat eine Station, einen eigenen Konflikt mit mehreren Lösungen und einen Hebel: Himmel freigeben oder Schirm halten. Die Reihenfolge ist frei, alle elf Stationen zusammen bestimmen das Ende. Auf dem Titelbild gibt es einen Direkteinstieg ohne Berlin.
 
 ## Starten
 - Projektordner in Godot 4.5 oder neuer öffnen, F5.
@@ -25,16 +27,21 @@ Jede Person hat Mut, Werte und eine Gruppe (`FIGUREN` in `daten.gd`). Wer angegr
 | Was | Wo |
 |---|---|
 | Werte, Waffen, Gegner, Aufträge, Kisten, Läden | `skripte/daten.gd` |
-| Dialoge und Schlussbilder | `skripte/dialoge.gd` |
+| Die zehn Städte: Figuren, Dialoge, Auftrag, Kisten, Läden, Enden | `skripte/staedte/<stadt>.gd`, je eine Datei |
+| Weltkarte und Nachladen der Stadtpakete | `skripte/weltkarte.gd`, `skripte/pakete.gd` |
+| Dialoge Berlins und Schlussbilder | `skripte/dialoge.gd` |
 | Regeln und Spielstand | `skripte/spiel.gd` |
 | Rundenkampf, Hacken, Gegnerverhalten | `skripte/kampf.gd` |
 | Positionen von Figuren, Kisten und Boot | `szenen/karten/*.tscn`, Marker unter „Marken“ verschieben |
 | Renderer für Karten, Figuren, Icons (C) und Musik (Python) | `werkzeuge/renderer/` |
 
+Im Browser lädt das Spiel jede Stadt erst bei der Anreise (`docs/staedte/*.stadt`, etwa 7 MB). `web/bauen.sh` baut Hauptpaket und Stadtpakete; ändert sich eine Stadt, `FASSUNG` in `skripte/pakete.gd` erhöhen. Landumrisse der Weltkarte: Natural Earth (gemeinfrei).
+
 Benutzbare Dinge haben eine Maske aus dem Renderer (`karten/*_dinge.png`): Leuchtrand, Klickfläche und Schild sitzen dadurch genau auf dem Objekt.
 
-Die Hintergründe sind vorgerendert. Neue Orte entstehen in `maps.c`; Farbe, Verdeckung, Begehbarkeit und Licht fallen dabei zusammen an.
+Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte der Welt in `welt.c`; Farbe, Verdeckung, Begehbarkeit und Licht fallen dabei zusammen an.
 
 ## Tests
 - `godot --headless res://test/pruefe_dialoge.tscn` prüft alle Dialogziele und Bedingungen.
 - `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an.
+- `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.

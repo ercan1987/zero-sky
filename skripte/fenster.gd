@@ -25,7 +25,7 @@ static func leere(n: Node) -> void:
 func zeile(ding: String, n: int, rechts: String, f: Callable) -> Button:
 	var b := Stil.knopf("", f); b.custom_minimum_size = Vector2(0, 58)
 	var h := HBoxContainer.new(); h.set_anchors_and_offsets_preset(PRESET_FULL_RECT); h.offset_left = 8; h.offset_right = -14; h.mouse_filter = MOUSE_FILTER_IGNORE; h.add_theme_constant_override("separation", 12); b.add_child(h)
-	h.add_child(Stil.bild("res://icons/%s.png" % ding, 50))
+	h.add_child(Stil.bild(Daten.icon(ding), 50))
 	var t := Stil.text(Daten.GEGENSTAENDE[ding].n + (" ×%d" % n if n > 1 else ""), 23); t.size_flags_horizontal = SIZE_EXPAND_FILL; t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; t.size_flags_vertical = SIZE_FILL; h.add_child(t)
 	if rechts != "":
 		var r := Stil.text(rechts, 23, Stil.SENF, Stil.eng_fett); r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.size_flags_vertical = SIZE_FILL; h.add_child(r)

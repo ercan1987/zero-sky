@@ -9,7 +9,7 @@ var blende := ColorRect.new()
 var _nach: Array = []
 
 func _ready() -> void:
-	add_child(ui)
+	add_child(ui); Karte.nimm_staedte()
 	hud = Hud.new(); hud.haupt = self; ui.add_child(hud); hud.visible = false
 	blende.color = Stil.TINTE; blende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var o := CanvasLayer.new(); o.layer = 20; add_child(o); o.add_child(blende)
@@ -44,8 +44,8 @@ func titel() -> void:
 	_raeume(); Ton.musik("titel")
 	var t := Titel.new(); t.haupt = self; oeffne(t); _auf(1.2)
 
-func erstelle() -> void:
-	var e := Erstellung.new(); e.haupt = self; oeffne(e)
+func erstelle(welt := false) -> void:
+	var e := Erstellung.new(); e.haupt = self; e.welt = welt; oeffne(e)
 
 func starte_neu() -> void:
 	await _zu()
@@ -60,10 +60,42 @@ func starte_neu() -> void:
 func weiter() -> void:
 	var z := Spiel.laden()
 	if z.x == -2: return
+	if Spiel.kapitel == 2:
+		await _zu(); _weltkarte_allein()
+		if Spiel.ort == "berlin": return
+		var w: Weltkarte = fenster; w._wahl = Spiel.ort
+		if not await _hole(Spiel.ort): return
 	await _zu(); reise_an(Spiel.ort, z)
+
+# --- Kapitel 2: die Welt -----------------------------------------------------------
+func _weltkarte_allein() -> void:
+	_raeume(); Ton.musik("titel"); var s := Weltkarte.new(); s.haupt = self; oeffne(s); _auf()
+
+func beginne_welt(offen_: bool) -> void:
+	Spiel.beginne_welt(offen_); Spiel.speichern()
+	var s := Schlussbilder.new(); s.bilder = Dialoge.vorspann_welt()
+	s.fertig.connect(func(): await _zu(); _weltkarte_allein())
+	_raeume(); Ton.musik("titel"); oeffne(s); _auf()
+
+## Direkteinstieg ohne Berlin: erfahrene Strippe mit Ausruestung und Kira
+func starte_welt() -> void:
+	await _zu()
+	for k in ["juno_frei", "juno_heim", "juno_code", "wissen_himmel", "begleiter", "kira_getroffen", "evakuiert", "dach_dicht"]: Spiel.flaggen[k] = true
+	Spiel.gib_xp(1050); Spiel.geld = 260; Spiel.inv = {"messer": 1, "haken": 1, "nagler": 1, "harpune": 1, "naegel": 60, "bolzen": 14, "kette": 1, "tang": 4, "tran": 3, "schrott": 2}
+	Spiel.waffe = "nagler"; Spiel.ruestung = "kette"; Spiel.hp = Spiel.max_hp()
+	beginne_welt(true)
+
+## Datenpaket der Stadt laden und dabei die Weltkarte beschriften
+func _hole(o: String) -> bool:
+	if Pakete.da(o): return true
+	var w = fenster
+	if await Pakete.hole(o, self, func(t): if is_instance_valid(w) and w is Weltkarte: w.laedt(t)): return true
+	if is_instance_valid(w) and w is Weltkarte: w.fehler("%s ist gerade nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal." % Daten.ORTE[o].n)
+	return false
 
 func reise_an(o: String, z := Vector2i(-1, -1)) -> void:
 	_raeume(); Spiel.ort = o; Spiel.schleicht = false
+	if Spiel.kapitel == 2: Figur.vergiss()
 	karte = Karte.new(); add_child(karte); move_child(karte, 0)
 	karte.lade(o, z)
 	karte.rede.connect(func(id, f): rede(id, f))
@@ -100,14 +132,16 @@ func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
 
 func seekarte() -> void:
 	if karte.kampf.aktiv: return
-	var s := Seekarte.new(); s.haupt = self; oeffne(s)
+	var s: Control = Seekarte.new() if Spiel.kapitel == 1 else Weltkarte.new()
+	s.haupt = self; oeffne(s)
 
 func reise(o: String) -> void:
+	if not await _hole(o): return
 	var stunden := Spiel.reisezeit(Spiel.ort, o)
 	await _zu()
 	schliesse(); Spiel.zeit_vergeht(stunden)
 	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + stunden); Spiel.kira_hp = mini(46, Spiel.kira_hp + stunden)
-	if Spiel.stunden <= 0: return
+	if Spiel.stunden <= 0 and Spiel.kapitel == 1: return
 	reise_an(o)
 
 func _kampfende(sieg: bool) -> void:
@@ -123,12 +157,21 @@ func _kampfende(sieg: bool) -> void:
 func schluss(art: String) -> void:
 	if Spiel.f("ende_da"): return
 	Spiel.flaggen["ende_da"] = true
-	Spiel.setze_quest("zaehler", 9)
+	if art != "welt": Spiel.setze_quest("zaehler", 9)
 	await _zu(1.0)
-	var s := Schlussbilder.new(); s.bilder = Dialoge.schluss(art); s.abspann = true
-	s.fertig.connect(func(): await _zu(1.0); titel())
+	if art == "welt": # die Schlussbilder brauchen alle Staedte
+		_weltkarte_allein(); (fenster as Weltkarte)._b.disabled = true
+		for o in Daten.REIHE:
+			if not Pakete.da(o): (fenster as Weltkarte)._wahl = o; await _hole(o)
+		await _zu(.6)
+	var s := Schlussbilder.new(); s.abspann = true
+	s.bilder = Dialoge.schluss_welt() if art == "welt" else Dialoge.schluss(art); s.kapitelende = art != "welt"
+	s.fertig.connect(func():
+		await _zu(1.0)
+		if s.weiter_gehts: beginne_welt(art != "zu")
+		else: titel())
 	_raeume(); Ton.musik("titel")
-	if art != "zu": Ton.fx("flut", 0)
+	if art != "zu" and (art != "welt" or Spiel.offene() >= 4): Ton.fx("flut", 0)
 	oeffne(s); _auf(1.2)
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -152,7 +195,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
 		KEY_3: if not offen(): hud.waehle_art("laehmen")
 		KEY_4: if not offen(): hud.waehle_art("hacken")
-		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen dein Boot am Steg benutzen.")
+		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen dein Boot am Steg benutzen." if Spiel.kapitel == 1 else "Zum Reisen den Kormoran am Anleger benutzen.")
 		KEY_TAB: hud.umsehen()
 
 func _umschalten(n: String, f: Callable) -> void:

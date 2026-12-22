@@ -20,11 +20,15 @@ func _ready() -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 26); s.add_child(h)
 	var por := id
 	if id == "wache": por = "hai"
-	if ResourceLoader.exists("res://portraits/%s.png" % por):
-		var p := Stil.bild("res://portraits/%s.png" % por, 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p)
+	if figur and figur.daten.has("por") and id != "wache": por = figur.daten.por
+	if ResourceLoader.exists(Daten.bild("res://portraits/" + por)):
+		var p := Stil.bild(Daten.bild("res://portraits/" + por), 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p)
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
 	var n: String = ("Laderegler" if id == "regler" else "Steuerpult") if figur == null else ("Spreehai am Posten" if id == "wache" else figur.anzeigename())
 	var u: String = ("Reichstagskuppel" if id == "regler" else "Station Teufelsberg") if figur == null else ("Vesnas Bande" if id == "wache" else str(figur.daten.get("u", "")))
+	if figur == null and Daten.STAEDTE.has(Spiel.ort):
+		var c: Dictionary = Daten.STAEDTE[Spiel.ort]; u = c.STADT.n
+		n = "Station %d" % c.STADT.nr if id == "station" else str(c.DINGE.get(c.DIALOGDINGE.find_key(id), ""))
 	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
 	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))
 	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul)
@@ -36,19 +40,24 @@ func gehe_zu(k: String) -> void:
 	knoten = k
 	var d: Dictionary = Dialoge.D[id][k]
 	if d.has("do"): Spiel.wirke(d.do)
-	_t.text = d.t; _t.visible_ratio = 0; _zeit = 0
+	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0
 	Fenster.leere(_a)
 	var i := 0
 	for a: Dictionary in d.a:
 		if a.has("wenn") and not Spiel.pruefe(a.wenn): continue
 		i += 1
-		var tx := "%d.  %s" % [i, a.t]
+		var tx := "%d.  %s" % [i, _text(a.t)]
 		var ok := true
 		if a.has("probe"):
 			ok = Spiel.probe(a.probe); tx += "  [%s %d/%d]" % [Spiel.wertname(a.probe[0]), Spiel.wert(a.probe[0]), a.probe[1]]
 		var b := Stil.knopf(tx, func(): antworte(a), 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if a.has("probe"): b.add_theme_color_override("font_color", Stil.WASSER if ok else Color("f3a48c"))
 		_a.add_child(b)
+
+func _text(t: String) -> String:
+	if not Daten.STAEDTE.has(Spiel.ort): return t
+	var c: Dictionary = Daten.STAEDTE[Spiel.ort]
+	return t.replace("@kira", c.KIRA).replace("{stadt}", c.STADT.n).replace("{nr}", str(c.STADT.nr))
 
 func antworte(a: Dictionary) -> void:
 	var ziel: String = a.zu

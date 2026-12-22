@@ -4,9 +4,15 @@ static func neu(h: Node) -> Journal:
 	var v := f.rolle(Vector2(800, 500)); f.inhalt.add_child(v.get_parent())
 	if Spiel.quests.is_empty(): v.add_child(Stil.text("Noch leer. Hatice am Eingang der Kugel wartet auf dich.", 24, Stil.GRAU, Stil.schrift, true))
 	for durch in [false, true]:
-		for q: String in Spiel.quests:
+		for q: String in _reihe():
 			var st := Spiel.quest(q)
 			if (st >= 8) != durch: continue
 			v.add_child(Stil.text(Daten.QUESTS[q][0] + ({9: "  (erledigt)", 8: "  (gescheitert)"}.get(st, "")), 27, Stil.GRAU if durch else Stil.SENF, Stil.fett))
 			v.add_child(Stil.text(Daten.QUESTS[q][1].get(st, "Wer dir das aufgetragen hat oder dabei helfen konnte, lebt nicht mehr."), 22, Stil.GRAU if durch else Stil.SALZ, Stil.schrift, true))
 	return f
+
+## In der Welt stehen die neuen Auftraege oben
+static func _reihe() -> Array:
+	var r: Array = Spiel.quests.keys()
+	if Spiel.kapitel == 2: r = r.filter(func(q): return q == "schirm" or Daten.STAEDTE.has(q)) + r.filter(func(q): return q != "schirm" and not Daten.STAEDTE.has(q))
+	return r

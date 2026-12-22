@@ -16,6 +16,7 @@ func _ready() -> void:
 	v.add_child(Stil.text("Berlin, 2097. Sechsundzwanzig Meter unter Wasser.", 28, Stil.WASSER, Stil.schrift))
 	var a := Control.new(); a.custom_minimum_size.y = 18; v.add_child(a)
 	var n := Stil.knopf("Neues Spiel", func(): haupt.erstelle(), 32); n.custom_minimum_size = Vector2(340, 62); n.size_flags_horizontal = SIZE_SHRINK_BEGIN; n.add_theme_stylebox_override("normal", Stil.kasten(Stil.KORALLE.darkened(.12), 10)); n.add_theme_stylebox_override("hover", Stil.kasten(Stil.KORALLE, 10)); v.add_child(n)
+	var k2 := Stil.knopf("Gleich in die Welt (Kapitel 2)", func(): haupt.erstelle(true), 24); k2.custom_minimum_size = Vector2(340, 52); k2.size_flags_horizontal = SIZE_SHRINK_BEGIN; k2.tooltip_text = "Überspringt Berlin. Du startest auf Stufe 5 mit Ausrüstung und Kira."; v.add_child(k2)
 	if Spiel.gibt_stand():
 		var w := Stil.knopf("Weiterspielen", func(): haupt.weiter(), 28); w.custom_minimum_size = Vector2(340, 56); w.size_flags_horizontal = SIZE_SHRINK_BEGIN; v.add_child(w)
 

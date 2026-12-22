@@ -44,10 +44,11 @@ func provoziere(z: Figur) -> void:
 		"haie": Spiel.flaggen["bruecke_feind"] = true
 		"drohne": Spiel.flaggen["drohnen_sauer" if karte.ort == "teufelsberg" else "kuppel_sauer"] = true
 		"horcher", "juno", "krabbe": pass
+		_ when Daten.FEINDGRUPPEN.has(g): Spiel.flaggen[g + "_feind"] = true
 		_:
 			if not Spiel.wut.has(karte.ort): Spiel.wut[karte.ort] = {"seit": Spiel.stunden, "tote": 0}
 			Spiel.wut[karte.ort].seit = Spiel.stunden
-	if kira and (z == kira or g in ["alex", "kuppel", "juno"]): _kira_bricht()
+	if kira and (z == kira or g in ["alex", "kuppel", "juno", karte.ort]): _kira_bricht()
 	for f in karte.figuren:
 		if f == karte.strippe or f.tot or f.aus or f.feindlich or f.ist_begleiter: continue
 		if f == z or (karte.gruppe(f) == g and Karte.abstand(f.zelle, z.zelle) < 22):
@@ -67,12 +68,14 @@ func beginne(g: String, erst: Figur = null) -> void:
 	karte.ziele_an(false); karte._jagd = null; _erst = erst; _schreck = erst
 	gruppe = g; duell = g == "duell"
 	if g == "haie": Spiel.flaggen["bruecke_feind"] = true; karte.aktualisiere_feinde()
+	if Daten.FEINDGRUPPEN.has(g): Spiel.flaggen[g + "_feind"] = true; karte.aktualisiere_feinde()
 	for f in karte.figuren:
 		if f.id == "vesna" and duell: f.feindlich = true
 		if f.id == "horcher" and g == "horcher": f.feindlich = true
 	var feinde := karte.figuren.filter(func(f): return f.feindlich and not f.tot)
 	if g == "": # nur wer in der Naehe ist, kaempft mit
 		feinde = feinde.filter(func(f): return f == erst or Karte.abstand(f.zelle, karte.strippe.zelle) < 17)
+	elif Daten.FEINDGRUPPEN.has(g): feinde = feinde.filter(func(f): return karte.gruppe(f) == g or Karte.abstand(f.zelle, karte.strippe.zelle) < 14)
 	if feinde.is_empty(): return
 	aktiv = true; runde = 0; _still = 0
 	if erst == null: art = "normal"
@@ -227,7 +230,7 @@ func chance(v: Figur, z: Figur) -> int:
 	var d := Karte.abstand(v.zelle, z.zelle)
 	var c := 0.0; var fern := false
 	if v == karte.strippe and art == "hacken":
-		return 0 if d > HACK_RW or not karte.sicht(v.zelle, z.zelle) else int(clampf(18 + Spiel.fert("hacken") + (10 if z.id == "drohne" else 0) - d * 2, 5, 95))
+		return 0 if d > HACK_RW or not karte.sicht(v.zelle, z.zelle) else int(clampf(18 + Spiel.fert("hacken") + (10 if int(z.daten.get("hack", 0)) == 2 else 0) - d * 2, 5, 95))
 	if v == karte.strippe:
 		var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
 		fern = int(w.rw) > 2
@@ -340,7 +343,7 @@ func _stirb(z: Figur) -> void:
 	karte.hinweis.emit("%s ist besiegt." % z.anzeigename())
 	Spiel.gib_xp(int(z.daten.get("xp", 20)))
 	if Spiel.wut.has(karte.ort) and karte.gruppe(z) == karte.ort: Spiel.wut[karte.ort].tote = int(Spiel.wut[karte.ort].tote) + 1
-	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"]: Spiel.person_tot(z.id)
+	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"] or z.daten.get("wer", false): Spiel.person_tot(z.id)
 	for b in z.daten.get("beute", []):
 		if randf() < b[2]: z.beute.append([b[0], b[1]])
 	if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
@@ -349,6 +352,9 @@ func _stirb(z: Figur) -> void:
 
 ## Findet fuenf Runden lang keiner den anderen, ist der Kampf aus
 func _verlaeuft() -> bool:
+	for f in reihe: # wer sich in eine Ecke verkrochen hat, schleicht sich davon
+		if is_instance_valid(f) and f.flieht and not f.tot and f.feindlich: _entkommt(f, false)
+	if not _feinde_da(): return _pruefe_ende()
 	aktiv = false; am_zug = null; reichweite = {}; wegvorschau = []; beschaeftigt = false
 	karte.hinweis.emit("Keiner findet den anderen."); Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
 
@@ -369,9 +375,16 @@ func _pruefe_ende() -> bool:
 			Spiel.wirke(["set:juno_frei", "set:bruecke_frei", "quest:juno:9", "xp:200"]); karte.hinweis.emit("Vesna senkt die Axt: »Genug. Nimm die Codeleserin. Du hast sie dir verdient.«")
 		if Spiel.f("bruecke_feind") and karte.ort == "oberbaum" and karte.figuren.all(func(f): return f.tot or f.angst or not f.id in Karte.HAIE):
 			Spiel.flaggen["haie_tot"] = true; Spiel.wirke(["set:juno_frei", "quest:juno:9"])
+		_banden_besiegt()
 		if karte.ort == "kuppel" and Spiel.quest("kuppel") == 1 and karte.figuren.all(func(f): return f.tot or f.id != "drohne"): Spiel.wirke(["quest:kuppel:9"])
 		Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
 	return false
+
+## Ist eine ganze Gruppe erledigt oder verjagt, wirkt ihr Eintrag aus SIEG
+func _banden_besiegt() -> void:
+	for g: String in Daten.FEINDGRUPPEN:
+		if Daten.FEINDGRUPPEN[g] != karte.ort or Spiel.f(g + "_weg") or not karte.figuren.any(func(f): return karte.gruppe(f) == g and (f.tot or f.angst)): continue
+		if karte.figuren.all(func(f): return karte.gruppe(f) != g or f.tot or f.angst or f.aus): Spiel.flaggen[g + "_weg"] = true; Spiel.wirke(Daten.SIEG.get(g, []))
 
 # --- Flucht -----------------------------------------------------------------------------------
 func _ueberlegt(f: Figur) -> void:
@@ -382,7 +395,7 @@ func _ueberlegt(f: Figur) -> void:
 func _entkommt(f: Figur, melden := true) -> void:
 	f.feindlich = false; f.flieht = false; f.angst = true; f.weg.clear(); f.spiele(0); f.saum(Color(0, 0, 0, 0))
 	if melden: karte.hinweis.emit("%s ist dir entkommen." % f.anzeigename())
-	if karte.gruppe(f) == "haie": # die Bande kommt nicht zurueck
+	if karte.gruppe(f) == "haie" or Daten.FEINDGRUPPEN.has(karte.gruppe(f)): # die Bande kommt nicht zurueck
 		Spiel.gib_xp(int(f.daten.get("xp", 20)) / 2); f.visible = false
 		if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
 		Spiel.tote[karte.ort].append(f.marke)

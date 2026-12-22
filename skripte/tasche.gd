@@ -18,7 +18,7 @@ func _zeige() -> void:
 	for d: String in Spiel.inv:
 		var b := Stil.knopf("", func(): _wahl = d; _zeige()); b.custom_minimum_size = Vector2(114, 114); b.tooltip_text = Daten.GEGENSTAENDE[d].n
 		if d == _wahl: b.add_theme_stylebox_override("normal", Stil.kasten(Stil.EMAILLE_HELL.lightened(.12)))
-		var t := Stil.bild("res://icons/%s.png" % d, 90); t.set_anchors_and_offsets_preset(PRESET_FULL_RECT); b.add_child(t)
+		var t := Stil.bild(Daten.icon(d), 90); t.set_anchors_and_offsets_preset(PRESET_FULL_RECT); b.add_child(t)
 		if int(Spiel.inv[d]) > 1:
 			var n := Stil.text(str(int(Spiel.inv[d])), 22, Stil.SALZ, Stil.eng_fett); n.position = Vector2(9, 82); b.add_child(n)
 		if d in [Spiel.waffe, Spiel.ruestung]:
@@ -28,7 +28,7 @@ func _zeige() -> void:
 	if _wahl == "" or not Spiel.inv.has(_wahl):
 		_d.add_child(Stil.text("Wähle einen Gegenstand.", 22, Stil.GRAU)); return
 	var g: Dictionary = Daten.GEGENSTAENDE[_wahl]
-	_d.add_child(Stil.bild("res://icons/%s.png" % _wahl, 150))
+	_d.add_child(Stil.bild(Daten.icon(_wahl), 150))
 	_d.add_child(Stil.text(g.n, 30, Stil.SALZ, Stil.fett))
 	if g.art == "waffe": _d.add_child(Stil.text("Schaden %d bis %d · %d AP · Reichweite %d%s" % [g.s[0], g.s[1], g.ap, g.rw, " · " + Daten.GEGENSTAENDE[g.mun].n if g.has("mun") else ""], 21, Stil.WASSER, null, true))
 	_d.add_child(Stil.text(g.get("txt", ""), 22, Stil.SALZ, Stil.schrift, true))

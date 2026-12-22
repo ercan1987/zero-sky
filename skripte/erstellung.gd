@@ -6,6 +6,7 @@ var _tal := ""
 var _name: LineEdit
 var _r: HBoxContainer
 var _los: Button
+var welt := false
 
 func _ready() -> void:
 	var p := Panorama.new(); add_child(p); p.zeige("alex", 0.0)
@@ -61,4 +62,5 @@ func _start() -> void:
 	Spiel.neu(); Handel.lager.clear()
 	for s in _spez: Spiel.bonus[s] = 20
 	Spiel.talente = [_tal]; Spiel.hp = Spiel.max_hp()
-	haupt.starte_neu()
+	if welt: haupt.starte_welt()
+	else: haupt.starte_neu()

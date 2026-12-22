@@ -8,6 +8,10 @@ extends Node
 
 func start_knoten(id: String) -> String:
 	var S := Spiel
+	if id == "station": return "erst" if S.f(S.ort + "_bereit") else "warnung"
+	if id == "kira" and S.kapitel == 2: return "welt" if S.f("begleiter") else "welt_wartet"
+	for r in Daten.START.get(id, []):
+		if S.pruefe(r[0]): return r[1]
 	match id:
 		"hatice", "bolle", "zange", "linh", "krause", "horcher": return "wieder" if S.f(id + "_getroffen") else "erst"
 		"kira":
@@ -33,7 +37,26 @@ func start_knoten(id: String) -> String:
 			return "heim" if S.f("juno_code") else "heim_erst"
 	return "erst"
 
-const D := {
+func _init() -> void:
+	for o in Daten.STAEDTE: D.merge(Daten.STAEDTE[o].D)
+
+var D := {
+"station": {
+	"erst": {"t": "Station {nr}. Unter Glas ein Hebel mit zwei Stellungen: FREI und HALTEN. Neuntausend Drohnen hängen über {stadt} und warten auf ein Wort von dir.", "a": [
+		{"t": "Den Himmel über {stadt} freigeben.", "zu": "sicher_auf"},
+		{"t": "Den Schirm halten.", "zu": "sicher_zu"},
+		{"t": "Noch nicht.", "zu": ""}]},
+	"warnung": {"t": "Station {nr}. Ein Hebel, FREI oder HALTEN. Durch das Fenster des Pults siehst du die Stege von {stadt}. Die Leute stehen draußen herum. Niemand hat ihnen gesagt, dass ein Sturm kommen könnte.", "a": [
+		{"t": "Den Himmel über {stadt} trotzdem freigeben.", "zu": "sicher_auf"},
+		{"t": "Den Schirm halten.", "zu": "sicher_zu"},
+		{"t": "Erst jemanden finden, der sie warnt.", "zu": ""}]},
+	"sicher_auf": {"t": "Sobald die letzte Station entschieden ist, fällt hier der Schwarm. Danach gibt es kein Zurück.", "a": [
+		{"t": "FREI.", "zu": "auf"}, {"t": "Warte.", "zu": "erst"}]},
+	"sicher_zu": {"t": "Dann bleibt es über {stadt} grau und kühl und sicher. Danach gibt es kein Zurück.", "a": [
+		{"t": "HALTEN.", "zu": "zu"}, {"t": "Warte.", "zu": "erst"}]},
+	"auf": {"t": "Der Hebel rastet ein. Weit oben gehen Lichter aus, ein ganzer Streifen. Es bleibt grau: Die Nachbarstationen schieben ihre Drohnen in die Lücke. Noch.", "do": ["station:offen"], "a": [{"t": "Weiter.", "zu": ""}]},
+	"zu": {"t": "Der Hebel rastet ein. Irgendwo startet eine neue Drohne, dann noch eine. Über dir wird das Grau ein wenig dichter.", "do": ["station:zu"], "a": [{"t": "Weiter.", "zu": ""}]}},
+
 "bolle": {
 	"erst": {"t": "Halt, wer da? Ach, die Strippe. 'tschuldige, bei dem Nebel erkenn ick meine eigene Oma nich. Hatice sucht dich, hinten am Eingang zur Kugel. Is wegen dem Zähler.", "do": ["set:bolle_getroffen"], "a": [
 		{"t": "Du siehst ihn also auch?", "zu": "zaehler"},
@@ -124,6 +147,14 @@ const D := {
 	"lehre": {"t": "Zeig mir deine Hände. Ruhig genug. Komm, ich zeige dir, wie man einen Nanoverband setzt, der nicht beim ersten Husten abfällt.", "do": ["set:gelernt", "fert:heilen:12", "gib:tang:2"], "a": [{"t": "Das merke ich mir.", "zu": ""}]}},
 
 "kira": {
+	"welt": {"t": "Ich bin hinter dir. Der Kormoran ist vertäut. Was gibt es?", "a": [
+		{"t": "Was hältst du von {stadt}?", "zu": "welt_lage"},
+		{"t": "Bleib beim Boot.", "zu": "welt_bleib"}, {"t": "Nichts. Weiter.", "zu": ""}]},
+	"welt_lage": {"t": "@kira", "a": [{"t": "Weiter.", "zu": ""}]},
+	"welt_bleib": {"t": "Einer muss ja aufpassen, dass niemand die Propeller klaut. Ruf, wenn es kracht.", "do": ["austritt"], "a": [{"t": "Bis gleich.", "zu": ""}]},
+	"welt_wartet": {"t": "Propeller: noch da. Ich: gelangweilt. Und bei dir?", "a": [
+		{"t": "Komm mit.", "zu": "welt_mit"}, {"t": "Was hältst du von {stadt}?", "zu": "welt_lage"}, {"t": "Alles gut.", "zu": ""}]},
+	"welt_mit": {"t": "Du redest, ich ziele. Wie immer.", "do": ["beitritt"], "a": [{"t": "Los geht's.", "zu": ""}]},
 	"erst": {"t": "Wenn du übers Wetter reden willst: grau. Sonst noch was? Meine Schwester sitzt an der Oberbaumbrücke in einem Käfig, und Hatice sagt, ich soll warten. Ich bin schlecht im Warten.", "do": ["set:kira_getroffen", "quest:juno:1"], "a": [
 		{"t": "Dann komm mit. Wir holen sie zurück.", "zu": "mit"},
 		{"t": "Was wollen die von Juno?", "zu": "warum"},
@@ -348,4 +379,27 @@ func schluss(art: String) -> Array:
 	if S.morde() > 0:
 		r.append(["alex", .6 if hell else 0.0, "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab %s, und jeder kennt die Namen." % ("einen Toten durch deine Hand" if S.morde() == 1 else "%d Tote durch deine Hand" % S.morde())])
 	r.append(["quadriga", 1.0 if hell else 0.0, "Man nennt dich weiterhin die Strippe. " + ("Nur dass du jetzt im Sommer arbeitest. Und dass am Horizont, zum ersten Mal seit achtundvierzig Jahren, andere Städte zu sehen sind." if hell else "Und wenn nachts eine Drohne aufsteigt, schaust du ihr nach, und du weißt, was dahinter liegt.")])
+	return r
+
+
+## Vorspann zu Kapitel 2, je nach Ausgang in Berlin
+func vorspann_welt() -> Array:
+	var offen: bool = Spiel.f("berlin_offen")
+	return [
+		["teufelsberg", 0.0, "Drei Tage nach dem Morgen ist der Himmel über Berlin wieder zu. Der Teufelsberg war Station 9. Es gibt elf davon, und die zehn anderen haben ihre Drohnen einfach in die Lücke geschoben." if offen else "Der Teufelsberg war Station 9. Auf dem Pult leuchten zehn weitere Lampen, die niemand beachtet hat. Neben jeder steht der Name einer Stadt. Und jede Nacht flackert eine davon."],
+		["alex", 0.0, "Zange kennt jemanden, der jemanden kennt, der ein Flugboot hat. Es heißt Kormoran, ist älter als der Einschlag und fliegt zwei Meter über den Wellen, wenn man es nicht beleidigt."],
+		["quadriga", 0.0, "New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. In jeder dieser Städte steht ein Pult. Ob es hell wird auf der Welt, entscheidet sich nicht an einem Ort. Es entscheidet sich an allen."]]
+
+func schluss_welt() -> Array:
+	var S := Spiel; var n: int = S.offene(); var r: Array = []; var hell := .9 if n >= 8 else (.45 if n >= 4 else 0.0)
+	if n >= 8: r.append(["teufelsberg", .8, "%d von elf Stationen lassen los. Der Schwarm hat nichts mehr, womit er die Lücken stopfen könnte. Er fällt in einer einzigen Nacht, rund um die Erde, und man sieht es von überall." % n])
+	elif n >= 4: r.append(["teufelsberg", .4, "%d von elf Stationen lassen los, die anderen halten fest. Der Himmel reißt auf wie ein altes Segel: hier ein Loch, dort ein Fetzen, und jeden Tag woanders." % n])
+	else: r.append(["teufelsberg", 0.0, "Nur %s von elf Stationen lässt los. Die übrigen schließen die Lücken, ehe jemand nach oben sehen kann. Der Himmel bleibt, wie er ist." % ("eine" if n == 1 else ("keine" if n == 0 else str(n))) if n != 2 and n != 3 else "Nur %d von elf Stationen lassen los. Die übrigen schließen die Lücken, ehe jemand nach oben sehen kann. Der Himmel bleibt, wie er ist." % n])
+	for o: String in Daten.REIHE:
+		var c: Dictionary = Daten.STAEDTE[o].SCHLUSS; var auf: bool = S.f(o + "_offen") and n >= 4
+		r.append([o, hell if auf else 0.0, c[("bereit" if S.f(o + "_bereit") else "offen") if auf else "zu"]])
+	if S.morde() > 0 or Daten.REIHE.any(func(o): return Daten.STAEDTE[o].FIGUREN.keys().any(func(i): return S.f(i + "_tot"))):
+		r.append(["quadriga", hell * .6, "An manchen Stegen legt der Kormoran nicht mehr an. Dort kennt man deinen Namen, aber man sagt ihn leise."])
+	var kira: bool = not S.f("kira_tot") and not S.f("kira_feind")
+	r.append(["alex", hell, ("Der Kormoran setzt in Berlin auf, mit dem letzten Tropfen. Am Steg stehen alle, die laufen können. " if S.f("berlin_offen") or n >= 4 else "Der Kormoran setzt in Berlin auf, im Nebel, mit dem letzten Tropfen. ") + ("Kira springt als Erste an Land und behauptet, es sei langweilig gewesen. " if kira else "") + ("Du ziehst weiter Kabel. Nur dass sie jetzt von Stadt zu Stadt reichen, und wer an einem Ende spricht, den hört man am anderen lachen." if n >= 4 else "Du ziehst weiter Kabel, und sie reichen jetzt von Stadt zu Stadt. Es ist dunkel, aber niemand sitzt mehr allein darin.")])
 	return r

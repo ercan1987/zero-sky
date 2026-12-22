@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var fehler := 0
 	var gesetzt := {}; var gefragt := {}
-	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende"]
+	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station"]
 	for id in Dialoge.D:
 		for k in Dialoge.D[id]:
 			var n: Dictionary = Dialoge.D[id][k]
@@ -27,13 +27,43 @@ func _ready() -> void:
 				if wahl.has("!" + w): sicher = true
 			if not sicher: print("Sackgasse moeglich ", id, "/", k); fehler += 1
 			for w in wirk:
+				if w.begins_with("kampf:") and not w.get_slice(":", 1) in ["haie", "duell", "horcher"] and not Daten.FEINDGRUPPEN.has(w.get_slice(":", 1)): print("Gruppe? ", w); fehler += 1
+				if w.begins_with("laden:") and not Daten.LADEN.has(w.get_slice(":", 1)): print("Laden? ", w); fehler += 1
 				var t: PackedStringArray = w.split(":")
 				if not t[0] in bekannt: print("Wirkung? ", w); fehler += 1
 				if t[0] == "set": gesetzt[t[1]] = true
 				if t[0] == "einmal": gesetzt[t[1]] = true
 				if t[0] == "gib" and not Daten.GEGENSTAENDE.has(t[1]): print("Ding? ", w); fehler += 1
 				if t[0] == "quest" and not Daten.QUESTS[t[1]][1].has(int(t[2])): print("Quest? ", w); fehler += 1
+	Karte.nimm_staedte()
+	for o in Daten.STAEDTE:
+		var c: Dictionary = Daten.STAEDTE[o]
+		for g in c.SIEG:
+			for w in c.SIEG[g]:
+				if w.begins_with("set:"): gesetzt[w.trim_prefix("set:")] = true
+			if not Daten.FEINDGRUPPEN.has(g): print("SIEG ohne Gruppe ", g); fehler += 1
+		for m in c.BESETZUNG:
+			var i: String = c.BESETZUNG[m]
+			if not c.FIGUREN.has(i): print("Figur? ", o, i); fehler += 1
+			elif not Dialoge.D.has(i) and not c.SPRUECHE.has(i): print("stumm: ", o, "/", i); fehler += 1
+		for m in c.DINGE:
+			if not c.DIALOGDINGE.has(m) and not c.HINWEISE.has(m): print("Ding ohne Text ", o, "/", m); fehler += 1
+		for m in c.DIALOGDINGE:
+			if not Dialoge.D.has(c.DIALOGDINGE[m]) or not c.DINGE.has(m): print("Dingdialog? ", m); fehler += 1
+		for i in c.START:
+			for r in c.START[i]:
+				if not Dialoge.D[i].has(r[1]): print("Start? ", i, " ", r[1]); fehler += 1
+				for b in r[0]: if not b.contains(":"): gefragt[b.trim_prefix("!")] = i
+		for r in c.STATION.frei: for b in r: gefragt[b] = o
+		for i in c.FIGUREN:
+			for b in c.FIGUREN[i].get("beute", []): if not Daten.GEGENSTAENDE.has(b[0]): print("Beute? ", b); fehler += 1
+		for i in c.LADEN: for b in c.LADEN[i]: if not Daten.GEGENSTAENDE.has(b[0]): print("Ware? ", b); fehler += 1
+		for a in ["bereit", "offen", "zu"]: if not c.SCHLUSS.has(a): print("Schluss? ", o); fehler += 1
+		if not gesetzt.has(o + "_zugang") or not gesetzt.has(o + "_bereit"): print("nie offen/bereit: ", o); fehler += 1
+	for d in Daten.GEGENSTAENDE:
+		if d != "faust" and not ResourceLoader.exists(Daten.icon(d)): print("Icon? ", d); fehler += 1
 	for g in gefragt:
+		if g.ends_with("_tot") or g.ends_with("_weg") or g.ends_with("_feind"): continue
 		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim"]: print("Flagge nie gesetzt: ", g); fehler += 1
 	for k in Daten.KISTEN:
 		for b in Daten.KISTEN[k].drin:

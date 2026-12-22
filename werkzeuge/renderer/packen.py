@@ -18,6 +18,7 @@ def dinge(n,d,m,Q):
         c,l,st,_=cv2.connectedComponentsWithStats(ma);
         for i in range(1,c):
             if st[i,4]<60:ma[l==i]=0
+        if not ma.any():print("UNSICHTBAR",n,name);continue
         ys,xs=np.where(ma);x0,x1,y0,y1=max(xs.min()-P,0),min(xs.max()+P+1,3200),max(ys.min()-P,0),min(ys.max()+P+1,2000);t=ma[y0:y1,x0:x1]
         dist=cv2.distanceTransform(1-t,cv2.DIST_L2,5);li=np.where(t>0,0,np.clip(4.2-dist,0,1));sc=np.where(t>0,0,np.exp(-dist/8.)*np.clip((P-2-dist)/6,0,1))
         b=np.dstack([sc*255,cv2.GaussianBlur(li.astype(np.float32),(0,0),.7)*255,t*255]).clip(0,255).astype(np.uint8)
@@ -80,4 +81,39 @@ def rest():
     for p in glob.glob(R+'t/i_*.raw'):
         n=os.path.basename(p)[2:-4];im=np.fromfile(p,np.uint8).reshape(128,128,4);cv2.imwrite(S+f'icons/{n}.png',im[...,[2,1,0,3]]);imp(S+f'icons/{n}.png',0,1)
     im=cv2.imread(R+'t/p_strippe.ppm');cv2.imwrite(S+'icons/app.png',cv2.resize(im,(256,256),interpolation=cv2.INTER_AREA));imp(S+'icons/app.png',0,1)
+# --- Die Welt: Staedte als webp, damit das Repo klein bleibt
+WELT=("newyork","london","paris","istanbul","kairo","dubai","mumbai","shanghai","tokio","rio")
+def webp(p,im,q=95,kind=1,iq=.9):cv2.imwrite(p,im,[cv2.IMWRITE_WEBP_QUALITY,q]);imp(p,kind,iq)
+def welt(nur=None):
+    for n in (nur or WELT):
+        if not os.path.exists(R+f'outw/{n}.json'):continue
+        im=cv2.imread(R+f'outw/{n}.ppm').astype(np.float32)
+        if im.shape[1]!=3200:print('nur Vorschau',n);continue
+        em=np.fromfile(R+f'outw/{n}_em.raw',np.float32).reshape(2000,3200,3)[...,::-1]
+        k=cv2.resize(np.ascontiguousarray(em),(800,500),interpolation=cv2.INTER_AREA);g=cv2.GaussianBlur(k,(0,0),3)*1.0+cv2.GaussianBlur(k,(0,0),14)*1.7
+        g=cv2.resize(g,(3200,2000));im=255-(255-im)*np.exp(-g*1.1);bl=cv2.GaussianBlur(im,(0,0),1.0);im=np.clip(im+(im-bl)*.45,0,255).astype(np.uint8)
+        webp(S+f'karten/{n}.webp',im);webp(S+f'karten/{n}_tiefe.webp',cv2.imread(R+f'outw/{n}_key.ppm'),101,0,1.0)
+        daten(n,R+'outw/');os.remove(S+f'karten/{n}_dinge.png.import');d=cv2.imread(S+f'karten/{n}_dinge.png');os.remove(S+f'karten/{n}_dinge.png');webp(S+f'karten/{n}_dinge.webp',d,101,0,1.0)
+        t=open(S+f'szenen/karten/{n}.tscn').read().replace(f'karten/{n}.png',f'karten/{n}.webp');open(S+f'szenen/karten/{n}.tscn','w').write(t)
+        a=json.load(open(S+f'karten/{n}.json'))['dinge']
+        for ding,por in {'kairo':[('sphinx','sphinx')],'tokio':[('automat','tk_automat'),],'dubai':[('kapseln','du_kapseln')],'newyork':[('tafel','ny_tafel')],'london':[('pumpe','ld_pumpe')],'paris':[('ofen','ps_ofen'),('aufzug','ps_aufzug')],'istanbul':[('schloss','is_schloss')],'mumbai':[('dabba','mu_dabba'),('kasten','mu_kasten')],'shanghai':[('server','sh_server'),('werkbank','sh_werkbank')],'rio':[('motor','ri_motor'),('boxen','ri_boxen'),('gondel','ri_gondel')]}.get(n,[]):
+            x,y,w,h=a[ding]['r'];cx,cy=x+w//2,y+h//2
+            r=max(w,h)//2+4
+            if ding=='sphinx':r=int(r*.62);cx+=int(w*.12);cy-=int(h*.12)
+            r=min(r,cy,cx,2000-cy,3200-cx);webp(S+f'portraits/{por}.webp',cv2.resize(im[cy-r:cy+r,cx-r:cx+r],(360,360),interpolation=cv2.INTER_AREA if r>180 else cv2.INTER_CUBIC))
+def weltfiguren():
+    global R
+    import shutil
+    alt=R
+    for p in sorted(glob.glob(R+'sprw/*.raw')):
+        n=os.path.basename(p)[:-4]
+        if os.path.exists(S+f'figuren/{n}.webp') and os.path.getmtime(S+f'figuren/{n}.webp')>os.path.getmtime(p):continue
+        os.makedirs(R+'einz/spr',exist_ok=True)
+        for q in glob.glob(R+'einz/spr/*'):os.remove(q)
+        os.symlink(p,R+f'einz/spr/{n}.raw');R=alt+'einz/';figuren();R=alt
+        im=cv2.imread(S+f'figuren/{n}.png',-1);os.remove(S+f'figuren/{n}.png');os.remove(S+f'figuren/{n}.png.import');webp(S+f'figuren/{n}.webp',im,95,1,.86)
+def weltrest():
+    for n in open(R+'neu.txt').read().split()+['ismail']:webp(S+f'portraits/{n}.webp',cv2.imread(R+f't/p_{n}.ppm'))
+    for neu,alt,dh in(('klinge2','messer',75),('haken2','haken',-60),('beil2','axt',-120),('nagler2','nagler',60),('harpune2','harpune',70),('pistole2','pistole',-70)):
+        im=cv2.imread(S+f'icons/{alt}.png',-1);h=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2HSV);h[...,0]=(h[...,0].astype(int)+dh//2)%180;h[...,1]=np.clip(h[...,1].astype(int)+40,0,255);im[...,:3]=cv2.cvtColor(h,cv2.COLOR_HSV2BGR);cv2.imwrite(S+f'icons/{neu}.png',im);imp(S+f'icons/{neu}.png',0,1)
 for a in sys.argv[1:]:globals()[a]()

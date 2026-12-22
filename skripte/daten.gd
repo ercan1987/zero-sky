@@ -41,6 +41,12 @@ const GEGENSTAENDE := {
 	"nagler": {"n": "Nadler", "art": "waffe", "s": [5, 10], "ap": 3, "rw": 9, "f": "schiessen", "spr": 7, "mun": "naegel", "wert": 95, "ton": "nagler", "txt": "Verschießt Stahlnadeln mit Druckluft. Baustellenwerkzeug mit Karriere."},
 	"harpune": {"n": "Railharpune", "art": "waffe", "s": [15, 26], "ap": 5, "rw": 13, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 190, "ton": "harpune", "txt": "Magnetspulen, ein Bolzen, keine zweite Meinung."},
 	"pistole": {"n": "Thermopistole", "art": "waffe", "s": [7, 12], "ap": 4, "rw": 8, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 3, "wert": 130, "ton": "leucht", "txt": "Setzt Ziele drei Runden lang in Brand. Auch im Regen."},
+	"klinge2": {"n": "Monoklinge", "art": "waffe", "s": [9, 15], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 190, "ton": "treffer", "txt": "Ein Molekül breit. Die Scheide ist das Teure daran."},
+	"haken2": {"n": "Blitzlanze", "art": "waffe", "s": [12, 20], "ap": 3, "rw": 2, "f": "nahkampf", "spr": 2, "wert": 230, "ton": "blitz", "txt": "Was in London vom Blitzableiter übrig blieb. Zwei Meter Argument."},
+	"beil2": {"n": "Plasmabeil", "art": "waffe", "s": [18, 30], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 320, "ton": "blech", "txt": "Schneidet Stahl wie Brot. Brot schneidet es zu schnell."},
+	"nagler2": {"n": "Doppelnadler", "art": "waffe", "s": [9, 16], "ap": 3, "rw": 10, "f": "schiessen", "spr": 7, "mun": "naegel", "wert": 260, "ton": "nagler", "txt": "Zwei Läufe, ein Abzug. Taucher setzen damit Pfeiler."},
+	"harpune2": {"n": "Gaußharpune", "art": "waffe", "s": [24, 38], "ap": 5, "rw": 15, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 420, "ton": "harpune", "txt": "Man hört sie erst, wenn sie schon da war."},
+	"pistole2": {"n": "Magmapistole", "art": "waffe", "s": [12, 19], "ap": 4, "rw": 9, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 4, "wert": 300, "ton": "leucht", "txt": "Setzt Ziele vier Runden lang in Brand. Nicht in die Tasche stecken, solange sie leuchtet."},
 	"naegel": {"n": "Stahlnadeln", "art": "munition", "wert": 1, "txt": "Munition für den Nadler."},
 	"bolzen": {"n": "Railbolzen", "art": "munition", "wert": 5, "txt": "Munition für die Railharpune."},
 	"leucht": {"n": "Thermopatronen", "art": "munition", "wert": 7, "txt": "Munition für die Thermopistole."},
@@ -51,6 +57,25 @@ const GEGENSTAENDE := {
 	"oelzeug": {"n": "Signaljacke", "art": "ruestung", "rs": 1, "wert": 30, "txt": "Schutz 1. Orange, damit man dich im Nebel findet."},
 	"kette": {"n": "Keramikweste", "art": "ruestung", "rs": 3, "wert": 120, "txt": "Schutz 3. Hat schon jemandem gehört, der sie nicht mehr braucht."},
 	"taucher": {"n": "Exopanzer", "art": "ruestung", "rs": 5, "wert": 260, "minus": 1, "txt": "Schutz 5, kostet 1 Aktionspunkt pro Runde."},
+	"tee": {"n": "Heißer Tee", "art": "heilung", "heil": 20, "wert": 14, "ico": "wasser", "txt": "Heilt 20 Punkte. Heiß, süß und aus einem echten Glas."},
+	"brot": {"n": "Warmes Brot", "art": "heilung", "heil": 28, "wert": 20, "ico": "fisch", "txt": "Heilt 28 Punkte. Oder jemandes Laune."},
+	"mantel": {"n": "Carbonmantel", "art": "ruestung", "rs": 4, "wert": 240, "ico": "kette", "txt": "Schutz 4. Leicht, schwarz, reisetauglich."},
+	"panzer3": {"n": "Tiefseepanzer", "art": "ruestung", "rs": 7, "wert": 480, "minus": 1, "ico": "taucher", "txt": "Schutz 7, kostet 1 Aktionspunkt pro Runde. Gebaut für vier Kilometer Wasser."},
+	"kassenbuch": {"n": "Kassenbuch der Obergeschoss AG", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Jedes Stockwerk steht dreimal darin, mit drei verschiedenen Namen."},
+	"dichtung": {"n": "Pumpendichtung", "art": "quest", "wert": 0, "ico": "spule", "txt": "Ein Gummiring, so groß wie ein Steuerrad. Passt nur an eine Pumpe der Welt."},
+	"brief": {"n": "Alter Brief", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Nie abgeschickt. Die Ts stehen schräg."},
+	"schl_rot": {"n": "Schlüssel mit rotem Band", "art": "quest", "wert": 0, "ico": "schluessel", "txt": "Die eine Hälfte von Station 4."},
+	"schl_blau": {"n": "Schlüssel mit blauem Band", "art": "quest", "wert": 0, "ico": "schluessel", "txt": "Die andere Hälfte von Station 4."},
+	"stele": {"n": "Steintafel", "art": "quest", "wert": 0, "ico": "chip", "txt": "Sieht viertausend Jahre alt aus. Unten steht: 2047."},
+	"sprengsatz": {"n": "Sprengsatz", "art": "quest", "wert": 0, "ico": "leucht", "txt": "Von Yunus. Handgemacht, mit Schleife."},
+	"rechnung": {"n": "Hotelrechnung", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Achtundvierzig Jahre, vierzig Zimmer, Frühstück nicht eingenommen."},
+	"dose_a": {"n": "Leichte Blechdose", "art": "quest", "wert": 0, "ico": "wasser", "txt": "Riecht nach Limette und Fisch."},
+	"dose_b": {"n": "Schwere Blechdose", "art": "quest", "wert": 0, "ico": "wasser", "txt": "Es klappert darin. Maschinenöl und Kardamom."},
+	"dose_c": {"n": "Warme Blechdose", "art": "quest", "wert": 0, "ico": "wasser", "txt": "Viel Butter. KEINE ZWIEBELN!!!"},
+	"vertrag": {"n": "Urvertrag", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Neun Paragrafen. Der letzte ist handschriftlich."},
+	"tonband": {"n": "Tonband", "art": "quest", "wert": 0, "ico": "folie", "txt": "Auf dem Etikett: Ansagen, A. Shirane. Letzte Aufnahme."},
+	"muenze": {"n": "Alte Münze", "art": "kram", "wert": 15, "ico": "watt", "txt": "Hundert von irgendetwas. Automaten lieben sie."},
+	"riemen": {"n": "Antriebsriemen", "art": "quest", "wert": 0, "ico": "spule", "txt": "Gefettet und ohne Riss. Vibriert noch ein bisschen im Takt."},
 	"folie": {"n": "Rolle Spiegelfolie", "art": "quest", "wert": 25, "txt": "Wirft Licht zurück. Zange braucht drei davon."},
 	"spule": {"n": "Startspule", "art": "quest", "wert": 90, "txt": "Kupfer, sauber gewickelt. Das Herz einer Startrampe für Schwarmdrohnen."},
 	"protokoll": {"n": "Protokoll von Station 9", "art": "quest", "wert": 0, "txt": "Achtundvierzig Jahre Messwerte. Seit zwölf Jahren steht dort: Ozon normal."},
@@ -59,7 +84,7 @@ const GEGENSTAENDE := {
 }
 
 ## "grp" haelt zusammen, "mut" 0..100 entscheidet mit der Staerke ueber Kampf oder Flucht (999 = flieht nie), "bildk" ist das bewaffnete Bild
-const FIGUREN := {
+var FIGUREN := {
 	"hatice": {"n": "Hatice Brandt", "u": "Kugelwartin am Alex", "bild": "hatice_0", "bildk": "hatice_4", "por": "hatice", "grp": "alex", "mut": 75, "hp": 44, "ap": 8, "waffe": "pistole", "s": [7, 12], "wap": 4, "rw": 8, "fert": 58, "aus": 8, "rs": 1, "flink": 5, "xp": 40, "ton": "leucht", "beute": [["pistole", 1, 1], ["leucht", 5, 1], ["tran", 1, 1]]},
 	"zange": {"n": "Zange", "u": "Schrauber und Händler", "bild": "zange_0", "bildk": "zange_5", "por": "zange", "grp": "alex", "mut": 65, "hp": 52, "ap": 7, "waffe": "axt", "s": [9, 16], "wap": 4, "rw": 1, "fert": 58, "aus": 4, "rs": 2, "flink": 3, "xp": 40, "ton": "blech", "beute": [["axt", 1, 1], ["naegel", 30, 1], ["bolzen", 6, 1], ["schrott", 3, 1]]},
 	"linh": {"n": "Dr. Linh Voss", "u": "Implantatärztin", "bild": "linh_0", "por": "linh", "grp": "alex", "mut": 15, "hp": 30, "ap": 7, "s": [3, 6], "wap": 3, "rw": 1, "fert": 46, "aus": 8, "rs": 0, "flink": 5, "xp": 15, "beute": [["tang", 4, 1], ["tran", 2, 1]]},
@@ -82,7 +107,7 @@ const FIGUREN := {
 	"horcher": {"n": "Der Horcher", "u": "Letzter Techniker von Station 9", "bild": "horcher_2", "por": "horcher", "grp": "horcher", "mut": 999, "hp": 95, "ap": 8, "waffe": "haken", "s": [9, 16], "wap": 4, "rw": 2, "fert": 72, "aus": 4, "rs": 5, "flink": 4, "xp": 220, "ton": "blitz", "beute": [["taucher", 1, 1], ["protokoll", 1, 1], ["chip", 1, 1]]},
 }
 
-const ORTE := {
+var ORTE := {
 	"alex": {"n": "Alexanderplatz", "u": "Siedlung an der Fernsehturmkugel", "pos": Vector2(985, 385), "musik": "stadt",
 		"sonne": Color(1.0, 1.0, 1.02), "schatten": Color(.74, .80, .88)},
 	"quadriga": {"n": "Brandenburger Tor", "u": "Nur die Quadriga ragt noch heraus", "pos": Vector2(655, 465), "musik": "wildnis",
@@ -97,13 +122,13 @@ const ORTE := {
 ## Fahrtzeit in Stunden
 const WEGE := {"alex-quadriga": 8, "alex-kuppel": 8, "alex-oberbaum": 10, "alex-teufelsberg": 22, "quadriga-kuppel": 3, "quadriga-oberbaum": 12, "quadriga-teufelsberg": 16, "kuppel-oberbaum": 14, "kuppel-teufelsberg": 16, "oberbaum-teufelsberg": 26}
 
-const LADEN := {
+var LADEN := {
 	"zange": [["haken", 1], ["nagler", 1], ["harpune", 1], ["naegel", 60], ["bolzen", 16], ["leucht", 10], ["pistole", 1], ["oelzeug", 1], ["kette", 1], ["spule", 1]],
 	"linh": [["tang", 8], ["tran", 4], ["wasser", 4], ["fisch", 5]],
 	"edda": [["fisch", 4], ["wasser", 8], ["tang", 4], ["tran", 2]],
 }
 
-const KISTEN := {
+var KISTEN := {
 	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1]]},
 	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["tang", 2]], "geld": 25},
 	"alex/kiste_c": {"n": "Koffer hinter der Nudelbar", "drin": [["fisch", 2], ["schrott", 1]]},
@@ -123,11 +148,14 @@ const KISTEN := {
 
 ## Wer fuer einen Auftrag gebraucht wird. Stirbt die Person, ist er gescheitert.
 const QUEST_PERSON := {"juno": "juno", "dach": "zange", "stromdieb": "stulle", "kuppel": "edda", "warnung": "hatice"}
-const GRUPPEN := {"alex": "Der Alex", "kuppel": "Die Kuppel", "haie": "Vesnas Bande", "drohne": "Die Station", "horcher": "Der Horcher", "krabbe": "Der Schwarm"}
+var GRUPPEN := {"alex": "Der Alex", "kuppel": "Die Kuppel", "haie": "Vesnas Bande", "drohne": "Die Station", "horcher": "Der Horcher", "krabbe": "Der Schwarm"}
 const RUFE_KAMPF := {"alex": ["Finger weg von uns!", "Alle zusammen!", "Das bereust du!", "Bist du irre?"], "kuppel": ["Nicht in meinem Garten!", "Raus hier!"], "haie": ["Den holen wir uns!", "Zu den Waffen!"]}
 const RUFE_FLUCHT := ["Hilfe!", "Weg hier!", "Bitte nicht!", "Lauft!"]
 
-const QUESTS := {
+var QUESTS := {
+	"schirm": ["Die zehn anderen", {
+		1: "Station 9 war eine von elf. Zehn andere halten den Himmel über der Welt zu, und solange sie laufen, schließen sie jede Lücke. Flieg mit dem Kormoran in die Städte und entscheide dort, an jedem Pult: freigeben oder halten.",
+		9: "Alle elf Stationen sind entschieden."}],
 	"zaehler": ["Der Zähler", {
 		1: "Seit drei Nächten läuft in jedem Implantat der Stadt derselbe Zähler rückwärts. Kugelwartin Hatice will wissen, was bei null passiert. Codeleserin Juno könnte es herausfinden, aber sie sitzt an der Oberbaumbrücke fest.",
 		2: "Juno hat das Signal gelesen: SCHIRM ENDE. Es kommt vom Teufelsberg, aus der alten Abhörstation.",
@@ -151,3 +179,37 @@ const QUESTS := {
 		1: "Wenn der Himmel aufreißt, kommen Sturm und ein Licht, das niemand mehr gewohnt ist. Überzeuge Hatice, die Leute in die Kugel zu holen.",
 		9: "Der Alex zieht in die Kugel."}],
 }
+
+
+# --- Die Welt: zehn Staedte, je eine Datei in skripte/staedte -----------------------------
+const REIHE := ["newyork", "london", "paris", "istanbul", "kairo", "dubai", "mumbai", "shanghai", "tokio", "rio"]
+const BERLIN := Vector2(13.4, 52.5)
+var STAEDTE := {}
+var SPRUECHE := {}
+var SIEG := {}
+var START := {}
+## Gruppen, die erst auf Anlass feindlich werden: {gruppe: stadt}
+var FEINDGRUPPEN := {}
+
+func _init() -> void:
+	for o: String in REIHE:
+		var g: GDScript = load("res://skripte/staedte/%s.gd" % o); var c := g.get_script_constant_map(); STAEDTE[o] = c
+		ORTE[o] = c.STADT.duplicate(); ORTE[o].pos = karte_punkt(c.STADT.lage) + {"london": Vector2(-14, -12), "paris": Vector2(0, 6)}.get(o, Vector2.ZERO)
+		FIGUREN.merge(c.FIGUREN); KISTEN.merge(c.KISTEN); LADEN.merge(c.LADEN); SPRUECHE.merge(c.SPRUECHE); SIEG.merge(c.SIEG); START.merge(c.START)
+		QUESTS[o] = c.QUEST; GRUPPEN[o] = c.STADT.leute
+		for i in c.FIGUREN:
+			if c.FIGUREN[i].has("feind"): FEINDGRUPPEN[c.FIGUREN[i].grp] = o
+
+## Laenge und Breite auf die Weltkarte (1600 x 900)
+static func karte_punkt(l: Vector2) -> Vector2:
+	return Vector2(60 + (l.x + 170) / 350.0 * 1480, 610 - l.y * 5.15)
+
+## Bilder liegen als png (Berlin) oder webp (Staedte) vor
+static func bild(p: String) -> String:
+	return p + ".webp" if ResourceLoader.exists(p + ".webp") else p + ".png"
+
+static func icon(ding: String) -> String:
+	var p := "res://icons/%s.png" % ding
+	return p if ResourceLoader.exists(p) else "res://icons/%s.png" % Daten.GEGENSTAENDE[ding].get("ico", ding)
+
+func stadt(o: String) -> Dictionary: return STAEDTE.get(o, {})

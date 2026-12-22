@@ -8,11 +8,12 @@ static int SC;static float EX=1.0f;
 typedef struct{float U,V,ru,rv;}Blob;static Blob land[16];static int nland=0;static Blob weg_[64];static int nweg=0;
 static void insel(float U,float Vv,float ru,float rv){Blob b={U,Vv,ru,rv};land[nland++]=b;}
 static void pfad(float U0,float V0,float U1,float V1,float w){for(int i=0;i<=10;i++){float t=i/10.f;Blob b={mixf(U0,U1,t)+sinf(t*8)*w*.3f,mixf(V0,V1,t),w,w};weg_[nweg++]=b;}}
+static unsigned GC1=0x2b2a29,GC2=0x5b5852,GC3=0x8c9094,GC4=0x4a4640;
 static void*gthr(void*a){long q=(long)a;for(int j=q;j<GN;j+=2)for(int i=0;i<GN;i++){float x=GMIN+(i+.5f)/GR,y=GMIN+(j+.5f)/GR;float U=x-y,Vv=x+y;GT*g=&gtex[j*GN+i];
   float n1=fbm(V(x*.3f,y*.3f,1),4),n2=fbm(V(x*2.1f,y*2.1f,4),4),n3=noise(V(x*17,y*17,2));float la=-9;for(int k=0;k<nland;k++){Blob*b=&land[k];float d=sqrtf(powf((U-b->U)/b->ru,2)+powf((Vv-b->V)/b->rv,2));la=maxf(la,(1-d)*b->ru*.5f+(n1-.5f)*5+(n2-.5f)*.8f);}
   float wg=0;for(int k=0;k<nweg;k++){Blob*b=&weg_[k];float d=sqrtf(powf((U-b->U)/b->ru,2)+powf((Vv-b->V)/b->rv,2));wg=maxf(wg,1.2f-d+(n1-.5f)*.8f);}wg=sst(.1f,.6f,wg);
   float t=sst(-2.4f,1.6f,la);float h=mixf(SEEH-1.2f,0,t)+t*((n1-.5f)*.16f+(n2-.5f)*.10f*(1-wg*.6f)+.014f*n3);int w=h<SEEH;
-  v3 c=mul(mix3(hex(0x2b2a29),hex(0x5b5852),n2*.8f+(n1-.4f)*.6f),.75f+.4f*n3);c=mix3(c,mul(hex(0x8c9094),.75f),sst(.52f,.66f,fbm(V(x*.8f,y*.8f,12),4))*.55f*(1-wg));c=mix3(c,mul(hex(0x4a4640),.7f+.5f*n2),wg*.7f);if(h01(i,j,3)>.985f)c=mul(c,1.6f);
+  v3 c=mul(mix3(hex(GC1),hex(GC2),n2*.8f+(n1-.4f)*.6f),.75f+.4f*n3);c=mix3(c,mul(hex(GC3),.75f),sst(.52f,.66f,fbm(V(x*.8f,y*.8f,12),4))*.55f*(1-wg));c=mix3(c,mul(hex(GC4),.7f+.5f*n2),wg*.7f);if(h01(i,j,3)>.985f)c=mul(c,1.6f);
   c=mul(c,mixf(.45f,1,sst(SEEH,SEEH+.6f,h)));
   g->h=w?SEEH:h;g->pool=w?1:0;g->wet=.9f*(1-.3f*wg);g->c=c;}return 0;}
 static void ground(){gtex=malloc(sizeof(GT)*GN*GN);pthread_t t[2];for(long q=0;q<2;q++)pthread_create(&t[q],0,gthr,(void*)q);for(int q=0;q<2;q++)pthread_join(t[q],0);GROUND=1;}
@@ -162,6 +163,7 @@ static void*rth(void*a){static const float ox[4]={.125f,.625f,.375f,.875f},oy[4]
       if(s==0)obm[y*(IW/STEP)+x]=hit>=0?prims[hit].oid:0;if(s==0&&hit>=0&&p.z>.12f){k=p.x+p.y;hh=p.z;}if(hit==-2){float h;v3 cc;float w,po;gsample(p.x,p.y,&h,&w,&po,&cc);if(po>.5f)wa++;}}c=add(c,tone(q,EX));}
    c=mul(c,1.f/AA);float gr=(h01(x,y,5)-.5f)*.022f;int i=(y*(IW/STEP)+x)*3;img[i]=clampf(c.x+gr,0,1)*255;img[i+1]=clampf(c.y+gr,0,1)*255;img[i+2]=clampf(c.z+gr,0,1)*255;
    int kk=hh>0?(int)((k+60)*512):0;key[i]=kk>>8;key[i+1]=kk&255;em=mul(em,1.f/AA);float l=maxf(em.x,maxf(em.y,em.z));key[i+2]=wa>AA/2?255:clampf(l*200,0,200);emb[i]=em.x;emb[i+1]=em.y;emb[i+2]=em.z;}}return 0;}
+#ifndef WELT
 int main(int c,char**v){SC=atoi(v[1]);STEP=atoi(v[2]);AA=atoi(v[3]);const char*nm[5]={"alex","quadriga","oberbaum","kuppel","teufelsberg"};VD=V(-.61237f,-.61237f,-.5f);kitmats();dingmats();SEA=1;
  SUN=norm(V(-.25f,.6f,.95f));SUNC=V(.52f,.60f,.70f);SKY=V(.34f,.42f,.52f);BOUNCE=V(.12f,.16f,.18f);SUNK=2.2f;FOGC=V(.12f,.16f,.19f);EX=1.15f;
  if(SC==0)alex();if(SC==1){quadriga();SKY=V(.30f,.42f,.50f);}if(SC==2){oberbaum();SKY=V(.36f,.38f,.52f);}if(SC==3){kuppel();}if(SC==4){teufelsberg();SKY=V(.33f,.40f,.48f);}
@@ -173,3 +175,5 @@ int main(int c,char**v){SC=atoi(v[1]);STEP=atoi(v[2]);AA=atoi(v[3]);const char*n
  sprintf(f,"out/%s.json",nm[SC]);o=fopen(f,"w");fprintf(o,"{\"w\":%d,\"h\":%d,\"off\":44,\"n\":88,\"grid\":\"",IW,IH);static float lt[88*88*4];int frei=0;for(int j=0;j<88;j++)for(int i=0;i<88;i++){float x=i-44+.5f,y=j-44+.5f,U=x-y,Vv=x+y;int q=0;if(fabsf(U)>32.2f||fabsf(Vv)>40.f)q=3;else{float d=9;for(int z=0;z<5;z++)d=minf(d,objd(V(x,y,.32f+z*.33f),0));if(d<.25f){q=1;float d2=9;for(int z=0;z<4;z++)d2=minf(d2,objd(V(x,y,1.25f+z*.2f),0));if(d2<.33f)q=3;}else{int fest=1;for(int k=0;k<5;k++){float a=x+(k==1?.32f:k==2?-.32f:0),b=y+(k==3?.32f:k==4?-.32f:0);int g=objd(V(a,b,-.16f),0)<.03f;if(!g){float hh;gsample(a,b,&hh,0,0,0);if(hh<-.32f)fest=0;}}if(!fest)q=4;else if(puddle(V(x,y,0))>.7f&&SC!=0)q=2;}}fputc('0'+q,o);frei+=q==0||q==2;
    v3 p=V(x,y,.95f);float s=q>=3?0.5f:shadow(p,SUN,14,SUNK);v3 l=V(0,0,0);for(int k=0;k<nl;k++){float r=len(sub(lights[k].p,p));if(r<lights[k].r){float a=1-r/lights[k].r;l=add(l,mul(lights[k].c,a*a/(1+r*r*.35f)));}}float*L=&lt[(j*88+i)*4];L[0]=s;L[1]=l.x;L[2]=l.y;L[3]=l.z;}
  fprintf(o,"\",\"light\":[");for(int i=0;i<88*88*4;i++)fprintf(o,i?",%d":"%d",(int)(clampf(lt[i],0,2.5f)*100));fprintf(o,"],\"marks\":{");for(int i=0;i<nmk;i++)fprintf(o,"%s\"%s\":[%d,%d]",i?",":"",marks[i].id,(int)floorf(marks[i].x)+44,(int)floorf(marks[i].y)+44);fprintf(o,"},\"dinge\":[");for(int i=0;i<nd_;i++)fprintf(o,"%s\"%s\"",i?",":"",dn_[i]);fprintf(o,"]}");fclose(o);fprintf(stderr,"frei %d\n",frei);return 0;}
+
+#endif
