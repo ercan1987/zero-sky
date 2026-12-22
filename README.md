@@ -1,6 +1,6 @@
-# Neonflut
+# Zero Sky
 
-**Im Browser spielen: https://ercan1987.github.io/nach-der-ebbe/**
+**Im Browser spielen: https://ercan1987.github.io/zero-sky/**
 
 Rundenbasiertes Cyberpunk-Endzeit-Rollenspiel im überfluteten Berlin. Godot 4.5, GL Compatibility.
 

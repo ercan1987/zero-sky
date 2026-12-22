@@ -1,4 +1,4 @@
-// SDF-Renderer fuer vorgerenderte Iso-Grafik ("Nach der Ebbe")
+// SDF-Renderer fuer vorgerenderte Iso-Grafik ("Zero Sky")
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

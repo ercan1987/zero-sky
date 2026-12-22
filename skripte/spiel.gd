@@ -6,7 +6,7 @@ signal meldung(text: String, farbe: Color)
 signal aktion(art: String, wert: String)
 
 const START_STUNDEN := 168
-const PFAD := "user://neonflut_spielstand.json"
+const PFAD := "user://zero_sky_spielstand.json"
 
 var rufname := "Strippe"
 var attr := {"kraft": 4, "flink": 4, "auge": 4, "kopf": 4, "stimme": 4}
@@ -208,7 +208,15 @@ func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	return true
 
 func gibt_stand() -> bool:
+	if not FileAccess.file_exists(PFAD): _hole_alten_stand()
 	return FileAccess.file_exists(PFAD)
+
+## Das Spiel hiess frueher "Neonflut" und speicherte in dessen Ordner.
+func _hole_alten_stand() -> void:
+	var alt := OS.get_user_data_dir().get_base_dir().path_join("Neonflut/neonflut_spielstand.json")
+	if not FileAccess.file_exists(alt): return
+	var h := FileAccess.open(PFAD, FileAccess.WRITE)
+	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
 func laden() -> Vector2i:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))

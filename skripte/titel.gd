@@ -10,7 +10,7 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); v.anchor_top = .5; v.anchor_bottom = .5; v.offset_left = 100; v.grow_vertical = GROW_DIRECTION_BOTH; v.add_theme_constant_override("separation", 10); add_child(v)
 	_z = Stil.text("167:59:58", 34, Stil.KORALLE, Stil.eng_fett); v.add_child(_z)
 	var vp := SubViewport.new(); vp.size = Vector2i(1000, 190); vp.transparent_bg = true; vp.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(vp)
-	var l := Stil.text("NEONFLUT", 168, Color.WHITE, Stil.schwer); l.position = Vector2(12, -18); vp.add_child(l)
+	var l := Stil.text("ZERO SKY", 168, Color.WHITE, Stil.schwer); l.position = Vector2(12, -18); vp.add_child(l)
 	var t := TextureRect.new(); t.texture = vp.get_texture(); t.custom_minimum_size = Vector2(1000, 190); t.mouse_filter = MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = load("res://shader/titel.gdshader"); t.material = m; v.add_child(t)
 	v.add_child(Stil.text("Berlin, 2097. Sechsundzwanzig Meter unter Wasser.", 28, Stil.WASSER, Stil.schrift))

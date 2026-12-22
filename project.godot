@@ -2,7 +2,7 @@
 config_version=5
 
 [application]
-config/name="Neonflut"
+config/name="Zero Sky"
 config/description="Rundenbasiertes Endzeit-Rollenspiel im überfluteten Berlin"
 run/main_scene="res://szenen/haupt.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
