@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/turm.png" id="1"]
+
+[node name="Turm" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(304, 1576)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(112, 1624)
+gizmo_extents = 26.0
+
+[node name="boje1" type="Marker2D" parent="Marken"]
+position = Vector2(880, 712)
+gizmo_extents = 26.0
+
+[node name="boje2" type="Marker2D" parent="Marken"]
+position = Vector2(880, 1000)
+gizmo_extents = 26.0
+
+[node name="boje3" type="Marker2D" parent="Marken"]
+position = Vector2(976, 1288)
+gizmo_extents = 26.0
+
+[node name="waerter" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1024)
+gizmo_extents = 26.0
+
+[node name="pult" type="Marker2D" parent="Marken"]
+position = Vector2(1120, 1024)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(2416, 1192)
+gizmo_extents = 26.0
+
+[node name="tuer" type="Marker2D" parent="Marken"]
+position = Vector2(1552, 856)
+gizmo_extents = 26.0
+
+[node name="schott" type="Marker2D" parent="Marken"]
+position = Vector2(2512, 712)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2752, 1120)
+gizmo_extents = 26.0

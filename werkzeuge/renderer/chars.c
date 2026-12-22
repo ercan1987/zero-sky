@@ -1,0 +1,167 @@
+#include "kit.h"
+// Figuren: x vorne, y links, z oben
+typedef struct{int skin,coat,coat2,pants,boots,hair,hat,scarf,armor;int coatlen;/*0 kurz 1 mittel 2 lang*/int hatT;/*0 keine 1 Suedwester 2 Muetze 3 Kapitaen 4 Helm 5 Taucher 6 Kapuze 7 Kopfhoerer 8 Dreispitz*/int beard,hairT;/*0 kurz 1 Dutt 2 Zopf 3 lang*/int pack,goggles,apron;float s,w;}Look;
+typedef struct{v3 pel;float lean,twist,side,hyaw,hpit;v3 fl,fr,hl,hr;v3 wdir;float rx,ry,z;int flash;float sway;}Pose;
+static int mSkA,mSkB,mSkC,mHairW,mHairR,mHairD,mHairB,mPant,mPantB,mBoot,mYel,mTealC,mRedC,mNavC,mWhC,mOrC,mGrC,mBrC,mStr,mLeath,mEyeW,mEyeI,mLip,mFlash,mPurp,mBlkC;
+static int DETAIL=0;
+static void cmats(){mSkA=mat(M_SKIN,0xd9a07c,0,.12f,14,0,0,0);mSkB=mat(M_SKIN,0x8a5a3c,0,.14f,14,0,0,0);mSkC=mat(M_SKIN,0xc4835e,0,.12f,14,0,0,0);mHairW=mat(M_CLOTH,0xe4ddd0,0,.1f,12,0,0,0);mHairR=mat(M_CLOTH,0xb5562a,0,.1f,12,0,0,0);mHairD=mat(M_CLOTH,0x2e2522,0,.12f,12,0,0,0);mHairB=mat(M_CLOTH,0xc9a45c,0,.1f,12,0,0,0);
+ mPant=mat(M_CLOTH,0x3e4a52,0,.03f,5,0,0,0);mPantB=mat(M_CLOTH,0x5c4a3a,0,.03f,5,0,0,0);mBoot=mat(M_PLAIN,0x2b2622,0,.3f,18,0,0,0);mYel=mat(M_CLOTH,0xe8ac28,0,.22f,18,0,0,0);mTealC=mat(M_CLOTH,0x5fae9e,0,.04f,6,0,0,0);mRedC=mat(M_CLOTH,0xb03a2a,0,.05f,8,0,0,0);mNavC=mat(M_CLOTH,0x24425e,0,.05f,8,0,0,0);mWhC=mat(M_CLOTH,0xddd6c4,0,.04f,6,0,0,0);mOrC=mat(M_CLOTH,0xdc6a2c,0,.05f,8,0,0,0);mGrC=mat(M_CLOTH,0x7b8078,0,.04f,6,0,0,0);mBrC=mat(M_CLOTH,0x7d5a3a,0,.05f,8,0,0,0);
+ mStr=mat(M_BANDS,0xe6e0d2,0x2f5872,.04f,6,0,0,.11f);mLeath=mat(M_PLAIN,0x5e3f28,0,.2f,14,0,0,0);mEyeW=mat(M_EYE,0xece6da,0,.4f,40,0,0,0);mEyeI=mat(M_EYE,0x2a3a40,0,.8f,60,0,0,0);mLip=mat(M_SKIN,0xa85c4c,0,.15f,14,0,0,0);mFlash=mat(M_EMIT,0xffd27a,0,0,1,5,0,0);mPurp=mat(M_CLOTH,0x6a4a6e,0,.05f,8,0,0,0);mBlkC=mat(M_CLOTH,0x2a2e33,0,.08f,10,0,0,0);}
+static v3 ik(v3 h,v3 f,float a,float b,v3 hint){v3 d=sub(f,h);float l=len(d);float mx=(a+b)*.998f;if(l>mx){l=mx;}v3 u=norm(d);float x=(a*a-b*b+l*l)/(2*l);float y=sqrtf(maxf(a*a-x*x,0));v3 p=norm(sub(hint,mul(u,dot(hint,u))));return add(add(h,mul(u,x)),mul(p,y));}
+static v3 rz(v3 p,float a){float c=cosf(a),s=sinf(a);return V(p.x*c-p.y*s,p.x*s+p.y*c,p.z);}
+static v3 ry_(v3 p,float a){float c=cosf(a),s=sinf(a);return V(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}
+static v3 rx_(v3 p,float a){float c=cosf(a),s=sinf(a);return V(p.x,p.y*c-p.z*s,p.y*s+p.z*c);}
+enum{WP_NONE,WP_KNIFE,WP_POLE,WP_GUN,WP_PISTOL,WP_AXE,WP_BOTTLE,WP_NAIL};
+static void weapon(int w,v3 h,v3 h2,v3 d,int flash){gbegin();v3 u=norm(d);
+ if(w==WP_KNIFE){cap(add(h,mul(u,-.08f)),add(h,mul(u,.05f)),.025f,.025f,mLeath);cap(add(h,mul(u,.06f)),add(h,mul(u,.36f)),.028f,.01f,mMetal);}
+ if(w==WP_BOTTLE){cap(add(h,mul(u,-.05f)),add(h,mul(u,.12f)),.05f,.05f,mGlass);cap(add(h,mul(u,.12f)),add(h,mul(u,.24f)),.025f,.02f,mGlass);}
+ if(w==WP_POLE){cap(add(h,mul(u,-.85f)),add(h,mul(u,1.15f)),.026f,.024f,mWood);cap(add(h,mul(u,1.12f)),add(h,mul(u,1.5f)),.035f,.012f,mMetal);v3 s=norm(cross(u,V(0,1,.2f)));v3 q=add(h,mul(u,1.2f));cap(q,add(add(q,mul(s,-.16f)),mul(u,.03f)),.022f,.02f,mMetal);cap(add(add(q,mul(s,-.16f)),mul(u,.03f)),add(add(q,mul(s,-.17f)),mul(u,-.14f)),.02f,.01f,mMetal);}
+ if(w==WP_AXE){cap(add(h,mul(u,-.25f)),add(h,mul(u,.55f)),.026f,.024f,mWoodD);v3 s=norm(cross(u,V(0,1,0)));v3 q=add(h,mul(u,.48f));K=.04f;cap(q,add(q,mul(s,-.2f)),.045f,.03f,mMetal);cap(add(add(q,mul(s,-.22f)),mul(u,.13f)),add(add(q,mul(s,-.22f)),mul(u,-.13f)),.022f,.022f,mMetal);K=0;}
+ if(w==WP_GUN){cap(add(h,mul(u,-.32f)),add(h,mul(u,.0f)),.06f,.035f,mWoodD);cap(h,add(h,mul(u,.78f)),.035f,.028f,mDark);cap(add(h,mul(u,.2f)),add(h,mul(u,1.12f)),.014f,.014f,mMetal);cap(add(h,mul(u,1.1f)),add(h,mul(u,1.24f)),.035f,.004f,mMetal);v3 q=add(h,mul(u,.22f));ell(q.x,q.y,q.z-.07f,.07f,.07f,.07f,mRope);if(flash){v3 f=add(h,mul(u,1.0f));ell(f.x,f.y,f.z,.09f,.09f,.09f,mSail);}}
+ if(w==WP_NAIL){cap(add(h,mul(u,-.12f)),add(h,mul(u,.42f)),.055f,.045f,mRed);cap(add(h,mul(u,.4f)),add(h,mul(u,.62f)),.022f,.02f,mDark);v3 q=add(h,mul(u,.1f));cap(q,add(q,V(0,0,-.17f)),.035f,.035f,mDark);cap(add(q,V(0,.02f,.08f)),add(add(q,V(0,.02f,.08f)),mul(u,-.25f)),.06f,.06f,mMust);if(flash){v3 f=add(h,mul(u,.72f));cap(f,add(f,mul(u,.22f)),.08f,.01f,mFlash);}}
+ if(w==WP_PISTOL){cap(h,add(h,V(0,0,.05f)),.03f,.03f,mWoodD);cap(add(h,V(0,0,.07f)),add(add(h,V(0,0,.07f)),mul(u,.24f)),.035f,.045f,mBrass);if(flash){v3 f=add(add(h,V(0,0,.07f)),mul(u,.36f));ell(f.x,f.y,f.z,.12f,.12f,.12f,mFlash);}}
+ gend();}
+static void human(const Look*L,const Pose*P,int wp,float face){
+ float M[9];setT(0,0,0,face,0,0);rotm(P->rx*DEG,P->ry*DEG,0,M);float N[9];mmul(TM,M,N);memcpy(TM,N,36);float s=L->s;for(int i=0;i<9;i++)TM[i]*=1;TO=V(0,0,P->z);
+ // Skalierung ueber Punktkoordinaten
+ #define S(a) mul(a,s)
+ float w=L->w;v3 pel=P->pel;float ln=P->lean,tw=P->twist;
+ #define UP(p) add(pel,rz(ry_(rx_(sub(p,V(0,0,.9f)),P->side),ln),tw))
+ v3 hipL=add(pel,V(0,.1f*w,-.02f)),hipR=add(pel,V(0,-.1f*w,-.02f));v3 kL=ik(hipL,P->fl,.42f,.44f,V(1,.15f,0)),kR=ik(hipR,P->fr,.42f,.44f,V(1,-.15f,0));
+ gbegin();K=.05f*s;cap(S(hipL),S(kL),.095f*s*w,.07f*s*w,L->pants);cap(S(kL),S(add(P->fl,V(0,0,.06f))),.07f*s*w,.055f*s*w,L->pants);cap(S(hipR),S(kR),.095f*s*w,.07f*s*w,L->pants);cap(S(kR),S(add(P->fr,V(0,0,.06f))),.07f*s*w,.055f*s*w,L->pants);K=0;gend();
+ gbegin();K=.05f*s;for(int i=0;i<2;i++){v3 f=i?P->fr:P->fl,k=i?kR:kL;v3 an=add(f,V(0,0,.02f));v3 mid=mix3(an,k,.62f);cap(S(an),S(mid),.068f*s,.08f*s*w,L->boots);cap(S(add(f,V(0,0,-.025f))),S(add(f,V(.15f,i?-.02f:.02f,-.03f))),.062f*s,.05f*s,L->boots);}K=0;gend();
+ v3 ch=UP(V(0,0,1.28f)),wa=UP(V(0,0,1.02f)),shL=UP(V(0,.215f*w,1.43f)),shR=UP(V(0,-.215f*w,1.43f)),nk=UP(V(0,0,1.52f)),hd=UP(V(.02f+.02f*P->hpit,0,1.675f));
+ int c=L->coat;gbegin();K=.09f*s;cap(S(ch),S(UP(V(0,0,1.38f))),.185f*s*w,.16f*s*w,c);cap(S(UP(V(0,.1f*w,1.36f))),S(UP(V(0,-.1f*w,1.36f))),.125f*s*w,.125f*s*w,c);cap(S(ch),S(wa),.18f*s*w,.165f*s*w,c);cap(S(pel),S(wa),.175f*s*w,.165f*s*w,c);
+ if(L->coatlen>0){float zl=L->coatlen==2?.36f:.62f;v3 hm=V(pel.x*.6f+P->sway,0,0);v3 a=add(V(hm.x,.07f,pel.z-.9f+zl),V(0,0,0)),b=V(hm.x,-.07f,pel.z-.9f+zl);float r=(L->coatlen==2?.2f:.19f)*s*w;K=.1f*s;cap(S(pel),S(a),.17f*s*w,r,c);cap(S(pel),S(b),.17f*s*w,r,c);
+   cap(S(mix3(pel,P->fl,.32f)),S(a),.13f*s*w,.15f*s*w,c);cap(S(mix3(pel,P->fr,.32f)),S(b),.13f*s*w,.15f*s*w,c);K=0;SUBT=1;v3 bo=S(V(0,0,pel.z-.9f+zl-.29f));box(bo.x,bo.y,bo.z,.9f*s,.9f*s,.25f*s,.01f,c);SUBT=0;}
+ K=0;gend();
+ gbegin();{v3 b=UP(V(0,0,1.0f));Prim*t=prim(P_TOR,S(b),0,0,0,mLeath);t->a=.165f*s*w;t->b=.028f*s;v3 q=UP(V(.18f*w,0,1.0f));ell(q.x*s,q.y*s,q.z*s,.03f*s,.045f*s,.04f*s,mBrass);v3 q2=UP(V(.05f,.19f*w,.97f));ell(q2.x*s,q2.y*s,q2.z*s,.07f*s,.05f*s,.08f*s,mLeath);}gend();
+ if(L->armor){gbegin();K=.04f*s;cap(S(UP(V(.015f,0,1.12f))),S(UP(V(.015f,0,1.34f))),.195f*s*w,.19f*s*w,L->armor);K=0;gend();gbegin();for(int i=-1;i<2;i+=2){v3 q=UP(V(0,i*.25f*w,1.45f));ell(q.x*s,q.y*s,q.z*s,.11f*s,.1f*s,.075f*s,L->armor);}gend();}
+ if(L->apron){gbegin();K=.05f*s;for(int i=-1;i<2;i++)cap(S(UP(V(.14f*w,i*.08f,1.3f))),S(V(pel.x+.17f*w,i*.1f,.55f)),.055f*s,.05f*s,L->apron);K=0;gend();}
+ // Arme
+ v3 hint=rz(V(-.7f,0,-.7f),tw);v3 eL=ik(shL,P->hl,.28f,.27f,add(hint,V(0,.5f,0))),eR=ik(shR,P->hr,.28f,.27f,add(hint,V(0,-.5f,0)));int ac=L->coat2?L->coat2:c;
+ gbegin();K=.03f*s;cap(S(shL),S(eL),.082f*s*w,.066f*s*w,ac);cap(S(eL),S(P->hl),.066f*s*w,.056f*s*w,ac);cap(S(shR),S(eR),.082f*s*w,.066f*s*w,ac);cap(S(eR),S(P->hr),.066f*s*w,.056f*s*w,ac);K=0;gend();
+ gbegin();{v3 a=add(P->hl,mul(norm(sub(P->hl,eL)),.05f)),b=add(P->hr,mul(norm(sub(P->hr,eR)),.05f));a=S(a);b=S(b);ell(a.x,a.y,a.z,.055f*s,.05f*s,.055f*s,L->armor?L->boots:L->skin);ell(b.x,b.y,b.z,.055f*s,.05f*s,.055f*s,L->armor?L->boots:L->skin);
+  if(wp)weapon(wp,b,a,P->wdir,P->flash);else gend();}
+ // Kopf: lokale Achsen
+ float bM[9];memcpy(bM,TM,36);v3 bO=TO;TO=W(S(hd));float hr[9];rotm(0,(ln/DEG*.4f+P->hpit)*DEG,tw+P->hyaw*DEG,hr);mmul(TM,hr,N);memcpy(TM,N,36);
+ #define H(v) ((v)*s)
+ if(L->hatT!=5){gbegin();K=.05f*s;cap(V(-.02f*s,0,-.2f*s),V(0,0,-.08f*s),.07f*s,.065f*s,L->skin);ell(0,0,.02f*s,.128f*s,.112f*s,.14f*s,L->skin);ell(.035f*s,0,-.06f*s,.09f*s,.08f*s,.075f*s,L->skin);
+  K=.02f*s;cap(V(.118f*s,0,.03f*s),V(.15f*s,0,-.022f*s),.016f*s,.024f*s,L->skin);for(int i=-1;i<2;i+=2){ell(-.005f*s,i*.115f*s,0,.03f*s,.018f*s,.038f*s,L->skin);cap(V(.108f*s,i*.025f*s,.052f*s),V(.09f*s,i*.075f*s,.05f*s),.016f*s,.014f*s,L->skin);}
+  if(DETAIL){K=.012f*s;cap(V(.121f*s,.028f*s,-.062f*s),V(.13f*s,0,-.066f*s),.011f*s,.013f*s,mLip);cap(V(.121f*s,-.028f*s,-.062f*s),V(.13f*s,0,-.066f*s),.011f*s,.013f*s,mLip);}K=0;gend();
+  if(DETAIL){gbegin();for(int i=-1;i<2;i+=2){ell(.098f*s,i*.045f*s,.022f*s,.022f*s,.024f*s,.014f*s,mEyeW);ell(.113f*s,i*.044f*s,.022f*s,.01f*s,.012f*s,.012f*s,mEyeI);}gend();gbegin();for(int i=-1;i<2;i+=2)cap(V(.123f*s,i*.02f*s,.053f*s),V(.102f*s,i*.076f*s,.058f*s),.0095f*s,.006f*s,L->hair);gend();}
+  // Haare
+  if(L->hatT!=6&&L->hatT!=4){gbegin();K=.03f*s;ell(-.025f*s,0,.055f*s,.128f*s,.123f*s,.128f*s,L->hair);if(L->hairT==1)ell(-.13f*s,0,.12f*s,.07f*s,.07f*s,.07f*s,L->hair);if(L->hairT==2){cap(V(-.11f*s,0,.0f),V(-.17f*s,.03f*s,-.2f*s),.055f*s,.045f*s,L->hair);cap(V(-.17f*s,.03f*s,-.2f*s),V(-.15f*s,.05f*s,-.38f*s),.045f*s,.02f*s,L->hair);}if(L->hairT==3){for(int i=-1;i<2;i++)cap(V(-.07f*s,i*.08f*s,.05f*s),V(-.1f*s,i*.1f*s,-.2f*s),.07f*s,.05f*s,L->hair);}K=.01f*s;SUBT=1;ell(.13f*s,0,-.02f*s,.105f*s,.1f*s,.125f*s,L->hair);SUBT=0;K=0;gend();}
+  if(L->beard){gbegin();DISP=DETAIL?.008f*s:0;DFREQ=26;K=.04f*s;float bl=L->beard*.06f;ell(.065f*s,0,-.1f*s,.075f*s,.085f*s,.05f*s,L->hair);cap(V(.08f*s,0,-.11f*s),V(.09f*s,0,(-.12f-bl)*s),.065f*s,.03f*s,L->hair);for(int i=-1;i<2;i+=2){cap(V(.02f*s,i*.1f*s,-.02f*s),V(.06f*s,i*.075f*s,-.1f*s),.028f*s,.04f*s,L->hair);cap(V(.128f*s,i*.012f*s,-.045f*s),V(.11f*s,i*.05f*s,-.065f*s),.014f*s,.01f*s,L->hair);}DISP=0;K=0;gend();}
+  if(L->goggles){gbegin();for(int i=-1;i<2;i+=2){float z=L->goggles==2?.024f:.115f;cylr((L->goggles==2?.12f:.105f)*s,i*.047f*s,z*s,.018f*s,.036f*s,.04f*s,0,90,0,mBrass);cylr((L->goggles==2?.136f:.121f)*s,i*.047f*s,z*s,.006f*s,.03f*s,.03f*s,0,90,0,mGlass);}Prim*t=prim(P_TOR,V(-.01f*s,0,(L->goggles==2?.03f:.1f)*s),0,0,0,mLeath);t->a=.125f*s;t->b=.013f*s;gend();}
+ }
+ int h=L->hat;gbegin();
+ switch(L->hatT){
+ case 1:K=.03f*s;ell(-.01f*s,0,.09f*s,.145f*s,.14f*s,.12f*s,h);cylr(-.045f*s,0,.055f*s,.012f*s,.225f*s,.17f*s,0,-14,0,h);K=0;break;
+ case 2:K=.02f*s;ell(-.015f*s,0,.085f*s,.138f*s,.132f*s,.12f*s,h);tor(-.012f*s,0,.055f*s,.118f*s,.03f*s,0,0,0,h);K=0;ell(-.03f*s,0,.215f*s,.035f*s,.035f*s,.035f*s,h);break;
+ case 3:cyl(-.01f*s,0,.06f*s,.12f*s,.135f*s,.14f*s,mBlkC);cyl(-.02f*s,0,.12f*s,.18f*s,.175f*s,.165f*s,h);boxr(.13f*s,0,.065f*s,.055f*s,.1f*s,.01f*s,.008f*s,0,18,0,mBlkC);ell(.125f*s,0,.115f*s,.015f*s,.028f*s,.028f*s,mBrass);break;
+ case 4:K=.02f*s;ell(-.01f*s,0,.06f*s,.155f*s,.15f*s,.15f*s,h);SUBT=1;box(.12f*s,0,-.08f*s,.14f*s,.09f*s,.11f*s,.02f*s,h);SUBT=0;K=0;cap(V(-.1f*s,0,.2f*s),V(.09f*s,0,.2f*s),.022f*s,.022f*s,mBone);for(int i=-1;i<2;i+=2)cap(V(-.02f*s,i*.14f*s,.09f*s),V(.03f*s,i*.24f*s,.22f*s),.028f*s,.006f*s,mBone);break;
+ case 5:ell(0,0,.03f*s,.21f*s,.21f*s,.22f*s,mBrass);cylr(.17f*s,0,.03f*s,.06f*s,.115f*s,.115f*s,0,90,0,mBrass);cylr(.235f*s,0,.03f*s,.012f*s,.09f*s,.09f*s,0,90,0,mLampB);for(int i=-1;i<2;i+=2){cylr(.03f*s,i*.17f*s,.06f*s,.06f*s,.08f*s,.08f*s,90,0,0,mBrass);cylr(.03f*s,i*.235f*s,.06f*s,.008f*s,.06f*s,.06f*s,90,0,0,mGlass);}tor(0,0,-.17f*s,.2f*s,.045f*s,0,0,0,mBrass);cap(V(-.12f*s,0,.17f*s),V(-.2f*s,.05f*s,-.3f*s),.035f*s,.035f*s,mBlack);break;
+ case 6:K=.04f*s;ell(-.03f*s,0,.03f*s,.165f*s,.15f*s,.17f*s,h);cap(V(-.03f*s,0,-.12f*s),V(-.03f*s,0,-.16f*s),.14f*s,.16f*s,h);SUBT=1;ell(.13f*s,0,-.0f*s,.11f*s,.098f*s,.13f*s,h);SUBT=0;K=0;break;
+ case 7:cap(V(0,.13f*s,.02f*s),V(0,.095f*s,.15f*s),.016f*s,.016f*s,mDark);cap(V(0,-.13f*s,.02f*s),V(0,-.095f*s,.15f*s),.016f*s,.016f*s,mDark);cap(V(0,.095f*s,.15f*s),V(0,-.095f*s,.15f*s),.02f*s,.02f*s,mDark);for(int i=-1;i<2;i+=2)cylr(0,i*.135f*s,0,.025f*s,.055f*s,.055f*s,90,0,0,mRed);break;
+ case 8:K=.03f*s;ell(-.01f*s,0,.12f*s,.135f*s,.13f*s,.1f*s,h);K=.02f*s;for(int i=0;i<3;i++){float a=i*120*DEG;boxr(cosf(a+1.047f)*.12f*s,sinf(a+1.047f)*.12f*s,.13f*s,.03f*s,.2f*s,.06f*s,.02f*s,0,18,(a+1.047f)/DEG,h);}K=0;cap(V(-.05f*s,.13f*s,.17f*s),V(-.26f*s,.2f*s,.36f*s),.03f*s,.012f*s,mCorP);break;}
+ gend();
+ memcpy(TM,bM,36);TO=bO;
+ if(L->scarf){gbegin();K=.04f*s;v3 a=S(nk);Prim*t=prim(P_TOR,V(a.x,a.y,a.z-.02f*s),0,8,0,L->scarf);t->a=.1f*s;t->b=.055f*s;cap(S(UP(V(.12f,.06f,1.46f))),S(UP(V(.19f,.09f,1.22f))),.045f*s,.03f*s,L->scarf);K=0;gend();}
+ if(L->pack){gbegin();v3 a=S(UP(V(-.27f,0,1.26f)));Prim*t=prim(P_BOX,a,0,ln/DEG,tw/DEG,mLeath);t->a=.11f*s;t->b=.17f*s;t->c=.2f*s;t->r=.05f*s;v3 b=S(UP(V(-.27f,0,1.5f)));cap(add(b,V(0,-.2f*s,0)),add(b,V(0,.2f*s,0)),.065f*s,.065f*s,L->pack);v3 q=S(UP(V(-.3f,-.2f,1.1f)));ell(q.x,q.y,q.z,.045f*s,.045f*s,.07f*s,mLamp);gend();gbegin();for(int i=-1;i<2;i+=2)cap(S(UP(V(.14f,i*.11f,1.12f))),S(UP(V(.1f,i*.12f,1.42f))),.03f*s,.03f*s,mLeath);gend();}
+}
+static Pose stand(int wp,float br){Pose P;memset(&P,0,sizeof P);P.pel=V(0,0,.9f-.008f*br);P.fl=V(.05f,.13f,.07f);P.fr=V(-.06f,-.13f,.07f);P.lean=.03f+.012f*br;P.hl=V(.05f,.33f,.86f+.01f*br);P.hr=V(.06f,-.33f,.86f+.01f*br);P.wdir=V(1,0,0);
+ if(wp==WP_POLE){P.hr=V(.2f,-.32f,1.1f+.012f*br);P.wdir=V(.08f,0,1);}
+ if(wp==WP_KNIFE||wp==WP_BOTTLE){P.hr=V(.2f,-.3f,1.0f+.012f*br);P.wdir=wp==WP_BOTTLE?V(.2f,0,1):V(.8f,.1f,.45f);}if(wp==WP_AXE){P.hr=V(.16f,-.33f,.95f+.012f*br);P.wdir=V(.5f,.1f,.8f);}
+ if(wp==WP_GUN||wp==WP_NAIL){P.hr=V(.14f,-.2f,1.1f+.012f*br);P.hl=V(.33f,.1f,1.1f+.012f*br);P.wdir=norm(V(.8f,.55f,-.25f));P.twist=-.2f;}
+ if(wp==WP_PISTOL){P.hr=V(.12f,-.33f,.88f+.01f*br);P.wdir=V(.35f,0,-.9f);}return P;}
+static Pose getpose(int an,int f,int wp){
+ if(an==0)return stand(wp,sinf(f/4.f*6.283f));
+ if(an==1){float t=f/8.f*6.283f;Pose P=stand(wp,0);float a=cosf(t),b=-a;P.fl=V(.32f*a,.1f,.07f+.17f*maxf(-sinf(t),0));P.fr=V(.32f*b,-.1f,.07f+.17f*maxf(sinf(t),0));P.pel=V(0,0,.87f+.025f*cosf(2*t+1.57f));P.lean=.12f;P.twist+=.13f*a*-1;P.sway=-.05f;float ar=.24f;if(wp!=WP_GUN&&wp!=WP_NAIL)P.hl=V(ar*b+.03f,.31f,.92f+.05f*fabsf(b));if(wp==0||wp==WP_PISTOL||wp==WP_BOTTLE)P.hr=V(ar*a+.03f,-.31f,.92f+.05f*fabsf(a));return P;}
+ if(an==2){Pose P=stand(wp,0);
+  if(wp==WP_GUN||wp==WP_NAIL||wp==WP_PISTOL){float k[5]={.6f,1,1,1,.5f},rc[5]={0,0,1,.5f,0};float q=k[f],r=rc[f];P.fl=V(.2f,.13f,.07f);P.fr=V(-.22f,-.15f,.07f);P.pel=V(-.02f-.03f*r,0,.86f);P.twist=-.35f*q;P.lean=.08f-.12f*r;
+   if(wp==WP_PISTOL){P.hr=mix3(P.hr,V(.5f-.1f*r,-.14f,1.42f+.08f*r),q);P.wdir=mix3(P.wdir,V(1,0,.05f+.4f*r),q);}
+   else{P.hr=mix3(P.hr,V(.2f-.08f*r,-.13f,1.36f),q);P.hl=mix3(P.hl,V(.5f-.08f*r,.02f,1.38f),q);P.wdir=norm(mix3(P.wdir,V(1,0,.02f+.08f*r),q));}P.flash=f==2;return P;}
+  float x[5]={-.12f,-.16f,.3f,.24f,.06f};P.fl=V(f>=2&&f<4?.38f:.12f,.12f,.07f);P.fr=V(-.24f,-.14f,.07f);P.pel=V(x[f]*.5f,0,.84f);P.lean=f<2?-.1f:.28f;P.twist=f<2?-.75f:(f==2?.45f:.3f);P.sway=x[f]*-.2f;P.hl=V(.15f,.33f,1.05f);
+  if(wp==WP_POLE){v3 a[5]={V(-.12f,-.34f,1.2f),V(-.28f,-.32f,1.22f),V(.5f,-.1f,1.2f),V(.42f,-.12f,1.15f),V(.2f,-.3f,1.1f)};P.hr=a[f];P.hl=add(a[f],V(.32f,.22f,.02f));P.wdir=norm(V(1,.12f,f<4?-.05f:.5f));P.twist=f<2?-.6f:.2f;}
+  else{v3 a[5]={V(-.05f,-.42f,1.45f),V(-.18f,-.36f,1.72f),V(.52f,.0f,1.2f),V(.42f,.16f,.95f),V(.2f,-.2f,1.0f)};P.hr=a[f];v3 d[5]={V(-.2f,-.3f,1),V(-.7f,0,.7f),V(1,.3f,.1f),V(.6f,.6f,-.5f),V(.7f,.2f,.5f)};P.wdir=norm(d[f]);if(wp==0){P.wdir=V(1,0,0);}}
+  return P;}
+ if(an==3){Pose P=stand(wp,0);P.lean=-.32f;P.twist=.4f;P.pel=V(-.1f,0,.86f);P.fl=V(.18f,.13f,.07f);P.fr=V(-.28f,-.15f,.07f);P.hl=V(.22f,.4f,1.25f);P.hr=V(.12f,-.45f,1.2f);P.hpit=-14;P.wdir=norm(V(.6f,-.3f,.7f));return P;}
+ // Tod
+ float t[6]={.12f,.35f,.62f,.86f,1,1};float q=t[f];Pose P=stand(wp,0);P.pel=V(-.05f,0,.9f-.3f*sinf(q*3.14f));P.lean=-.1f+.25f*sinf(q*3.14f);P.hl=mix3(P.hl,V(.12f,.6f,1.55f),q);P.hr=mix3(P.hr,V(.08f,-.55f,1.1f),q);P.fl=V(.1f+.1f*sinf(q*3),.18f,.07f+(1-cosf(q*3))*.05f);P.fr=V(-.03f,-.2f,.07f);P.ry=-90*q*q;P.z=.17f*q+.0f;P.hyaw=25*q;P.wdir=norm(V(.3f,-1,.25f*(1-q)+.02f));if(f==5)P.z=.15f;return P;}
+// ---- Kreaturen
+static void krabbe(int an,int f,float face){float t=f/8.f*6.283f;float bz=1.05f,bx=0,tilt=0;float cl=0;if(an==0)bz+=.03f*sinf(f*1.57f);if(an==1)bz+=.04f*sinf(2*t);if(an==2){float a[5]={-.15f,-.25f,.4f,.3f,.05f};bx=a[f];cl=f==1?-1:f==2||f==3?1:0;tilt=f<2?-14:14;}if(an==3){bx=-.2f;tilt=-18;}float dq=0;if(an==4){float d[6]={.1f,.35f,.65f,.9f,1,1};dq=d[f];bz=1.05f-.78f*dq;tilt=10*dq;}
+ setT(0,0,0,face,0,0);int m=mCorO,m2=mCorP;gbegin();for(int i=0;i<8;i++){int sd=i%2?1:-1,k=i/2;float a=(35+k*38)*DEG;v3 rt=V(bx+cosf(a)*.32f,sd*sinf(a)*.3f,bz);float ph=((i/2+(i%2))%2)*3.1416f;float sx=0,sz=0;if(an==1){sx=.26f*cosf(t+ph);sz=.28f*maxf(sinf(t+ph),0);}float R=1.15f+.1f*(k%2);v3 ft=V(cosf(a)*R+sx,sd*sinf(a)*R,.03f+sz);if(dq>0)ft=mix3(ft,V(cosf(a)*.75f,sd*sinf(a)*.75f,.05f),dq);
+   v3 u=norm(V(ft.x-rt.x,ft.y-rt.y,0));v3 kn=add(mix3(rt,ft,.45f),V(u.x*.06f,u.y*.06f,(.62f-.2f*dq)+(bz-1)*.3f));v3 k2=add(mix3(kn,ft,.42f),mul(u,.13f));K=.03f;cap(rt,kn,.062f,.05f,m);cap(kn,k2,.052f,.04f,m);cap(k2,ft,.04f,.012f,mBone);K=0;ell(kn.x,kn.y,kn.z,.065f,.065f,.065f,m2);}gend();
+ setT(0,0,0,face,0,0);TO=W(V(bx,0,bz));float M2[9],N[9];rotm(0,tilt*DEG,0,M2);mmul(TM,M2,N);memcpy(TM,N,36);
+ gbegin();DISP=.03f;DFREQ=9;K=.08f;ell(0,0,.05f,.46f,.4f,.24f,m);ell(-.12f,0,.16f,.3f,.27f,.18f,m2);K=0;DISP=0;gend();gbegin();for(int i=0;i<9;i++){float a=i*.7f;v3 p=V(-.05f+cosf(a)*.27f,sinf(a)*.24f,.2f);cap(p,add(p,V(cosf(a)*.07f,sinf(a)*.07f,.13f)),.03f,.005f,mBone);}for(int i=-1;i<2;i+=2){cap(V(.4f,i*.1f,.12f),V(.52f,i*.12f,.26f),.016f,.014f,m);ell(.53f,i*.12f,.28f,.036f,.036f,.036f,mBlack);}gend();
+ gbegin();for(int i=-1;i<2;i+=2){float e=cl;v3 a=V(.34f,i*.24f,0),b=V(.62f+.1f*e,i*(.42f-.06f*e),.1f+(e<0?.3f:0)),c=V(.92f+.32f*e,i*(.24f-.05f*e),.02f+(e<0?.45f:0)+(e>0?-.12f:0));if(dq>0){b.z-=.1f*dq;c.z-=.12f*dq;}K=.04f;cap(a,b,.07f,.075f,m);cap(b,c,.075f,.11f,m2);v3 u=norm(sub(c,b));float op=e<0?.13f:.05f;cap(c,add(c,V(u.x*.34f,u.y*.34f+op,u.z*.34f)),.075f,.012f,m2);cap(c,add(c,V(u.x*.32f,u.y*.32f-op,u.z*.32f)),.06f,.012f,mBone);K=0;}gend();}
+static void wachboje(int an,int f,float face){float t=f/8.f*6.283f;float bz=1.0f,tx=0;float dq=0,rec=0;int eye=mLampB;if(an==0)bz+=.02f*sinf(f*1.57f);if(an==1){bz+=.05f*sinf(3*t);tx=4*sinf(t);}if(an==2){eye=mLampR;rec=f==2?1:f==3?.5f:0;}if(an==3)tx=-12;if(an==4){float d[6]={.1f,.3f,.55f,.8f,1,1};dq=d[f];eye=f>1?mGlass:mLampR;tx=-68*dq;bz=1.0f-.45f*dq;}
+ setT(0,0,0,face,0,0);gbegin();for(int i=0;i<3;i++){float a=(60+i*120)*DEG;float ph=i*2.094f;float sx=0,sz=0;if(an==1){sx=.24f*cosf(t+ph);sz=.22f*maxf(sinf(t+ph),0);}v3 r=V(cosf(a)*.4f,sinf(a)*.4f,bz-.05f),ft=V(cosf(a)*(1.0f+.25f*dq)+sx,sinf(a)*(1.0f+.25f*dq),.06f+sz);v3 kn=add(mix3(r,ft,.5f),V(cosf(a)*.28f,sinf(a)*.28f,.42f-.3f*dq));cap(r,kn,.09f,.075f,mDark);cap(kn,ft,.07f,.05f,mMetal);cap(mix3(r,kn,.3f),add(mix3(kn,ft,.35f),V(0,0,.05f)),.03f,.03f,mBrass);ell(kn.x,kn.y,kn.z,.11f,.11f,.11f,mMust);cyl(ft.x,ft.y,ft.z-.05f,ft.z+.03f,.19f,.13f,mDark);}gend();
+ setT(0,0,0,face,0,0);TO=W(V(-.06f*rec,0,bz));float M2[9],N[9];rotm(0,(tx-6*rec)*DEG,0,M2);mmul(TM,M2,N);memcpy(TM,N,36);
+ gbegin();cyl(0,0,-.22f,.22f,.58f,.62f,mBuoy);cyl(0,0,.22f,1.15f,.5f,.2f,mBuoy);tor(0,0,.22f,.6f,.05f,0,0,0,mDark);gend();gbegin();for(int i=0;i<3;i++){float a=i*2.09f+.5f;cap(V(cosf(a)*.2f,sinf(a)*.2f,1.1f),V(cosf(a)*.12f,sinf(a)*.12f,1.5f),.028f,.028f,mDark);}cyl(0,0,1.48f,1.54f,.2f,.2f,mDark);ell(0,0,1.64f,.13f,.13f,.15f,eye);cap(V(0,0,1.75f),V(-.1f,.05f,2.15f),.014f,.01f,mDark);gend();
+ gbegin();cylr(.4f,0,.55f,.1f,.17f,.17f,0,78,0,mDark);cylr(.5f,0,.57f,.02f,.13f,.13f,0,78,0,eye);gend();
+ gbegin();for(int i=-1;i<2;i+=2){cap(V(.35f-.08f*rec,i*.56f,.0f),V(1.0f-.1f*rec,i*.5f,.02f),.075f,.05f,mDark);cap(V(.1f,i*.6f,0),V(.35f,i*.58f,0),.13f,.1f,mMetal);if(an==2&&f==2)cap(V(1.05f,i*.5f,.02f),V(1.35f,i*.5f,.02f),.12f,.02f,mFlash);}gend();
+ if(an==2&&f==2)light(1.3f,0,.2f,0xffd27a,6,4,0);}
+#define FW 260
+#define FH 240
+#define AX 130
+#define AY 172
+static uint8_t fr[FW*FH*4];
+static void render(FILE*o){const float ox[4]={.125f,.625f,.375f,.875f},oy[4]={.375f,.125f,.875f,.625f};
+ for(int y=0;y<FH;y++)for(int x=0;x<FW;x++){v3 c=V(0,0,0);float a=0,sh=0;for(int s=0;s<4;s++){float A=(x+ox[s]-AX)/48.f,B=(y+oy[s]-AY)/24.f;v3 g=V((A+B)/2,(B-A)/2,0);v3 ro=sub(g,mul(VD,9));float t;int hit;if(march(ro,VD,9.02f,&t,&hit)&&hit>=0){v3 p=add(ro,mul(VD,t));if(p.z>-.02f){c=add(c,tone(shade(p,VD,hit,0,0),.98f));a+=1;continue;}}
+    if(objd(g,0)<1.6f||1){float q=1-shadow(add(g,V(0,0,.01f)),SUN,6,7);float k=1-ao(g,V(0,0,1));sh+=clampf(q*.62f+maxf(k-.3f,0)*.6f,0,.72f);}}
+  a/=4;sh/=4;float tot=a+(1-a)*0+sh;tot=clampf(tot,0,1);v3 cc=V(.05f,.12f,.17f);if(a>0)c=mul(c,.25f);/*c = praemultipliziert*/v3 r=tot>0?mul(add(c,mul(cc,sh)),1/(a+sh>0?a+sh:1)):V(0,0,0);uint8_t*q=fr+(y*FW+x)*4;q[0]=clampf(r.x,0,1)*255;q[1]=clampf(r.y,0,1)*255;q[2]=clampf(r.z,0,1)*255;q[3]=tot<.03f?0:tot*255;}
+ fwrite(fr,1,sizeof fr,o);}
+static Look looks[24];static const char*nms[24];static int nlk=0;
+static Look*mk(const char*n){nms[nlk]=n;Look*L=&looks[nlk++];memset(L,0,sizeof*L);L->skin=mSkA;L->pants=mPant;L->boots=mBoot;L->hair=mHairD;L->s=1;L->w=1;return L;}
+static void setup(){Look*L;
+ L=mk("lotse");L->coat=mYel;L->coatlen=1;L->hatT=1;L->hat=mYel;L->scarf=mNavC;L->pack=mRedC;L->hair=mHairR;
+ L=mk("wiebke");L->coat=mNavC;L->coatlen=2;L->hatT=3;L->hat=mWhC;L->hair=mHairW;L->hairT=1;L->scarf=mRedC;L->w=.94f;
+ L=mk("onno");L->coat=mGrC;L->apron=mLeath;L->hair=mHairR;L->beard=2;L->goggles=1;L->w=1.28f;L->s=1.03f;L->skin=mSkC;
+ L=mk("suder");L->coat=mWhC;L->coatlen=2;L->skin=mSkB;L->goggles=2;L->hair=mHairD;L->hairT=1;L->w=.93f;L->pants=mPantB;
+ L=mk("grete");L->coat=mTealC;L->pants=mPantB;L->hair=mHairB;L->hairT=2;L->hatT=2;L->hat=mOrC;L->scarf=mWhC;L->w=.95f;
+ L=mk("pelle");L->coat=mStr;L->coat2=mNavC;L->hatT=2;L->hat=mRedC;L->hair=mHairB;L->s=.7f;L->w=1.02f;
+ L=mk("hauke");L->coat=mGrC;L->coatlen=1;L->hatT=1;L->hat=mNavC;L->armor=mMetal;L->beard=1;L->hair=mHairD;L->w=1.06f;
+ L=mk("mirko");L->coat=mStr;L->coat2=mWhC;L->pants=mPantB;L->hatT=0;L->hair=mHairD;L->beard=1;L->skin=mSkC;L->apron=mWhC;
+ L=mk("brod");L->coat=mNavC;L->coatlen=1;L->hatT=3;L->hat=mNavC;L->hair=mHairW;L->beard=3;L->w=1.15f;L->skin=mSkC;
+ L=mk("frau");L->coat=mPurp;L->coatlen=2;L->hair=mHairR;L->hairT=3;L->scarf=mWhC;L->w=.92f;
+ L=mk("mann");L->coat=mBrC;L->coatlen=0;L->hatT=2;L->hat=mTealC;L->hair=mHairD;L->beard=1;L->skin=mSkB;L->pants=mPant;
+ L=mk("ida");L->coat=mOrC;L->pants=mOrC;L->hatT=7;L->hair=mHairD;L->hairT=2;L->w=.93f;L->skin=mSkC;
+ L=mk("pirat");L->coat=mBlkC;L->coatlen=0;L->armor=mRed;L->hatT=4;L->hat=mDark;L->pants=mPantB;L->beard=1;L->w=1.08f;
+ L=mk("schuetze");L->coat=mPurp;L->coatlen=1;L->hatT=6;L->hat=mPurp;L->goggles=2;L->pants=mPant;L->scarf=mBlkC;
+ L=mk("rahel");L->coat=mRedC;L->coatlen=2;L->hatT=8;L->hat=mBlkC;L->hair=mHairW;L->hairT=3;L->scarf=mBlkC;L->skin=mSkC;L->w=1.0f;L->s=1.04f;
+ L=mk("waerter");L->coat=mSail;L->pants=mSail;L->hatT=5;L->armor=mBrass;L->w=1.22f;L->s=1.05f;}
+
+static void icon(const char*n){setT(0,0,0,0,0,0);v3 d=norm(V(-.72f,.72f,.55f));v3 h=mul(d,-.12f);
+ #define IS(q) (!strcmp(n,q))
+ if(IS("messer"))weapon(WP_KNIFE,h,h,d,0);else if(IS("haken")){weapon(WP_POLE,mul(d,-.35f),h,d,0);}else if(IS("axt"))weapon(WP_AXE,h,h,d,0);else if(IS("harpune"))weapon(WP_GUN,mul(d,-.42f),h,d,0);else if(IS("nagler"))weapon(WP_NAIL,mul(d,-.2f),h,d,0);else if(IS("pistole"))weapon(WP_PISTOL,V(.05f,-.05f,-.08f),h,norm(V(-.7f,.7f,.2f)),0);
+ else{gbegin();
+ if(IS("naegel")){for(int i=0;i<7;i++){v3 a=V((i-3)*.05f,-(i-3)*.05f,-.18f+.02f*(i%2));cap(a,add(a,V(.02f*(i%3),0,.36f)),.016f,.016f,mMetal);ell(a.x+.02f*(i%3),a.y,a.z+.37f,.035f,.035f,.012f,mMetal);}tor(0,0,0,.2f,.03f,0,0,0,mRope);}
+ if(IS("bolzen")){for(int i=0;i<3;i++){v3 a=V((i-1)*.1f,-(i-1)*.1f,-.32f);cap(a,add(a,V(0,0,.55f)),.018f,.018f,mMetal);cap(add(a,V(0,0,.55f)),add(a,V(0,0,.72f)),.05f,.004f,mMetal);}}
+ if(IS("leucht")){for(int i=0;i<3;i++){float q=(i-1)*.14f;cyl(q,-q,-.2f,.16f,.075f,.075f,i==1?mMust:mRed);cyl(q,-q,-.26f,-.19f,.085f,.085f,mBrass);}}
+ if(IS("tang")){cylr(0,0,0,.16f,.24f,.24f,60,0,-45,mWeed);tor(0,0,0,.24f,.03f,60,0,-45,mSail);boxr(.1f,.1f,-.2f,.2f,.09f,.02f,.01f,0,0,-45,mSail);}
+ if(IS("wasser")){cyl(0,0,-.3f,.16f,.19f,.19f,mMint);cyl(0,0,.16f,.24f,.15f,.07f,mMint);cyl(0,0,.24f,.34f,.06f,.06f,mBrass);tor(0,0,-.05f,.19f,.02f,0,0,0,mLeath);}
+ if(IS("tran")){K=.04f;cyl(0,0,-.3f,.08f,.13f,.13f,mBrass);cyl(0,0,.08f,.28f,.05f,.045f,mBrass);K=0;cyl(0,0,.27f,.35f,.055f,.055f,mWoodD);cyl(0,0,-.2f,-.02f,.136f,.136f,mSail);}
+ if(IS("fisch")){for(int i=-1;i<2;i++){v3 o=V(i*.14f,-i*.14f,0);K=.03f;ell(o.x,o.y,o.z,.075f,.05f,.24f,mMetal);cap(add(o,V(0,0,-.2f)),add(o,V(.07f,-.07f,-.34f)),.03f,.015f,mMetal);cap(add(o,V(0,0,-.2f)),add(o,V(-.07f,.07f,-.34f)),.03f,.015f,mMetal);K=0;}cap(V(-.25f,.25f,.24f),V(.25f,-.25f,.24f),.018f,.018f,mRope);}
+ if(IS("oelzeug")||IS("kette")||IS("taucher")){int m=IS("oelzeug")?mYel:IS("kette")?mMetal:mBrass;K=.08f;cap(V(0,0,-.2f),V(0,0,.12f),.22f,.21f,m);for(int i=-1;i<2;i+=2){cap(V(i*.12f,-i*.12f,.2f),V(i*.26f,-i*.26f,-.08f),.1f,.08f,m);}K=0;tor(0,0,.3f,.12f,.04f,0,0,0,IS("taucher")?mBrass:mLeath);if(IS("taucher"))ell(0,0,.36f,.2f,.2f,.2f,mBrass),cylr(.12f,.12f,.36f,.06f,.11f,.11f,0,90,45,mLampB);}
+ if(IS("teer")){cyl(0,0,-.32f,.3f,.24f,.24f,mTar);for(int i=0;i<3;i++)tor(0,0,-.3f+i*.3f,.24f,.025f,0,0,0,mDark);cyl(.08f,0,.3f,.34f,.05f,.05f,mMust);}
+ if(IS("spule")){cyl(0,0,-.2f,.2f,.15f,.15f,mBrass);for(int i=0;i<7;i++)tor(0,0,-.17f+i*.055f,.16f,.028f,0,0,0,mRed);cyl(0,0,-.27f,-.2f,.24f,.24f,mDark);cyl(0,0,.2f,.27f,.24f,.24f,mDark);}
+ if(IS("logbuch")){boxr(0,0,0,.2f,.05f,.28f,.02f,-12,0,-45,mNavy);boxr(.01f,-.01f,0,.19f,.035f,.265f,.01f,-12,0,-45,mSail);boxr(.03f,.03f,.05f,.1f,.04f,.05f,.01f,-12,0,-45,mBrass);}
+ if(IS("tropfen")){K=.05f;ell(0,0,-.1f,.2f,.2f,.2f,mLampB);cap(V(0,0,-.02f),V(0,0,.32f),.15f,.012f,mLampB);K=0;}
+ if(IS("schluessel")){tor(0,0,.18f,.12f,.035f,90,0,-45,mBrass);cap(V(0,0,.06f),V(0,0,-.32f),.03f,.03f,mBrass);boxr(.05f,-.05f,-.28f,.07f,.02f,.03f,.005f,0,0,-45,mBrass);boxr(.05f,-.05f,-.18f,.06f,.02f,.025f,.005f,0,0,-45,mBrass);}
+ if(IS("schrott")){boxr(0,0,-.08f,.16f,.12f,.05f,.02f,20,10,30,mDark);cylr(.05f,.02f,.08f,.03f,.14f,.14f,40,20,0,mMetal);cap(V(-.2f,.1f,-.1f),V(.12f,-.1f,.22f),.03f,.03f,mBrass);tor(-.08f,.1f,.0f,.08f,.03f,60,0,0,mMust);}
+ gend();}}
+int main(int c,char**v){VD=V(-.61237f,-.61237f,-.5f);SUN=norm(V(-.25f,.85f,.75f));SUNC=V(3.1f,2.6f,2.1f);SKY=V(.42f,.56f,.66f);BOUNCE=V(.55f,.48f,.38f);kitmats();cmats();setup();
+ // chars <name> <out> <waffe> <anims-maske> [test] | chars portrait <name> <out>
+ if(!strcmp(v[1],"icon")){icon(v[2]);SUN=norm(V(.1f,.9f,.75f));int N=128;uint8_t*im=malloc(N*N*4);float zm=(!strcmp(v[2],"haken")?.95f:!strcmp(v[2],"harpune")?.68f:!strcmp(v[2],"pistole")?.27f:!strcmp(v[2],"messer")?.32f:!strcmp(v[2],"nagler")?.42f:.46f);v3 r=norm(cross(VD,V(0,0,1))),u=cross(r,VD);
+  for(int y=0;y<N;y++)for(int x=0;x<N;x++){v3 q=V(0,0,0);float a=0;for(int k=0;k<4;k++){float A=((x+(k&1)*.5f+.25f)/N*2-1)*zm,B=(1-(y+(k>>1)*.5f+.25f)/N*2)*zm;v3 o=add(add(mul(r,A),mul(u,B)),mul(VD,-3));float t;int h;if(march(o,VD,6,&t,&h)&&h>=0){q=add(q,tone(shade(add(o,mul(VD,t)),VD,h,0,0),1.1f));a++;}}uint8_t*p=im+(y*N+x)*4;for(int k=0;k<3;k++)p[k]=a?clampf((&q.x)[k]/a,0,1)*255:0;p[3]=a/4*255;}
+  FILE*o=fopen(v[3],"wb");fwrite(im,1,N*N*4,o);fclose(o);return 0;}
+ if(!strcmp(v[1],"portrait")){DETAIL=1;Look*L=0;for(int i=0;i<nlk;i++)if(!strcmp(nms[i],v[2]))L=&looks[i];int N=360;Pose P=stand(0,0);P.hyaw=-10;P.twist=-.15f;P.hl=V(.05f,.3f,.86f);human(L,&P,0,0);SUN=norm(V(.65f,.75f,.55f));SUNC=V(3.2f,2.55f,1.9f);SKY=V(.36f,.52f,.64f);
+  float az=-28*DEG,el=5*DEG;v3 f=norm(V(-cosf(az)*cosf(el),-sinf(az)*cosf(el),-sinf(el)));VD=f;v3 r=norm(cross(f,V(0,0,1)));v3 u=cross(r,f);float s=L->s;v3 ct=V(.03f*s,0,1.60f*s);float zm=(L->hatT==5?.40f:.335f)*s;uint8_t*im=malloc(N*N*3);v3 bg1=V(.42f,.62f,.63f),bg2=V(.90f,.80f,.64f);
+  for(int y=0;y<N;y++)for(int x=0;x<N;x++){v3 q=V(0,0,0);for(int k=0;k<4;k++){float a=((x+(k&1)*.5f+.25f)/N*2-1)*zm,b=(1-(y+(k>>1)*.5f+.25f)/N*2)*zm;v3 o=add(add(add(ct,mul(r,a)),mul(u,b)),mul(f,-3));float t;int h;if(march(o,f,6,&t,&h)&&h>=0)q=add(q,tone(shade(add(o,mul(f,t)),f,h,0,0),.92f));else{float g=y/(float)N;float n=fbm(V(x*.012f,y*.03f,2),4);q=add(q,mul(mix3(bg1,bg2,sst(.15f,.95f,g+(n-.5f)*.5f)),.72f+.25f*n));}}
+   for(int k=0;k<3;k++)im[(y*N+x)*3+k]=clampf((&q.x)[k]/4+(h01(x,y,k)-.5f)*.02f,0,1)*255;}
+  FILE*o=fopen(v[3],"wb");fprintf(o,"P6\n%d %d\n255\n",N,N);fwrite(im,1,N*N*3,o);fclose(o);return 0;}
+ int wp=atoi(v[3]),mask=atoi(v[4]);int test=c>5;Look*L=0;for(int i=0;i<nlk;i++)if(!strcmp(nms[i],v[1]))L=&looks[i];int cr=!strcmp(v[1],"krabbe")?1:!strcmp(v[1],"wachboje")?2:0;int nf[5]={4,8,5,1,6};FILE*o=fopen(v[2],"wb");int p0=np,g0=ng;
+ for(int an=0;an<5;an++){if(!(mask>>an&1))continue;for(int d=0;d<8;d++){if(test&&d!=atoi(v[5]))continue;for(int f=0;f<nf[an];f++){np=p0;ng=g0;nl=0;float fa=d*45.f;if(cr==1)krabbe(an,f,fa);else if(cr==2)wachboje(an,f,fa);else{Pose P=getpose(an,f,wp);human(L,&P,wp,fa);}render(o);}}}
+ fclose(o);return 0;}

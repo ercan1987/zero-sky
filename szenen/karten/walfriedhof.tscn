@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/walfriedhof.png" id="1"]
+
+[node name="Walfriedhof" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(256, 1696)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(64, 1744)
+gizmo_extents = 26.0
+
+[node name="krabbe1" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 1024)
+gizmo_extents = 26.0
+
+[node name="krabbe2" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 928)
+gizmo_extents = 26.0
+
+[node name="krabbe3" type="Marker2D" parent="Marken"]
+position = Vector2(1024, 496)
+gizmo_extents = 26.0
+
+[node name="krabbe4" type="Marker2D" parent="Marken"]
+position = Vector2(2752, 544)
+gizmo_extents = 26.0
+
+[node name="teer" type="Marker2D" parent="Marken"]
+position = Vector2(2464, 832)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 736)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(880, 520)
+gizmo_extents = 26.0
+
+[node name="grab" type="Marker2D" parent="Marken"]
+position = Vector2(1216, 1072)
+gizmo_extents = 26.0
+
+[node name="krabbe5" type="Marker2D" parent="Marken"]
+position = Vector2(2656, 1120)
+gizmo_extents = 26.0

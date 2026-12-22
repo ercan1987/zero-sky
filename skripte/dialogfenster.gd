@@ -1,0 +1,71 @@
+class_name Dialogfenster extends Control
+## Gespraech: Portraet links, Text und Antworten rechts am unteren Rand.
+signal vorbei
+var haupt: Node
+var id := ""
+var figur: Figur
+var knoten := ""
+var _t: Label
+var _a: VBoxContainer
+var _zeit := 0.0
+
+func setup(i: String, f: Figur) -> void:
+	id = i; figur = f
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var g := ColorRect.new(); g.color = Color(Stil.TINTE, .25); g.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(g)
+	var s := Schild.neu(26); s.anchor_left = .5; s.anchor_right = .5; s.anchor_top = 1; s.anchor_bottom = 1
+	s.offset_left = -610; s.offset_right = 610; s.offset_top = -26; s.offset_bottom = -26; s.grow_vertical = GROW_DIRECTION_BEGIN; add_child(s)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 26); s.add_child(h)
+	var por := id
+	if id == "wache": por = "pirat"
+	if ResourceLoader.exists("res://portraits/%s.png" % por):
+		var p := Stil.bild("res://portraits/%s.png" % por, 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p)
+	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
+	var n: String = "Steuerpult" if figur == null else ("Räuber am Tor" if id == "wache" else figur.anzeigename())
+	var u: String = "Sperrwerk Turm 9" if figur == null else ("Rahels Leute" if id == "wache" else str(figur.daten.get("u", "")))
+	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
+	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))
+	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul)
+	_t = Stil.text("", 25, Stil.SALZ, Stil.schrift, true); _t.custom_minimum_size = Vector2(840, 110); v.add_child(_t)
+	_a = VBoxContainer.new(); _a.add_theme_constant_override("separation", 6); v.add_child(_a)
+	gehe_zu(Dialoge.start_knoten(id))
+
+func gehe_zu(k: String) -> void:
+	knoten = k
+	var d: Dictionary = Dialoge.D[id][k]
+	if d.has("do"): Spiel.wirke(d.do)
+	_t.text = d.t; _t.visible_ratio = 0; _zeit = 0
+	Fenster.leere(_a)
+	var i := 0
+	for a: Dictionary in d.a:
+		if a.has("wenn") and not Spiel.pruefe(a.wenn): continue
+		i += 1
+		var tx := "%d.  %s" % [i, a.t]
+		var ok := true
+		if a.has("probe"):
+			ok = Spiel.probe(a.probe); tx += "  [%s %d/%d]" % [Spiel.wertname(a.probe[0]), Spiel.wert(a.probe[0]), a.probe[1]]
+		var b := Stil.knopf(tx, func(): antworte(a), 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if a.has("probe"): b.add_theme_color_override("font_color", Stil.WASSER if ok else Color("f3a48c"))
+		_a.add_child(b)
+
+func antworte(a: Dictionary) -> void:
+	var ziel: String = a.zu
+	if a.has("probe"):
+		if Spiel.probe(a.probe):
+			var fl := "probe_%s_%s" % [id, a.zu]
+			if not Spiel.f(fl): Spiel.flaggen[fl] = true; Spiel.gib_xp(20 + int(a.probe[1]) / 2 if a.probe[1] > 10 else 30)
+		else: ziel = a.nein; Ton.fx("fehler", -10)
+	if a.has("do"): Spiel.wirke(a.do)
+	if ziel == "": vorbei.emit()
+	else: gehe_zu(ziel)
+
+func _process(dt: float) -> void:
+	if _t.visible_ratio < 1: _zeit += dt; _t.visible_ratio = minf(1, _zeit * 95 / maxf(1, _t.text.length()))
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.pressed and not e.echo and e.keycode >= KEY_1 and e.keycode <= KEY_9:
+		var i: int = e.keycode - KEY_1
+		get_viewport().set_input_as_handled()
+		if i < _a.get_child_count(): (_a.get_child(i) as Button).pressed.emit()

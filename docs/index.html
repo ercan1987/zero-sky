@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Nach der Ebbe</title>
+<meta name="claude:search" content="Nach der Ebbe ist ein rundenbasiertes Endzeit-Rollenspiel im Browser. Man erkundet als Lotse den trockenen Meeresgrund, redet, handelt, kämpft mit Aktionspunkten und Wind und entscheidet, ob das Meer zurückkehrt. Isometrische, vorgerenderte Grafik mit Salzkruste, Wracks und Korallen. Deutsch, Maus und Tastatur.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#0e232a;overflow:hidden;touch-action:none;font-family:Georgia,serif;color:#f4ecdd}
+#canvas{display:block;outline:none;width:100%;height:100%}
+#lade{position:fixed;inset:0;display:grid;place-content:center;gap:18px;text-align:center;background:#0e232a;padding:24px}
+#lade h1{font-size:clamp(40px,8vw,84px);line-height:1;margin:0}
+#lade p{margin:0;font-size:18px;color:#86e6dd}
+#pegel{height:16px;border:2px solid #f4ecdd;border-radius:8px;overflow:hidden;width:min(420px,78vw);margin:auto}
+#pegel i{display:block;height:100%;width:0;background:#86e6dd}
+</style>
+
+</head><body><canvas id="canvas" tabindex="0">Dein Browser unterstützt kein Canvas.</canvas>
+<div id="lade"><h1>Nach der Ebbe</h1><p id="was">Das Meer zieht sich zurück …</p><div id="pegel"><i id="balken"></i></div></div>
+<script>
+// Die Engine liegt gepackt neben der Seite und wird im Browser entpackt.
+{const alt=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u&&u.url||u);
+if(/\.wasm(\?|$)/.test(s)){const r=await alt(s.replace(/\.wasm/,'.wasm.bin'),o);return r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'content-type':'application/wasm'}}):r}
+if(/\.pck(\?|$)/.test(s)){const t=await Promise.all([1,2].map(i=>alt(s.replace(/\.pck/,'.daten'+i+'.bin'),o)));const f=t.find(r=>!r.ok);if(f)return f;
+return new Response(new ReadableStream({async start(c){for(const r of t){const l=r.body.getReader();for(;;){const x=await l.read();if(x.done)break;c.enqueue(x.value)}}c.close()}}),{status:200})}
+return alt(u,o)}}
+</script>
+<script src="index.js"></script>
+<script>
+{const C={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35915268,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};const e=new Engine(C);const was=document.getElementById('was'),b=document.getElementById('balken'),l=document.getElementById('lade');
+e.startGame({onProgress:(a,g)=>{if(g>0)b.style.width=Math.min(100,a/g*100)+'%'}}).then(()=>{l.remove();document.getElementById('canvas').focus()},x=>{was.textContent='Das Spiel konnte nicht starten: '+(x&&x.message||x)})}
+</script></body></html>
+

@@ -1,0 +1,157 @@
+class_name Figur extends Node2D
+## Eine Figur auf der Karte: Animation, Laufen, Kampfwerte.
+
+signal angekommen
+signal schritt
+
+const BILDER := [4, 8, 5, 1, 6]
+const TEMPO := [4.0, 12.0, 9.0, 3.0, 8.0]
+static var _atlas := {}
+
+var id := ""
+var marke := ""
+var daten := {}
+var karte: Node2D
+var zelle := Vector2i.ZERO
+var richtung := 1
+var anim := 0
+var zeit := 0.0
+var weg: Array[Vector2i] = []
+var geschw := 4.6
+var feindlich := false
+var tot := false
+var hp := 10
+var hp_max := 10
+var ap := 0
+var gelaehmt := 0
+var brennt := 0
+var ist_lotse := false
+var ist_begleiter := false
+var beute: Array = []
+var _bild := ""
+var _tex: Texture2D
+var _fr: Array
+var _an: Dictionary
+var _mat := ShaderMaterial.new()
+var _licht := Color.WHITE
+var _letztes := -1
+var _halt := false
+
+static func atlas(n: String) -> Dictionary:
+	if not _atlas.has(n):
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://figuren/%s.json" % n))
+		d["tex"] = load("res://figuren/%s.png" % n)
+		_atlas[n] = d
+	return _atlas[n]
+
+func setup(k: Node2D, i: String, z: Vector2i, m := "") -> void:
+	karte = k; id = i; zelle = z; marke = m
+	daten = Daten.FIGUREN.get(i, {})
+	hp_max = int(daten.get("hp", 20)); hp = hp_max
+	beute = []
+	setze_bild(daten.get("bild", "lotse_1"))
+	_mat.shader = load("res://shader/figur.gdshader")
+	_mat.set_shader_parameter("tiefe", karte.tiefe)
+	material = _mat
+	position = karte.mitte(zelle)
+	_licht = karte.lichtfarbe(zelle)
+	zeit = randf() * 3
+	_aktualisiere()
+
+func setze_bild(n: String) -> void:
+	if n == _bild: return
+	_bild = n
+	var a := atlas(n)
+	_tex = a.tex; _fr = a.f; _an = a.an
+	queue_redraw()
+
+func anzeigename() -> String:
+	return Spiel.rufname if ist_lotse else str(daten.get("n", id))
+
+func spiele(a: int) -> void:
+	if not _an.has(str(a)): return
+	anim = a; zeit = 0; _halt = false; _letztes = -1; queue_redraw()
+
+func spiele_warte(a: int) -> void:
+	spiele(a)
+	await get_tree().create_timer(BILDER[a] / TEMPO[a]).timeout
+	if anim == a and a != 4: spiele(0)
+
+func blicke(z: Vector2i) -> void:
+	var d := z - zelle
+	if d == Vector2i.ZERO: return
+	richtung = posmod(int(round(atan2(d.y, d.x) / (PI / 4))), 8)
+	queue_redraw()
+
+func gehe(p: Array[Vector2i]) -> void:
+	weg = p.duplicate()
+	if weg.is_empty(): return
+	if anim != 1: spiele(1)
+
+func halt() -> void:
+	if weg.size() > 1: weg = [weg[0]]
+
+func laeuft() -> bool:
+	return not weg.is_empty()
+
+func _process(dt: float) -> void:
+	if not weg.is_empty():
+		var ziel: Vector2 = karte.mitte(weg[0])
+		var dz := weg[0] - zelle
+		if dz != Vector2i.ZERO: richtung = posmod(int(round(atan2(dz.y, dz.x) / (PI / 4))), 8)
+		# gleiches Tempo in Weltmetern, nicht in Pixeln
+		var v := ziel - position
+		var welt := Vector2((v.x / 48 + v.y / 24) / 2, (v.y / 24 - v.x / 48) / 2).length()
+		var s := geschw * dt
+		if welt <= s:
+			position = ziel; zelle = weg.pop_front(); schritt.emit()
+			if weg.is_empty():
+				if anim == 1: spiele(0)
+				angekommen.emit()
+		else: position += v * (s / welt)
+		_aktualisiere()
+	zeit += dt
+	var b := _index()
+	if b != _letztes:
+		_letztes = b; queue_redraw()
+		if anim == 1 and ist_lotse and b % 4 == 0: Ton.fx("schritt%d" % (randi() % 4), -14 if not Spiel.schleicht else -24)
+	var l: Color = karte.lichtfarbe(zelle)
+	if not l.is_equal_approx(_licht):
+		_licht = _licht.lerp(l, minf(1, dt * 7)); _mat.set_shader_parameter("licht", _licht)
+
+func _aktualisiere() -> void:
+	_mat.set_shader_parameter("schluessel", (position.y - 1000.0) / 24.0)
+	_mat.set_shader_parameter("licht", _licht)
+	_mat.set_shader_parameter("durchblick", .38 if ist_lotse or ist_begleiter or feindlich else .2)
+
+func saum(c: Color) -> void:
+	_mat.set_shader_parameter("saum", c)
+
+func _index() -> int:
+	var n: int = BILDER[anim]
+	var tempo: float = TEMPO[anim] * (geschw / 4.6 if anim == 1 else 1.0)
+	var b := int(zeit * tempo)
+	return mini(b, n - 1) if anim >= 2 else b % n
+
+func _rahmen() -> Array:
+	var a := anim if _an.has(str(anim)) else 0
+	return _fr[int(_an[str(a)]) + richtung * BILDER[a] + mini(_index(), BILDER[a] - 1)]
+
+func rahmen_rect() -> Rect2:
+	var f := _rahmen()
+	return Rect2(position + Vector2(f[4], f[5]), Vector2(f[2], f[3]))
+
+func getroffen_von_maus(p: Vector2) -> bool:
+	if tot: return position.distance_to(p) < 46
+	var h := 118.0 if not id in ["krabbe", "wachboje"] else (95.0 if id == "krabbe" else 170.0)
+	var b := 26.0 if not id in ["krabbe", "wachboje"] else 60.0
+	return Rect2(position + Vector2(-b, -h), Vector2(2 * b, h + 12)).has_point(p)
+
+func _draw() -> void:
+	if _tex == null: return
+	var f := _rahmen()
+	draw_texture_rect_region(_tex, Rect2(f[4], f[5], f[2], f[3]), Rect2(f[0], f[1], f[2], f[3]))
+
+func sterbe() -> void:
+	tot = true; hp = 0; weg.clear(); saum(Color(0, 0, 0, 0)); spiele(4); z_index = -1
+	Ton.fx("tod")
