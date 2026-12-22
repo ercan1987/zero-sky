@@ -19,12 +19,12 @@ func _ready() -> void:
 	s.offset_left = -610; s.offset_right = 610; s.offset_top = -26; s.offset_bottom = -26; s.grow_vertical = GROW_DIRECTION_BEGIN; add_child(s)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 26); s.add_child(h)
 	var por := id
-	if id == "wache": por = "pirat"
+	if id == "wache": por = "hai"
 	if ResourceLoader.exists("res://portraits/%s.png" % por):
 		var p := Stil.bild("res://portraits/%s.png" % por, 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p)
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
-	var n: String = "Steuerpult" if figur == null else ("Räuber am Tor" if id == "wache" else figur.anzeigename())
-	var u: String = "Sperrwerk Turm 9" if figur == null else ("Rahels Leute" if id == "wache" else str(figur.daten.get("u", "")))
+	var n: String = ("Laderegler" if id == "regler" else "Steuerpult") if figur == null else ("Spreehai am Posten" if id == "wache" else figur.anzeigename())
+	var u: String = ("Reichstagskuppel" if id == "regler" else "Station Teufelsberg") if figur == null else ("Vesnas Bande" if id == "wache" else str(figur.daten.get("u", "")))
 	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
 	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))
 	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul)

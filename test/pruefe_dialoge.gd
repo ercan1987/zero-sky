@@ -34,7 +34,7 @@ func _ready() -> void:
 				if t[0] == "gib" and not Daten.GEGENSTAENDE.has(t[1]): print("Ding? ", w); fehler += 1
 				if t[0] == "quest" and not Daten.QUESTS[t[1]][1].has(int(t[2])): print("Quest? ", w); fehler += 1
 	for g in gefragt:
-		if not gesetzt.has(g) and not g in ["waerter_tot"]: print("Flagge nie gesetzt: ", g); fehler += 1
+		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim"]: print("Flagge nie gesetzt: ", g); fehler += 1
 	for k in Daten.KISTEN:
 		for b in Daten.KISTEN[k].drin:
 			if not Daten.GEGENSTAENDE.has(b[0]): print("Kiste? ", k); fehler += 1

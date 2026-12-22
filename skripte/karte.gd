@@ -15,17 +15,20 @@ const BREITE := 3200.0
 const HOEHE := 2000.0
 
 const BESETZUNG := {
-	"kielholm": {"wiebke": "wiebke", "onno": "onno", "suder": "suder", "grete": "grete", "pelle": "pelle", "hauke": "hauke", "mirko": "mirko", "brod": "brod", "frau1": "frau", "frau2": "frau", "mann1": "mann", "mann2": "mann"},
-	"walfriedhof": {"krabbe1": "krabbe", "krabbe2": "krabbe", "krabbe3": "krabbe", "krabbe4": "krabbe"},
-	"riff": {"wache": "pirat", "pirat1": "pirat", "pirat2": "messerfrau", "schuetze1": "schuetze", "rahel": "rahel", "ida": "ida"},
-	"turm": {"boje1": "wachboje", "boje2": "wachboje", "boje3": "wachboje", "waerter": "waerter"},
+	"alex": {"hatice": "hatice", "zange": "zange", "linh": "linh", "kira": "kira", "milo": "milo", "bolle": "bolle", "stulle": "stulle", "krause": "krause", "frau1": "frau", "frau2": "frau", "mann1": "mann", "mann2": "mann"},
+	"quadriga": {"krabbe1": "krabbe", "krabbe2": "krabbe", "krabbe3": "krabbe", "krabbe4": "krabbe"},
+	"kuppel": {"edda": "edda", "gaertner1": "gaertner", "gaertner2": "gaertner", "drohne1": "drohne", "drohne2": "drohne", "drohne3": "drohne"},
+	"oberbaum": {"wache": "hai", "hai1": "hai", "haifrau": "haiklinge", "schuetze1": "schuetze", "vesna": "vesna", "juno": "juno"},
+	"teufelsberg": {"drohne1": "drohne", "drohne2": "drohne", "drohne3": "drohne", "horcher": "horcher"},
 }
 const DINGE := {
-	"kielholm": {"leck": "Feuchter Boden", "rumpf": "Rumpf der Henrike", "exit": "Weg ins Becken"},
-	"walfriedhof": {"grab": "Grab unter dem Anker", "exit": "Weg ins Becken"},
-	"riff": {"kaefig": "Käfig", "exit": "Weg ins Becken"},
-	"turm": {"pult": "Steuerpult", "tuer": "Tür von Turm 9", "schott": "Schottrad", "exit": "Weg ins Becken"},
+	"alex": {"leck": "Klemmen am Generator", "kugel": "Fernsehturmkugel", "exit": "Dein Boot"},
+	"quadriga": {"grab": "Grab unter dem Kabelrest", "quadriga": "Die Quadriga", "exit": "Dein Boot"},
+	"kuppel": {"beet": "Beete unter der Kuppel", "regler": "Laderegler", "exit": "Dein Boot"},
+	"oberbaum": {"kaefig": "Käfig", "exit": "Dein Boot"},
+	"teufelsberg": {"pult": "Steuerpult", "tuer": "Tür von Station 9", "mast": "Antennenschüssel", "exit": "Dein Boot"},
 }
+const HAIE := ["hai", "haiklinge", "schuetze", "vesna"]
 
 var ort := ""
 var tiefe: Texture2D
@@ -33,8 +36,8 @@ var raster := PackedByteArray()
 var licht := PackedByteArray()
 var marken := {}
 var figuren: Array[Figur] = []
-var lotse: Figur
-var grete: Figur
+var strippe: Figur
+var kira: Figur
 var astar := AStarGrid2D.new()
 var kamera := Camera2D.new()
 var kampf: Kampf
@@ -65,22 +68,24 @@ func lade(o: String, start := Vector2i(-1, -1)) -> void:
 	var bild: Sprite2D = sz.get_node("Bild")
 	var m := ShaderMaterial.new(); m.shader = load("res://shader/karte.gdshader")
 	m.set_shader_parameter("tiefe", tiefe); m.set_shader_parameter("rauschen", rauschbild())
+	m.set_shader_parameter("nebel", .30)
 	bild.material = m
 	astar.region = Rect2i(0, 0, N, N); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE; astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.update()
 	for j in N: for i in N:
 		var v := raster[j * N + i]
-		if v == 1 or v == 3: astar.set_point_solid(Vector2i(i, j))
+		if v == 1 or v == 3 or v == 4: astar.set_point_solid(Vector2i(i, j))
 		elif v == 2: astar.set_point_weight_scale(Vector2i(i, j), 1.6)
 	for k in sz.get_node("Marken").get_children(): marken[str(k.name)] = zelle_bei(k.position)
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
+	var asche := Asche.new(); add_child(asche)
 	_ebene.y_sort_enabled = true; add_child(_ebene)
 	add_child(_oben)
 	kampf = Kampf.new(); kampf.karte = self; add_child(kampf)
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
 	_bevoelkere(start)
-	kamera.position = _begrenzt(lotse.position); kamera.reset_smoothing()
+	kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
 	Ton.musik(info.musik)
 
 static var _rb: Texture2D
@@ -114,7 +119,8 @@ func lichtfarbe(z: Vector2i) -> Color:
 	var i := (z.y * N + z.x) * 4
 	var c := _schatten.lerp(_sonne, licht[i] / 100.0)
 	var l := (licht[i + 1] + licht[i + 2] + licht[i + 3]) / 3.0
-	return Color(c.r + (licht[i + 1] + l) * .0007, c.g + (licht[i + 2] + l) * .0007, c.b + (licht[i + 3] + l) * .0007)
+	c = c * 1.1
+	return Color(c.r + (licht[i + 1] * 1.6 + l) * .0011, c.g + (licht[i + 2] * 1.6 + l) * .0011, c.b + (licht[i + 3] * 1.6 + l) * .0011)
 
 func figur_auf(z: Vector2i, ausser: Figur = null) -> Figur:
 	for f in figuren:
@@ -156,47 +162,47 @@ func _neu(id: String, z: Vector2i, m := "") -> Figur:
 	return f
 
 func _bevoelkere(start: Vector2i) -> void:
-	lotse = Figur.new(); lotse.ist_lotse = true
+	strippe = Figur.new(); strippe.ist_strippe = true
 	var sz := freie_zelle(start if start.x >= 0 else marken["start"])
-	lotse.setup(self, "lotse", sz); _ebene.add_child(lotse); figuren.append(lotse)
-	lotse.schritt.connect(_nach_schritt)
+	strippe.setup(self, "strippe", sz); _ebene.add_child(strippe); figuren.append(strippe)
+	strippe.schritt.connect(_nach_schritt)
 	kleide_an()
 	var tote: Array = Spiel.tote.get(ort, [])
 	for m in BESETZUNG[ort]:
 		var id: String = BESETZUNG[ort][m]
 		if m in tote: continue
-		if id == "grete" and Spiel.f("begleiter"): continue
-		if id == "ida" and Spiel.f("ida_heim"): continue
+		if id == "kira" and Spiel.f("begleiter"): continue
+		if id == "juno" and Spiel.f("juno_heim"): continue
 		var f := _neu(id, freie_zelle(marken[m]), m)
 		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] else 1
-	if ort == "kielholm" and Spiel.f("ida_heim"): _neu("ida", freie_zelle(marken["grete"] + Vector2i(2, 1)), "ida")
-	if Spiel.f("begleiter"): hole_grete()
+	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
+	if Spiel.f("begleiter"): hole_kira()
 	aktualisiere_feinde()
 
-func hole_grete() -> void:
+func hole_kira() -> void:
 	for f in figuren:
-		if f.id == "grete": grete = f
-	if grete == null: grete = _neu("grete", freie_zelle(lotse.zelle + Vector2i(1, 1)), "grete")
-	grete.ist_begleiter = true; grete.hp = Spiel.grete_hp; grete._aktualisiere()
+		if f.id == "kira": kira = f
+	if kira == null: kira = _neu("kira", freie_zelle(strippe.zelle + Vector2i(1, 1)), "kira")
+	kira.ist_begleiter = true; kira.hp = Spiel.kira_hp; kira._aktualisiere()
 
-func entlasse_grete() -> void:
-	if grete == null: return
-	grete.ist_begleiter = false
-	if ort != "kielholm":
-		figuren.erase(grete); grete.queue_free()
-	grete = null
+func entlasse_kira() -> void:
+	if kira == null: return
+	kira.ist_begleiter = false
+	if ort != "alex":
+		figuren.erase(kira); kira.queue_free()
+	kira = null
 
 func aktualisiere_feinde() -> void:
 	for f in figuren:
 		if f.tot: continue
 		if f.id == "krabbe": f.feindlich = true
-		elif f.id == "wachboje":
-			f.feindlich = not (Spiel.f("losung") or Spiel.f("bojen_aus"))
-			if Spiel.f("bojen_aus"): f.set_process(false)
-		elif f.id in ["pirat", "messerfrau", "schuetze", "rahel"]: f.feindlich = Spiel.f("riff_feind")
+		elif f.id == "drohne":
+			f.feindlich = not (Spiel.f("losung") or Spiel.f("drohnen_aus")) if ort == "teufelsberg" else Spiel.quest("kuppel") == 1
+			if Spiel.f("drohnen_aus" if ort == "teufelsberg" else "kuppel_aus"): f.aus = true
+		elif f.id in HAIE: f.feindlich = Spiel.f("bruecke_feind")
 
 func kleide_an() -> void:
-	lotse.setze_bild("lotse_%d" % int(Daten.GEGENSTAENDE[Spiel.waffe].spr))
+	strippe.setze_bild("strippe_%d" % int(Daten.GEGENSTAENDE[Spiel.waffe].spr))
 
 func entferne(marke: String) -> void:
 	for f in figuren:
@@ -204,20 +210,20 @@ func entferne(marke: String) -> void:
 			figuren.erase(f); f.queue_free(); return
 
 func ausblenden() -> void:
-	gesperrt = true; lotse.halt()
+	gesperrt = true; strippe.halt()
 
 # --- Erkundung ---------------------------------------------------------------------
 func _process(dt: float) -> void:
 	var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if not gesperrt and v != Vector2.ZERO:
 		_folge = false; kamera.position = _begrenzt(kamera.position + v * 900 * dt)
-	if lotse and lotse.laeuft() and _folge: kamera.position = _begrenzt(lotse.position)
-	if kampf.aktiv or lotse == null: return
-	lotse.geschw = 2.6 if Spiel.schleicht else 4.6
-	if grete and not grete.tot and not grete.laeuft() and abstand(grete.zelle, lotse.zelle) > 3.2:
-		var z := freie_zelle(lotse.zelle, grete.zelle)
-		var p := astar.get_id_path(grete.zelle, z)
-		if p.size() > 1: p.pop_front(); grete.geschw = 4.9; grete.gehe(p)
+	if strippe and strippe.laeuft() and _folge: kamera.position = _begrenzt(strippe.position)
+	if kampf.aktiv or strippe == null: return
+	strippe.geschw = 2.6 if Spiel.schleicht else 4.6
+	if kira and not kira.tot and not kira.laeuft() and abstand(kira.zelle, strippe.zelle) > 3.2:
+		var z := freie_zelle(strippe.zelle, kira.zelle)
+		var p := astar.get_id_path(kira.zelle, z)
+		if p.size() > 1: p.pop_front(); kira.geschw = 4.9; kira.gehe(p)
 	_wander -= dt
 	if _wander < 0:
 		_wander = randf_range(1.5, 4)
@@ -250,38 +256,38 @@ func _nach_schritt() -> void:
 func _wahrnehmung() -> void:
 	if gesperrt or kampf.aktiv: return
 	for f in figuren:
-		if f.feindlich and not f.tot and abstand(f.zelle, lotse.zelle) < sichtweite() and sicht(f.zelle, lotse.zelle):
-			lotse.halt(); hinweis.emit("%s hat dich bemerkt!" % f.anzeigename()); kampf.beginne(""); return
-	if ort == "riff" and not Spiel.f("riff_frei") and not Spiel.f("riff_feind") and not Spiel.f("rahel_freund"):
+		if f.feindlich and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * (.55 if ort == "kuppel" else 1.0) and sicht(f.zelle, strippe.zelle):
+			strippe.halt(); hinweis.emit("%s hat dich bemerkt!" % f.anzeigename()); kampf.beginne(""); return
+	if ort == "oberbaum" and not Spiel.f("bruecke_frei") and not Spiel.f("bruecke_feind") and not Spiel.f("vesna_freund"):
 		for f in figuren:
-			if f.tot or not f.id in ["pirat", "messerfrau", "schuetze", "rahel"]: continue
-			var d := abstand(f.zelle, lotse.zelle)
+			if f.tot or not f.id in HAIE: continue
+			var d := abstand(f.zelle, strippe.zelle)
 			if f.marke == "wache":
 				if d < 5.5 * sichtweite() / 10.0 and not Spiel.f("wache_gesprochen"):
-					lotse.halt(); f.blicke(lotse.zelle); rede.emit("wache", f); return
-			elif d < sichtweite() * .75 and sicht(f.zelle, lotse.zelle):
-				lotse.halt(); hinweis.emit("Ein Fremder im Lager! Die Räuber greifen an."); kampf.beginne("raeuber"); return
+					strippe.halt(); f.blicke(strippe.zelle); rede.emit("wache", f); return
+			elif d < sichtweite() * .75 and sicht(f.zelle, strippe.zelle):
+				strippe.halt(); hinweis.emit("Ein Fremder auf der Brücke! Die Spreehaie greifen an."); kampf.beginne("haie"); return
 
 func laufe_zu(z: Vector2i, danach := Callable()) -> void:
 	_folge = true; _ziel = danach
-	if z == lotse.zelle:
+	if z == strippe.zelle:
 		if danach.is_valid(): danach.call()
 		return
-	var p := astar.get_id_path(lotse.zelle, z)
+	var p := astar.get_id_path(strippe.zelle, z)
 	if p.is_empty():
 		hinweis.emit("Dort kommst du nicht hin."); return
 	p.pop_front()
-	if lotse.angekommen.is_connected(_da): lotse.angekommen.disconnect(_da)
-	lotse.angekommen.connect(_da, CONNECT_ONE_SHOT)
-	lotse.gehe(p)
+	if strippe.angekommen.is_connected(_da): strippe.angekommen.disconnect(_da)
+	strippe.angekommen.connect(_da, CONNECT_ONE_SHOT)
+	strippe.gehe(p)
 
 func _da() -> void:
 	var z := _ziel; _ziel = Callable()
 	if z.is_valid() and not kampf.aktiv: z.call()
 
 func nahe(z: Vector2i, reich := 1.6) -> Vector2i:
-	if abstand(lotse.zelle, z) <= reich: return lotse.zelle
-	return freie_zelle(z, lotse.zelle)
+	if abstand(strippe.zelle, z) <= reich: return strippe.zelle
+	return freie_zelle(z, strippe.zelle)
 
 func ding_name(m: String) -> String:
 	var k := ort + "/" + m
@@ -297,7 +303,7 @@ func alle_dinge() -> Array:
 func _unter_maus(p: Vector2) -> Variant:
 	var best: Figur = null
 	for f in figuren:
-		if f == lotse or not f.visible: continue
+		if f == strippe or not f.visible: continue
 		if f.tot and f.beute.is_empty(): continue
 		if f.getroffen_von_maus(p) and (best == null or (best.tot and not f.tot) or (f.position.y > best.position.y and f.tot == best.tot)): best = f
 	if best: return best
@@ -307,7 +313,7 @@ func _unter_maus(p: Vector2) -> Variant:
 	return null
 
 func _unhandled_input(e: InputEvent) -> void:
-	if gesperrt or lotse == null: return
+	if gesperrt or strippe == null: return
 	if e is InputEventMouseMotion:
 		var p := get_global_mouse_position()
 		var n = _unter_maus(p)
@@ -343,54 +349,58 @@ func klick(p: Vector2) -> void:
 	elif schwebt is String: benutze(schwebt)
 	else:
 		var z := zelle_bei(p)
-		if not begehbar(z): z = freie_zelle(z, lotse.zelle)
+		if not begehbar(z): z = freie_zelle(z, strippe.zelle)
 		_unten.markiere(z); laufe_zu(z)
 
 func sprich_an(f: Figur) -> void:
-	if f.id in ["wachboje", "krabbe"]: hinweis.emit("Die Boje surrt freundlich. Mehr ist nicht drin."); return
+	if f.id in ["drohne", "krabbe"]: hinweis.emit("Die Drohne ist dunkel." if f.aus else "Die Drohne mustert dich und verliert das Interesse."); return
 	laufe_zu(nahe(f.zelle, 2.3), func():
 		if f.tot or f.feindlich: return
-		f.weg.clear(); lotse.blicke(f.zelle); f.blicke(lotse.zelle)
+		f.weg.clear(); strippe.blicke(f.zelle); f.blicke(strippe.zelle)
 		var id := f.id
 		if f.marke == "wache": id = "wache"
-		if id in ["pirat", "messerfrau", "schuetze"] and id != "wache":
-			if f.marke != "wache": hinweis.emit("»Red mit Rahel, nicht mit mir.«"); return
-		if id == "wache" and Spiel.f("riff_frei"): hinweis.emit("»Rahel sitzt am Feuer.«"); return
+		if id in ["hai", "haiklinge", "schuetze"]: hinweis.emit("»Red mit Vesna, nicht mit mir.«"); return
+		if id == "wache" and Spiel.f("bruecke_frei"): hinweis.emit("»Vesna sitzt unten am Feuer.«"); return
 		rede.emit(id, f))
 
 func benutze(m: String) -> void:
 	laufe_zu(nahe(marken[m], 2.0), func(): _benutzt(m))
 
 func _benutzt(m: String) -> void:
-	lotse.blicke(marken[m])
+	strippe.blicke(marken[m])
 	var k := ort + "/" + m
 	if Daten.KISTEN.has(k): _kiste(k); return
 	match m:
 		"exit": ausgang.emit()
 		"leck":
-			if Spiel.quest("wasserdieb") == 1:
-				Spiel.setze_quest("wasserdieb", 2); Spiel.gib_xp(30)
-				hinweis.emit("Kleine Stiefelabdrücke, daneben eine breite Schleifspur. Sie führen zu den Marktständen.")
-			else: hinweis.emit("Der Boden hinter dem Kessel ist feucht. Jemand hat hier Wasser verschüttet.")
-		"rumpf": hinweis.emit("Frischer Teer glänzt in jeder Naht. Die Henrike ist dicht." if Spiel.f("rumpf_dicht") else "Rost, so groß wie Türen. Dahinter solider Stahl. Onno müsste wissen, ob da noch etwas zu retten ist.")
-		"grab": hinweis.emit("»Jan Lührs. Er konnte nicht warten.« Jemand hat frische Korallen hingelegt.")
-		"kaefig": 
+			if Spiel.quest("stromdieb") == 1:
+				Spiel.setze_quest("stromdieb", 2); Spiel.gib_xp(30)
+				hinweis.emit("Ein dünnes Kabel, sauber angeklemmt, in Kniehöhe. So tief arbeitet nur jemand, der noch klein ist.")
+			else: hinweis.emit("Dicke Kabel, dünne Kabel, Klebeband. Stulle nennt das ein System.")
+		"kugel": hinweis.emit("Zweihundert Meter hoch hing sie einmal. Über den Fenstern spannt sich jetzt Zanges Spiegeldach." if Spiel.f("dach_dicht") else "Die Kugel des Fernsehturms. Beim Einschlag ist sie heruntergefallen und einfach liegen geblieben.")
+		"grab": hinweis.emit("»Jan Nowak. Er konnte nicht warten.« Jemand hat eine kleine Lampe hingestellt.")
+		"quadriga": hinweis.emit("Vier Pferde bis zu den Knien in der Zeit. Darunter liegt das ganze Brandenburger Tor im Wasser.")
+		"beet": hinweis.emit("Tomaten, Bohnen, Radieschen, Sonnenblumen. Es riecht nach etwas, wofür du kein Wort hast.")
+		"kaefig":
 			for f in figuren:
-				if f.id == "ida": rede.emit("ida", f); return
-			hinweis.emit("Der Käfig ist leer. Im Staub liegt ein verbogener Löffel.")
+				if f.id == "juno": rede.emit("juno", f); return
+			hinweis.emit("Der Käfig ist leer. Am Boden liegt eine verbogene Gabel.")
 		"pult": rede.emit("pult", null)
+		"regler":
+			if Spiel.quest("kuppel") == 1: rede.emit("regler", null)
+			else: hinweis.emit("Der Laderegler der Kuppel. Er summt zufrieden.")
 		"tuer": hinweis.emit("Hinter der Tür brummt es tief. An der Wand neun Namen, acht davon durchgestrichen.")
-		"schott": hinweis.emit("Hinter dem Rohr hörst du etwas, das du noch nie gehört hast. Es klingt wie Atmen.")
+		"mast": hinweis.emit("Die Schüssel zeigt senkrecht nach oben. Sie hört nicht zu. Sie sendet.")
 
 func _kiste(k: String) -> void:
 	var d: Dictionary = Daten.KISTEN[k]
 	if Spiel.kisten.get(k, false): hinweis.emit("Leer."); return
-	if d.has("schloss") and Spiel.fert("mechanik") < int(d.schloss):
-		Ton.fx("fehler"); hinweis.emit("Verschlossen. Mechanik %d nötig, du hast %d." % [d.schloss, Spiel.fert("mechanik")]); return
-	if d.get("diebstahl", false) and ort == "riff" and not Spiel.f("rahel_freund") and not Spiel.f("riff_feind"):
+	if d.has("schloss") and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < int(d.schloss):
+		Ton.fx("fehler"); hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [d.schloss, maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
+	if d.get("diebstahl", false) and ort == "oberbaum" and not Spiel.f("vesna_freund") and not Spiel.f("bruecke_feind"):
 		for f in figuren:
-			if f.id in ["pirat", "messerfrau", "schuetze", "rahel"] and not f.tot and abstand(f.zelle, lotse.zelle) < sichtweite() * .8 and sicht(f.zelle, lotse.zelle):
-				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne("raeuber"); return
+			if f.id in HAIE and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
+				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne("haie"); return
 	if d.has("schloss"): Spiel.gib_xp(35)
 	Ton.fx("kiste")
 	pluendern.emit(d.n, d.drin.duplicate(true), int(d.get("geld", 0)), k)
@@ -404,9 +414,17 @@ func schwebetext(p: Vector2, t: String, c: Color, gr := 30) -> void:
 	tw.tween_property(l, "modulate:a", 0.0, .5).set_delay(.7)
 	tw.chain().tween_callback(l.queue_free)
 
+func datenstrahl(a: Vector2, b: Vector2) -> void:
+	for i in 3:
+		var l := Line2D.new(); l.width = 3 - i * .7; l.default_color = [Stil.WASSER, Stil.KORALLE, Stil.SALZ][i]; l.z_index = 40
+		for k in 15:
+			var t := k / 14.0
+			l.add_point(a.lerp(b, t) + (Vector2(randf_range(-14, 14), randf_range(-14, 14)) if k > 0 and k < 14 else Vector2.ZERO))
+		_oben.add_child(l); var tw := l.create_tween(); tw.tween_interval(.12 + i * .08); tw.tween_property(l, "modulate:a", 0.0, .3); tw.tween_callback(l.queue_free)
+
 func geschoss(a: Vector2, b: Vector2, art: String) -> void:
 	var l := Line2D.new(); l.width = 4 if art != "leucht" else 8; l.z_index = 40
-	l.default_color = {"leucht": Color(1, .6, .3), "boje": Stil.WASSER, "harpune": Color("e6ddcc")}.get(art, Color("d8dad6"))
+	l.default_color = {"leucht": Color(1, .55, .2), "boje": Stil.WASSER, "harpune": Stil.WASSER}.get(art, Color("d8dad6"))
 	var v := (b - a).normalized() * (46 if art == "harpune" else 20)
 	l.points = [Vector2.ZERO, v]; _oben.add_child(l); l.position = a
 	var tw := l.create_tween(); tw.tween_property(l, "position", b - v, clampf(a.distance_to(b) / 2300.0, .05, .4))

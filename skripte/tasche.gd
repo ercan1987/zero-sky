@@ -24,7 +24,7 @@ func _zeige() -> void:
 		if d in [Spiel.waffe, Spiel.ruestung]:
 			var p := ColorRect.new(); p.color = Stil.KORALLE; p.size = Vector2(14, 14); p.position = Vector2(92, 8); p.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(p)
 		_v.add_child(b)
-	_d.add_child(Stil.text("%d Tropfen" % Spiel.geld, 24, Stil.SENF, Stil.eng_fett))
+	_d.add_child(Stil.text("%d Watt" % Spiel.geld, 24, Stil.SENF, Stil.eng_fett))
 	if _wahl == "" or not Spiel.inv.has(_wahl):
 		_d.add_child(Stil.text("Wähle einen Gegenstand.", 22, Stil.GRAU)); return
 	var g: Dictionary = Daten.GEGENSTAENDE[_wahl]
@@ -37,7 +37,7 @@ func _zeige() -> void:
 		"waffe", "ruestung":
 			var an: bool = _wahl in [Spiel.waffe, Spiel.ruestung]
 			var b := Stil.knopf("Ablegen" if an else "Ausrüsten", func(): Spiel.ausruesten(_wahl); haupt.karte.kleide_an(); k.waffenwechsel(); _zeige(), 25)
-			b.disabled = k.aktiv and (k.am_zug != haupt.karte.lotse or g.art == "ruestung"); _d.add_child(b)
+			b.disabled = k.aktiv and (k.am_zug != haupt.karte.strippe or g.art == "ruestung"); _d.add_child(b)
 			if k.aktiv: _d.add_child(Stil.text("Wechsel kostet 1 AP. Rüstung nur außerhalb des Kampfes.", 19, Stil.GRAU, null, true))
 		"heilung":
 			var b := Stil.knopf("Benutzen" + (" (2 AP)" if k.aktiv else ""), func():

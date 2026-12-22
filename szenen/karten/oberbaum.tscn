@@ -1,0 +1,63 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/oberbaum.png" id="1"]
+
+[node name="Oberbaum" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(304, 1096)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(112, 1096)
+gizmo_extents = 26.0
+
+[node name="wache" type="Marker2D" parent="Marken"]
+position = Vector2(928, 1120)
+gizmo_extents = 26.0
+
+[node name="hai1" type="Marker2D" parent="Marken"]
+position = Vector2(1456, 1096)
+gizmo_extents = 26.0
+
+[node name="haifrau" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 1312)
+gizmo_extents = 26.0
+
+[node name="schuetze1" type="Marker2D" parent="Marken"]
+position = Vector2(1792, 976)
+gizmo_extents = 26.0
+
+[node name="vesna" type="Marker2D" parent="Marken"]
+position = Vector2(2128, 1480)
+gizmo_extents = 26.0
+
+[node name="juno" type="Marker2D" parent="Marken"]
+position = Vector2(2800, 1000)
+gizmo_extents = 26.0
+
+[node name="kaefig" type="Marker2D" parent="Marken"]
+position = Vector2(2800, 1096)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 952)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(640, 1456)
+gizmo_extents = 26.0
+
+[node name="folie" type="Marker2D" parent="Marken"]
+position = Vector2(2464, 1600)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 976)
+gizmo_extents = 26.0

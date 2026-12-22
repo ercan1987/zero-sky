@@ -1,0 +1,59 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/teufelsberg.png" id="1"]
+
+[node name="Teufelsberg" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(352, 1600)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(112, 1624)
+gizmo_extents = 26.0
+
+[node name="drohne1" type="Marker2D" parent="Marken"]
+position = Vector2(880, 712)
+gizmo_extents = 26.0
+
+[node name="drohne2" type="Marker2D" parent="Marken"]
+position = Vector2(880, 1048)
+gizmo_extents = 26.0
+
+[node name="drohne3" type="Marker2D" parent="Marken"]
+position = Vector2(976, 1288)
+gizmo_extents = 26.0
+
+[node name="horcher" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1072)
+gizmo_extents = 26.0
+
+[node name="pult" type="Marker2D" parent="Marken"]
+position = Vector2(1120, 1024)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(2416, 1192)
+gizmo_extents = 26.0
+
+[node name="tuer" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 832)
+gizmo_extents = 26.0
+
+[node name="mast" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 1024)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2704, 1144)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(2416, 904)
+gizmo_extents = 26.0

@@ -1,5 +1,5 @@
 extends Node
-## Ablauf: Titel, Lotse anlegen, Karten, Seekarte, Schluss. Haelt alle Fenster.
+## Ablauf: Titel, Figur anlegen, Karten, Stadtplan, Schluss. Haelt alle Fenster.
 
 var karte: Karte
 var ui := CanvasLayer.new()
@@ -50,10 +50,10 @@ func starte_neu() -> void:
 	await _zu()
 	var s := Schlussbilder.new()
 	s.bilder = [
-		["kielholm", .8, "Vor vierzig Jahren lag Kielholm unter Wasser. Hier fuhren Schiffe, und Lotsen brachten sie sicher durch die Untiefen."],
-		["walfriedhof", .25, "Dann ging das Meer. In einer einzigen Nacht, ohne ein Wort. Zurück blieben Salz, Wracks und Menschen, die nicht wussten, wohin."],
-		["turm", 0.0, "Du bist der letzte ausgebildete Lotse der Küste. Seit vierzig Jahren gibt es nichts zu lotsen. Und seit drei Nächten blinkt am Horizont Turm 9."]]
-	s.fertig.connect(func(): await _zu(); reise_an("kielholm"))
+		["teufelsberg", 0.0, "2049 schlug ein Meteorit in das Eis der Antarktis ein. Drei Tage später stand das Meer sechzig Meter höher, und der Himmel war zu. Seitdem hat ihn niemand mehr offen gesehen."],
+		["quadriga", 0.0, "Von Berlin blieb, was hoch genug war: Dächer, Türme, ein paar Sturköpfe. Dazwischen hängen Kabel. Wer Strom und Netz hat, lebt. Wer keins hat, ist Treibgut."],
+		["alex", 0.0, "Du bist eine Strippe. Du ziehst die Kabel zwischen den Inseln der Stadt. Und seit drei Nächten läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts."]]
+	s.fertig.connect(func(): await _zu(); reise_an("alex"))
 	_raeume(); Ton.musik("titel"); oeffne(s); _auf()
 
 func weiter() -> void:
@@ -69,7 +69,7 @@ func reise_an(o: String, z := Vector2i(-1, -1)) -> void:
 	karte.pluendern.connect(_pluendern); karte.ausgang.connect(seekarte)
 	karte.hinweis.connect(func(t): hud.melde(t))
 	karte.kampf.beendet.connect(_kampfende)
-	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.lotse.zelle)
+	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.strippe.zelle)
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
 	_auf()
 
@@ -88,8 +88,8 @@ func _erledige() -> void:
 		match a[0]:
 			"laden": oeffne(Handel.neu(self, a[1]))
 			"kampf": karte.kampf.beginne(a[1])
-			"beitritt": karte.hole_grete(); hud.melde("Grete begleitet dich.")
-			"austritt": karte.entlasse_grete(); hud.melde("Grete bleibt zurück.")
+			"beitritt": karte.hole_kira(); hud.melde("Kira begleitet dich.")
+			"austritt": karte.entlasse_kira(); hud.melde("Kira bleibt zurück.")
 			"weg": karte.entferne(a[1])
 			"ende": schluss(a[1])
 	if karte: karte.aktualisiere_feinde()
@@ -102,11 +102,11 @@ func seekarte() -> void:
 	var s := Seekarte.new(); s.haupt = self; oeffne(s)
 
 func reise(o: String) -> void:
-	var tage := Spiel.reisetage(Spiel.ort, o)
+	var stunden := Spiel.reisezeit(Spiel.ort, o)
 	await _zu()
-	schliesse(); Spiel.tag_vergeht(tage)
-	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + 10 * tage); Spiel.grete_hp = mini(46, Spiel.grete_hp + 10 * tage)
-	if Spiel.tage <= 0: return
+	schliesse(); Spiel.zeit_vergeht(stunden)
+	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + stunden); Spiel.kira_hp = mini(46, Spiel.kira_hp + stunden)
+	if Spiel.stunden <= 0: return
 	reise_an(o)
 
 func _kampfende(sieg: bool) -> void:
@@ -118,7 +118,7 @@ func _kampfende(sieg: bool) -> void:
 func schluss(art: String) -> void:
 	if Spiel.f("ende_da"): return
 	Spiel.flaggen["ende_da"] = true
-	Spiel.setze_quest("blinken", 9)
+	Spiel.setze_quest("zaehler", 9)
 	await _zu(1.0)
 	var s := Schlussbilder.new(); s.bilder = Dialoge.schluss(art); s.abspann = true
 	s.fertig.connect(func(): await _zu(1.0); titel())
@@ -142,7 +142,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_1: if not offen(): hud.waehle_art("normal")
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
 		KEY_3: if not offen(): hud.waehle_art("laehmen")
-		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen den Weg am Kartenrand benutzen.")
+		KEY_4: if not offen(): hud.waehle_art("hacken")
+		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen dein Boot am Steg benutzen.")
 		KEY_TAB: karte.zeige_alles = not karte.zeige_alles
 
 func _umschalten(n: String, f: Callable) -> void:

@@ -2,322 +2,347 @@ extends Node
 ## Dialoge als Daten.
 ## Knoten: "t" Text, "do" Wirkungen beim Betreten, "a" Antworten.
 ## Antwort: "t" Text, "zu" Zielknoten ("" = Ende), "wenn" Bedingungen, "probe" [Fertigkeit/Attribut, Wert], "do" Wirkungen.
-## Bedingungen: "flagge", "!flagge", "hat:ding:zahl", "geld:zahl", "quest:id:stufe" (genau), "begleiter", "!begleiter"
+## Bedingungen: "flagge", "!flagge", "hat:ding:zahl", "geld:zahl", "quest:id:stufe" (genau)
 ## Wirkungen: "set:x", "gib:ding:zahl", "nimm:ding:zahl", "geld:+n", "xp:n", "quest:id:stufe", "laden:x", "heile",
-##            "kampf:gruppe", "beitritt", "austritt", "ende:x", "weg:marke", "ruhe", "start:knoten"
+##            "kampf:gruppe", "beitritt", "austritt", "ende:x", "weg:marke", "ruhe", "fert:id:n", "ton:x"
 
 func start_knoten(id: String) -> String:
 	var S := Spiel
 	match id:
-		"wiebke":
-			if S.f("ende_da"): return "fertig"
-			if not S.f("wiebke_getroffen"): return "erst"
-			return "wieder"
-		"hauke": return "wieder" if S.f("hauke_getroffen") else "erst"
-		"onno": return "wieder" if S.f("onno_getroffen") else "erst"
-		"suder": return "wieder" if S.f("suder_getroffen") else "erst"
-		"grete":
+		"hatice", "bolle", "zange", "linh", "krause", "horcher": return "wieder" if S.f(id + "_getroffen") else "erst"
+		"kira":
 			if S.f("begleiter"): return "unterwegs"
-			if S.f("ida_frei"): return "dank"
-			return "wieder" if S.f("grete_getroffen") else "erst"
-		"mirko":
+			if S.f("juno_frei"): return "dank"
+			return "wieder" if S.f("kira_getroffen") else "erst"
+		"stulle":
 			if S.f("dieb_geloest"): return "danach"
-			return "wieder" if S.f("mirko_getroffen") else "erst"
-		"pelle":
-			if S.f("seehund"): return "danach"
-			if S.quest("wasserdieb") == 2: return "spur"
+			return "wieder" if S.f("stulle_getroffen") else "erst"
+		"milo":
+			if S.f("blume"): return "danach"
+			if S.quest("stromdieb") == 2: return "spur"
 			return "erst"
-		"brod": return "wieder" if S.f("brod_getroffen") else "erst"
-		"wache": return "erst"
-		"rahel":
-			if S.f("rahel_freund"): return "freund"
-			if S.f("ida_frei"): return "danach"
-			return "wieder" if S.f("rahel_getroffen") else "erst"
-		"ida":
-			if S.ort == "riff": return "kaefig"
-			return "heim" if S.f("ida_heim") else "heim_erst"
-		"waerter": return "wieder" if S.f("waerter_getroffen") else "erst"
+		"edda":
+			if S.quest("kuppel") == 9: return "danach" if S.f("edda_belohnt") else "fertig"
+			return "wieder" if S.f("edda_getroffen") else "erst"
+		"vesna":
+			if S.f("vesna_freund"): return "freund"
+			if S.f("juno_frei"): return "danach"
+			return "wieder" if S.f("vesna_getroffen") else "erst"
+		"juno":
+			if S.ort == "oberbaum": return "kaefig"
+			return "heim" if S.f("juno_code") else "heim_erst"
 	return "erst"
 
 const D := {
-"hauke": {
-	"erst": {"t": "Halt. Ach, du bist's, der Lotse. Entschuldige, die Sonne steht mir im Gesicht. Wiebke sucht dich, vorn am Rumpf der Henrike. Es geht um das Licht.", "do": ["set:hauke_getroffen"], "a": [
-		{"t": "Welches Licht?", "zu": "licht"},
+"bolle": {
+	"erst": {"t": "Halt, wer da? Ach, die Strippe. 'tschuldige, bei dem Nebel erkenn ick meine eigene Oma nich. Hatice sucht dich, hinten am Eingang zur Kugel. Is wegen dem Zähler.", "do": ["set:bolle_getroffen"], "a": [
+		{"t": "Du siehst ihn also auch?", "zu": "zaehler"},
 		{"t": "Hast du eine Waffe für mich übrig?", "zu": "waffe"},
 		{"t": "Ich gehe zu ihr.", "zu": ""}]},
-	"licht": {"t": "Turm 9, ganz hinten am Beckenrand. Drei Nächte schon. Lang, kurz, kurz, Pause. Mein Großvater hat erzählt, das Ding habe zuletzt geblinkt, als noch Wasser da war.", "a": [
+	"zaehler": {"t": "Unten links im Visier. Kleene weiße Zahlen, die immer weniger werden. Ick hab's Visier abjenommen, da war'n se im andern Oge. Dit is nich normal, oder?", "a": [
 		{"t": "Hast du eine Waffe für mich übrig?", "zu": "waffe"},
-		{"t": "Dann frage ich Wiebke.", "zu": ""}]},
-	"waffe": {"t": "Nimm den Bootshaken. Damit triffst du über ein Feld hinweg, die Krabben kommen gar nicht erst an dich ran. Und achte auf den Wind, wenn du schießt. Der dreht hier jede Runde.", "do": ["einmal:hauke_waffe:gib:haken:1"], "a": [{"t": "Danke, Hauke.", "zu": ""}]},
-	"wieder": {"t": "Alles ruhig. So ruhig, wie es auf einem Meeresgrund eben ist.", "a": [
-		{"t": "Hast du eine Waffe für mich übrig?", "wenn": ["!hauke_waffe"], "zu": "waffe"},
+		{"t": "Nein, das ist nicht normal.", "zu": ""}]},
+	"waffe": {"t": "Nimm die Schockstange. Damit triffste übern Feld hinweg, da kommen die Krabben jar nich erst ran. Und wennde schießt, achte uff'n Wind. Der dreht hier jede Runde.", "do": ["einmal:bolle_waffe:gib:haken:1"], "a": [{"t": "Danke, Bolle.", "zu": ""}]},
+	"wieder": {"t": "Allet ruhig. Also so ruhig, wie's uff 'nem Ponton mit Nudelbar eben is.", "a": [
+		{"t": "Hast du eine Waffe für mich übrig?", "wenn": ["!bolle_waffe"], "zu": "waffe"},
 		{"t": "Was erwartet mich da draußen?", "zu": "rat"},
 		{"t": "Halt die Stellung.", "zu": ""}]},
-	"rat": {"t": "Im Walfriedhof Stelzkrabben. Im Rippenriff Rahels Strandräuber, die lassen manchmal mit sich reden. Und am Turm laufen Bojen auf drei Beinen herum. Mit denen redet keiner.", "a": [{"t": "Gut zu wissen.", "zu": ""}]}},
+	"rat": {"t": "Am Brandenburger Tor Schrottkrabben. An der Oberbaumbrücke Vesnas Spreehaie, die lassen manchmal mit sich reden. Und am Teufelsberg loofen Drohnen uff drei Beenen rum. Mit denen redet keener. Höchstens per Kabel.", "a": [{"t": "Gut zu wissen.", "zu": ""}]}},
 
-"wiebke": {
-	"erst": {"t": "Da bist du ja. Der letzte ausgebildete Lotse der Küste, und seit vierzig Jahren gibt es nichts zu lotsen. Bis vor drei Nächten. Turm 9 blinkt. Ich will wissen, wer da oben sitzt und was er uns sagen will.", "do": ["set:wiebke_getroffen", "quest:blinken:1"], "a": [
-		{"t": "Kann niemand den Code lesen?", "zu": "code"},
-		{"t": "Was ist Turm 9 überhaupt?", "zu": "turm"},
+"hatice": {
+	"erst": {"t": "Da bist du ja. Zweihundert Leute, und jeder hat dieselben Zahlen im Auge. Die Kinder zählen schon mit. Du ziehst die Kabel in dieser Stadt, also sag mir: Wer schickt uns das, und was passiert bei null?", "do": ["set:hatice_getroffen", "quest:zaehler:1"], "a": [
+		{"t": "Kann niemand das Signal lesen?", "zu": "code"},
+		{"t": "Woher kommt es überhaupt?", "zu": "berg"},
 		{"t": "Was springt für mich dabei heraus?", "zu": "lohn"},
-		{"t": "Ich mache mich auf den Weg.", "zu": "los"}]},
-	"code": {"t": "Ida Lührs könnte es. Unsere Funkerin. Vor einer Woche hat Rahel Rippenbrecherin sie draußen bei der Antenne geschnappt und ins Rippenriff geschleppt. Ihre Schwester Grete läuft seitdem Löcher in das Salz.", "do": ["quest:funkerin:1"], "a": [
-		{"t": "Was ist Turm 9 überhaupt?", "zu": "turm"},
-		{"t": "Ich hole Ida zurück.", "zu": "los"}]},
-	"turm": {"t": "Ein Leuchtturm mit Rohren, so dick wie ein Haus. Niemand geht hin, weil die Wachbojen auf alles schießen, was keine Losung kennt. Der alte Brod behauptet, er kenne sie noch. Der behauptet viel.", "a": [
-		{"t": "Kann niemand den Code lesen?", "zu": "code", "wenn": ["quest:funkerin:0"]},
-		{"t": "Ich mache mich auf den Weg.", "zu": "los"}]},
-	"lohn": {"t": "Sechzig Tropfen sofort. Und wenn du mit Antworten zurückkommst, einen Platz am Kapitänstisch. Der Tisch ist schief, aber er gehört dir.", "do": ["einmal:lohn:geld:60"], "a": [
-		{"t": "Kann niemand den Code lesen?", "zu": "code"},
+		{"t": "Ich finde es heraus.", "zu": "los"}]},
+	"code": {"t": "Juno Nowak könnte es. Unsere Codeleserin. Vor einer Woche haben Vesnas Spreehaie sie draußen vom Kabel gepflückt und zur Oberbaumbrücke verschleppt. Ihre Schwester Kira läuft seitdem Rillen in den Steg.", "do": ["quest:juno:1"], "a": [
+		{"t": "Woher kommt es überhaupt?", "zu": "berg"},
+		{"t": "Ich hole Juno zurück.", "zu": "los"}]},
+	"berg": {"t": "Aus Westen. Vom Teufelsberg, wenn du mich fragst. Früher haben sie da die halbe Welt abgehört. Heute geht niemand hin, weil die Drohnen auf alles schießen, was keine Kennung sendet. Der alte Krause behauptet, er weiß noch eine. Der behauptet viel.", "a": [
+		{"t": "Kann niemand das Signal lesen?", "zu": "code", "wenn": ["quest:juno:0"]},
+		{"t": "Ich finde es heraus.", "zu": "los"}]},
+	"lohn": {"t": "Sechzig Watt sofort. Und wenn du mit Antworten zurückkommst, eine Koje in der Kugel, mit Fenster. Man sieht zwar nichts, aber man sieht es von oben.", "do": ["einmal:lohn:geld:60"], "a": [
+		{"t": "Kann niemand das Signal lesen?", "zu": "code"},
 		{"t": "Abgemacht.", "zu": "los"}]},
-	"los": {"t": "Der Weg führt durchs Tor im Süden. Verlier keine Zeit. Ich habe ein Gefühl im Knie, und das hatte ich zuletzt vor der großen Ebbe.", "a": [{"t": "Bis bald.", "zu": ""}]},
-	"wieder": {"t": "Und? Was sagt der Turm?", "a": [
-		{"t": "Das Meer kommt zurück. Du musst die Leute auf die Henrike bringen.", "wenn": ["wissen_flut", "!evakuiert"], "zu": "flut"},
-		{"t": "Ida ist frei.", "wenn": ["ida_frei", "!ida_gemeldet"], "zu": "ida"},
-		{"t": "Kann niemand den Code lesen?", "wenn": ["quest:funkerin:0"], "zu": "code"},
-		{"t": "Kann ich hier schlafen? (heilt vollständig, kostet einen Tag)", "zu": "ruhe"},
+	"los": {"t": "Dein Boot liegt am Südsteg. Und beeil dich. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt.", "a": [{"t": "Bis bald.", "zu": ""}]},
+	"wieder": {"t": "Und? Was passiert bei null?", "a": [
+		{"t": "Der Himmel geht auf. Du musst die Leute in die Kugel holen.", "wenn": ["wissen_himmel", "!evakuiert"], "zu": "himmel"},
+		{"t": "Juno ist frei.", "wenn": ["juno_frei", "!juno_gemeldet"], "zu": "juno"},
+		{"t": "Kann niemand das Signal lesen?", "wenn": ["quest:juno:0"], "zu": "code"},
+		{"t": "Kann ich hier schlafen? (heilt vollständig, 10 Stunden)", "zu": "ruhe"},
 		{"t": "Ich arbeite daran.", "zu": ""}]},
-	"ruhe": {"t": "Meine Koje ist frei. Ich schlafe seit dem Blinken ohnehin nicht.", "do": ["ruhe"], "a": [{"t": "Danke, Wiebke.", "zu": ""}]},
-	"ida": {"t": "Ich habe sie schon funken hören, schief wie immer. Gut gemacht. Hier, achtzig Tropfen, und keine Widerrede.", "do": ["set:ida_gemeldet", "geld:80", "xp:80"], "a": [
-		{"t": "Das Meer kommt zurück. Du musst die Leute auf die Henrike bringen.", "wenn": ["wissen_flut", "!evakuiert"], "zu": "flut"},
+	"ruhe": {"t": "Nimm meine Koje. Ich schlafe seit dem Zähler ohnehin nicht.", "do": ["ruhe"], "a": [{"t": "Danke, Hatice.", "zu": ""}]},
+	"juno": {"t": "Ich habe sie schon fluchen hören, über drei Kanäle gleichzeitig. Gut gemacht. Hier, achtzig Watt, und keine Widerrede.", "do": ["set:juno_gemeldet", "geld:80", "xp:80"], "a": [
+		{"t": "Der Himmel geht auf. Du musst die Leute in die Kugel holen.", "wenn": ["wissen_himmel", "!evakuiert"], "zu": "himmel"},
 		{"t": "Gern geschehen.", "zu": ""}]},
-	"flut": {"t": "Das Meer. Kind, hier haben Leute Gärten im Salz angelegt. Wenn ich zweihundert Menschen auf ein Wrack jage und es bleibt trocken, bin ich die längste Zeit Hafenmeisterin gewesen. Gib mir einen Grund.", "do": ["quest:warnung:1"], "a": [
-		{"t": "Hier, das Logbuch von Turm 9. Lies die letzten Seiten.", "wenn": ["hat:logbuch:1"], "zu": "ueberzeugt"},
-		{"t": "Ida hat den Code selbst gelesen. Frag sie.", "wenn": ["ida_heim", "ida_code"], "zu": "ueberzeugt"},
-		{"t": "Pelle versteckt einen jungen Seehund. Woher kommt der wohl?", "wenn": ["seehund"], "zu": "seehund"},
-		{"t": "Lieber hundertmal umsonst umgezogen als einmal ertrunken.", "probe": ["reden", 50], "zu": "ueberzeugt", "nein": "zweifel"},
+	"himmel": {"t": "Auf. Der Himmel. Die meisten hier haben nie eine Sonne gesehen, die denken, das ist ein Lampenhersteller. Wenn ich zweihundert Menschen in eine rostige Kugel sperre und es bleibt grau, war ich die längste Zeit Wartin. Gib mir einen Grund.", "do": ["quest:warnung:1"], "a": [
+		{"t": "Hier, das Protokoll von Station 9. Lies die letzten zwölf Jahre.", "wenn": ["hat:protokoll:1"], "zu": "ueberzeugt"},
+		{"t": "Juno hat das Signal selbst gelesen. Frag sie.", "wenn": ["juno_heim", "juno_code"], "zu": "ueberzeugt"},
+		{"t": "Milo hat eine Sonnenblume. Sie dreht sich zum Himmel.", "wenn": ["blume"], "zu": "blume"},
+		{"t": "Lieber hundertmal umsonst umgezogen als einmal verbrannt.", "probe": ["reden", 50], "zu": "ueberzeugt", "nein": "zweifel"},
 		{"t": "Ich komme wieder, wenn ich Beweise habe.", "zu": ""}]},
 	"zweifel": {"t": "Schöner Satz. Ich brauche aber etwas, das ich den Leuten auf den Tisch legen kann.", "a": [{"t": "Dann bringe ich dir etwas.", "zu": ""}]},
-	"seehund": {"t": "Ein Seehund. Lebend. Dann ist irgendwo Wasser, und es ist näher als vierzig Jahre. Verdammt. Mein Knie hatte recht.", "a": [{"t": "Dein Knie hat immer recht.", "zu": "ueberzeugt"}]},
-	"ueberzeugt": {"t": "Gut. Ich lasse die Glocke läuten. Bis übermorgen ist jeder an Bord, vom Säugling bis zum alten Brod. Sorg du dafür, dass Onno die Henrike dicht bekommt. Ein Wrack voller Löcher rettet niemanden.", "do": ["set:evakuiert", "quest:warnung:9", "xp:150", "ton:glocke"], "a": [{"t": "Ich kümmere mich darum.", "zu": ""}]},
-	"fertig": {"t": "Es ist entschieden.", "a": [{"t": "Ja.", "zu": ""}]}},
+	"blume": {"t": "Eine Sonnenblume. Meine Mutter hatte welche auf dem Balkon, in Marzahn, elfter Stock. Die haben sich immer dahin gedreht, wo die Sonne war. Auch wenn Wolken davor hingen. Verdammt.", "a": [{"t": "Blumen lügen nicht.", "zu": "ueberzeugt"}]},
+	"ueberzeugt": {"t": "Gut. Ich gebe Alarm. Bis übermorgen ist jeder in der Kugel, vom Säugling bis zu Opa Krause. Sorg du dafür, dass Zange uns ein Dach aus Spiegeln baut. Sonst sitzen wir in einem Backofen.", "do": ["set:evakuiert", "quest:warnung:9", "xp:150", "ton:glocke"], "a": [{"t": "Ich kümmere mich darum.", "zu": ""}]}},
 
-"onno": {
-	"erst": {"t": "Vorsicht, frischer Teer. Der letzte, den ich habe. Ich bin Onno, ich baue Schiffe. Rückwärts, meistens: Ich nehme sie auseinander und verkaufe die Teile.", "do": ["set:onno_getroffen"], "a": [
-		{"t": "Zeig mir deine Ware.", "zu": "", "do": ["laden:onno"]},
-		{"t": "Könnte die Henrike je wieder schwimmen?", "zu": "rumpf"},
+"zange": {
+	"erst": {"t": "Nicht anfassen, das steht unter Strom. Das da auch. Das da ist mein Mittagessen. Zange, angenehm. Ich nehme Dinge auseinander und verkaufe, was übrig bleibt.", "do": ["set:zange_getroffen"], "a": [
+		{"t": "Zeig mir deine Ware.", "zu": "", "do": ["laden:zange"]},
+		{"t": "Könntest du den Alex überdachen?", "zu": "dach"},
 		{"t": "Ein andermal.", "zu": ""}]},
-	"wieder": {"t": "Na, Lotse? Kaufen, verkaufen oder Luftschlösser?", "a": [
-		{"t": "Zeig mir deine Ware.", "zu": "", "do": ["laden:onno"]},
-		{"t": "Könnte die Henrike je wieder schwimmen?", "wenn": ["quest:rumpf:0"], "zu": "rumpf"},
-		{"t": "Hier sind drei Fässer Teer.", "wenn": ["quest:rumpf:1", "hat:teer:3"], "zu": "dicht"},
-		{"t": "Zwei Fässer Teer. Ich helfe dir beim Kalfatern, dann reicht das.", "wenn": ["quest:rumpf:1", "hat:teer:2", "!hat:teer:3"], "probe": ["mechanik", 50], "zu": "dicht2", "nein": "zuwenig"},
-		{"t": "Hast du etwas über Sperrwerkspumpen?", "wenn": ["wissen_flut"], "zu": "pumpe"},
+	"wieder": {"t": "Na, Strippe? Kaufen, verkaufen oder träumen?", "a": [
+		{"t": "Zeig mir deine Ware.", "zu": "", "do": ["laden:zange"]},
+		{"t": "Könntest du den Alex überdachen?", "wenn": ["quest:dach:0"], "zu": "dach"},
+		{"t": "Hier sind drei Rollen Spiegelfolie.", "wenn": ["quest:dach:1", "hat:folie:3"], "zu": "dicht"},
+		{"t": "Zwei Rollen. Wenn wir sie doppelt spannen, reicht das.", "wenn": ["quest:dach:1", "hat:folie:2", "!hat:folie:3"], "probe": ["mechanik", 50], "zu": "dicht2", "nein": "zuwenig"},
+		{"t": "Hast du etwas über Startrampen für Drohnen?", "wenn": ["wissen_himmel"], "zu": "rampe"},
 		{"t": "Bis später.", "zu": ""}]},
-	"rumpf": {"t": "Schwimmen? Worin denn? Na ja, möglich wäre es. Drei Fässer Teer, eine Woche Fluchen, und sie wäre dicht wie ein Ei. Im Walfriedhof liegt ein Kutter, der hatte Teer geladen. Rahels Bande sitzt auch auf einem Fass.", "do": ["quest:rumpf:1"], "a": [
-		{"t": "Ich bringe dir den Teer.", "zu": "warum"},
+	"dach": {"t": "Überdachen? Gegen was denn, gegen Grau? Na ja, möglich wäre es. Mit Spiegelfolie, drei Rollen, wie sie früher auf Satelliten kam. Am Brandenburger Tor liegt ein Fährwrack, das hatte welche geladen. Vesnas Bande hat eine als Zeltplane.", "do": ["quest:dach:1"], "a": [
+		{"t": "Ich bringe dir die Folie.", "zu": "warum"},
 		{"t": "Nur so eine Frage.", "zu": ""}]},
-	"warum": {"t": "Du meinst das ernst. Hör mal, ich habe diesem Schiff nie etwas Tragendes abgeschraubt. Meine Frau hat mich dafür ausgelacht. Bring mir den Teer, dann lache ich zurück.", "a": [{"t": "Abgemacht.", "zu": ""}]},
-	"dicht": {"t": "Drei Fässer! Schau dir das an, schwarz wie die Nacht. Gib mir zwei Leute und lass mich in Ruhe. Die Henrike wird schwimmen, und wenn es nur aus Trotz ist.", "do": ["nimm:teer:3", "set:rumpf_dicht", "quest:rumpf:9", "xp:160", "geld:60", "gib:tran:1"], "a": [{"t": "Du bist ein guter Mann, Onno.", "zu": ""}]},
-	"dicht2": {"t": "Du setzt die Naht schräg an? Das spart ja ein ganzes Fass. Wer hat dir das beigebracht? Gut, machen wir es so. Die Henrike wird dicht.", "do": ["nimm:teer:2", "set:rumpf_dicht", "quest:rumpf:9", "xp:190", "geld:60"], "a": [{"t": "Ein Lotse kennt seine Schiffe.", "zu": ""}]},
-	"zuwenig": {"t": "Nett gemeint, aber so, wie du den Spachtel hältst, brauche ich danach vier Fässer. Bring mir ein drittes.", "a": [{"t": "Schon gut.", "zu": ""}]},
-	"pumpe": {"t": "Große Dinger. Wenn die sterben, dann immer an der Spule. Ich habe noch eine liegen, neunzig Tropfen, weil Kupfer nicht auf Bäumen wächst. Bäume übrigens auch nicht mehr.", "a": [
-		{"t": "Zeig mir deine Ware.", "zu": "", "do": ["laden:onno"]}, {"t": "Ich überlege es mir.", "zu": ""}]}},
+	"warum": {"t": "Du meinst das ernst. Hör mal, ich habe an diesem Turm nie etwas Tragendes abgeschraubt. Meine Frau hat mich dafür ausgelacht. Bring mir die Folie, dann lache ich zurück.", "a": [{"t": "Abgemacht.", "zu": ""}]},
+	"dicht": {"t": "Drei Rollen! Schau mal, ich kann mich sehen. Ich sehe furchtbar aus. Gib mir zwei Leute und eine Nacht, dann glänzt der Alex wie eine Discokugel.", "do": ["nimm:folie:3", "set:dach_dicht", "quest:dach:9", "xp:160", "geld:60", "gib:tran:1"], "a": [{"t": "Du bist ein guter Mann, Zange.", "zu": ""}]},
+	"dicht2": {"t": "Doppelt gespannt, mit Luft dazwischen? Das spart ja eine ganze Rolle. Wer hat dir das beigebracht? Gut, machen wir es so.", "do": ["nimm:folie:2", "set:dach_dicht", "quest:dach:9", "xp:190", "geld:60"], "a": [{"t": "Wer Kabel spannt, spannt auch Folie.", "zu": ""}]},
+	"zuwenig": {"t": "Nett gemeint, aber so, wie du den Spanner hältst, brauche ich danach vier Rollen. Bring mir eine dritte.", "a": [{"t": "Schon gut.", "zu": ""}]},
+	"rampe": {"t": "Magnetkatapulte, feine Sache. Wenn die sterben, dann immer an der Spule. Ich habe noch eine liegen, neunzig Watt, weil Kupfer nicht auf Bäumen wächst. Bäume übrigens auch nicht mehr.", "a": [
+		{"t": "Zeig mir deine Ware.", "zu": "", "do": ["laden:zange"]}, {"t": "Ich überlege es mir.", "zu": ""}]}},
 
-"suder": {
-	"erst": {"t": "Setz dich, Zunge raus. Nein? Dann bist du gesund oder unhöflich. Süder, Ärztin. Ich behandle Salzlunge, Sonnenstich und Dummheit, das Letzte nur gegen Aufpreis.", "do": ["set:suder_getroffen"], "a": [
-		{"t": "Flick mich zusammen. (15 Tropfen)", "wenn": ["geld:15"], "zu": "geflickt"},
-		{"t": "Was hast du auf Lager?", "zu": "", "do": ["laden:suder"]},
-		{"t": "Warum regnet es eigentlich nie?", "zu": "regen"},
+"linh": {
+	"erst": {"t": "Setz dich, Ärmel hoch. Welcher Arm ist echt? Egal, ich repariere beide. Voss, Implantatärztin. Ich behandle Aschelunge, lose Buchsen und schlechte Entscheidungen, das Letzte nur gegen Aufpreis.", "do": ["set:linh_getroffen"], "a": [
+		{"t": "Flick mich zusammen. (15 Watt)", "wenn": ["geld:15"], "zu": "geflickt"},
+		{"t": "Was hast du auf Lager?", "zu": "", "do": ["laden:linh"]},
+		{"t": "Was macht Sonnenlicht mit Menschen?", "zu": "licht"},
 		{"t": "Auf Wiedersehen.", "zu": ""}]},
-	"wieder": {"t": "Wer blutet?", "a": [
-		{"t": "Ich. (15 Tropfen)", "wenn": ["geld:15"], "zu": "geflickt"},
-		{"t": "Was hast du auf Lager?", "zu": "", "do": ["laden:suder"]},
-		{"t": "Warum regnet es eigentlich nie?", "wenn": ["!regen"], "zu": "regen"},
+	"wieder": {"t": "Wer blutet, und in welcher Farbe?", "a": [
+		{"t": "Ich. (15 Watt)", "wenn": ["geld:15"], "zu": "geflickt"},
+		{"t": "Was hast du auf Lager?", "zu": "", "do": ["laden:linh"]},
+		{"t": "Was macht Sonnenlicht mit Menschen?", "wenn": ["!licht"], "zu": "licht"},
 		{"t": "Kannst du mir etwas beibringen?", "wenn": ["!gelernt"], "zu": "lehre"},
 		{"t": "Niemand. Bis dann.", "zu": ""}]},
-	"geflickt": {"t": "Halt still. So. Die Narbe wird hübsch, die Geschichte dazu musst du dir selbst ausdenken.", "do": ["geld:-15", "heile"], "a": [{"t": "Danke, Doktor.", "zu": ""}]},
-	"regen": {"t": "Weil Regen Meer ist, das spazieren geht. Kein Meer, kein Regen. Unsere Brunnen fallen jedes Jahr um eine Handbreit. Ich gebe Kielholm noch zwölf Jahre. Sag das nicht Wiebke, sie weiß es schon.", "do": ["set:regen", "xp:25"], "a": [{"t": "Zwölf Jahre.", "zu": ""}]},
-	"lehre": {"t": "Zeig mir deine Hände. Ruhig genug. Komm, ich zeige dir, wie man einen Tangverband wickelt, der auch hält.", "do": ["set:gelernt", "fert:heilen:12", "gib:tang:2"], "a": [{"t": "Das merke ich mir.", "zu": ""}]}},
+	"geflickt": {"t": "Halt still. So. Die Naht leuchtet noch zwei Tage nach, das ist normal. Hübsch ist es auch.", "do": ["geld:-15", "heile"], "a": [{"t": "Danke, Doktor.", "zu": ""}]},
+	"licht": {"t": "In kleinen Dosen macht es glücklich. In großen macht es Blasen. Unsere Haut hat achtundvierzig Jahre Pause gehabt, die müsste das neu lernen. Und jedes zweite Auge in dieser Stadt ist auf Dämmerung kalibriert. Ein klarer Mittag, und die Hälfte der Leute steht blind auf dem Steg.", "do": ["set:licht", "xp:25"], "a": [{"t": "Also langsam. Oder unter einem Dach.", "zu": ""}]},
+	"lehre": {"t": "Zeig mir deine Hände. Ruhig genug. Komm, ich zeige dir, wie man einen Nanoverband setzt, der nicht beim ersten Husten abfällt.", "do": ["set:gelernt", "fert:heilen:12", "gib:tang:2"], "a": [{"t": "Das merke ich mir.", "zu": ""}]}},
 
-"grete": {
-	"erst": {"t": "Wenn du Wetter reden willst: heiß. Sonst noch was? Meine Schwester sitzt bei den Strandräubern in einem Käfig, und Wiebke sagt, ich soll warten. Ich bin schlecht im Warten.", "do": ["set:grete_getroffen", "quest:funkerin:1"], "a": [
+"kira": {
+	"erst": {"t": "Wenn du übers Wetter reden willst: grau. Sonst noch was? Meine Schwester sitzt an der Oberbaumbrücke in einem Käfig, und Hatice sagt, ich soll warten. Ich bin schlecht im Warten.", "do": ["set:kira_getroffen", "quest:juno:1"], "a": [
 		{"t": "Dann komm mit. Wir holen sie zurück.", "zu": "mit"},
-		{"t": "Was wollen die von Ida?", "zu": "warum"},
-		{"t": "Wiebke hat recht. Warte hier.", "zu": "sauer"}]},
-	"warum": {"t": "Funken soll sie. Rahel glaubt, da draußen gibt es noch Schiffe, die man plündern kann. Die Frau hat Hunger und eine große Axt, das ist keine gute Mischung.", "a": [
+		{"t": "Was wollen die von Juno?", "zu": "warum"},
+		{"t": "Hatice hat recht. Warte hier.", "zu": "sauer"}]},
+	"warum": {"t": "Codes soll sie knacken. Vesna glaubt, unter der Stadt liegen noch Tresore mit Strom drin. Die Frau hat Hunger und eine glühende Axt, das ist keine gute Mischung.", "a": [
 		{"t": "Komm mit. Wir holen sie zurück.", "zu": "mit"}, {"t": "Ich überlege mir etwas.", "zu": ""}]},
-	"sauer": {"t": "Das hat mein Vater auch immer gesagt. Er wartet jetzt im Walfriedhof.", "a": [{"t": "Tut mir leid.", "zu": ""}]},
-	"mit": {"t": "Endlich einer, der Sätze zu Ende denkt. Die Harpune ist geölt. Du redest, ich ziele.", "do": ["beitritt", "xp:30"], "a": [{"t": "Los geht's.", "zu": ""}]},
-	"wieder": {"t": "Und? Reden wir noch oder gehen wir?", "a": [
-		{"t": "Wir gehen. Komm mit.", "zu": "mit"}, {"t": "Noch nicht.", "zu": ""}]},
+	"sauer": {"t": "Das hat mein Vater auch immer gesagt. Er wartet jetzt am Brandenburger Tor, unter einem Kabelrest.", "a": [{"t": "Tut mir leid.", "zu": ""}]},
+	"mit": {"t": "Endlich jemand, der Sätze zu Ende denkt. Die Harpune ist geladen. Du redest, ich ziele.", "do": ["beitritt", "xp:30"], "a": [{"t": "Los geht's.", "zu": ""}]},
+	"wieder": {"t": "Und? Reden wir noch oder fahren wir?", "a": [
+		{"t": "Wir fahren. Komm mit.", "zu": "mit"}, {"t": "Noch nicht.", "zu": ""}]},
 	"unterwegs": {"t": "Ich bin hinter dir. Was gibt es?", "a": [
 		{"t": "Was hältst du von der Lage?", "zu": "lage"},
-		{"t": "Warte in Kielholm auf mich.", "zu": "warte"}, {"t": "Nichts. Weiter.", "zu": ""}]},
-	"lage": {"t": "Zu viel Himmel, zu wenig Wasser. Aber besser hier draußen als am Zaun stehen und Salz zählen.", "a": [{"t": "Weiter.", "zu": ""}]},
-	"warte": {"t": "Du weißt, was ich vom Warten halte. Na gut. Ich bin am Boot.", "do": ["austritt"], "a": [{"t": "Bis dann.", "zu": ""}]},
-	"dank": {"t": "Ida schnarcht wieder zwei Boote weiter. Das ist das schönste Geräusch auf dem ganzen Meeresgrund. Ich schulde dir etwas.", "a": [
-		{"t": "Dann komm mit zum Turm.", "zu": "mit"}, {"t": "Schon gut.", "zu": ""}]}},
+		{"t": "Warte am Alex auf mich.", "zu": "warte"}, {"t": "Nichts. Weiter.", "zu": ""}]},
+	"lage": {"t": "Zu viel Wasser, zu wenig Licht. Aber besser hier draußen als auf dem Steg stehen und Zahlen angucken.", "a": [{"t": "Weiter.", "zu": ""}]},
+	"warte": {"t": "Du weißt, was ich vom Warten halte. Na gut. Ich bin am Steg.", "do": ["austritt"], "a": [{"t": "Bis dann.", "zu": ""}]},
+	"dank": {"t": "Juno schnarcht wieder zwei Container weiter, auf allen Kanälen. Das ist das schönste Störgeräusch der Stadt. Ich schulde dir etwas.", "a": [
+		{"t": "Dann komm mit zum Teufelsberg.", "zu": "mit"}, {"t": "Schon gut.", "zu": ""}]}},
 
-"mirko": {
-	"erst": {"t": "Finger weg vom Hahn! Entschuldige. Ich brenne Süßwasser aus Salzlake, vierhundert Liter am Tag. Und jede Nacht fehlen zehn. Jemand trinkt der Stadt das Leben weg.", "do": ["set:mirko_getroffen"], "a": [
+"stulle": {
+	"erst": {"t": "Finger weg vom Regler! Entschuldige. Ich halte hier eine ganze Stadt am Leuchten, vierhundert Kilowattstunden am Tag. Und jede Nacht fehlen zehn. Jemand saugt uns das Licht ab.", "do": ["set:stulle_getroffen"], "a": [
 		{"t": "Ich sehe mich mal um.", "zu": "auftrag"},
 		{"t": "Nicht mein Problem.", "zu": ""}]},
-	"auftrag": {"t": "Wirklich? Rechts hinter dem Kessel ist der Boden weich, da müsste man Spuren sehen. Fünfzig Tropfen, wenn du mir einen Namen bringst.", "do": ["quest:wasserdieb:1"], "a": [{"t": "Ich finde ihn.", "zu": ""}]},
+	"auftrag": {"t": "Wirklich? Schau dir die Klemmen vorn am Generator an, meine Augen sind dafür zu billig. Fünfzig Watt, wenn du mir einen Namen bringst.", "do": ["quest:stromdieb:1"], "a": [{"t": "Ich finde ihn.", "zu": ""}]},
 	"wieder": {"t": "Hast du den Dieb?", "a": [
-		{"t": "Ich sehe mich mal um.", "wenn": ["quest:wasserdieb:0"], "zu": "auftrag"},
-		{"t": "Es war Pelle. Er füttert einen Seehund durch.", "wenn": ["quest:wasserdieb:3"], "zu": "verrat"},
-		{"t": "Dein Kessel leckt nachts, wenn das Metall abkühlt. Ich habe die Naht nachgezogen.", "wenn": ["quest:wasserdieb:3"], "probe": ["reden", 40], "zu": "luege", "nein": "luege_nein"},
-		{"t": "Ich zahle das Wasser. Frag nicht weiter. (30 Tropfen)", "wenn": ["quest:wasserdieb:3", "geld:30"], "zu": "gezahlt"},
+		{"t": "Ich sehe mich mal um.", "wenn": ["quest:stromdieb:0"], "zu": "auftrag"},
+		{"t": "Es war Milo. Er hält damit eine Sonnenblume am Leben.", "wenn": ["quest:stromdieb:3"], "zu": "verrat"},
+		{"t": "Dein Generator kriecht nachts, wenn das Kupfer abkühlt. Ich habe die Klemme nachgezogen.", "wenn": ["quest:stromdieb:3"], "probe": ["reden", 40], "zu": "luege", "nein": "luege_nein"},
+		{"t": "Ich zahle den Strom. Frag nicht weiter. (30 Watt)", "wenn": ["quest:stromdieb:3", "geld:30"], "zu": "gezahlt"},
 		{"t": "Noch nicht.", "zu": ""}]},
-	"verrat": {"t": "Pelle? Ein Seehund? Der Junge trägt jetzt einen Monat lang Lake, das macht den Rücken gerade. Und das Tier kommt weg. Hier, dein Geld.", "do": ["geld:50", "xp:60", "quest:wasserdieb:9", "set:dieb_geloest", "set:pelle_verraten"], "a": [{"t": "Sei nicht zu hart zu ihm.", "zu": ""}]},
-	"luege": {"t": "Die Naht! Und ich beschuldige halb Kielholm. Peinlich. Hier sind deine fünfzig, und bitte erzähl das nicht Wiebke.", "do": ["geld:50", "xp:110", "quest:wasserdieb:9", "set:dieb_geloest"], "a": [{"t": "Kein Wort.", "zu": ""}]},
-	"luege_nein": {"t": "Die Naht habe ich gestern selbst geprüft. Du deckst jemanden. Sag mir den Namen, oder bezahl das Wasser.", "a": [{"t": "Ich komme wieder.", "zu": ""}]},
-	"gezahlt": {"t": "Du deckst jemanden. Na gut. Dreißig Tropfen sind dreißig Tropfen, und wer so etwas tut, hat wohl einen Grund.", "do": ["geld:-30", "xp:120", "quest:wasserdieb:9", "set:dieb_geloest"], "a": [{"t": "Hat er.", "zu": ""}]},
-	"danach": {"t": "Vierhundert Liter, und keiner zu wenig. Nimm dir einen Schluck, Lotse.", "do": ["einmal:mirko_schluck:gib:wasser:1"], "a": [{"t": "Zum Wohl.", "zu": ""}]}},
+	"verrat": {"t": "Milo? Für eine Blume? Der Junge schrubbt jetzt einen Monat lang Kontakte, das macht den Kopf klar. Und die Lampe kommt weg. Hier, dein Geld.", "do": ["geld:50", "xp:60", "quest:stromdieb:9", "set:dieb_geloest", "set:milo_verraten"], "a": [{"t": "Sei nicht zu hart zu ihm.", "zu": ""}]},
+	"luege": {"t": "Die Klemme! Und ich beschuldige den halben Alex. Peinlich. Hier sind deine fünfzig, und bitte erzähl das nicht Hatice.", "do": ["geld:50", "xp:110", "quest:stromdieb:9", "set:dieb_geloest"], "a": [{"t": "Kein Wort.", "zu": ""}]},
+	"luege_nein": {"t": "Die Klemme habe ich gestern selbst geprüft. Du deckst jemanden. Sag mir den Namen, oder bezahl den Strom.", "a": [{"t": "Ich komme wieder.", "zu": ""}]},
+	"gezahlt": {"t": "Du deckst jemanden. Na gut. Dreißig Watt sind dreißig Watt, und wer so etwas tut, hat wohl einen Grund.", "do": ["geld:-30", "xp:120", "quest:stromdieb:9", "set:dieb_geloest"], "a": [{"t": "Hat er.", "zu": ""}]},
+	"danach": {"t": "Vierhundert Kilowattstunden, und keine zu wenig. Hier, geht aufs Haus.", "do": ["einmal:stulle_schluck:gib:wasser:1"], "a": [{"t": "Zum Wohl.", "zu": ""}]}},
 
-"pelle": {
-	"erst": {"t": "Bist du ein echter Lotse? Hast du schon mal ein Schiff gesehen, das nass ist?", "a": [
-		{"t": "Nur auf Bildern.", "zu": "bild"}, {"t": "Ich muss weiter.", "zu": ""}]},
-	"bild": {"t": "Ich weiß, wie nasse Sachen riechen. Aber das ist geheim.", "a": [{"t": "Dann behalte es für dich.", "zu": ""}]},
-	"spur": {"t": "Was guckst du so? Ich war gar nicht am Kessel. Das waren andere Füße. Größere.", "a": [
-		{"t": "Neben den Füßen war eine Schleifspur. Wem bringst du das Wasser?", "zu": "seehund"},
-		{"t": "Ich verrate nichts. Lotsenehre.", "probe": ["stimme", 5], "zu": "seehund2", "nein": "seehund"}]},
-	"seehund": {"t": "Nicht sagen! Er heißt Heinrich. Er lag hinter dem Zaun, ganz trocken, und hat gejault. Ich glaube, er ist ein Seehund. In Opas Buch wohnen die im Wasser. Wo kommt der denn her, wenn es keins gibt?", "do": ["set:seehund", "quest:wasserdieb:3", "xp:60"], "a": [{"t": "Das ist eine verdammt gute Frage, Pelle.", "zu": ""}]},
-	"seehund2": {"t": "Ehrlich? Er heißt Heinrich. Er lag hinter dem Zaun und hat gejault. Er ist ein Seehund, wie in Opas Buch. Er zieht immer nach Norden, zum Turm. Hier, das hatte er im Fell. Glänzt schön.", "do": ["set:seehund", "quest:wasserdieb:3", "xp:90", "geld:20"], "a": [{"t": "Lotsenehre, Pelle.", "zu": ""}]},
-	"danach": {"t": "Heinrich hat heute zwei Stockfische gegessen. Zwei!", "a": [
-		{"t": "Gib ihm den hier dazu. (1 Stockfisch)", "wenn": ["hat:fisch:1", "!gefuettert"], "zu": "danke"}, {"t": "Pass gut auf ihn auf.", "zu": ""}]},
-	"danke": {"t": "Der frisst dir aus der Hand! Du bist jetzt sein Zweitliebster.", "do": ["nimm:fisch:1", "set:gefuettert", "xp:30"], "a": [{"t": "Eine Ehre.", "zu": ""}]}},
+"milo": {
+	"erst": {"t": "Bist du eine echte Strippe? Hast du schon mal was gesehen, das von allein wächst?", "a": [
+		{"t": "Schimmel.", "zu": "bild"}, {"t": "Ich muss weiter.", "zu": ""}]},
+	"bild": {"t": "Das zählt nicht. Ich kenne was, das ist gelb. Aber das ist geheim.", "a": [{"t": "Dann behalte es für dich.", "zu": ""}]},
+	"spur": {"t": "Was guckst du so? Ich war gar nicht am Generator. Das waren andere Hände. Größere.", "a": [
+		{"t": "Das Kabel hängt auf Kniehöhe, Milo. Wofür brauchst du den Strom?", "zu": "blume"},
+		{"t": "Ich verrate nichts. Strippenehre.", "probe": ["stimme", 5], "zu": "blume2", "nein": "blume"}]},
+	"blume": {"t": "Nicht sagen! Sie heißt Frieda. Sie ist eine Sonnenblume, aus einem Samen von der Kuppel. Ich hab ihr eine Lampe gebaut. Aber seit ein paar Tagen guckt sie die Lampe gar nicht mehr an. Sie guckt nach oben. Da ist doch nichts!", "do": ["set:blume", "quest:stromdieb:3", "xp:60"], "a": [{"t": "Vielleicht ist da doch etwas, Milo.", "zu": ""}]},
+	"blume2": {"t": "Ehrlich? Sie heißt Frieda, sie ist eine Sonnenblume. Ich hab ihr eine Lampe gebaut, aber seit ein paar Tagen guckt sie lieber in den Himmel. Hier, das hab ich beim Buddeln nach Erde gefunden. Für dich, weil du dichthältst.", "do": ["set:blume", "quest:stromdieb:3", "xp:90", "geld:20"], "a": [{"t": "Strippenehre, Milo.", "zu": ""}]},
+	"danach": {"t": "Frieda ist heute so groß wie mein Arm! Der echte!", "a": [
+		{"t": "Hier, Filterwasser für sie. (1 Flasche)", "wenn": ["hat:wasser:1", "!gegossen"], "zu": "danke"}, {"t": "Pass gut auf sie auf.", "zu": ""}]},
+	"danke": {"t": "Das gute! Du bist jetzt ihr Zweitliebster.", "do": ["nimm:wasser:1", "set:gegossen", "xp:30"], "a": [{"t": "Eine Ehre.", "zu": ""}]}},
 
-"brod": {
-	"erst": {"t": "Käpt'n Brod, dreißig Jahre auf See, vierzig daneben. Steh bequem. Wenn du eine Geschichte willst, kostet das einen Lebertran. Der alten Knochen wegen.", "do": ["set:brod_getroffen"], "a": [
-		{"t": "Hier, ein Lebertran.", "wenn": ["hat:tran:1"], "zu": "losung", "do": ["nimm:tran:1"]},
-		{"t": "Ein Kapitän lässt doch keinen Lotsen ohne Losung auslaufen.", "probe": ["reden", 40], "zu": "losung", "nein": "nichts"},
-		{"t": "Wie war das damals, als das Meer ging?", "zu": "damals"},
-		{"t": "Rühren, Käpt'n.", "zu": ""}]},
-	"wieder": {"t": "Ah, der Lotse. Wind steht falsch, wie immer.", "a": [
-		{"t": "Hier, ein Lebertran.", "wenn": ["hat:tran:1", "!losung"], "zu": "losung", "do": ["nimm:tran:1"]},
-		{"t": "Ein Kapitän lässt doch keinen Lotsen ohne Losung auslaufen.", "wenn": ["!losung"], "probe": ["reden", 40], "zu": "losung", "nein": "nichts"},
-		{"t": "Wie war das damals, als das Meer ging?", "zu": "damals"},
-		{"t": "Bis bald, Käpt'n.", "zu": ""}]},
-	"nichts": {"t": "Hübsch versucht. Tran.", "a": [{"t": "Ich besorge welchen.", "zu": ""}]},
-	"damals": {"t": "Über Nacht. Abends lag die Henrike auf Reede, morgens lag sie auf der Seite. Alle haben gebetet. Ich habe hingesehen. Und ich sage dir: Es ist nicht versickert. Es ist weggezogen, wie wenn einer am Tischtuch zieht. Nach Norden.", "do": ["einmal:damals:xp:25"], "a": [{"t": "Zum Turm.", "zu": ""}]},
-	"losung": {"t": "Du hast das Zeug zum Steuermann. Pass auf: Die Bojen fragen, und du antwortest »Nordlicht achteraus«. Hab ich selbst noch benutzt, als wir das Sperrwerk beliefert haben. Beton, Junge. Tausend Schiffe voll Beton.", "do": ["set:losung", "xp:70"], "a": [{"t": "Nordlicht achteraus. Danke, Käpt'n.", "zu": ""}]}},
+"krause": {
+	"erst": {"t": "Vorn einsteigen, bitte. Kleener Scherz. Krause, letzter Busfahrer Berlins, Linie Hundert, bis zur Endstation. Die kam dann schneller als jedacht. Wenn du 'ne Jeschichte willst, kostet dit 'nen Klarsaft. Der Gelenke wegen.", "do": ["set:krause_getroffen"], "a": [
+		{"t": "Hier, ein Klarsaft.", "wenn": ["hat:tran:1"], "zu": "losung", "do": ["nimm:tran:1"]},
+		{"t": "Sie lassen doch keinen Fahrgast ohne Ansage aussteigen.", "probe": ["reden", 40], "zu": "losung", "nein": "nichts"},
+		{"t": "Wie war das damals, beim Einschlag?", "zu": "damals"},
+		{"t": "Gute Fahrt, Opa Krause.", "zu": ""}]},
+	"wieder": {"t": "Ah, die Strippe. Fahrscheine hab ick keene mehr, aber Zeit.", "a": [
+		{"t": "Hier, ein Klarsaft.", "wenn": ["hat:tran:1", "!losung"], "zu": "losung", "do": ["nimm:tran:1"]},
+		{"t": "Sie lassen doch keinen Fahrgast ohne Ansage aussteigen.", "wenn": ["!losung"], "probe": ["reden", 40], "zu": "losung", "nein": "nichts"},
+		{"t": "Wie war das damals, beim Einschlag?", "zu": "damals"},
+		{"t": "Bis bald, Opa Krause.", "zu": ""}]},
+	"nichts": {"t": "Hübsch versucht. Klarsaft.", "a": [{"t": "Ich besorge welchen.", "zu": ""}]},
+	"damals": {"t": "Et wurde hell. Mitten in der Nacht, unten am Horizont. Dann drei Tage nüscht. Dann kam dit Wasser die Straße runter, janz langsam, als hätt et 'nen Fahrplan. Und oben jing dit Licht aus. Aber ick sag dir wat: Nach zehn Jahren war's wieder heller. Und dann, zack, wieder zu. Dit war nich die Natur.", "do": ["einmal:damals:xp:25"], "a": [{"t": "Das merke ich mir.", "zu": ""}]},
+	"losung": {"t": "Na jut. Ick hab die Techniker immer hochjefahren zum Teufelsberg, Sonderfahrt, nachts. Am Tor musste ick wat sagen, damit die Drohnen Ruhe jeben: »Nächster Halt Morgenrot«. Hat immer jeklappt.", "do": ["set:losung", "xp:70"], "a": [{"t": "Nächster Halt Morgenrot. Danke, Opa Krause.", "zu": ""}]}},
 
-"frau": {"erst": {"t": "Meine Mutter hat noch schwimmen gelernt. Sie macht es mir manchmal vor, auf dem Küchenboden.", "a": [{"t": "Schönen Tag noch.", "zu": ""}]}},
-"mann": {"erst": {"t": "Ich träume jede Nacht von Möwen. Dabei habe ich nie eine gesehen.", "a": [{"t": "Dann weißt du mehr als ich.", "zu": ""}]}},
+"frau": {"erst": {"t": "Ich habe mir die Uhr aus dem Auge löschen lassen. Jetzt höre ich sie.", "a": [{"t": "Schönen Tag noch.", "zu": ""}]}},
+"mann": {"erst": {"t": "Unter uns liegt eine ganze U-Bahn-Station. Manchmal gehen da unten noch die Lichter an.", "a": [{"t": "Dann bleib lieber oben.", "zu": ""}]}},
+"gaertner": {"erst": {"t": "Nicht auf die Radieschen treten. Das sind die Hälfte aller Radieschen der Welt.", "a": [{"t": "Und die andere Hälfte?", "zu": "zwei"}]},
+	"zwei": {"t": "Liegt daneben.", "a": [{"t": "Verstehe.", "zu": ""}]}},
+
+"edda": {
+	"erst": {"t": "Schuhe abklopfen, bitte. Willkommen in der Kuppel. Früher haben sie hier über das Volk geredet, heute ernähren wir es. Edda Falk. Du kommst wegen der Drohnen, hoffe ich.", "do": ["set:edda_getroffen"], "a": [
+		{"t": "Welche Drohnen?", "zu": "drohnen"},
+		{"t": "Was wächst hier alles?", "zu": "garten"},
+		{"t": "Was hast du zu verkaufen?", "zu": "", "do": ["laden:edda"]},
+		{"t": "Ich sehe mich nur um.", "zu": ""}]},
+	"wieder": {"t": "Die Tomaten sind nervös. Ich auch.", "a": [
+		{"t": "Was ist mit den Drohnen?", "zu": "drohnen", "wenn": ["quest:kuppel:0"]},
+		{"t": "Was wächst hier alles?", "zu": "garten"},
+		{"t": "Was hast du zu verkaufen?", "zu": "", "do": ["laden:edda"]},
+		{"t": "Bis später.", "zu": ""}]},
+	"drohnen": {"t": "Drei Stück, vom Teufelsberg. Seit der Zähler läuft, hocken sie auf unserer Landeplattform und schießen auf jeden, der näher kommt. Ohne Plattform kein Dünger, ohne Dünger keine Kuppel. Mach sie kaputt. Oder schalte sie ab, sie hängen an unserem Laderegler, vorn bei den Solarpaneelen.", "do": ["quest:kuppel:1"], "a": [
+		{"t": "Ich kümmere mich darum.", "zu": ""},
+		{"t": "Was wächst hier alles?", "zu": "garten"}]},
+	"garten": {"t": "Alles, was unter violetten Lampen nicht eingeht. Und jetzt kommt das Seltsame: Vor zwölf Jahren ist uns eine Lampenreihe ausgefallen, und die Pflanzen darunter sind trotzdem gewachsen. Langsam, blass, aber sie wachsen. Da oben kommt mehr durch, als durchkommen dürfte.", "do": ["einmal:garten:xp:30"], "a": [
+		{"t": "Was ist mit den Drohnen?", "zu": "drohnen", "wenn": ["quest:kuppel:0"]},
+		{"t": "Behalte das im Auge.", "zu": ""}]},
+	"fertig": {"t": "Es ist so still, dass ich die Bohnen klettern höre. Danke. Hier, eine Rolle Spiegelfolie, damit haben wir früher Licht gespart. Und sechzig Watt. Und wenn du Hunger hast, nimm dir ein Radieschen. Eins.", "do": ["set:edda_belohnt", "gib:folie:1", "geld:60", "xp:120"], "a": [{"t": "Eins. Verstanden.", "zu": ""}]},
+	"danach": {"t": "Falls da oben je das Licht angeht: Wir haben die Samen. Alle, die noch übrig sind.", "a": [
+		{"t": "Was hast du zu verkaufen?", "zu": "", "do": ["laden:edda"]}, {"t": "Gut zu wissen, Edda.", "zu": ""}]}},
+
+"regler": {
+	"erst": {"t": "Der Laderegler der Kuppel. Drei Verbraucher hängen dran, die hier nichts verloren haben.", "a": [
+		{"t": "Die Drohnen über das Kabel abschalten.", "wenn": ["quest:kuppel:1"], "probe": ["hacken", 40], "zu": "aus", "nein": "nein"},
+		{"t": "Finger weg.", "zu": ""}]},
+	"aus": {"t": "Du schickst ihnen ein Update, das keines ist. Drei Ringe flackern, dann sind sie dunkel.", "do": ["set:kuppel_aus", "quest:kuppel:9", "xp:130", "ton:boje"], "a": [{"t": "Gute Nacht.", "zu": ""}]},
+	"nein": {"t": "Zugriff verweigert. Eine der Drohnen dreht den Kopf in deine Richtung.", "a": [{"t": "Schnell zurücktreten.", "zu": ""}]}},
 
 "wache": {
-	"erst": {"t": "Stehen bleiben, Gelbmantel. Das Rippenriff gehört Rahel. Wer rein will, zahlt vierzig Tropfen oder hat einen verdammt guten Grund.", "do": ["set:wache_gesprochen"], "a": [
-		{"t": "Hier sind vierzig Tropfen.", "wenn": ["geld:40"], "zu": "rein", "do": ["geld:-40"]},
-		{"t": "Ich bringe Rahel Nachricht vom Turm. Willst du ihr erklären, warum sie zu spät kommt?", "probe": ["reden", 40], "zu": "rein2", "nein": "nein"},
-		{"t": "Mein Grund steckt vorn auf dieser Stange. (Kampf)", "zu": "", "do": ["kampf:raeuber"]},
+	"erst": {"t": "Stehen bleiben, Orange. Die Brücke gehört Vesna. Wer rüber will, zahlt vierzig Watt oder hat einen verdammt guten Grund.", "do": ["set:wache_gesprochen"], "a": [
+		{"t": "Hier sind vierzig Watt.", "wenn": ["geld:40"], "zu": "rein", "do": ["geld:-40"]},
+		{"t": "Ich weiß, was der Zähler bedeutet. Willst du Vesna erklären, warum sie es zuletzt erfährt?", "probe": ["reden", 40], "zu": "rein2", "nein": "nein"},
+		{"t": "Dein Visier meldet einen Softwarefehler. Halt still.", "probe": ["hacken", 45], "zu": "rein3", "nein": "nein"},
+		{"t": "Mein Grund steht unter Strom. (Kampf)", "zu": "", "do": ["kampf:haie"]},
 		{"t": "Ich gehe wieder.", "zu": ""}]},
-	"rein": {"t": "Geht doch. Rahel sitzt am Feuer. Fass nichts an, sonst fassen wir dich an.", "do": ["set:riff_frei"], "a": [{"t": "Verstanden.", "zu": ""}]},
-	"rein2": {"t": "Vom Turm? Dann, äh, rein mit dir. Und sag ihr, ich habe dich sofort durchgelassen.", "do": ["set:riff_frei", "xp:50"], "a": [{"t": "Sofort. Klar.", "zu": ""}]},
-	"nein": {"t": "Guter Versuch. Vierzig Tropfen.", "a": [
+	"rein": {"t": "Geht doch. Vesna sitzt unten auf dem Ponton am Feuer. Fass nichts an, sonst fassen wir dich an.", "do": ["set:bruecke_frei"], "a": [{"t": "Verstanden.", "zu": ""}]},
+	"rein2": {"t": "Der Zähler? Du weißt, was der... Rein mit dir. Und sag ihr, ich habe dich sofort durchgelassen.", "do": ["set:bruecke_frei", "xp:50"], "a": [{"t": "Sofort. Klar.", "zu": ""}]},
+	"rein3": {"t": "Oh. Ich sehe Katzen. Überall kleine Katzen. Geh durch, geh durch, ich muss die zählen.", "do": ["set:bruecke_frei", "xp:60"], "a": [{"t": "Nicht streicheln.", "zu": ""}]},
+	"nein": {"t": "Guter Versuch. Vierzig Watt.", "a": [
 		{"t": "Na gut, hier.", "wenn": ["geld:40"], "zu": "rein", "do": ["geld:-40"]}, {"t": "Ich komme wieder.", "zu": ""}]}},
 
-"rahel": {
-	"erst": {"t": "Sieh an, ein Lotse. So etwas Nutzloses habe ich lange nicht gesehen, und ich sammle Schiffe. Du hast genau so lange Zeit, wie der Tee zieht.", "do": ["set:rahel_getroffen"], "a": [
-		{"t": "Ich will die Funkerin.", "zu": "ida"},
-		{"t": "Warum überfällst du Kielholm?", "zu": "warum"},
-		{"t": "Dein Tee ist fertig. (Kampf)", "zu": "", "do": ["kampf:raeuber"]}]},
-	"wieder": {"t": "Der Tee ist kalt. Also?", "a": [
-		{"t": "Reden wir über die Funkerin.", "zu": "ida"}, {"t": "Es reicht. (Kampf)", "zu": "", "do": ["kampf:raeuber"]}, {"t": "Nichts.", "zu": ""}]},
-	"warum": {"t": "Weil Kielholm einen Kessel hat und wir Pfützen auslöffeln. Ich habe vierzehn Leute und Wasser für neun. Rechne selbst, du kannst doch Karten lesen.", "a": [
-		{"t": "Reden wir über die Funkerin.", "zu": "ida"}]},
-	"ida": {"t": "Die kleine Lührs? Sie funkt für mich, bis sie ein Schiff findet. Hundertzwanzig Tropfen, und sie gehört dir. Oder du nimmst es mit mir auf, nur wir zwei. Meine Leute halten sich raus, da bin ich altmodisch.", "a": [
-		{"t": "Hundertzwanzig Tropfen. Hier.", "wenn": ["geld:120"], "zu": "frei", "do": ["geld:-120"]},
-		{"t": "Das Meer steht hinter Turm 9 und kommt zurück. Dein Riff liegt am tiefsten Punkt.", "wenn": ["wissen_flut"], "probe": ["reden", 45], "zu": "buendnis", "nein": "glaubt_nicht"},
-		{"t": "Lass sie gehen, und ich verhandle mit Kielholm über Wasser für alle vierzehn.", "probe": ["reden", 60], "zu": "handel", "nein": "glaubt_nicht"},
+"vesna": {
+	"erst": {"t": "Sieh an, eine Strippe. Die Einzigen, die in dieser Stadt noch etwas verbinden. Rührend. Du hast genau so lange Zeit, wie meine Nudeln kochen.", "do": ["set:vesna_getroffen"], "a": [
+		{"t": "Ich will die Codeleserin.", "zu": "juno"},
+		{"t": "Warum überfällst du den Alex?", "zu": "warum"},
+		{"t": "Deine Nudeln sind fertig. (Kampf)", "zu": "", "do": ["kampf:haie"]}]},
+	"wieder": {"t": "Die Nudeln sind kalt. Also?", "a": [
+		{"t": "Reden wir über die Codeleserin.", "zu": "juno"}, {"t": "Es reicht. (Kampf)", "zu": "", "do": ["kampf:haie"]}, {"t": "Nichts.", "zu": ""}]},
+	"warum": {"t": "Weil der Alex einen Generator hat und wir Batterien lutschen. Ich habe vierzehn Leute mit Implantaten und Strom für neun. Weißt du, was passiert, wenn ein Kunstherz leer läuft? Rechne selbst.", "a": [
+		{"t": "Reden wir über die Codeleserin.", "zu": "juno"}]},
+	"juno": {"t": "Die kleine Nowak? Sie knackt Codes für mich, bis sie einen Tresor findet. Hundertzwanzig Watt, und sie gehört dir. Oder du nimmst es mit mir auf, nur wir zwei. Meine Leute halten sich raus, da bin ich altmodisch.", "a": [
+		{"t": "Hundertzwanzig Watt. Hier.", "wenn": ["geld:120"], "zu": "frei", "do": ["geld:-120"]},
+		{"t": "Bei null geht der Himmel auf, und Sturm kommt. Deine Brücke steht mitten im Wind.", "wenn": ["wissen_himmel"], "probe": ["reden", 45], "zu": "buendnis", "nein": "glaubt_nicht"},
+		{"t": "Lass sie gehen, und ich ziehe dir ein Kabel vom Alex. Strom für alle vierzehn.", "probe": ["reden", 60], "zu": "handel", "nein": "glaubt_nicht"},
 		{"t": "Nur wir zwei. (Duell)", "zu": "", "do": ["kampf:duell"]},
 		{"t": "Ich überlege es mir.", "zu": ""}]},
-	"glaubt_nicht": {"t": "Hübsche Worte. Kann man die trinken?", "a": [
-		{"t": "Reden wir weiter.", "zu": "ida"}, {"t": "Ich gehe.", "zu": ""}]},
-	"frei": {"t": "Gezählt und gestimmt. Käfig auf! Nimm sie mit, sie singt ohnehin falsch.", "do": ["set:ida_frei", "quest:funkerin:9", "xp:120"], "a": [{"t": "Bis dann, Rahel.", "zu": ""}]},
-	"handel": {"t": "Wasser für alle vierzehn. Das hat noch keiner angeboten, die meisten bieten mir den Galgen an. Nimm die Kleine mit. Aber wenn du lügst, finde ich dich, Gelbmantel. Du leuchtest.", "do": ["set:ida_frei", "set:rahel_freund", "quest:funkerin:9", "xp:200"], "a": [{"t": "Du hast mein Wort.", "zu": ""}]},
-	"buendnis": {"t": "Am tiefsten Punkt. Daran hast du gedacht, und ich habe einen Zaun gebaut. Gut. Nimm die Funkerin. Wenn es so weit ist, bringe ich meine Leute zur Henrike, und wehe, da steht einer mit Bootshaken am Tor.", "do": ["set:ida_frei", "set:rahel_freund", "quest:funkerin:9", "xp:220"], "a": [{"t": "Da steht nur Hauke. Der ist harmlos.", "zu": ""}]},
+	"glaubt_nicht": {"t": "Hübsche Worte. Kann man die laden?", "a": [
+		{"t": "Reden wir weiter.", "zu": "juno"}, {"t": "Ich gehe.", "zu": ""}]},
+	"frei": {"t": "Gezählt und gestimmt. Käfig auf! Nimm sie mit, sie summt ohnehin die ganze Nacht.", "do": ["set:juno_frei", "quest:juno:9", "xp:120"], "a": [{"t": "Bis dann, Vesna.", "zu": ""}]},
+	"handel": {"t": "Strom für alle vierzehn. Das hat noch keiner angeboten, die meisten bieten mir eine Zelle an, und zwar keine geladene. Nimm die Kleine mit. Aber wenn du lügst, finde ich dich, Orange. Du leuchtest.", "do": ["set:juno_frei", "set:vesna_freund", "quest:juno:9", "xp:200"], "a": [{"t": "Du hast mein Wort.", "zu": ""}]},
+	"buendnis": {"t": "Mitten im Wind. Daran hast du gedacht, und ich habe einen Zaun gebaut. Gut. Nimm die Codeleserin. Wenn es so weit ist, bringe ich meine Leute in eure Kugel, und wehe, da steht einer mit Schockstange am Steg.", "do": ["set:juno_frei", "set:vesna_freund", "quest:juno:9", "xp:220"], "a": [{"t": "Da steht nur Bolle. Der ist harmlos.", "zu": ""}]},
 	"danach": {"t": "Du hast, was du wolltest. Geh, bevor ich es bereue.", "a": [{"t": "Schon weg.", "zu": ""}]},
-	"freund": {"t": "Mein Wort steht. Nimm dir Teer, wenn du welchen brauchst. Und Tee.", "a": [{"t": "Danke, Rahel.", "zu": ""}]}},
+	"freund": {"t": "Mein Wort steht. Nimm dir die Folie, wenn du sie brauchst. Und Nudeln.", "a": [{"t": "Danke, Vesna.", "zu": ""}]}},
 
-"ida": {
-	"kaefig": {"t": "Psst. Bist du von Wiebke? Das Schloss ist Schrott, aber laut. Oder du redest mit Rahel, sie ist nicht ganz so schlimm, wie sie tut.", "a": [
-		{"t": "Du bist frei. Der Käfig ist offen.", "wenn": ["ida_frei"], "zu": "code"},
-		{"t": "Ich knacke das Schloss. Leise.", "wenn": ["!ida_frei"], "probe": ["mechanik", 45], "zu": "geknackt", "nein": "laut"},
-		{"t": "Was bedeutet das Blinken am Turm?", "wenn": ["!ida_code", "!ida_frei"], "zu": "code_teil"},
-		{"t": "Halte durch.", "wenn": ["!ida_frei"], "zu": ""}]},
-	"laut": {"t": "Das klemmt. Und du atmest wie ein Blasebalg. Lass es, bevor die Wache herschaut.", "a": [{"t": "Mir fällt etwas ein.", "zu": ""}]},
-	"geknackt": {"t": "Ha! Drei Tage habe ich mit einem Löffel daran gekratzt. Ich schleiche mich hinten raus, Rahel zählt erst abends durch.", "do": ["set:ida_frei", "quest:funkerin:9", "xp:190"], "a": [{"t": "Was bedeutet das Blinken am Turm?", "zu": "code"}]},
+"juno": {
+	"kaefig": {"t": "Psst. Schickt dich Hatice? Das Schloss ist Schrott, aber laut. Oder du redest mit Vesna, sie ist nicht ganz so schlimm, wie sie tut.", "a": [
+		{"t": "Du bist frei. Der Käfig ist offen.", "wenn": ["juno_frei"], "zu": "code"},
+		{"t": "Ich hacke das Schloss. Leise.", "wenn": ["!juno_frei"], "probe": ["hacken", 45], "zu": "geknackt", "nein": "laut"},
+		{"t": "Was bedeutet der Zähler?", "wenn": ["!juno_code", "!juno_frei"], "zu": "code_teil"},
+		{"t": "Halte durch.", "wenn": ["!juno_frei"], "zu": ""}]},
+	"laut": {"t": "Falscher Port. Und jetzt piept es. Lass es, bevor die Wache herschaut.", "a": [{"t": "Mir fällt etwas ein.", "zu": ""}]},
+	"geknackt": {"t": "Ha! Drei Tage habe ich mit einer Gabel daran gearbeitet. Ich klettere hinten übers Geländer, Vesna zählt erst abends durch.", "do": ["set:juno_frei", "quest:juno:9", "xp:190"], "a": [{"t": "Was bedeutet der Zähler?", "zu": "code"}]},
 	"code_teil": {"t": "Hol mich hier raus, dann übersetze ich es dir. Das ist kein Geiz, das ist Motivation.", "a": [{"t": "Verstanden.", "zu": ""}]},
-	"code": {"t": "Ich habe jede Nacht mitgeschrieben. Es heißt: TORE ÖFFNEN. Und dann eine Zahl, die jeden Tag um eins kleiner wird. Da zählt jemand rückwärts. Hier, der alte Schlüssel lag im Funkraum, da steht eine Neun drauf. Und die Losung für die Bojen ist »Nordlicht achteraus«.", "do": ["set:ida_code", "set:losung", "set:ida_heim", "gib:schluessel:1", "quest:blinken:2", "weg:ida", "xp:60"], "a": [{"t": "Geh nach Hause. Ich gehe zum Turm.", "zu": ""}]},
-	"heim_erst": {"t": "Bin wieder da. Kielholm riecht noch genauso.", "a": [{"t": "Was bedeutet das Blinken?", "zu": "code"}]},
-	"heim": {"t": "Ich halte die Frequenz frei. Wenn du am Turm jemanden brauchst, der die Tore Stück für Stück mitzählt: Ich sitze am Funkgerät.", "a": [{"t": "Gut zu wissen, Ida.", "zu": ""}]}},
+	"code": {"t": "Ich habe jede Nacht mitgeschrieben. Unter den Zahlen liegt ein zweites Signal, ganz alt, ganz sauber. Es heißt: SCHIRM ENDE. Und es kommt vom Teufelsberg. Hier, den Chip habe ich Vesnas Leuten geklaut, da steht eine Neun drauf. Und die Drohnen hören auf »Nächster Halt Morgenrot«. Frag mich nicht, warum.", "do": ["set:juno_code", "set:losung", "set:juno_heim", "gib:chip:1", "quest:zaehler:2", "weg:juno", "xp:60"], "a": [{"t": "Geh nach Hause. Ich fahre zum Teufelsberg.", "zu": ""}]},
+	"heim_erst": {"t": "Bin wieder da. Der Alex riecht noch genauso.", "a": [{"t": "Was bedeutet der Zähler?", "zu": "code"}]},
+	"heim": {"t": "Ich halte die Leitung frei. Wenn du oben jemanden brauchst, der den Schwarm Stück für Stück herunterzählt: Ich sitze am Netz.", "a": [{"t": "Gut zu wissen, Juno.", "zu": ""}]}},
 
-"waerter": {
-	"erst": {"t": "Losung erkannt. Besuch. Nach vierzehntausend Tagen Besuch. Verzeih die Stimme, ich benutze sie selten. Ich bin der Wärter. Die anderen acht sind hinter dem Turm begraben.", "do": ["set:waerter_getroffen"], "a": [
-		{"t": "Warum blinkt der Turm?", "zu": "warum"},
-		{"t": "Was ist hinter den Rohren?", "zu": "meer"}]},
-	"wieder": {"t": "Die Pumpen halten noch. Hast du dich entschieden, Lotse?", "a": [
-		{"t": "Reden wir über die Tore.", "zu": "wahl"},
-		{"t": "Kannst du mir das Logbuch geben?", "wenn": ["!hat:logbuch:1"], "zu": "buch"},
+"horcher": {
+	"erst": {"t": "Kennung erkannt. Besuch. Nach siebzehntausend Tagen Besuch. Verzeih die Stimme, sie ist aus einem Aufzug. Ich bin der Horcher. Die anderen acht liegen hinter dem Turm.", "do": ["set:horcher_getroffen"], "a": [
+		{"t": "Warum zählst du in unseren Augen?", "zu": "warum"},
+		{"t": "Was ist der Schirm?", "zu": "schirm"}]},
+	"wieder": {"t": "Der Schwarm hält noch. Hast du dich entschieden, Strippe?", "a": [
+		{"t": "Reden wir über den Himmel.", "zu": "wahl"},
+		{"t": "Kannst du mir das Protokoll geben?", "wenn": ["!hat:protokoll:1"], "zu": "buch"},
 		{"t": "Noch nicht.", "zu": ""}]},
-	"warum": {"t": "Damit ihr geht. Ihr wohnt auf dem Grund eines Beckens. Wir haben es leer gepumpt, um Land zu gewinnen. Neues Land für alle, hieß es. Dann fiel oben die Regierung um, und niemand kam mehr zum Ernten.", "a": [{"t": "Was ist hinter den Rohren?", "zu": "meer"}]},
-	"meer": {"t": "Das Meer. Alles davon. Es steht vierzig Meter hoch hinter dem Sperrwerk und drückt. Von drei Pumpen laufen noch zwei, und eine davon aus Gewohnheit. Ich öffne die Tore lieber selbst, als dass sie brechen.", "do": ["set:wissen_flut", "quest:blinken:3", "quest:warnung:1", "xp:150"], "a": [
-		{"t": "Da unten leben zweihundert Menschen!", "zu": "menschen"},
-		{"t": "Reden wir über die Tore.", "zu": "wahl"}]},
-	"menschen": {"t": "Darum blinke ich. Ich habe nichts anderes gelernt. Hier, das Logbuch. Zeig es denen, die dir nicht glauben. Und komm zurück, bevor der Zähler auf null steht. Dann reden wir über die Tore.", "do": ["einmal:buch:gib:logbuch:1"], "a": [
-		{"t": "Reden wir gleich über die Tore.", "zu": "wahl"}, {"t": "Ich warne sie und komme zurück.", "zu": ""}]},
-	"buch": {"t": "Nimm es. Ich kenne es auswendig. Es ist kein gutes Buch.", "do": ["einmal:buch:gib:logbuch:1"], "a": [{"t": "Danke.", "zu": ""}, {"t": "Reden wir über die Tore.", "zu": "wahl"}]},
+	"warum": {"t": "Damit ihr es wisst. Ich hatte nur diesen einen Kanal. Ein Zähler ist nicht sehr höflich, aber jeder versteht ihn.", "a": [{"t": "Was ist der Schirm?", "zu": "schirm"}]},
+	"schirm": {"t": "Der Meteorit hat die Ozonschicht zerrissen. Als die Asche nach zehn Jahren sank, hätte die Sonne alles verbrannt, was noch lebte. Also haben wir die Asche oben gehalten. Hunderttausend Drohnen, ein Schirm um die Welt. Bis das Ozon wieder da ist. Es ist wieder da. Seit zwölf Jahren. Und in ein paar Stunden fällt mir der Schwarm einfach herunter.", "do": ["set:wissen_himmel", "quest:zaehler:3", "quest:warnung:1", "xp:150"], "a": [
+		{"t": "Du hast uns zwölf Jahre im Dunkeln gelassen?", "zu": "menschen"},
+		{"t": "Reden wir über den Himmel.", "zu": "wahl"}]},
+	"menschen": {"t": "Ja. Ich hatte Angst, dass ich mich verrechnet habe. Acht Leute haben mir vertraut, und ich konnte niemanden mehr fragen. Hier, das Protokoll. Zeig es denen, die dir nicht glauben. Und komm zurück, bevor der Zähler auf null steht.", "do": ["einmal:buch:gib:protokoll:1"], "a": [
+		{"t": "Reden wir gleich über den Himmel.", "zu": "wahl"}, {"t": "Ich warne sie und komme zurück.", "zu": ""}]},
+	"buch": {"t": "Nimm es. Ich kenne es auswendig. Es ist kein gutes Buch.", "do": ["einmal:buch:gib:protokoll:1"], "a": [{"t": "Danke.", "zu": ""}, {"t": "Reden wir über den Himmel.", "zu": "wahl"}]},
 	"wahl": {"t": "Es gibt nur wenige Wege, und jeder kostet etwas. Sag mir, was du willst. Danach gibt es kein Zurück.", "a": [
-		{"t": "Öffne die Tore. Das Meer gehört hierher.", "zu": "sicher_auf"},
-		{"t": "Wir fluten langsam. Ida zählt am Funk mit, ich steuere das Schott.", "wenn": ["ida_heim"], "probe": ["mechanik", 40], "zu": "sicher_langsam", "nein": "langsam_nein"},
-		{"t": "Wir reparieren die dritte Pumpe. Hier ist eine Spule.", "wenn": ["hat:spule:1"], "probe": ["mechanik", 45], "zu": "sicher_zu", "nein": "spule_nein"},
-		{"t": "Du entscheidest hier gar nichts mehr. (Kampf)", "zu": "", "do": ["kampf:waerter"]},
+		{"t": "Schalte den Schirm ab. Sie sollen die Sonne sehen.", "zu": "sicher_auf"},
+		{"t": "Wir öffnen ihn langsam. Juno zählt am Netz mit, ich steuere den Schwarm.", "wenn": ["juno_heim"], "probe": ["hacken", 45], "zu": "sicher_langsam", "nein": "langsam_nein"},
+		{"t": "Wir halten ihn oben. Hier ist eine Startspule.", "wenn": ["hat:spule:1"], "probe": ["mechanik", 45], "zu": "sicher_zu", "nein": "spule_nein"},
+		{"t": "Du entscheidest hier gar nichts mehr. (Kampf)", "zu": "", "do": ["kampf:horcher"]},
 		{"t": "Ich brauche noch Zeit.", "zu": ""}]},
-	"langsam_nein": {"t": "Das Schott verzeiht keine zittrige Hand. Ein Grad zu viel, und es reißt aus der Führung. Lern erst mehr über Maschinen.", "a": [{"t": "Dann anders.", "zu": "wahl"}]},
-	"spule_nein": {"t": "Die Spule ist gut. Deine Verkabelung würde uns beide grillen. Lern erst mehr über Maschinen.", "a": [{"t": "Dann anders.", "zu": "wahl"}]},
-	"sicher_auf": {"t": "Alle Tore auf einmal. Bis morgen früh steht das Wasser bis Kielholm. Bist du sicher?", "a": [{"t": "Ja. Öffnen.", "zu": "", "do": ["ende:auf"]}, {"t": "Warte.", "zu": "wahl"}]},
-	"sicher_langsam": {"t": "Eine Handbreit am Tag, über ein ganzes Jahr. Daran hat in vierzig Jahren keiner gedacht. Ich auch nicht. Bist du sicher?", "a": [{"t": "Ja. Handbreit für Handbreit.", "zu": "", "do": ["ende:langsam"]}, {"t": "Warte.", "zu": "wahl"}]},
-	"sicher_zu": {"t": "Dann bleibt alles, wie es ist. Trocken und sicher und durstig. Bist du sicher?", "a": [{"t": "Ja. Das Meer bleibt draußen.", "zu": "", "do": ["nimm:spule:1", "ende:zu"]}, {"t": "Warte.", "zu": "wahl"}]}},
+	"langsam_nein": {"t": "Hunderttausend Drohnen verzeihen keinen Tippfehler. Lern erst mehr über das Hacken.", "a": [{"t": "Dann anders.", "zu": "wahl"}]},
+	"spule_nein": {"t": "Die Spule ist gut. Deine Verkabelung würde uns beide grillen. Lern erst mehr über Technik.", "a": [{"t": "Dann anders.", "zu": "wahl"}]},
+	"sicher_auf": {"t": "Alle auf einmal. Morgen früh ist der Himmel offen, und davor kommt der Sturm. Bist du sicher?", "a": [{"t": "Ja. Schalte ihn ab.", "zu": "", "do": ["ende:auf"]}, {"t": "Warte.", "zu": "wahl"}]},
+	"sicher_langsam": {"t": "Tausend Drohnen am Tag. Hundert Tage Dämmerung, dann Morgen. Daran hat in achtundvierzig Jahren keiner gedacht. Ich auch nicht. Bist du sicher?", "a": [{"t": "Ja. Tausend am Tag.", "zu": "", "do": ["ende:langsam"]}, {"t": "Warte.", "zu": "wahl"}]},
+	"sicher_zu": {"t": "Dann bleibt alles, wie es ist. Grau und sicher und kalt. Bist du sicher?", "a": [{"t": "Ja. Der Himmel bleibt zu.", "zu": "", "do": ["nimm:spule:1", "ende:zu"]}, {"t": "Warte.", "zu": "wahl"}]}},
 
 "pult": {
-	"erst": {"t": "Das Steuerpult des Sperrwerks. Drei Hebel, vier Zeiger, einer davon steht im roten Bereich.", "a": [
-		{"t": "Die Wachbojen abschalten.", "wenn": ["!losung", "!bojen_aus"], "probe": ["mechanik", 45], "zu": "aus", "nein": "nein"},
-		{"t": "Alle Tore öffnen.", "wenn": ["waerter_tot"], "zu": "", "do": ["ende:auf"]},
-		{"t": "Langsam fluten, mit Ida am Funk.", "wenn": ["waerter_tot", "ida_heim"], "probe": ["mechanik", 50], "zu": "langsam", "nein": "nein"},
-		{"t": "Die Spule einsetzen und die Tore geschlossen halten.", "wenn": ["waerter_tot", "hat:spule:1"], "probe": ["mechanik", 50], "zu": "zu", "nein": "nein"},
+	"erst": {"t": "Das Steuerpult des Schirms. Drei Monitore, einer zeigt den Himmel von oben. Er ist weiß.", "a": [
+		{"t": "Die Wachdrohnen abschalten.", "wenn": ["!losung", "!drohnen_aus"], "probe": ["hacken", 45], "zu": "aus", "nein": "nein"},
+		{"t": "Den Schirm sofort abschalten.", "wenn": ["horcher_tot"], "zu": "", "do": ["ende:auf"]},
+		{"t": "Langsam öffnen, mit Juno am Netz.", "wenn": ["horcher_tot", "juno_heim"], "probe": ["hacken", 50], "zu": "langsam", "nein": "nein"},
+		{"t": "Die Spule einsetzen und den Schirm oben halten.", "wenn": ["horcher_tot", "hat:spule:1"], "probe": ["mechanik", 50], "zu": "zu", "nein": "nein"},
 		{"t": "Finger weg.", "zu": ""}]},
-	"aus": {"t": "Ein Klacken, dann gehen draußen drei rote Augen aus.", "do": ["set:bojen_aus", "xp:120"], "a": [{"t": "Gute Nacht.", "zu": ""}]},
+	"aus": {"t": "Ein Klacken, dann gehen draußen drei Ringe aus.", "do": ["set:drohnen_aus", "xp:120"], "a": [{"t": "Gute Nacht.", "zu": ""}]},
 	"nein": {"t": "Das Pult brummt dich an. Du verstehst zu wenig davon.", "a": [{"t": "Zurücktreten.", "zu": ""}]},
-	"langsam": {"t": "Idas Stimme knackt aus dem Lautsprecher: »Bereit, wenn du es bist.«", "a": [{"t": "Eine Handbreit am Tag.", "zu": "", "do": ["ende:langsam"]}, {"t": "Noch nicht.", "zu": ""}]},
-	"zu": {"t": "Die Spule rastet ein. Die dritte Pumpe hustet und läuft.", "a": [{"t": "Tore geschlossen halten.", "zu": "", "do": ["nimm:spule:1", "ende:zu"]}, {"t": "Noch nicht.", "zu": ""}]}},
+	"langsam": {"t": "Junos Stimme knackt aus dem Lautsprecher: »Bereit, wenn du es bist.«", "a": [{"t": "Tausend am Tag.", "zu": "", "do": ["ende:langsam"]}, {"t": "Noch nicht.", "zu": ""}]},
+	"zu": {"t": "Die Spule rastet ein. Irgendwo über dir startet summend die nächste Drohne.", "a": [{"t": "Den Schirm oben halten.", "zu": "", "do": ["nimm:spule:1", "ende:zu"]}, {"t": "Noch nicht.", "zu": ""}]}},
 }
 
-## Schlussbilder: [Bildkarte, Pegel 0..1, Text]
+## Schlussbilder: [Ort, Sonne 0..1, Text]
 func schluss(art: String) -> Array:
 	var S := Spiel
 	var r: Array = []
-	var flut := art != "zu"
+	var hell := art != "zu"
 	match art:
-		"auf": r.append(["turm", .55, "Die Tore gehen auf. Erst ein Zittern, dann ein Ton wie von einer sehr großen Glocke. Um Mitternacht steht das Meer am Fuß des Turms, und es hat nichts vergessen."])
-		"spaet": r.append(["turm", .6, "Der Zähler steht auf null. Du bist noch unterwegs, als der Boden zu singen beginnt. Der Wärter hat getan, was er angekündigt hat."])
-		"langsam": r.append(["turm", .28, "Eine Handbreit am Tag. Ida zählt am Funk mit, der Wärter dreht am Rad, und nach vierzig Jahren hört er zum ersten Mal, wie jemand »Gute Nacht« zu ihm sagt." if not S.f("waerter_tot") else "Eine Handbreit am Tag. Ida zählt am Funk mit, und du drehst allein am Rad, neben einem leeren Taucheranzug."])
-		"zu": r.append(["turm", 0.0, "Die dritte Pumpe läuft. Hinter dem Sperrwerk drückt das Meer weiter, geduldig wie immer. Davor bleibt alles, wie es war."])
-	if flut and art != "langsam":
-		if S.f("evakuiert") and S.f("rumpf_dicht"):
-			r.append(["kielholm", .75, "Am Morgen hebt sich die Henrike. Erst der Bug, dann ächzend das Heck. Zweihundert Menschen stehen an der Reling und halten sich an allem fest, auch aneinander. Onno lacht, bis er weint."])
+		"auf": r.append(["teufelsberg", .75, "Der Schwarm fällt. Hunderttausend Lichter, eine ganze Nacht lang, wie Regen aus Sternen. Dann kommt der Sturm. Und dann, um zehn nach sieben, etwas, das niemand mehr kannte: ein Schatten."])
+		"spaet": r.append(["teufelsberg", .8, "Der Zähler steht auf null. Du bist noch unterwegs, als die ersten Drohnen ins Wasser schlagen. Der Himmel hat nicht auf dich gewartet."])
+		"langsam": r.append(["teufelsberg", .4, ("Tausend Drohnen am Tag. Juno zählt am Netz mit, der Horcher gibt frei, und abends sagt jemand »Gute Nacht« zu ihm. Er braucht eine Weile, bis er antwortet." if not S.f("horcher_tot") else "Tausend Drohnen am Tag. Juno zählt am Netz mit, und du sitzt allein am Pult, neben einem leeren Anzug.")])
+		"zu": r.append(["teufelsberg", 0.0, "Die Startrampe läuft wieder. Jede Nacht steigen neue Drohnen auf, und die Asche bleibt, wo sie ist. In den Augen der Stadt erlischt der Zähler. Die meisten feiern."])
+	if hell and art != "langsam":
+		if S.f("evakuiert") and S.f("dach_dicht"):
+			r.append(["alex", .95, "Der Alex übersteht den Sturm in der Kugel. Als Hatice die Tür aufmacht, hängt darüber ein Dach aus Spiegeln, und tausend kleine Sonnen laufen über das Wasser. Zange lacht, bis er weint."])
 		elif S.f("evakuiert"):
-			r.append(["kielholm", .7, "Alle sind an Bord der Henrike, aber ihr Rumpf ist leck. Eine Nacht lang schöpfen sie, mit Eimern, Töpfen und Helmen. Bei Sonnenaufgang sitzt das Schiff auf einer Sandbank fest, halb voll und ganz am Leben."])
-		elif S.f("rumpf_dicht"):
-			r.append(["kielholm", .75, "Die Henrike schwimmt, aber niemand hatte Zeit, an Bord zu gehen. Die Schnellsten schaffen es. In Kielholm spricht man später nur leise von dieser Nacht."])
+			r.append(["alex", .9, "In der Kugel wird es heiß wie in einem Ofen. Sie tränken Decken, Zelte, Hemden und hängen alles nach draußen. Am Abend kommen sie heraus, rot im Gesicht und vollzählig."])
+		elif S.f("dach_dicht"):
+			r.append(["alex", .9, "Das Spiegeldach hält das Licht ab, aber nicht den Sturm. Niemand war gewarnt. Die Pontons, die übrig sind, reichen für die, die übrig sind."])
 		else:
-			r.append(["kielholm", .85, "Niemand hatte Kielholm gewarnt. Das Wasser kommt im Dunkeln. Wer klettern kann, sitzt am Morgen auf den obersten Containern und schaut auf eine Stadt, die nur noch aus Dächern besteht."])
+			r.append(["alex", 1.0, "Niemand hatte den Alex gewarnt. Erst kommt der Sturm, dann das Licht. Wer es überlebt, erzählt später von beidem nur mit geschlossenen Augen."])
 	elif art == "langsam":
-		r.append(["kielholm", .3, "Kielholm hat ein Jahr Zeit und nutzt es. Container werden zu Hausbooten, Zäune zu Stegen. " + ("Als das Wasser die Henrike erreicht, hebt sie sich ohne einen einzigen Tropfen im Laderaum." if S.f("rumpf_dicht") else "Die Henrike bleibt als Wellenbrecher liegen, denn dicht bekommt sie niemand mehr.")])
+		r.append(["alex", .5, "Hundert Tage lang wird es jeden Morgen ein wenig heller. Dr. Voss verteilt Brillen, Kinder verkaufen Schatten. " + ("Unter Zanges Spiegeldach eröffnet die erste Sonnenbar der Stadt." if S.f("dach_dicht") else "Zange spannt Decken über die Stege und nennt es Architektur.")])
 	else:
-		r.append(["kielholm", 0.0, "Kielholm bleibt trocken. Der Kessel dampft, der Brunnen fällt jedes Jahr um eine Handbreit. Dr. Süder führt Buch darüber und zeigt es niemandem."])
-	if S.f("rahel_freund"):
-		r.append(["riff", .6 if flut else 0.0, "Rahel hält Wort. Vierzehn Strandräuber stehen vor dem Tor, und Hauke lässt sie herein, ohne zu fragen. " + ("Seitdem hat Kielholm die beste Bootsmannschaft der Küste." if flut else "Seitdem reicht das Wasser für alle, wenn auch nur knapp.")])
-	elif S.f("raeuber_tot"):
-		r.append(["riff", .6 if flut else 0.0, "Im Rippenriff brennt kein Feuer mehr. " + ("Das Wasser schließt sich darüber, als wäre nie jemand dort gewesen." if flut else "Der Wind trägt nach und nach die Zelte fort.")])
+		r.append(["alex", 0.0, "Am Alex summt der Generator, die Nudelbar dampft, das Neon brennt. Es ist warm genug, wenn man zusammenrückt. Niemand fragt mehr, was darüber ist."])
+	if S.f("vesna_freund"):
+		r.append(["oberbaum", .7 if hell else 0.0, "Vesna hält Wort. Vierzehn Spreehaie stehen am Steg, und Bolle lässt sie herein, ohne zu fragen. " + ("Seitdem hat der Alex die beste Bootsmannschaft der Spree." if hell else "Seitdem reicht der Strom für alle, wenn auch nur knapp.")])
+	elif S.f("haie_tot"):
+		r.append(["oberbaum", .7 if hell else 0.0, "An der Oberbaumbrücke brennt keine Tonne mehr. Das Neon flackert noch ein paar Nächte, dann geht es aus."])
 	else:
-		r.append(["riff", .7 if flut else 0.0, "Das Rippenriff liegt am tiefsten Punkt des Beckens. Von Rahel hört man nie wieder etwas." if art in ["auf", "spaet"] else "Rahel und ihre Leute ziehen weiter. Manchmal fehlt nachts ein Fass, und niemand fragt nach."])
-	if S.f("seehund"):
-		var h := "Pelle trägt Heinrich ans Ufer. Der Seehund schaut sich einmal um und ist weg. Am nächsten Morgen liegt ein Hering vor Pelles Tür." if flut else "Heinrich zieht jede Nacht nach Norden, bis Pelle ihm eines Morgens das Tor aufmacht."
-		if S.f("pelle_verraten"): h = "Pelle redet lange nicht mit dir. " + ("Dann steht er eines Tages am Wasser, und im Wasser steht ein runder Kopf und schaut zurück." if flut else "Von Heinrich fehlt jede Spur.")
-		r.append(["walfriedhof", .5 if flut else 0.0, h])
-	if S.f("ida_frei"):
-		r.append(["kielholm", .4 if flut else 0.0, "Ida funkt jeden Abend. Grete sitzt daneben und tut so, als würde sie Netze flicken. In der elften Nacht antwortet jemand." ])
-	r.append(["walfriedhof", .65 if flut else 0.0, "Man nennt dich weiterhin den Lotsen. " + ("Nur dass jetzt wieder Schiffe fahren und jemand wissen muss, wo es tief ist." if flut else "Und wenn der Wind aus Norden kommt, schmeckt er nach Salz, und du weißt, warum.")])
+		r.append(["oberbaum", .8 if hell else 0.0, "Die Oberbaumbrücke steht mitten im Wind. Von den Spreehaien findet man später nur ein Schild, das im Wasser leuchtet." if art in ["auf", "spaet"] else "Vesna und ihre Leute ziehen weiter. Manchmal fehlt nachts eine Batterie, und niemand fragt nach."])
+	if S.quest("kuppel") == 9:
+		r.append(["kuppel", .85 if hell else 0.0, "Edda schaltet die violetten Lampen aus, eine nach der anderen. Die Tomaten merken es nicht einmal." if hell else "In der Kuppel brennt weiter violettes Licht. Edda sortiert die Samen und schreibt auf jede Tüte: später."])
+	if S.f("blume"):
+		var h := "Milo stellt Frieda auf den höchsten Container. Sie braucht keine Lampe mehr. Am Nachmittag wirft sie einen Schatten, und Milo malt ihn mit Kreide nach." if hell else "Frieda schaut weiter nach oben, jeden Tag. Milo schaut manchmal mit."
+		if S.f("milo_verraten"): h = "Milo redet lange nicht mit dir. " + ("Dann steht eines Morgens eine Sonnenblume vor deiner Koje, in einer alten Konservendose." if hell else "Seine Lampe steht jetzt bei Stulle, im Regal.")
+		r.append(["alex", .9 if hell else 0.0, h])
+	r.append(["quadriga", 1.0 if hell else 0.0, "Man nennt dich weiterhin die Strippe. " + ("Nur dass du jetzt im Sommer arbeitest. Und dass am Horizont, zum ersten Mal seit achtundvierzig Jahren, andere Städte zu sehen sind." if hell else "Und wenn nachts eine Drohne aufsteigt, schaust du ihr nach, und du weißt, was dahinter liegt.")])
 	return r

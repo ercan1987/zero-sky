@@ -1,0 +1,63 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/kuppel.png" id="1"]
+
+[node name="Kuppel" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1696)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(1648, 1912)
+gizmo_extents = 26.0
+
+[node name="edda" type="Marker2D" parent="Marken"]
+position = Vector2(1648, 1192)
+gizmo_extents = 26.0
+
+[node name="gaertner1" type="Marker2D" parent="Marken"]
+position = Vector2(1216, 1168)
+gizmo_extents = 26.0
+
+[node name="gaertner2" type="Marker2D" parent="Marken"]
+position = Vector2(2224, 952)
+gizmo_extents = 26.0
+
+[node name="drohne1" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 1312)
+gizmo_extents = 26.0
+
+[node name="drohne2" type="Marker2D" parent="Marken"]
+position = Vector2(2464, 1408)
+gizmo_extents = 26.0
+
+[node name="drohne3" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 1504)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(2320, 1576)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 880)
+gizmo_extents = 26.0
+
+[node name="beet" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1024)
+gizmo_extents = 26.0
+
+[node name="spiegel" type="Marker2D" parent="Marken"]
+position = Vector2(1984, 1408)
+gizmo_extents = 26.0
+
+[node name="regler" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1456)
+gizmo_extents = 26.0

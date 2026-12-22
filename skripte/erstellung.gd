@@ -8,13 +8,13 @@ var _r: HBoxContainer
 var _los: Button
 
 func _ready() -> void:
-	var p := Panorama.new(); add_child(p); p.zeige("kielholm", 0.0)
-	baue("Wer lotst hier?", Vector2(1300, 720), false)
+	var p := Panorama.new(); add_child(p); p.zeige("alex", 0.0)
+	baue("Wer zieht hier die Strippen?", Vector2(1300, 720), false)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); inhalt.add_child(h)
 	h.add_child(Stil.text("Name", 24)); _name = LineEdit.new(); _name.text = "Jonne"; _name.max_length = 18; _name.custom_minimum_size = Vector2(260, 0); _name.add_theme_font_size_override("font_size", 24); h.add_child(_name)
 	h.add_child(Stil.text("   Schnellstart:", 22, Stil.GRAU))
-	h.add_child(Stil.knopf("Diplomat", func(): _vor({"kraft": 3, "flink": 4, "auge": 4, "kopf": 6, "stimme": 8}, ["reden", "mechanik"], "taktgefuehl")))
-	h.add_child(Stil.knopf("Harpunier", func(): _vor({"kraft": 5, "flink": 6, "auge": 8, "kopf": 3, "stimme": 3}, ["schiessen", "schleichen"], "windleser")))
+	h.add_child(Stil.knopf("Netzläufer", func(): _vor({"kraft": 3, "flink": 4, "auge": 4, "kopf": 7, "stimme": 7}, ["reden", "hacken"], "taktgefuehl")))
+	h.add_child(Stil.knopf("Scharfschütze", func(): _vor({"kraft": 5, "flink": 6, "auge": 8, "kopf": 3, "stimme": 3}, ["schiessen", "schleichen"], "windleser")))
 	h.add_child(Stil.knopf("Schläger", func(): _vor({"kraft": 8, "flink": 7, "auge": 5, "kopf": 2, "stimme": 3}, ["nahkampf", "heilen"], "zaeh")))
 	_r = HBoxContainer.new(); _r.add_theme_constant_override("separation", 34); inhalt.add_child(_r)
 	var u := HBoxContainer.new(); u.add_theme_constant_override("separation", 14); inhalt.add_child(u)
@@ -46,7 +46,7 @@ func _zeige() -> void:
 			_zeige(), 20)
 		_marke(k, an); b.add_child(k)
 	var c := VBoxContainer.new(); c.custom_minimum_size.x = 400; c.add_theme_constant_override("separation", 5); _r.add_child(c)
-	c.add_child(Stil.text("Eigenheit  ·  eine wählen", 26, Stil.SENF if _tal == "" else Stil.SALZ, Stil.fett))
+	c.add_child(Stil.text("Implantat  ·  eins wählen", 26, Stil.SENF if _tal == "" else Stil.SALZ, Stil.fett))
 	for id: String in Daten.TALENTE:
 		var k := Stil.knopf("%s: %s" % Daten.TALENTE[id], func(): _tal = id; _zeige(), 19); _marke(k, id == _tal); c.add_child(k)
 	_los.disabled = _rest > 0 or _spez.size() < 2 or _tal == ""

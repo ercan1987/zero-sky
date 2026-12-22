@@ -13,7 +13,7 @@ static func neu(h: Node, titel: String, b: Array, g: int, k: String) -> Beutefen
 
 func _zeige() -> void:
 	leere(_v)
-	if geld > 0: _v.add_child(zeile("tropfen", 1, str(geld), func(): _geld(); _zeige()))
+	if geld > 0: _v.add_child(zeile("watt", 1, str(geld), func(): _geld(); _zeige()))
 	for b in beute: _v.add_child(zeile(b[0], b[1], "", func(): Spiel.gib(b[0], b[1]); beute.erase(b); _zeige()))
 	if beute.is_empty() and geld == 0:
 		if schluessel != "": Spiel.kisten[schluessel] = true

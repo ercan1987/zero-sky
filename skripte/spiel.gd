@@ -5,10 +5,10 @@ signal geaendert
 signal meldung(text: String, farbe: Color)
 signal aktion(art: String, wert: String)
 
-const START_TAGE := 10
-const PFAD := "user://ebbe_spielstand.json"
+const START_STUNDEN := 168
+const PFAD := "user://neonflut_spielstand.json"
 
-var rufname := "Lotse"
+var rufname := "Strippe"
 var attr := {"kraft": 4, "flink": 4, "auge": 4, "kopf": 4, "stimme": 4}
 var bonus := {}
 var talente: Array = []
@@ -25,16 +25,16 @@ var flaggen := {}
 var quests := {}
 var kisten := {}
 var tote := {}
-var ort := "kielholm"
-var tage := START_TAGE
-var grete_hp := 46
+var ort := "alex"
+var stunden := START_STUNDEN
+var kira_hp := 46
 var schleicht := false
 
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0
 	geld = 40; inv = {"messer": 1, "tang": 2, "fisch": 1}; waffe = "messer"; ruestung = ""
-	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "kielholm"; tage = START_TAGE
-	grete_hp = 46; schleicht = false
+	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "alex"; stunden = START_STUNDEN
+	kira_hp = 46; schleicht = false
 	hp = max_hp()
 
 func f(n: String) -> bool:
@@ -75,10 +75,10 @@ func fert(id: String) -> int:
 		"heilen": g = 8 + a.kopf * 3 + a.auge * 2
 		"schleichen": g = 8 + a.flink * 5
 		"handeln": g = 8 + a.stimme * 3 + a.kopf * 2
-		"seefahrt": g = 10 + a.auge * 3 + a.kopf * 2
+		"hacken": g = 8 + a.kopf * 4 + a.auge
 	g += int(bonus.get(id, 0))
 	if "taktgefuehl" in talente and id in ["reden", "handeln"]: g += 15
-	if "feinmech" in talente and id == "mechanik": g += 15
+	if "feinmech" in talente and id in ["mechanik", "hacken"]: g += 15
 	return mini(g, 120)
 
 func xp_bis(s: int) -> int:
@@ -163,7 +163,7 @@ func wirke(liste: Array) -> void:
 			"gib": gib(t[1], int(t[2]))
 			"nimm": nimm(t[1], int(t[2]))
 			"geld":
-				geld += int(t[1]); meldung.emit("%+d Tropfen" % int(t[1]), Stil.SENF)
+				geld += int(t[1]); meldung.emit("%+d Watt" % int(t[1]), Stil.SENF)
 			"xp": gib_xp(int(t[1]))
 			"fert": bonus[t[1]] = int(bonus.get(t[1], 0)) + int(t[2]); meldung.emit("%s +%s" % [Daten.FERTIGKEITEN[t[1]][0], t[2]], Stil.WASSER)
 			"quest": setze_quest(t[1], int(t[2]))
@@ -171,9 +171,9 @@ func wirke(liste: Array) -> void:
 				if not f(t[1]):
 					flaggen[t[1]] = true
 					wirke([":".join(t.slice(2))])
-			"heile": hp = max_hp(); grete_hp = 46; Ton.fx("heilen")
+			"heile": hp = max_hp(); kira_hp = 46; Ton.fx("heilen")
 			"ruhe":
-				hp = max_hp(); grete_hp = 46; Ton.fx("heilen"); tag_vergeht(1)
+				hp = max_hp(); kira_hp = 46; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
 			"beitritt": flaggen["begleiter"] = true; aktion.emit("beitritt", "")
 			"austritt": flaggen.erase("begleiter"); aktion.emit("austritt", "")
@@ -183,21 +183,20 @@ func wirke(liste: Array) -> void:
 func setze_quest(id: String, st: int) -> void:
 	if quest(id) >= st: return
 	quests[id] = st
-	meldung.emit(("Erledigt: " if st == 9 else "Logbuch: ") + Daten.QUESTS[id][0], Stil.SENF)
+	meldung.emit(("Erledigt: " if st == 9 else "Auftrag: ") + Daten.QUESTS[id][0], Stil.SENF)
 	Ton.fx("quest"); geaendert.emit()
 
-func tag_vergeht(n: int) -> void:
-	tage -= n
-	meldung.emit("Noch %d Tage" % maxi(tage, 0) if f("ida_code") or f("wissen_flut") else "%d Tag%s vergangen" % [n, "e" if n > 1 else ""], Stil.SENF)
-	if tage <= 0 and not f("ende_da"): aktion.emit("ende", "spaet")
+func zeit_vergeht(n: int) -> void:
+	stunden -= n
+	meldung.emit("%d Stunden vergangen. Der Zähler steht auf %d." % [n, maxi(stunden, 0)], Stil.SENF)
+	if stunden <= 0 and not f("ende_da"): aktion.emit("ende", "spaet")
 
-func reisetage(a: String, b: String) -> int:
+func reisezeit(a: String, b: String) -> int:
 	var k := "%s-%s" % [a, b]
-	var n: int = Daten.WEGE.get(k, Daten.WEGE.get("%s-%s" % [b, a], 1))
-	return maxi(1, n - 1) if fert("seefahrt") >= 60 else n
+	return Daten.WEGE.get(k, Daten.WEGE.get("%s-%s" % [b, a], 10))
 
 # --- Speichern ----------------------------------------------------------------
-const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "tage", "grete_hp"]
+const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}

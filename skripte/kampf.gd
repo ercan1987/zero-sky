@@ -6,7 +6,9 @@ signal zug_gewechselt
 signal beendet(sieg: bool)
 
 const WIND := ["O", "SO", "S", "SW", "W", "NW", "N", "NO"]
-const ARTEN := {"normal": ["Normal", 0, 0], "gezielt": ["Gezielt", 2, 25], "laehmen": ["Lähmen", 1, -10]}
+const ARTEN := {"normal": ["Normal", 0, 0], "gezielt": ["Gezielt", 2, 25], "laehmen": ["Lähmen", 1, -10], "hacken": ["Hacken", 0, 0]}
+const HACK_AP := 4
+const HACK_RW := 11
 
 var karte: Karte
 var aktiv := false
@@ -30,26 +32,26 @@ static func waffe_ap() -> int:
 func beginne(g: String) -> void:
 	if aktiv: return
 	gruppe = g; duell = g == "duell"
-	if g == "raeuber": Spiel.flaggen["riff_feind"] = true; karte.aktualisiere_feinde()
+	if g == "haie": Spiel.flaggen["bruecke_feind"] = true; karte.aktualisiere_feinde()
 	for f in karte.figuren:
-		if f.id == "rahel" and duell: f.feindlich = true
-		if f.id == "waerter" and g == "waerter": f.feindlich = true
+		if f.id == "vesna" and duell: f.feindlich = true
+		if f.id == "horcher" and g == "horcher": f.feindlich = true
 	var feinde := karte.figuren.filter(func(f): return f.feindlich and not f.tot)
 	if g == "": # nur wer in der Naehe ist, kaempft mit
-		feinde = feinde.filter(func(f): return Karte.abstand(f.zelle, karte.lotse.zelle) < 17)
+		feinde = feinde.filter(func(f): return Karte.abstand(f.zelle, karte.strippe.zelle) < 17)
 	if feinde.is_empty(): return
 	aktiv = true; runde = 0; art = "normal"
-	karte.lotse.weg.clear()
+	karte.strippe.weg.clear()
 	for f in karte.figuren:
 		f.weg.clear()
 		if not f.tot: f.position = karte.mitte(f.zelle); f._aktualisiere(); f.spiele(0)
-	karte.lotse.hp = Spiel.hp; karte.lotse.hp_max = Spiel.max_hp(); karte.lotse.brennt = 0; karte.lotse.gelaehmt = 0
+	karte.strippe.hp = Spiel.hp; karte.strippe.hp_max = Spiel.max_hp(); karte.strippe.brennt = 0; karte.strippe.gelaehmt = 0
 	Spiel.schleicht = false
-	reihe = [karte.lotse]
-	if karte.grete and not duell and not karte.grete.tot: reihe.append(karte.grete)
+	reihe = [karte.strippe]
+	if karte.kira and not duell and not karte.kira.tot: reihe.append(karte.kira)
 	for f in feinde: reihe.append(f)
 	var ini := {}
-	for f in reihe: ini[f] = (99.0 if "wache" in Spiel.talente else Spiel.attr.flink + randf() * 4) if f == karte.lotse else float(f.daten.get("flink", 4)) + randf() * 4
+	for f in reihe: ini[f] = (99.0 if "wache" in Spiel.talente else Spiel.attr.flink + randf() * 4) if f == karte.strippe else float(f.daten.get("flink", 4)) + randf() * 4
 	reihe.sort_custom(func(a, b): return ini[a] > ini[b])
 	Ton.musik("kampf"); gestartet.emit()
 	_laufe()
@@ -66,13 +68,13 @@ func _laufe() -> void:
 
 func _zug(f: Figur) -> void:
 	am_zug = f
-	f.ap = Spiel.max_ap() if f == karte.lotse else int(f.daten.ap)
+	f.ap = Spiel.max_ap() if f == karte.strippe else int(f.daten.ap)
 	if f.gelaehmt > 0: f.ap = maxi(1, f.ap - f.gelaehmt); f.gelaehmt = 0
 	if f.brennt > 0:
 		f.brennt -= 1; _schade(f, 4, null, false, "Feuer")
 		await _warte(.35)
 		if f.tot or not aktiv: return
-	if f == karte.lotse:
+	if f == karte.strippe:
 		beschaeftigt = false; _berechne(); zug_gewechselt.emit()
 		karte._folge = true; karte.kamera.position = karte._begrenzt(f.position)
 		Ton.fx("zug", -8)
@@ -88,7 +90,7 @@ func _warte(s: float) -> void:
 	else: await get_tree().create_timer(s).timeout
 
 func beende_zug() -> void:
-	if aktiv and am_zug == karte.lotse and not beschaeftigt:
+	if aktiv and am_zug == karte.strippe and not beschaeftigt:
 		am_zug = null; reichweite = {}; wegvorschau = []
 
 # --- Laufweite -----------------------------------------------------------------------
@@ -110,7 +112,7 @@ func _felder(f: Figur, ap: int) -> Dictionary:
 			var n := z + Vector2i(i, j)
 			if not karte.begehbar(n) or belegt.has(n): continue
 			if i != 0 and j != 0 and not (karte.begehbar(z + Vector2i(i, 0)) and karte.begehbar(z + Vector2i(0, j))): continue
-			var k: int = akt[0] + (2 if karte.wert(n) == 2 and not (f == karte.lotse and "seebeine" in Spiel.talente) and f.id != "krabbe" else 1)
+			var k: int = akt[0] + (2 if karte.wert(n) == 2 and not (f == karte.strippe and "seebeine" in Spiel.talente) and f.id != "krabbe" else 1)
 			if k > ap: continue
 			if not kosten.has(n) or k < kosten[n]: kosten[n] = k; _vor[n] = z; offen.append([k, n])
 	return kosten
@@ -121,23 +123,23 @@ func _weg(z: Vector2i) -> Array[Vector2i]:
 	return r
 
 func _berechne() -> void:
-	reichweite = _felder(karte.lotse, karte.lotse.ap); reichweite.erase(karte.lotse.zelle)
+	reichweite = _felder(karte.strippe, karte.strippe.ap); reichweite.erase(karte.strippe.zelle)
 
 func maus(z: Vector2i) -> void:
 	wegvorschau = []
-	if aktiv and am_zug == karte.lotse and not beschaeftigt and reichweite.has(z) and not (karte.schwebt is Figur): wegvorschau = _weg(z)
+	if aktiv and am_zug == karte.strippe and not beschaeftigt and reichweite.has(z) and not (karte.schwebt is Figur): wegvorschau = _weg(z)
 
 func klick(z: Vector2i, ziel: Variant) -> void:
-	if am_zug != karte.lotse or beschaeftigt: return
+	if am_zug != karte.strippe or beschaeftigt: return
 	if ziel is Figur and not ziel.tot:
 		if ziel.feindlich: greife_an(ziel)
 		else: karte.hinweis.emit(karte.beschreibe(ziel))
 		return
 	if reichweite.has(z):
 		var k: int = reichweite[z]; var p := _weg(z)
-		beschaeftigt = true; wegvorschau = []; karte.lotse.geschw = 5.5; karte._folge = true
-		karte.lotse.gehe(p); await karte.lotse.angekommen
-		karte.lotse.ap -= k; beschaeftigt = false; _berechne(); zug_gewechselt.emit()
+		beschaeftigt = true; wegvorschau = []; karte.strippe.geschw = 5.5; karte._folge = true
+		karte.strippe.gehe(p); await karte.strippe.angekommen
+		karte.strippe.ap -= k; beschaeftigt = false; _berechne(); zug_gewechselt.emit()
 	elif karte.begehbar(z): karte.hinweis.emit("Zu weit für diese Runde.")
 
 # --- Angriff -----------------------------------------------------------------------------
@@ -146,8 +148,7 @@ func windwert(a: Vector2i, b: Vector2i) -> int:
 	var w := Vector2.from_angle(wind_r * PI / 4)
 	var bild := karte.mitte(b) - karte.mitte(a); bild.y *= 2
 	var s := bild.normalized().dot(w) * wind_s * 5
-	if am_zug == karte.lotse:
-		if s < 0: s *= 1.0 - minf(Spiel.fert("seefahrt"), 100) / 140.0
+	if am_zug == karte.strippe:
 		if "windleser" in Spiel.talente: s = maxf(s, 0) * 2
 	return int(round(s))
 
@@ -158,12 +159,14 @@ func deckung(a: Vector2i, b: Vector2i) -> bool:
 	return false
 
 func angriff_ap() -> int:
-	return waffe_ap() + int(ARTEN[art][1])
+	return HACK_AP if art == "hacken" else waffe_ap() + int(ARTEN[art][1])
 
 func chance(v: Figur, z: Figur) -> int:
 	var d := Karte.abstand(v.zelle, z.zelle)
 	var c := 0.0; var fern := false
-	if v == karte.lotse:
+	if v == karte.strippe and art == "hacken":
+		return 0 if d > HACK_RW or not karte.sicht(v.zelle, z.zelle) else int(clampf(18 + Spiel.fert("hacken") + (10 if z.id == "drohne" else 0) - d * 2, 5, 95))
+	if v == karte.strippe:
 		var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
 		fern = int(w.rw) > 2
 		c = 22 + Spiel.fert(w.f) + int(Spiel.attr.auge) * 2 + int(ARTEN[art][2])
@@ -177,15 +180,16 @@ func chance(v: Figur, z: Figur) -> int:
 		c -= maxf(0, d - 3) * 3.2; c += windwert(v.zelle, z.zelle)
 		if deckung(v.zelle, z.zelle): c -= 18
 		if d < 1.6: c -= 12
-	c -= Spiel.ausweichen() if z == karte.lotse else int(z.daten.get("aus", 0))
+	c -= Spiel.ausweichen() if z == karte.strippe else int(z.daten.get("aus", 0))
 	return int(clampf(c, 5, 95))
 
 func warum_nicht(z: Figur) -> String:
 	var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
-	if karte.lotse.ap < angriff_ap(): return "Zu wenig Aktionspunkte (%d nötig)." % angriff_ap()
+	if karte.strippe.ap < angriff_ap(): return "Zu wenig Aktionspunkte (%d nötig)." % angriff_ap()
+	if art == "hacken": return "" if chance(karte.strippe, z) > 0 else "Kein Signal."
 	if w.has("mun") and not Spiel.hat(w.mun): return "Keine Munition: %s." % Daten.GEGENSTAENDE[w.mun].n
-	if Karte.abstand(karte.lotse.zelle, z.zelle) > int(w.rw) + .5: return "Außer Reichweite."
-	if chance(karte.lotse, z) == 0: return "Keine freie Schusslinie."
+	if Karte.abstand(karte.strippe.zelle, z.zelle) > int(w.rw) + .5: return "Außer Reichweite."
+	if chance(karte.strippe, z) == 0: return "Keine freie Schusslinie."
 	return ""
 
 func greife_an(z: Figur) -> void:
@@ -194,11 +198,17 @@ func greife_an(z: Figur) -> void:
 		karte.hinweis.emit(g); Ton.fx("fehler", -10); return
 	var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
 	beschaeftigt = true; wegvorschau = []
-	karte.lotse.ap -= angriff_ap()
+	karte.strippe.ap -= angriff_ap()
+	if art == "hacken":
+		await _hacke(z)
+		beschaeftigt = false
+		if aktiv and not _feinde_da(): am_zug = null; return
+		if aktiv: _berechne(); zug_gewechselt.emit()
+		return
 	if w.has("mun"): Spiel.nimm(w.mun, 1)
 	var s := randi_range(w.s[0], w.s[1])
 	if w.f == "nahkampf": s += int(Spiel.attr.kraft) / 2
-	await _schlag(karte.lotse, z, chance(karte.lotse, z), s, int(w.rw) > 2, w.ton, art == "laehmen", int(w.get("brand", 0)), 4 + int(Spiel.attr.auge) + (10 if art == "gezielt" else 0))
+	await _schlag(karte.strippe, z, chance(karte.strippe, z), s, int(w.rw) > 2, w.ton, art == "laehmen", int(w.get("brand", 0)), 4 + int(Spiel.attr.auge) + (10 if art == "gezielt" else 0))
 	beschaeftigt = false
 	if aktiv and not _feinde_da(): am_zug = null; return
 	if aktiv: _berechne(); zug_gewechselt.emit()
@@ -213,7 +223,7 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 	if randi() % 100 < c:
 		var k := randi() % 100 < krit
 		if k: s = int(s * 1.75)
-		var rs := Spiel.schutz() if z == karte.lotse else int(z.daten.get("rs", 0))
+		var rs := Spiel.schutz() if z == karte.strippe else int(z.daten.get("rs", 0))
 		if fern and ton == "harpune": rs = rs / 2
 		s = maxi(1, s - rs)
 		if not fern: Ton.fx(ton)
@@ -221,7 +231,7 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		else: Ton.fx("treffer")
 		if lahm: z.gelaehmt = 3; karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −3 AP", Stil.WASSER, 22)
 		if brand > 0: z.brennt = brand
-		if v == karte.lotse and not fern and "kielholer" in Spiel.talente: z.gelaehmt += 1
+		if v == karte.strippe and not fern and "kielholer" in Spiel.talente: z.gelaehmt += 1
 		_schade(z, s, v, k)
 	else:
 		Ton.fx("daneben"); karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
@@ -229,29 +239,45 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 	if v.anim == 2: v.spiele(0)
 	if z.anim == 3: z.spiele(0)
 
+## Hacken: Drohnen brennen durch, Implantate setzen aus
+func _hacke(z: Figur) -> void:
+	var L := karte.strippe
+	L.blicke(z.zelle); Ton.fx("funk")
+	if not schnell: karte.datenstrahl(L.position + Vector2(0, -95), z.position + Vector2(0, -70))
+	await _warte(.45)
+	if randi() % 100 < chance(L, z):
+		var t := int(z.daten.get("hack", 0))
+		var s := randi_range(16, 26) if t == 2 else (randi_range(9, 15) if t == 1 else randi_range(3, 7))
+		z.gelaehmt = 3 if t > 0 else 5
+		Ton.fx("blitz"); karte.schwebetext(z.position + Vector2(0, 30), "Überlastet −%d AP" % z.gelaehmt, Stil.WASSER, 22)
+		_schade(z, s, L, false)
+	else: Ton.fx("fehler", -8); karte.schwebetext(z.position, "Blockiert", Stil.GRAU, 24)
+	await _warte(.4)
+	if z.anim == 3: z.spiele(0)
+
 func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 	z.hp -= s
-	karte.schwebetext(z.position, ("%d!" % s) if krit else str(s), Stil.SENF if krit else (Stil.KORALLE if z == karte.lotse or z == karte.grete else Stil.SALZ), 40 if krit else 32)
-	if z == karte.lotse: Spiel.hp = maxi(0, z.hp); Spiel.geaendert.emit()
-	if z == karte.grete: Spiel.grete_hp = maxi(1, z.hp)
+	karte.schwebetext(z.position, ("%d!" % s) if krit else str(s), Stil.SENF if krit else (Stil.KORALLE if z == karte.strippe or z == karte.kira else Stil.SALZ), 40 if krit else 32)
+	if z == karte.strippe: Spiel.hp = maxi(0, z.hp); Spiel.geaendert.emit()
+	if z == karte.kira: Spiel.kira_hp = maxi(1, z.hp)
 	if krit and v: karte.hinweis.emit("Kritischer Treffer: %s nimmt %d Schaden." % [z.anzeigename(), s])
 	elif was != "": karte.hinweis.emit("%s verliert %d durch %s." % [z.anzeigename(), s, was])
-	if duell and z.id == "rahel" and z.hp <= 14: z.hp = 14; z.feindlich = false; return
+	if duell and z.id == "vesna" and z.hp <= 14: z.hp = 14; z.feindlich = false; return
 	if z.hp <= 0: _stirb(z)
 	else: z.spiele(3)
 
 func _stirb(z: Figur) -> void:
 	z.sterbe()
-	if z == karte.lotse: return
-	if z == karte.grete:
-		karte.hinweis.emit("Grete geht zu Boden."); return
+	if z == karte.strippe: return
+	if z == karte.kira:
+		karte.hinweis.emit("Kira geht zu Boden."); return
 	karte.hinweis.emit("%s ist besiegt." % z.anzeigename())
 	Spiel.gib_xp(int(z.daten.get("xp", 20)))
 	for b in z.daten.get("beute", []):
 		if randf() < b[2]: z.beute.append([b[0], b[1]])
 	if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
 	Spiel.tote[karte.ort].append(z.marke)
-	if z.id == "waerter": Spiel.flaggen["waerter_tot"] = true; Spiel.flaggen["wissen_flut"] = true; Spiel.setze_quest("blinken", 3)
+	if z.id == "horcher": Spiel.flaggen["horcher_tot"] = true; Spiel.flaggen["wissen_himmel"] = true; Spiel.setze_quest("zaehler", 3)
 
 func _feinde_da() -> bool:
 	for f in reihe:
@@ -260,16 +286,17 @@ func _feinde_da() -> bool:
 
 func _pruefe_ende() -> bool:
 	if not aktiv: return true
-	if karte.lotse.tot:
+	if karte.strippe.tot:
 		aktiv = false; am_zug = null; beendet.emit(false); return true
 	if not _feinde_da():
 		aktiv = false; am_zug = null; reichweite = {}; wegvorschau = []; beschaeftigt = false
-		if karte.grete and karte.grete.tot:
-			karte.grete.tot = false; karte.grete.z_index = 0; karte.grete.hp = 8; Spiel.grete_hp = 8; karte.grete.spiele(0); karte.hinweis.emit("Grete rappelt sich wieder auf.")
+		if karte.kira and karte.kira.tot:
+			karte.kira.tot = false; karte.kira.z_index = 0; karte.kira.hp = 8; Spiel.kira_hp = 8; karte.kira.spiele(0); karte.hinweis.emit("Kira rappelt sich wieder auf.")
 		if duell:
-			Spiel.wirke(["set:ida_frei", "set:riff_frei", "quest:funkerin:9", "xp:200"]); karte.hinweis.emit("Rahel senkt die Axt: »Genug. Nimm die Funkerin. Du hast sie dir verdient.«")
-		if Spiel.f("riff_feind") and karte.ort == "riff" and karte.figuren.all(func(f): return f.tot or not f.id in ["pirat", "messerfrau", "schuetze", "rahel"]):
-			Spiel.flaggen["raeuber_tot"] = true; Spiel.wirke(["set:ida_frei", "quest:funkerin:9"])
+			Spiel.wirke(["set:juno_frei", "set:bruecke_frei", "quest:juno:9", "xp:200"]); karte.hinweis.emit("Vesna senkt die Axt: »Genug. Nimm die Codeleserin. Du hast sie dir verdient.«")
+		if Spiel.f("bruecke_feind") and karte.ort == "oberbaum" and karte.figuren.all(func(f): return f.tot or not f.id in Karte.HAIE):
+			Spiel.flaggen["haie_tot"] = true; Spiel.wirke(["set:juno_frei", "quest:juno:9"])
+		if karte.ort == "kuppel" and Spiel.quest("kuppel") == 1 and karte.figuren.all(func(f): return f.tot or f.id != "drohne"): Spiel.wirke(["quest:kuppel:9"])
 		Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
 	return false
 
@@ -278,7 +305,7 @@ func _ki(f: Figur) -> void:
 	var guard := 0
 	while aktiv and not f.tot and f.ap > 0 and guard < 8:
 		guard += 1
-		var ziele: Array = reihe.filter(func(g): return is_instance_valid(g) and not g.tot and ((g.feindlich and f == karte.grete) or (not g.feindlich and f.feindlich)))
+		var ziele: Array = reihe.filter(func(g): return is_instance_valid(g) and not g.tot and ((g.feindlich and f == karte.kira) or (not g.feindlich and f.feindlich)))
 		if ziele.is_empty(): return
 		ziele.sort_custom(func(a, b): return Karte.abstand(a.zelle, f.zelle) < Karte.abstand(b.zelle, f.zelle))
 		var w: Dictionary = Daten.GEGENSTAENDE[f.daten.get("waffe", "faust")]
@@ -291,7 +318,7 @@ func _ki(f: Figur) -> void:
 			if best:
 				f.ap -= kosten
 				await _schlag(f, best, bc, randi_range(sch[0], sch[1]), rw > 2, f.daten.get("ton", w.ton))
-				if karte.lotse.tot or not _feinde_da(): return
+				if karte.strippe.tot or not _feinde_da(): return
 				continue
 		# naeher heran
 		var felder := _felder(f, f.ap); var bz := f.zelle; var bw := 1e9
@@ -316,9 +343,9 @@ func _ki(f: Figur) -> void:
 	if f.anim == 1: f.spiele(0)
 
 func heile_im_kampf(ding: String) -> void:
-	if am_zug != karte.lotse or beschaeftigt: return
-	if karte.lotse.ap < 2: karte.hinweis.emit("Zu wenig Aktionspunkte (2 nötig)."); return
-	karte.lotse.ap -= 2; Spiel.heile(ding); karte.lotse.hp = Spiel.hp; _berechne(); zug_gewechselt.emit()
+	if am_zug != karte.strippe or beschaeftigt: return
+	if karte.strippe.ap < 2: karte.hinweis.emit("Zu wenig Aktionspunkte (2 nötig)."); return
+	karte.strippe.ap -= 2; Spiel.heile(ding); karte.strippe.hp = Spiel.hp; _berechne(); zug_gewechselt.emit()
 
 func waffenwechsel() -> void:
-	if am_zug == karte.lotse: karte.lotse.ap = maxi(0, karte.lotse.ap - 1); _berechne(); zug_gewechselt.emit()
+	if am_zug == karte.strippe: karte.strippe.ap = maxi(0, karte.strippe.ap - 1); _berechne(); zug_gewechselt.emit()

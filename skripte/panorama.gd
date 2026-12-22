@@ -1,20 +1,20 @@
 class_name Panorama extends Control
-## Zeigt eine Karte als langsam ziehendes Bild, auf Wunsch mit Meer.
+## Zeigt eine Karte als langsam ziehendes Bild, auf Wunsch mit aufbrechendem Himmel.
 var _b := TextureRect.new()
 var _m := ShaderMaterial.new()
 var ort := ""
 var zeit := 0.0
-var pegel := 0.0:
-	set(v): pegel = v; _m.set_shader_parameter("pegel", v)
+var sonne := 0.0:
+	set(v): sonne = v; _m.set_shader_parameter("sonne", v)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); clip_contents = true; mouse_filter = MOUSE_FILTER_IGNORE
 	_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _b.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_b)
-	_m.shader = load("res://shader/karte.gdshader"); _m.set_shader_parameter("rauschen", Karte.rauschbild()); _b.material = _m
+	_m.shader = load("res://shader/karte.gdshader"); _m.set_shader_parameter("nebel", .38); _m.set_shader_parameter("rauschen", Karte.rauschbild()); _b.material = _m
 
 func zeige(o: String, p: float) -> void:
 	ort = o; zeit = 0
-	_b.texture = load("res://karten/%s.png" % o); _m.set_shader_parameter("tiefe", load("res://karten/%s_tiefe.png" % o)); pegel = p
+	_b.texture = load("res://karten/%s.png" % o); _m.set_shader_parameter("tiefe", load("res://karten/%s_tiefe.png" % o)); sonne = p
 
 func _process(dt: float) -> void:
 	zeit += dt

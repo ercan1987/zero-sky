@@ -24,11 +24,11 @@ func weiter() -> void:
 	_i += 1
 	if _i > bilder.size() or (_i == bilder.size() and not abspann): _sperre = true; fertig.emit(); return
 	if _i == bilder.size():
-		_t.text = "Nach der Ebbe\n%s, Lotse der Stufe %d. Danke fürs Spielen. Es gibt noch andere Wege, das Meer zu fragen." % [Spiel.rufname, Spiel.stufe]
+		_t.text = "NEONFLUT\n%s, Strippe der Stufe %d. Danke fürs Spielen. Es gibt noch andere Wege, den Himmel zu fragen." % [Spiel.rufname, Spiel.stufe]
 		_k.text = "Zum Titel"; return
 	var b: Array = bilder[_i]
 	if _p.ort != b[0]: _p.zeige(b[0], 0.0 if b[1] > 0 and abspann else b[1])
-	create_tween().tween_property(_p, "pegel", b[1], 5.0).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(_p, "sonne", b[1], 6.0).set_trans(Tween.TRANS_SINE)
 	_t.text = b[2]; _s.modulate.a = 0; create_tween().tween_property(_s, "modulate:a", 1.0, .6)
 
 func _unhandled_key_input(e: InputEvent) -> void:

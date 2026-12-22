@@ -24,8 +24,9 @@ var hp := 10
 var hp_max := 10
 var ap := 0
 var gelaehmt := 0
+var aus := false
 var brennt := 0
-var ist_lotse := false
+var ist_strippe := false
 var ist_begleiter := false
 var beute: Array = []
 var _bild := ""
@@ -49,7 +50,7 @@ func setup(k: Node2D, i: String, z: Vector2i, m := "") -> void:
 	daten = Daten.FIGUREN.get(i, {})
 	hp_max = int(daten.get("hp", 20)); hp = hp_max
 	beute = []
-	setze_bild(daten.get("bild", "lotse_1"))
+	setze_bild(daten.get("bild", "strippe_1"))
 	_mat.shader = load("res://shader/figur.gdshader")
 	_mat.set_shader_parameter("tiefe", karte.tiefe)
 	material = _mat
@@ -66,7 +67,7 @@ func setze_bild(n: String) -> void:
 	queue_redraw()
 
 func anzeigename() -> String:
-	return Spiel.rufname if ist_lotse else str(daten.get("n", id))
+	return Spiel.rufname if ist_strippe else str(daten.get("n", id))
 
 func spiele(a: int) -> void:
 	if not _an.has(str(a)): return
@@ -110,11 +111,12 @@ func _process(dt: float) -> void:
 				angekommen.emit()
 		else: position += v * (s / welt)
 		_aktualisiere()
+	if aus: _mat.set_shader_parameter("licht", Color(.42, .45, .5)); return
 	zeit += dt
 	var b := _index()
 	if b != _letztes:
 		_letztes = b; queue_redraw()
-		if anim == 1 and ist_lotse and b % 4 == 0: Ton.fx("schritt%d" % (randi() % 4), -14 if not Spiel.schleicht else -24)
+		if anim == 1 and ist_strippe and b % 4 == 0: Ton.fx("schritt%d" % (randi() % 4), -13 if not Spiel.schleicht else -24)
 	var l: Color = karte.lichtfarbe(zelle)
 	if not l.is_equal_approx(_licht):
 		_licht = _licht.lerp(l, minf(1, dt * 7)); _mat.set_shader_parameter("licht", _licht)
@@ -122,7 +124,7 @@ func _process(dt: float) -> void:
 func _aktualisiere() -> void:
 	_mat.set_shader_parameter("schluessel", (position.y - 1000.0) / 24.0)
 	_mat.set_shader_parameter("licht", _licht)
-	_mat.set_shader_parameter("durchblick", .38 if ist_lotse or ist_begleiter or feindlich else .2)
+	_mat.set_shader_parameter("durchblick", .38 if ist_strippe or ist_begleiter or feindlich else .2)
 
 func saum(c: Color) -> void:
 	_mat.set_shader_parameter("saum", c)
@@ -143,8 +145,8 @@ func rahmen_rect() -> Rect2:
 
 func getroffen_von_maus(p: Vector2) -> bool:
 	if tot: return position.distance_to(p) < 46
-	var h := 118.0 if not id in ["krabbe", "wachboje"] else (95.0 if id == "krabbe" else 170.0)
-	var b := 26.0 if not id in ["krabbe", "wachboje"] else 60.0
+	var h := 118.0 if not id in ["krabbe", "drohne"] else (95.0 if id == "krabbe" else 170.0)
+	var b := 26.0 if not id in ["krabbe", "drohne"] else 60.0
 	return Rect2(position + Vector2(-b, -h), Vector2(2 * b, h + 12)).has_point(p)
 
 func _draw() -> void:

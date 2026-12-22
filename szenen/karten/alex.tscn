@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/alex.png" id="1"]
+
+[node name="Alex" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1648)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(1648, 1864)
+gizmo_extents = 26.0
+
+[node name="hatice" type="Marker2D" parent="Marken"]
+position = Vector2(1504, 688)
+gizmo_extents = 26.0
+
+[node name="zange" type="Marker2D" parent="Marken"]
+position = Vector2(2416, 808)
+gizmo_extents = 26.0
+
+[node name="linh" type="Marker2D" parent="Marken"]
+position = Vector2(880, 1480)
+gizmo_extents = 26.0
+
+[node name="kira" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 1600)
+gizmo_extents = 26.0
+
+[node name="milo" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 1264)
+gizmo_extents = 26.0
+
+[node name="bolle" type="Marker2D" parent="Marken"]
+position = Vector2(1456, 1576)
+gizmo_extents = 26.0
+
+[node name="stulle" type="Marker2D" parent="Marken"]
+position = Vector2(1456, 1240)
+gizmo_extents = 26.0
+
+[node name="krause" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 1360)
+gizmo_extents = 26.0
+
+[node name="frau1" type="Marker2D" parent="Marken"]
+position = Vector2(784, 856)
+gizmo_extents = 26.0
+
+[node name="mann1" type="Marker2D" parent="Marken"]
+position = Vector2(1024, 928)
+gizmo_extents = 26.0
+
+[node name="frau2" type="Marker2D" parent="Marken"]
+position = Vector2(2224, 1096)
+gizmo_extents = 26.0
+
+[node name="mann2" type="Marker2D" parent="Marken"]
+position = Vector2(2560, 1456)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(880, 760)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(880, 1576)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 928)
+gizmo_extents = 26.0
+
+[node name="leck" type="Marker2D" parent="Marken"]
+position = Vector2(1840, 1144)
+gizmo_extents = 26.0
+
+[node name="kugel" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 736)
+gizmo_extents = 26.0

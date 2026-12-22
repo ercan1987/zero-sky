@@ -20,7 +20,7 @@ static func neu(h: Node, w: String) -> Handel:
 	f._zeige(); return f
 
 func _zeige() -> void:
-	_g.text = "Du hast %d Tropfen" % Spiel.geld
+	_g.text = "Du hast %d Watt" % Spiel.geld
 	leere(_l); leere(_r)
 	for e in lager[wer]:
 		if e[1] <= 0: continue

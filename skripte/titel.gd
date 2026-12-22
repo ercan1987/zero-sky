@@ -1,17 +1,23 @@
 class_name Titel extends Control
 var haupt: Node
+var _z: Label
+var _t := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Stil.thema
-	var p := Panorama.new(); add_child(p); p.zeige("turm", .95)
-	# Das Meer zieht sich beim Start zurueck
-	var tw := create_tween(); tw.tween_interval(1.2); tw.tween_property(p, "pegel", 0.0, 13.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var g := TextureRect.new(); var gt := GradientTexture2D.new(); var gr := Gradient.new(); gr.colors = PackedColorArray([Color(Stil.TINTE, .92), Color(Stil.TINTE, .0)]); gr.offsets = PackedFloat32Array([.12, .72]); gt.gradient = gr; g.texture = gt; g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; g.set_anchors_and_offsets_preset(PRESET_FULL_RECT); g.mouse_filter = MOUSE_FILTER_IGNORE; add_child(g)
-	var v := VBoxContainer.new(); v.anchor_top = .5; v.anchor_bottom = .5; v.offset_left = 110; v.grow_vertical = GROW_DIRECTION_BOTH; v.add_theme_constant_override("separation", 12); add_child(v)
-	for t in ["Nach", "der Ebbe"]:
-		var l := Stil.text(t, 132, Stil.SALZ, Stil.schwer); l.add_theme_constant_override("line_spacing", 0); l.custom_minimum_size.y = 118; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; v.add_child(l)
-	v.add_child(Stil.text("Ein Endzeit-Rollenspiel auf dem trockenen Meeresgrund", 28, Stil.WASSER, Stil.schrift))
-	var a := Control.new(); a.custom_minimum_size.y = 22; v.add_child(a)
-	var n := Stil.knopf("Neues Spiel", func(): haupt.erstelle(), 32); n.custom_minimum_size = Vector2(340, 62); n.size_flags_horizontal = SIZE_SHRINK_BEGIN; n.add_theme_stylebox_override("normal", Stil.kasten(Stil.KORALLE.darkened(.1), 8)); n.add_theme_stylebox_override("hover", Stil.kasten(Stil.KORALLE, 8)); v.add_child(n)
+	var p := Panorama.new(); add_child(p); p.zeige("alex", 0.0)
+	var g := TextureRect.new(); var gt := GradientTexture2D.new(); var gr := Gradient.new(); gr.colors = PackedColorArray([Color(Stil.TINTE, .94), Color(Stil.TINTE, .0)]); gr.offsets = PackedFloat32Array([.10, .66]); gt.gradient = gr; g.texture = gt; g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; g.set_anchors_and_offsets_preset(PRESET_FULL_RECT); g.mouse_filter = MOUSE_FILTER_IGNORE; add_child(g)
+	var v := VBoxContainer.new(); v.anchor_top = .5; v.anchor_bottom = .5; v.offset_left = 100; v.grow_vertical = GROW_DIRECTION_BOTH; v.add_theme_constant_override("separation", 10); add_child(v)
+	_z = Stil.text("167:59:58", 34, Stil.KORALLE, Stil.eng_fett); v.add_child(_z)
+	var vp := SubViewport.new(); vp.size = Vector2i(1000, 190); vp.transparent_bg = true; vp.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(vp)
+	var l := Stil.text("NEONFLUT", 168, Color.WHITE, Stil.schwer); l.position = Vector2(12, -18); vp.add_child(l)
+	var t := TextureRect.new(); t.texture = vp.get_texture(); t.custom_minimum_size = Vector2(1000, 190); t.mouse_filter = MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new(); m.shader = load("res://shader/titel.gdshader"); t.material = m; v.add_child(t)
+	v.add_child(Stil.text("Berlin, 2097. Sechsundzwanzig Meter unter Wasser.", 28, Stil.WASSER, Stil.schrift))
+	var a := Control.new(); a.custom_minimum_size.y = 18; v.add_child(a)
+	var n := Stil.knopf("Neues Spiel", func(): haupt.erstelle(), 32); n.custom_minimum_size = Vector2(340, 62); n.size_flags_horizontal = SIZE_SHRINK_BEGIN; n.add_theme_stylebox_override("normal", Stil.kasten(Stil.KORALLE.darkened(.12), 10)); n.add_theme_stylebox_override("hover", Stil.kasten(Stil.KORALLE, 10)); v.add_child(n)
 	if Spiel.gibt_stand():
 		var w := Stil.knopf("Weiterspielen", func(): haupt.weiter(), 28); w.custom_minimum_size = Vector2(340, 56); w.size_flags_horizontal = SIZE_SHRINK_BEGIN; v.add_child(w)
+
+func _process(dt: float) -> void:
+	_t += dt; var s := 604798 - int(_t); _z.text = "%03d:%02d:%02d" % [s / 3600, s / 60 % 60, s % 60]

@@ -1,28 +1,26 @@
-./maps 0 1 4
-lotse 1 31
-lotse 2 31
-./maps 1 1 4
-lotse 3 31
-lotse 7 31
-./maps 2 1 4
-lotse 4 31
-lotse 5 31
-./maps 3 1 4
-grete 3 31
-pirat 5 31
-pirat 1 31
+strippe 1 31
+strippe 2 31
+strippe 3 31
+strippe 7 31
+strippe 4 31
+strippe 5 31
+kira 3 31
+hai 5 31
+hai 1 31
 schuetze 7 31
-rahel 5 31
-waerter 2 31
+vesna 5 31
+horcher 2 31
 krabbe 0 31
-wachboje 0 31
-wiebke 0 3
-onno 0 3
-suder 0 3
-pelle 0 3
-hauke 2 3
-mirko 0 3
-brod 6 3
+drohne 0 31
+hatice 0 3
+zange 0 3
+linh 0 3
+milo 0 3
+bolle 2 3
+stulle 0 3
+krause 6 3
 frau 0 3
 mann 0 3
-ida 0 3
+juno 0 3
+edda 0 3
+gaertner 0 3

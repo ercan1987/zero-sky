@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/quadriga.png" id="1"]
+
+[node name="Quadriga" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(400, 1576)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(352, 1696)
+gizmo_extents = 26.0
+
+[node name="krabbe1" type="Marker2D" parent="Marken"]
+position = Vector2(1504, 1072)
+gizmo_extents = 26.0
+
+[node name="krabbe2" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 1456)
+gizmo_extents = 26.0
+
+[node name="krabbe3" type="Marker2D" parent="Marken"]
+position = Vector2(640, 688)
+gizmo_extents = 26.0
+
+[node name="krabbe4" type="Marker2D" parent="Marken"]
+position = Vector2(2800, 1048)
+gizmo_extents = 26.0
+
+[node name="folie" type="Marker2D" parent="Marken"]
+position = Vector2(2848, 1168)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(2896, 1192)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(448, 880)
+gizmo_extents = 26.0
+
+[node name="grab" type="Marker2D" parent="Marken"]
+position = Vector2(400, 760)
+gizmo_extents = 26.0
+
+[node name="quadriga" type="Marker2D" parent="Marken"]
+position = Vector2(1648, 1048)
+gizmo_extents = 26.0
