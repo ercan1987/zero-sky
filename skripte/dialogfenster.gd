@@ -43,7 +43,7 @@ func gehe_zu(k: String) -> void:
 	knoten = k
 	var d: Dictionary = Dialoge.D[id][k]
 	if d.has("do"): Spiel.wirke(d.do)
-	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0
+	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0; Ton.sprich(id, _t.text)
 	Fenster.leere(_a)
 	var i := 0
 	for a: Dictionary in d.a:
@@ -66,6 +66,8 @@ func _text(t: String) -> String:
 	if not Daten.in_welt(Spiel.ort): return t
 	var c: Dictionary = Daten.stadt(Spiel.ort)
 	return t.replace("@kira", c.KIRA).replace("{stadt}", c.STADT.n).replace("{nr}", str(c.STADT.nr))
+
+func _exit_tree() -> void: Ton.schweig()
 
 func antworte(a: Dictionary) -> void:
 	var ziel: String = a.zu

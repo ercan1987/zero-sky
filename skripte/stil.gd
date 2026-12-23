@@ -38,6 +38,10 @@ func _ready() -> void:
 	var sb := kasten(TINTE, 4, 0, 0); sb.content_margin_left = 5; sb.content_margin_right = 5
 	thema.set_stylebox("scroll", "VScrollBar", sb)
 	for z in ["grabber", "grabber_highlight", "grabber_pressed"]: thema.set_stylebox(z, "VScrollBar", kasten(EMAILLE_HELL, 4, 0, 0))
+	var leiste := kasten(TINTE, 2, 0, 4); leiste.border_color = GRAU; leiste.set_border_width_all(1)
+	thema.set_stylebox("slider", "HSlider", leiste); thema.set_stylebox("grabber_area", "HSlider", kasten(WASSER.darkened(.35), 2, 0, 4)); thema.set_stylebox("grabber_area_highlight", "HSlider", kasten(WASSER, 2, 0, 4))
+	var gi := Image.create(16, 30, false, Image.FORMAT_RGBA8); gi.fill(SALZ); var gt := ImageTexture.create_from_image(gi)
+	for z in ["grabber", "grabber_highlight"]: thema.set_icon(z, "HSlider", gt)
 
 func kasten(c: Color, r := 6, mx := 12, my := 8) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

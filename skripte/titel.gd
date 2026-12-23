@@ -19,6 +19,8 @@ func _ready() -> void:
 	var k2 := Stil.knopf("Gleich in die Welt (Kapitel 2)", func(): haupt.erstelle(true), 24); k2.custom_minimum_size = Vector2(340, 52); k2.size_flags_horizontal = SIZE_SHRINK_BEGIN; k2.tooltip_text = "Überspringt Berlin. Du startest auf Stufe 5 mit Ausrüstung und Kira."; v.add_child(k2)
 	if Spiel.gibt_stand():
 		var w := Stil.knopf("Weiterspielen", func(): haupt.weiter(), 28); w.custom_minimum_size = Vector2(340, 56); w.size_flags_horizontal = SIZE_SHRINK_BEGIN; v.add_child(w)
+	var sk := Menue.stimmknopf(20); sk.size_flags_horizontal = SIZE_SHRINK_BEGIN; v.add_child(sk)
+	Pakete.hole_stimmen(Ton)
 
 func _process(dt: float) -> void:
 	_t += dt; var s := 604798 - int(_t); _z.text = "%03d:%02d:%02d" % [s / 3600, s / 60 % 60, s % 60]

@@ -23,6 +23,7 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 - **Kampf:** Körperzonen, Sanitäter, Störer und Schützen, Deckungsanzeige, Ölfässer, Feuer, Strom im Wasser, Verletzungen.
 - **Unterwegs:** 21 Begegnungen, ein begehbares Wrack, bis zu zwei Begleiter (Kira, Nummer zehn, Pip) mit eigener Meinung (`skripte/reise.gd`).
 - **Klang:** je Stadt ein Musikstück und ein Umgebungsklang (`werkzeuge/renderer/ton3.py`).
+- **Sprachausgabe:** Berlin ist komplett vertont, 17 Rollen und eine Erzählerin. Die Stimmen sind KI-erzeugt (Supertonic 3), siehe `stimmen/HINWEIS.md`. Sie laden im Hintergrund als ein Paket und lassen sich im Titel und im Pausenmenü abschalten.
 
 ## Starten
 - Projektordner in Godot 4.5 oder neuer öffnen, F5.

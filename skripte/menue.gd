@@ -9,7 +9,21 @@ static func neu(h: Node) -> Menue:
 		h.schliesse(), 26)
 	i.add_child(s)
 	var l := Stil.knopf("Letzten Stand laden", func(): h.weiter(), 26); l.disabled = not Spiel.gibt_stand(); i.add_child(l)
-	i.add_child(Stil.knopf("Musik an oder aus", func(): Ton.schalte_musik(), 26))
+	i.add_child(stimmknopf(26))
+	for b: String in Ton.laut: i.add_child(_regler(b))
 	i.add_child(Stil.knopf("Zum Titel", func(): await h._zu(); h.titel(), 26))
 	i.add_child(Stil.text("Linksklick: gehen, reden, benutzen · Rechtsklick: ansehen\nWaffe anklicken oder A: jede Person angreifen\nMausrad: Zoom · Pfeiltasten: Kamera\nQ: Waffe wechseln · H: heilen · S: schleichen\nTab: alles Benutzbare zeigen\nI: Tasche · C: Werte · J: Aufträge\n1 bis 4: Angriffsart · Leertaste: Zug beenden", 21, Stil.GRAU))
 	return f
+
+static func stimmknopf(gr: int) -> Button:
+	var k := Stil.knopf("", func(): pass, gr); var zeige := func(): k.text = "Sprachausgabe: " + ("an" if Ton.stimmen_an else "aus")
+	k.tooltip_text = "Berlin ist vertont. Die Stimmen sind von einer KI gesprochen (Supertonic 3)."
+	k.pressed.connect(func(): Ton.schalte_stimmen(); zeige.call()); zeige.call(); return k
+
+static func _regler(b: String) -> Control:
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16)
+	var t := Stil.text(b, 24); t.custom_minimum_size.x = 120; h.add_child(t)
+	var s := HSlider.new(); s.max_value = 1; s.step = .05; s.value = Ton.laut[b]; s.focus_mode = Control.FOCUS_NONE; s.custom_minimum_size = Vector2(0, 40); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(s)
+	var p := Stil.text("%d %%" % roundi(s.value * 100), 22, Stil.WASSER); p.custom_minimum_size.x = 70; p.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(p)
+	s.value_changed.connect(func(w: float): Ton.stelle(b, w); p.text = "%d %%" % roundi(w * 100))
+	return h

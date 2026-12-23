@@ -50,10 +50,7 @@ func erstelle(welt := false) -> void:
 func starte_neu() -> void:
 	await _zu()
 	var s := Schlussbilder.new()
-	s.bilder = [
-		["teufelsberg", 0.0, "2049 schlug ein Meteorit in das Eis der Antarktis ein. Drei Tage später stand das Meer sechzig Meter höher, und der Himmel war zu. Seitdem hat ihn niemand mehr offen gesehen."],
-		["quadriga", 0.0, "Von Berlin blieb, was hoch genug war: Dächer, Türme, ein paar Sturköpfe. Dazwischen hängen Kabel. Wer Strom und Netz hat, lebt. Wer keins hat, ist Treibgut."],
-		["alex", 0.0, "Du bist eine Strippe. Du ziehst die Kabel zwischen den Inseln der Stadt. Und seit drei Nächten läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts."]]
+	s.bilder = Dialoge.vorspann_berlin()
 	s.fertig.connect(func(): await _zu(); reise_an("alex"))
 	_raeume(); Ton.musik("titel"); oeffne(s); _auf()
 

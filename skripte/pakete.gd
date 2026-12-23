@@ -1,6 +1,6 @@
 class_name Pakete extends RefCounted
 ## Jede Stadt der Welt liegt in einem eigenen Datenpaket. Im Browser wird es erst bei der Anreise geladen, im Editor ist alles schon da.
-const FASSUNG := "6"
+const FASSUNG := "7"
 const ERSATZ := "https://ercan1987.github.io/zero-sky/"
 
 static func da(o: String) -> bool:
@@ -14,6 +14,13 @@ static func hole(o: String, knoten: Node, fortschritt: Callable) -> bool:
 	_laeuft[o] = true; var gut := await _lade(o, knoten, fortschritt); _laeuft.erase(o); return gut
 
 static var _laeuft := {}
+## Stimmen fuer Berlin: laedt im Hintergrund, das Spiel wartet nicht darauf
+static func hole_stimmen(knoten: Node) -> void:
+	if Ton.stimmen_an and not stimmen_da() and not _laeuft.has("stimmen_berlin"):
+		_laeuft["stimmen_berlin"] = true; await _lade("stimmen_berlin", knoten, func(_mb): pass); _laeuft.erase("stimmen_berlin"); Ton._los()
+
+static func stimmen_da() -> bool: return FileAccess.file_exists("res://stimmen/berlin/da.txt")
+
 static func _lade(o: String, knoten: Node, fortschritt: Callable) -> bool:
 	var basis := ERSATZ
 	if OS.has_feature("web"): basis = str(JavaScriptBridge.eval("new URL('.', location.href).href", true))
@@ -26,4 +33,4 @@ static func _lade(o: String, knoten: Node, fortschritt: Callable) -> bool:
 		fortschritt.call(float(JavaScriptBridge.eval("window.zsLade || 0", true)) if OS.has_feature("web") else r.get_downloaded_bytes() / 1048576.0)
 		await knoten.get_tree().process_frame
 	r.queue_free()
-	return fertig[1] and ProjectSettings.load_resource_pack(ziel, false) and da(o)
+	return fertig[1] and ProjectSettings.load_resource_pack(ziel, false) and (stimmen_da() if o == "stimmen_berlin" else da(o))

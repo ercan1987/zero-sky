@@ -9,6 +9,7 @@ func _init() -> void:
 		var c: Dictionary = Umland.stadt(o)
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
+	summe += _stimmen("berlin")
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	for b in ["pip_4", "zehn_0", "kira_3"]: if not FileAccess.file_exists("res://figuren/%s.png" % b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
@@ -38,6 +39,12 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 			_pack(k, im)
 			for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
 		k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print(v, " ", gr / 1024, " KB, ", roh.size() + bilder.size(), " Dateien"); return gr
+
+## Alle Aufnahmen einer Stadt in einem Paket
+func _stimmen(o: String) -> int:
+	var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/stimmen_%s.stadt" % o); k.pck_start(ziel); var n := 0
+	for f in DirAccess.get_files_at("res://stimmen/" + o): _pack(k, "res://stimmen/%s/%s" % [o, f]); n += 1
+	k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print("Stimmen ", o, " ", gr / 1024, " KB, ", n, " Dateien"); return gr
 
 func _dazu(l: Array, f: String) -> void: if not f in l: l.append(f)
 func _pack(k: PCKPacker, f: String) -> void:

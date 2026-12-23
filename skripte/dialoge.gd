@@ -422,6 +422,12 @@ func schluss(art: String) -> Array:
 	return r
 
 
+func vorspann_berlin() -> Array:
+	return [
+		["teufelsberg", 0.0, "2049 schlug ein Meteorit in das Eis der Antarktis ein. Drei Tage später stand das Meer sechzig Meter höher, und der Himmel war zu. Seitdem hat ihn niemand mehr offen gesehen."],
+		["quadriga", 0.0, "Von Berlin blieb, was hoch genug war: Dächer, Türme, ein paar Sturköpfe. Dazwischen hängen Kabel. Wer Strom und Netz hat, lebt. Wer keins hat, ist Treibgut."],
+		["alex", 0.0, "Du bist eine Strippe. Du ziehst die Kabel zwischen den Inseln der Stadt. Und seit drei Nächten läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts."]]
+
 ## Vorspann zu Kapitel 2, je nach Ausgang in Berlin
 func vorspann_welt() -> Array:
 	var offen: bool = Spiel.f("berlin_offen")
