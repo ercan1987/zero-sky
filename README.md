@@ -14,7 +14,10 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 **Kapitel 2, die Welt:** New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. Jede Stadt hat eine Station, einen eigenen Konflikt mit mehreren Lösungen und einen Hebel: Himmel freigeben oder Schirm halten. Die Reihenfolge ist frei, alle elf Stationen zusammen bestimmen das Ende. Auf dem Titelbild gibt es einen Direkteinstieg ohne Berlin.
 
 ## Was die Reise trägt
-- **Tokio als Musterstadt:** drei Karten (`VIERTEL` in der Stadtdatei), zwölf Gesprächspartner, sieben verknüpfte Aufträge (`NEBEN`).
+- **Tokio:** drei Karten (`VIERTEL` in der Stadtdatei), zwölf Gesprächspartner, sieben verknüpfte Aufträge (`NEBEN`).
+- **Umland der neun anderen Städte** (`skripte/umland/<stadt>.gd`): Coney Island, Sperrwerk in der Themse, Spiegelgarten von Versailles, Prinzeninsel, Leuchtturm und Bibliothek von Alexandria, Eisberg vor Dubai, Abwrackwerft in Mumbai, Garten von Suzhou, Tijuca-Wald. Jeder Ort stellt eine eigene Frage, die auf die Stadt zurückwirkt, mit drei bis vier Ausgängen. Der Weg führt durch das grüne Tor.
+- **Aufträge über Städte hinweg:** acht Bücher für Alexandria, eine Fernschachpartie, Saatgut, eine Orgelwalze, ein Eiskern, der als Beweis ganze Stadtkonflikte löst.
+- **Nebenwirkungen loswerden:** Dr. Lin in Suzhou stellt Implantate ein (`Spiel.neben()`).
 - **Ruf und Folgen:** Ruf je Stadt, Taten sprechen sich mit Verzögerung herum, Leute tauchen woanders wieder auf (`skripte/folgen.gd`).
 - **Figurenbau:** 8 Startimplantate, 13 spätere mit Nebenwirkung, alle vier Stufen ein Attributpunkt, eigene Antworten für extreme Werte (`skripte/eigenart.gd`).
 - **Kampf:** Körperzonen, Sanitäter, Störer und Schützen, Deckungsanzeige, Ölfässer, Feuer, Strom im Wasser, Verletzungen.
@@ -36,6 +39,7 @@ Jede Person hat Mut, Werte und eine Gruppe (`FIGUREN` in `daten.gd`). Wer angegr
 |---|---|
 | Werte, Waffen, Gegner, Aufträge, Kisten, Läden | `skripte/daten.gd` |
 | Die zehn Städte: Figuren, Dialoge, Auftrag, Kisten, Läden, Enden | `skripte/staedte/<stadt>.gd`, je eine Datei |
+| Umland je Stadt, wird über die Stadtdatei gelegt (`FRAGEN` = neue Antworten für vorhandene Leute, `NACHKLANG` = Nachsatz im Ende) | `skripte/umland/<stadt>.gd`, `skripte/umland.gd` |
 | Weltkarte und Nachladen der Stadtpakete | `skripte/weltkarte.gd`, `skripte/pakete.gd` |
 | Dialoge Berlins und Schlussbilder | `skripte/dialoge.gd` |
 | Regeln und Spielstand | `skripte/spiel.gd` |
@@ -47,10 +51,11 @@ Im Browser lädt das Spiel jede Stadt erst bei der Anreise (`docs/staedte/*.stad
 
 Benutzbare Dinge haben eine Maske aus dem Renderer (`karten/*_dinge.png`): Leuchtrand, Klickfläche und Schild sitzen dadurch genau auf dem Objekt.
 
-Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte der Welt in `welt.c`; Farbe, Verdeckung, Begehbarkeit und Licht fallen dabei zusammen an.
+Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte der Welt in `welt.c`, das Umland in `umland.c` und `umland2.c`; Farbe, Verdeckung, Begehbarkeit und Licht fallen dabei zusammen an.
 
 ## Tests
 - `godot --headless res://test/pruefe_dialoge.tscn` prüft alle Dialogziele und Bedingungen.
 - `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an.
 - `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.
 - `-- tokio` spielt drei Wege durch Tokio samt allen Folgen, `-- taktik` prüft Fässer, Zonen, Rollen und Implantate, `-- reisen` jede Begegnung mit jedem Zweig.
+- `-- umland` spielt 27 Lösungswege durch das Umland aller Städte, vier Bandenkämpfe und prüft, ob jede Person und jedes Ding erreichbar ist, `-- umlandbilder` macht Bildschirmfotos.

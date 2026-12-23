@@ -1,6 +1,6 @@
 class_name Pakete extends RefCounted
 ## Jede Stadt der Welt liegt in einem eigenen Datenpaket. Im Browser wird es erst bei der Anreise geladen, im Editor ist alles schon da.
-const FASSUNG := "4"
+const FASSUNG := "5"
 const ERSATZ := "https://ercan1987.github.io/zero-sky/"
 
 static func da(o: String) -> bool:

@@ -3,10 +3,10 @@ extends SceneTree
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/staedte"))
 	var summe := 0; var alle := {}; var orte := ["newyork", "london", "paris", "istanbul", "kairo", "dubai", "mumbai", "shanghai", "tokio", "rio"]
-	for o in orte: alle.merge((load("res://skripte/staedte/%s.gd" % o) as GDScript).get_script_constant_map().FIGUREN)
+	for o in orte: alle.merge(Umland.stadt(o).FIGUREN)
 	alle.merge(Folgen.FIGUREN)
 	for o in orte:
-		var c: Dictionary = (load("res://skripte/staedte/%s.gd" % o) as GDScript).get_script_constant_map()
+		var c: Dictionary = Umland.stadt(o)
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
@@ -17,7 +17,7 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 		var roh := ["szenen/karten/%s.tscn" % v, "karten/%s.json" % v]; var bilder := ["karten/%s.webp" % v, "karten/%s_tiefe.webp" % v, "karten/%s_dinge.webp" % v]; var leute: Array = []
 		for i in besetzung.values(): _dazu(leute, i)
 		for a in orte: # Gaeste aus anderen Staedten
-			for g in (load("res://skripte/staedte/%s.gd" % a) as GDScript).get_script_constant_map().get("GAST", {}).get(v, {}).values(): _dazu(leute, g[0])
+			for g in Umland.stadt(a).get("GAST", {}).get(v, {}).values(): _dazu(leute, g[0])
 		for g in Folgen.GAST.get(v, {}).values(): _dazu(leute, g[0])
 		if v == o:
 			for m in ["musik", "klang"]: if FileAccess.file_exists("res://audio/%s_%s.ogg.import" % [m, o]): bilder.append("audio/%s_%s.ogg" % [m, o])

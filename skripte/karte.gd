@@ -237,7 +237,7 @@ func _bevoelkere(start: Vector2i) -> void:
 	for b in Spiel.team: hole_begleiter(b)
 	if not "kira" in Spiel.team and Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind") and marken.has("exit"): _neu("kira", freie_zelle(marken["exit"]), "kira")
 	_verteile_rollen(); _stelle_faesser()
-	if "traumauge" in Spiel.talente: _phantome()
+	if Spiel.neben("traumauge"): _phantome()
 	aktualisiere_feinde()
 
 ## Traumauge: zwei Leute, die es nicht gibt. Kommt man naeher, sind sie weg

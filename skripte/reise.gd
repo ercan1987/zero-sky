@@ -212,6 +212,7 @@ const MEINUNG := {
 	"ka_loch": {"kira": [-3, "Das stand da seit viereinhalbtausend Jahren. Nichts steht so lange. Außer das."], "zehn": [-3, "SIE HATTE ZEIT. JETZT HAT SIE EIN LOCH."], "pip": [-1, "Tja. Durchzug."]},
 	"ka_antwort": {"zehn": [2, "SIE STEHT AUCH GERN. WIR HABEN UNS VERSTANDEN."], "kira": [1, "Du hast mit einer Statue diskutiert und gewonnen."]},
 	"du_gaeste": {"kira": [2, "Zweihundert Leute in echten Betten. Ich halte noch mal die Harpune, geh du in den Pool."], "zehn": [2, "KARIM UND ICH HABEN ÜBER HANDTÜCHER GESPROCHEN. ER IST SEHR GUT."], "pip": [1, "Kein Zoll? An so einer Tür? Verschwendung. Schöne Verschwendung."]},
+	"du_schlaf": {"kira": [-3, "Zweihundert Betten hinter der Tür, und wir sind einfach wieder raus."], "zehn": [-3, "KARIM HAT DIE TÜR WIEDER GESCHLOSSEN. ICH HABE IHN NICHT GEFRAGT, WARUM."], "pip": [-1, "Eine Tür, die zubleibt. Das kenne ich. Von der anderen Seite."]},
 	"mu_dosen": {"kira": [1, "Halb eins. Auf die Minute. Ich heirate diese Stadt."], "pip": [1, "Fünftausend Leute, und keiner klaut eine Dose. Unheimlich."]},
 	"mu_schatten": {"kira": [-3, "Du hast ihm den Schatten verkauft. Den SCHATTEN."], "zehn": [-1, "WER BEZAHLT, WENN ES NACHT IST?"], "pip": [1, "Das ist teuflisch. Schreibst du mir das auf?"]},
 	"sh_haende": {"kira": [2, "Ich habe heute meine Quittung überkritzeln lassen. War schön."], "zehn": [2, "SIE HABEN IHRE HÄNDE ANGESEHEN. ICH AUCH MEINE."], "pip": [1, "Neunzigtausend Arme verschenkt. Mir wird schwindlig."]},

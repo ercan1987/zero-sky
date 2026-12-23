@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var fehler := 0
 	var gesetzt := {}; var gefragt := {}
-	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "ruf", "tat", "nah", "wunde", "zeit", "see"]
+	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "ruf", "tat", "nah", "wunde", "zeit", "see", "mild"]
 	for id in Dialoge.D:
 		for k in Dialoge.D[id]:
 			var n: Dictionary = Dialoge.D[id][k]
@@ -22,6 +22,7 @@ func _ready() -> void:
 				for b in a.get("wenn", []):
 					var t: PackedStringArray = b.trim_prefix("!").split(":")
 					if t[0] == "hat" and not Daten.GEGENSTAENDE.has(t[1]): print("Ding? ", b); fehler += 1
+					if t[0] == "talent" and not Daten.IMPLANTATE.has(t[1]): print("Talent? ", b); fehler += 1
 					if t.size() == 1: gefragt[t[0]] = id
 			for w in wahl:
 				if wahl.has("!" + w): sicher = true
@@ -32,6 +33,7 @@ func _ready() -> void:
 				var t: PackedStringArray = w.split(":")
 				if not t[0] in bekannt: print("Wirkung? ", w); fehler += 1
 				if t[0] == "set": gesetzt[t[1]] = true
+				if t[0] == "mild": gesetzt["mild_" + t[1]] = true
 				if t[0] == "tat" and not Daten.TATEN.has(t[1]): print("Tat? ", w); fehler += 1
 				if t[0] == "einmal": gesetzt[t[1]] = true
 				if t[0] == "gib" and not Daten.GEGENSTAENDE.has(t[1]): print("Ding? ", w); fehler += 1
@@ -64,11 +66,13 @@ func _ready() -> void:
 		for a in ["bereit", "offen", "zu"]: if not c.SCHLUSS.has(a): print("Schluss? ", o); fehler += 1
 		if not gesetzt.has(o + "_zugang") or not gesetzt.has(o + "_bereit"): print("nie offen/bereit: ", o); fehler += 1
 		for w in c.WICHTIG: if not dinge.has(w): print("WICHTIG ohne Ding ", o, "/", w); fehler += 1
-		for l in [c.get("FORT", {}).values(), c.get("EPILOG", []).map(func(e): return e[0]), c.get("GAST", {}).values().map(func(g): return g.values().map(func(x): return x[1]).reduce(func(a, b): return a + b))]:
+		for l in [c.get("FORT", {}).values(), c.get("NACHKLANG", []).map(func(e): return e[0]), c.get("EPILOG", []).map(func(e): return e[0]), c.get("GAST", {}).values().map(func(g): return g.values().map(func(x): return x[1]).reduce(func(a, b): return a + b))]:
 			for bed in l: for b in bed: if not b.contains(":"): gefragt[b.trim_prefix("!")] = o
-		for i in c.SPRUECHE: for z in c.SPRUECHE[i]: if z is Array: for b in z[0]: if not b.contains(":"): gefragt[b] = i
+		for i in c.SPRUECHE: for z in c.SPRUECHE[i]: if z is Array: for b in z[0]: if not b.contains(":"): gefragt[b.trim_prefix("!")] = i
 	for d in Daten.GEGENSTAENDE:
 		if d != "faust" and not ResourceLoader.exists(Daten.icon(d)): print("Icon? ", d); fehler += 1
+	for t in Daten.TATEN: if not Daten.MEINUNG.has(t) and not Folgen.JEDE.keys().any(func(j): return t.ends_with("_" + j)): print("ohne Meinung: ", t)
+	for q in Daten.QUEST_PERSON: if not Daten.QUESTS.has(q) or not Dialoge.D.has(Daten.QUEST_PERSON[q]): print("Questperson? ", q); fehler += 1
 	for g in gefragt:
 		if g.ends_with("_tot") or g.ends_with("_weg") or g.ends_with("_feind"): continue
 		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim", "begleiter", "mit_zehn", "mit_pip"]: print("Flagge nie gesetzt: ", g); fehler += 1

@@ -7,14 +7,14 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder"]: Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder"]: Engine.time_scale = 8.0
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
-	elif modus in ["tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -310,6 +310,9 @@ func _schritte(l: Array) -> void:
 	for s in l:
 		if s is String:
 			if s.begins_with("geh:"): await geh(s.get_slice(":", 1)); continue
+			if s.begins_with("flieg:"): H.reise_an(s.get_slice(":", 1)); await w(.4); continue
+			if s.begins_with("gib:"): Spiel.gib(s.get_slice(":", 1), 1, true); continue
+			if s.begins_with("talent:"): Spiel.talente.append(s.get_slice(":", 1)); continue
 			if s.begins_with("ist:"): pruef(Spiel.pruefe([s.substr(4)]), "Zustand " + s); continue
 			if s.begins_with("geld:"): Spiel.geld = maxi(Spiel.geld, int(s.get_slice(":", 1))); continue
 			var m: String = s.get_slice(":", 1); Spiel.flaggen["_ruhe"] = true
@@ -332,6 +335,58 @@ const WEGE_TOKIO := [
 	["zug+rika+spende", [["zehn", ["Ich muss", "Ich komme"]], ["emi", ["Wer klaut", "Einer", "Ich finde"]], "geh:ring", ["michiko", ["Was ist", "Was fehlt", "Ich kümmere"]], ["sato", ["Ich huste"]], ["sato", ["Emi zählt", "Stehlen", "(Gehen"]], ["rika", ["Ich gehe"]], "geh:markt", ["buero", ["Warten, bis", "Die Zelle", "Die Decke"]], ["goro", ["Eine Suppe", "Danke"]], ["goro", ["Hast du Fett", "Du wirst"]], ["nozomi", ["Kannst du", "Es ist für", "Versprochen"]], "geh:ring", ["weiche", ["Goros", "Danke"]], ["michiko", ["Ein Akku", "Die Weiche", "(Zurück", "Pünktlich"]], ["rika", ["Etwas Schrift", "Nimm du", "Lass ihm"]], ["rika", ["Bin schon"]], "geh:haupt", ["emi", ["Es ist Dr", "Leg"]], ["zehn", ["Hör mal", "Du hast"]], "ist:quest:tk_ring:9", "ist:quest:tk_miete:9", "ist:tk_rika", "ist:tokio_bereit"]],
 	["verrat", [["haruto", ["Was ist", "Man könnte", "Ich suche"]], ["emi", ["Was sagt", "Und die Filter", "Ich finde"]], "geh:ring", ["sato", ["Ich huste"]], ["sato", ["Emi zählt", "Von mir", "Bis"]], ["grab", ["Alles"]], "geh:markt", ["okabe", ["Ich schlafe"]], ["okabe", ["Ihr Filterdieb", "Ja. Dr", "Nein"]], ["buero", ["Das Zahlen", "Nur das"]], ["okabe", ["Vierzehn", "Zweihundert Watt, und es", "(Gehen"]], ["kessel", ["Ein Handtuch", "Alle acht", "Schnell"]], ["kern", ["Willst", "Haruto vermisst", "Ja", "(Einst"]], ["kern", ["(Weiter"]], ["jun", ["Tut"]], ["hisa", ["Es wird"]], "geh:ring", ["liegen", ["(Gehen"]], ["michiko", ["Was ist", "Was fehlt", "Ich kümm"]], ["michiko", ["Diese acht", "Nein. Fahren", "Jetzt"]], "geh:haupt", ["emi", ["(Gehen"]], ["haruto", ["Sieben", "(Nichts"]], ["zehn", ["Ich muss", "(Die Wart", "Ich sage"]], "ist:!ruf:-20", "ist:tk_robo_opfer"]],
 ]
+
+## Umland: [Stadt, Name, Schritte, Tat]
+const WEGE_UMLAND := [
+	["newyork", "turm", ["geh:coney", ["dot", ["Was macht der Mann", "Ich rede"]], ["ezra", ["Hier wohnen", "Es muss", "Ich sehe"]], ["traeger", ["Unter der Farbe", "Das wird"]], ["dot", ["Die Leute mit", "Was zahlt", "Sie soll"]], "geh:haupt", ["maeve", ["Vance hat", "Reihe 34", "Ich sage"]], "geh:coney", ["dot", ["Warum spielt", "Welchen", "Ich halte"]], ["hebel", ["Eine Runde", "Mit weichen"]], "gib:walze", ["orgel", ["Die Messing", "(Weiter"]], "kiste:kiste_a", "ist:hat:buch_ny:1", "ist:quest:ny_orgel:9"], "ny_turm"],
+	["newyork", "abriss", ["geh:coney", ["dot", ["Was macht der", "Und was", "Sechshundert", "Bist du", "(Den Hut"]], ["dot", ["Nimm es"]]], "ny_abriss"],
+	["newyork", "kippt", ["geh:coney", ["dot", ["Was macht der", "Und was", "Niemand hat", "Ich sage es"]], ["ezra", ["Hier wohnen", "Lassen Sie", "Tun Sie", "(Nichts"]], ["dot", ["Nein, es"]]], "ny_kippt"],
+	["london", "takt+schach", ["geh:sperrwerk", ["marsh", ["Was passiert", "Warum tun", "Ich sehe"]], ["tor6", ["Den Schlüssel", "Erst mit"]], ["marsh", ["Das Getriebe", "Zwölf Minuten"]], "geh:haupt", ["imogen", ["Verstehe"]], ["imogen", ["Ihre Uhr", "Das Sperrwerk", "Oder Sie", "Danke, Imogen"]], "geh:sperrwerk", ["tor6", ["An die Turmuhr", "(Zurück"]], ["marsh", ["Spielen Sie", "Was wäre", "Springer"]], "kiste:kiste_a", "ist:hat:walze:1", "flieg:kairo", "geh:alexandria", ["idris", ["(Von der"]], ["idris", ["Ich soll etwas", "Was antwortest", "Läufer"]], "flieg:london", "geh:sperrwerk", ["marsh", ["Läufer", "Rote", "Dass Sie in drei", "Rufen", "Das reicht"]], "ist:quest:ld_schach:9"], "ld_takt"],
+	["london", "tube", ["geh:sperrwerk", ["fenn", ["Was wird", "Ihr könntet", "Ich kümmere"]], "geh:haupt", ["pip", ["Ich gehe"]], ["pip", ["Hätten Sie", "Nichts. Sie", "Ich richte"]], "geh:sperrwerk", ["fenn", ["Reden wir", "Ihr könntet", "Marlow", "Es tut"]], ["tor6", ["Den Schlüssel", "Entscheiden", "Schließen. Das", "(Das Rad"]], ["fenn", ["Pass auf"]]], "ld_umzug"],
+	["london", "flut", ["geh:sperrwerk", ["tor6", ["Den Schlüssel", "Entscheiden", "Schließen. Sofort", "(Wegsehen"]], ["fenn", ["(Gehen"]]], "ld_flut"],
+	["paris", "strahl+samen", [["aufzug", ["Die Sperre", "Wieder"]], "geh:spiegel", ["solange", ["Woher", "In Paris", "Wie viel", "Vormittags", "Das wundert"]], ["vitrine", ["Den Riegel", "Einstecken"]], ["graf", ["Hoheit ver"]], ["graf", ["Ich habe Ihren", "(Ihm den", "Um drei Uhr, Graf"]], "kiste:kiste_b", ["spiegel", ["Nachmittags", "Zwei Rollen", "(Auch die"]], ["solange", ["Was wächst", "Soll ich", "Ich niese"]], "flieg:kairo", ["samira", ["Ich passe"]], ["samira", ["Saatgut", "Es ist einfacher", "Gutes"]], "flieg:rio", "geh:wald", ["setzlinge", ["Das Tütchen", "Solange wird"]], "ist:quest:ps_samen:9", "flieg:paris", "geh:spiegel", ["solange", ["Die Tütchen", "(Die beste"]]], "ps_strahl"],
+	["paris", "licht", ["geh:spiegel", ["solange", ["Ich passe"]], "geh:haupt", ["odile", ["Ich ziehe"]], ["odile", ["In Versailles", "Ich sehe, was"]], "geh:spiegel", ["spiegel", ["Abschrauben", "Es war"]], ["solange", ["Was ist", "Ich finde"]]], "ps_licht"],
+	["istanbul", "katzen", ["geh:insel", ["oksana", ["Was ist an", "Ist sonst", "Du hast zu", "Der Doktor", "Abgemacht"]], ["tank", ["Eine Probe", "Selim"]], ["perihan", ["Wie viele", "Fehlt", "Ich halte"]], ["oksana", ["Liegt bei", "Dann weiß"]], ["perihan", ["auf wessen", "Vierzig", "Schriftlich"]], ["selim", ["Schlafen"]], ["selim", ["Es ist das Trink", "Einer hustet", "Vierzig Katzen", "Öffnen", "(Platz"]], "geh:haupt", ["cemal", ["Gute"]], ["cemal", ["Kannst du", "Selbst"]]], "is_katzen"],
+	["istanbul", "offen", ["geh:insel", ["selim", ["Schlafen"]], ["tank", ["Die Innen", "Selim"]], ["selim", ["Es ist", "Nicht, dass", "(Die Leine"]]], "is_offen"],
+	["istanbul", "weg", ["geh:insel", ["selim", ["Schlafen"]], ["tank", ["Die Innen", "Selim"]], ["liegen", ["Den Fleck", "Ich rede"]], ["selim", ["Es ist", "Einer hustet", "Dann schicken", "Halten Sie", "(Dem"]]], "is_weg"],
+	["kairo", "licht+regal", ["geh:alexandria", ["idris", ["Ihr verbrennt", "Und jetzt", "Gibt es wirklich", "Eine Spule"]], ["layla", ["(Hände"]], ["layla", ["Reden wir", "Vielleicht braucht", "Seite"]], "geh:haupt", ["yunus", ["Kein Bedarf"]], ["yunus", ["Ich brauche", "Dein Vater", "Zweimal"]], "geh:alexandria", ["linse", ["genau nach", "(Yusuf"]], ["layla", ["Was für", "In den Städten", "Acht"]], "gib:buch_ny", "gib:buch_ld", "gib:buch_ps", "gib:buch_is", "gib:buch_du", "gib:buch_mu", "gib:buch_sh", "gib:buch_ri", ["layla", ["Ich habe Bücher", "Handbuch", "Noch eins", "Gezeiten", "Noch eins", "Tanzschritte", "Noch eins", "Katzennamen", "Noch eins", "Sind das nicht", "(Zuhören"]], ["layla", ["Ich habe Bücher", "Grönland", "Noch eins", "Kochen", "Letzteres", "Gesten", "Noch eins", "Tijuca", "Noch eins", "Das waren", "Waren wir", "(Das Regal"]], "ist:quest:ka_regal:9"], "ka_licht"],
+	["kairo", "asche", ["geh:alexandria", ["layla", ["(Hände"]], ["layla", ["Reden wir", "Einund", "Der Karren"]], ["karren", ["Nach der", "(Bis zum"]], ["layla", ["(Leise"]]], "ka_asche"],
+	["kairo", "dunkel", ["geh:alexandria", ["layla", ["(Hände"]], ["layla", ["Reden wir", "Sie haben recht", "Es bleibt", "(Gehen"]], ["idris", ["(Eine Weile"]]], "ka_dunkel"],
+	["dubai", "hotel+kern", ["geh:eis", ["solberg", ["Was messen", "Was sind das", "Dass der", "In Alexandria"]], ["riss", ["Die Messreihe", "Darüber"]], ["solberg", ["Neun Tage", "In Dubai", "Ich frage"]], ["ladung", ["Den Zünder", "Verbeugen"]], "geh:haupt", ["karim", ["Sehr angenehm"]], ["karim", ["Hätten Sie", "Einen Eis", "Er wird"]], "geh:eis", ["solberg", ["Karim nimmt", "Leinen auf", "(Sich"]], "flieg:kairo", "geh:alexandria", ["layla", ["(Hände"]], ["layla", ["Haben Sie alte", "Station 9", "Den Stempel"]], "flieg:paris", ["odile", ["Ich muss in", "Der Himmel ist", "Sie konnten"]], "ist:paris_zugang"], "du_gletscher"],
+	["dubai", "spreng", ["geh:eis", ["faisal", ["Auf dem", "Sprengen Sie", "Läuten", "(Auch nicht"]], ["solberg", ["Ja"]]], "du_spreng"],
+	["dubai", "bruch", ["geh:eis", ["riss", ["Den Riss", "Darüber"]], ["solberg", ["(Sehr"]], ["solberg", ["Neun", "Sagen Sie", "(Holz"]], ["ladung", ["Die Zeit", "Verbeugen"]], ["solberg", ["Bringen Sie", "Besser", "(Zusehen"]]], "du_bruch"],
+	["mumbai", "streik", ["geh:werft", ["farhan", ["Was klopft", "An wen", "Und wenn", "Ich kenne"]], ["klappe", ["Zurück", "Ich habe Man", "Ich finde"]], "geh:haupt", ["anaya", ["Viel Erfolg"]], ["anaya", ["Sechzig Ab", "Niemand. Jede", "Ich richte"]], "geh:werft", ["farhan", ["Anaya schickt", "Macht die", "(Guten"]], "geh:haupt", "geh:werft", ["vasanti", ["Keine Zw", "(Essen"]]], "mu_streik"],
+	["mumbai", "mutter", ["geh:werft", "kiste:kiste_a", ["klappe", ["Zurück", "Ich habe Man", "Bei Rao", "Ich habe ein Koch", "Das frage"]], "geh:haupt", ["rao", ["Nichts"]], ["rao", ["Ihre Mutter", "Sie sitzt", "Weil sie", "(Leise"]], "geh:werft", ["vasanti", ["Sind Sie", "(Auch"]], ["tafel", ["Welcher"]]], "mu_mutter"],
+	["mumbai", "nacht", ["geh:werft", ["klappe", ["Zurück", "Ich bin nicht", "Ich finde"]], "geh:haupt", ["meera", ["Passen", "Danke"]], "geh:werft", ["farhan", ["Ich halte"]], ["farhan", ["Da drin", "Was machen", "Ich finde"]], ["farhan", ["Meera", "(Dreizehn", "(Dem"]]], "mu_nacht"],
+	["mumbai", "verrat", ["geh:werft", ["klappe", ["Zurück", "Ich bin nicht", "Ich finde"]], ["klappe", ["(Den Auf", "»Ja", "(Das Geld"]], ["farhan", ["(Gehen"]]], "mu_verrat"],
+	["shanghai", "geister+bild", ["geh:garten", ["lin", ["Was passiert", "Und die", "Und was", "Und dann", "(Es kocht"]], ["kartei", ["Das Schloss", "Die Schub"]], ["tao", ["(Den Fuß", "Und jetzt", "Ein Bild", "Ich dreh"]], ["bild", ["Zusammen", "(Nicht"]], "geh:haupt", ["server", ["Dem Garten", "Die Liste"]], ["wei", ["Pass"]], ["wei", ["Das ist von", "Er traut", "Ich sage"]], "geh:garten", ["lin", ["Ich habe Ihre", "Hier sind", "Und die", "(Nicken"]], "talent:adrenalin", "geld:200", ["lin", ["Können Sie ein", "Adrenalin", "Danke"]], "ist:mild_adrenalin", ["tao", ["(Den Vogel"]]], "sh_geister"],
+	["shanghai", "wissen", ["geh:garten", ["kartei", ["Warten", "Die Schub"]], ["lin", ["(Schuhe"]], ["lin", ["Ich habe Ihre", "Die anderen", "(Die Glocke", "(Sich"]]], "sh_wahrheit"],
+	["shanghai", "stumm", ["geh:garten", ["kartei", ["Warten", "Die Schub"]], ["lin", ["(Schuhe"]], ["lin", ["Ich habe Ihre", "Es ist besser", "(Das Geld"]]], "sh_stumm"],
+	["rio", "wald", ["geh:wald", ["ivone", ["Was ist mit", "Dein Enkel", "Kann man", "Ich lese"]], ["caua", ["Ich passe"]], ["caua", ["Reden", "Laub", "Du hättest", "(Laub"]], "geh:haupt", ["onca", ["Ich übe"]], ["onca", ["Dein Bass", "Komm mit", "Zwischen", "(Flüstern"]], ["luana", ["Viel Glück"]], ["luana", ["Hast du ein Seil", "So machen"]], "geh:wald", ["seile", ["Mit Luanas", "Den Ton"]], ["pegel", ["Prüfen", "(Bis"]], ["ivone", ["Mit Fuß", "Bis bald"]], ["caua", ["Ein Liebes"]]], "ri_wald"],
+	["rio", "rutsch", ["geh:wald", ["pegel", ["Es reicht nicht", "Rennen", "(Zählen"]], ["ivone", ["(Eine Weile"]]], "ri_rutsch"],
+	["rio", "still", ["geh:wald", ["pegel", ["Er hält", "Gehen", "(Zu spät"]]], "ri_still"],
+]
+
+func umland() -> void:
+	for p in WEGE_UMLAND:
+		welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 45, "mechanik": 45, "reden": 45, "schleichen": 45, "heilen": 45, "handeln": 45}); H.reise_an(p[0]); await w(.4)
+		var fv := fehler; await _schritte(p[2]); pruef(Spiel.taten.any(func(t): return t[0] == p[3]), "Tat " + p[3])
+		print("UMLAND ", p[0], " ", p[1], ": Fehler ", fehler - fv, " Stufe ", Spiel.stufe, " Ruf ", Spiel.ruf.get(p[0], 0), " Watt ", Spiel.geld)
+	# Kaempfe im Umland
+	for p in [["newyork_coney", "raeumer"], ["istanbul_insel", "kaperer"], ["mumbai_werft", "werftwache"], ["shanghai_garten", "gartenpfaender"]]:
+		welt_start(FAUST, ["schiessen", "nahkampf"], "windleser", {"schiessen": 30, "nahkampf": 20}); H.reise_an(p[0]); await w(.4); H.karte.kampf.schnell = true; H.karte.kampf.beginne(p[1]); await w(.2)
+		pruef(H.karte.kampf.aktiv, "Kampf " + p[1]); var g := await bot_kampf(); print("KAMPF ", p[1], " gewonnen: ", g, " Leben ", Spiel.hp); await w(.3)
+	for o: String in Daten.REIHE: for v: String in [o] + Daten.STAEDTE[o].VIERTEL.keys():
+		welt_start(KOPF, ["reden", "hacken"], "feinmech"); H.reise_an(v); await w(.25)
+		for m in Karte.BESETZUNG[v]: pruef(_figur(m) != null, "Figur da: %s/%s" % [v, m])
+		for g in H.karte.figuren: pruef(not g.feindlich, "friedlich " + g.id); pruef(g.id == "strippe" or not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(g.zelle)).is_empty(), "Person erreichbar %s/%s" % [v, g.id])
+		for m in H.karte.alle_dinge(): pruef(H.karte.dinge.has(m) and not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(H.karte.marken[m])).is_empty(), "Ding erreichbar: %s/%s" % [v, m])
+
+func umlandbilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 40}); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]
+	for z in [["newyork_coney", "p1"], ["london_sperrwerk", "p1"], ["paris_spiegel", "p1"], ["istanbul_insel", "p3"], ["kairo_alexandria", "p2"], ["dubai_eis", "p1"], ["mumbai_werft", "p1"], ["shanghai_garten", "p2"], ["rio_wald", "p2"]]:
+		H.reise_an(z[0]); await w(.3); _setze(z[1], Vector2i(2, 2)); await w(2.2); await foto(z[0])
+	await reden("caua", []); await w(2.5); await foto("caua"); H.schliesse()
 
 func tokio() -> void:
 	for p in WEGE_TOKIO:

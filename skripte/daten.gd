@@ -49,7 +49,7 @@ const IMPLANTATE := {
 	"zweitstimme": ["Zweite Stimme", "Einmal pro Gespräch darfst du eine misslungene Probe wiederholen, mit +12.", "Sie mischt sich ein: −12 auf Handeln."],
 }
 static func implantat(t: String) -> String:
-	return "%s: %s" % TALENTE[t] if TALENTE.has(t) else "%s: %s Nebenwirkung: %s" % IMPLANTATE[t]
+	return "%s: %s" % TALENTE[t] if TALENTE.has(t) else ("%s: %s Nebenwirkung: behoben, in Suzhou." % IMPLANTATE[t].slice(0, 2) if Spiel.f("mild_" + t) else "%s: %s Nebenwirkung: %s" % IMPLANTATE[t])
 
 const GEGENSTAENDE := {
 	"watt": {"n": "Watt", "art": "geld", "wert": 1, "txt": "Geladene Zellen. Das Geld der Stadt."},
@@ -105,6 +105,21 @@ const GEGENSTAENDE := {
 	"spule": {"n": "Startspule", "art": "quest", "wert": 90, "txt": "Kupfer, sauber gewickelt. Das Herz einer Startrampe für Schwarmdrohnen."},
 	"protokoll": {"n": "Protokoll von Station 9", "art": "quest", "wert": 0, "txt": "Achtundvierzig Jahre Messwerte. Seit zwölf Jahren steht dort: Ozon normal."},
 	"chip": {"n": "Zugangschip Teufelsberg", "art": "quest", "wert": 0, "txt": "Trägt die Kennung der Station. Drohnen halten dich damit für Personal."},
+	"walze": {"n": "Stiftwalze", "art": "quest", "wert": 0, "ico": "spule", "txt": "Messing, unterarmlang, viele kleine Stifte. Eingraviert: Eigentum Coney Island, Rückgabe Montag."},
+	"samen": {"n": "Tütchen aus Versailles", "art": "quest", "wert": 0, "ico": "folie", "txt": "Weizen, Linse und eins, auf dem steht: Unbekannt, bitte abwarten. Nicht reinniesen."},
+	"ausweis": {"n": "Dienstausweis", "art": "quest", "wert": 0, "ico": "chip", "txt": "Petit, Aurèle. Aufsicht, Saal neun. Das Foto schaut sehr streng und sehr freundlich."},
+	"kupfer": {"n": "Kupferspule", "art": "quest", "wert": 0, "ico": "spule", "txt": "Schwer, blank und auf dem Weg in einen Leuchtturm."},
+	"eiskern": {"n": "Stück Eiskern", "art": "quest", "wert": 0, "ico": "chip", "txt": "Achtundvierzig Jahre Luft in einem Zylinder. Nicht streicheln."},
+	"totenliste": {"n": "Liste der Toten", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Zweiundfünfzig Namen mit neuer Anschrift. Keiner von ihnen wird sich beschweren."},
+	"bildrolle": {"n": "Taos Bild", "art": "quest", "wert": 0, "ico": "folie", "txt": "Ein Mann von hinten. Wo die Arme wären, ist Licht."},
+	"buch_ny": {"n": "Handbuch für Achterbahnen", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Kapitel eins: Alle wollen schreien. Geben Sie ihnen einen Grund und einen Bügel."},
+	"buch_ld": {"n": "Gezeitentafel 2049", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Ab September mit Bleistift weitergerechnet, bis heute."},
+	"buch_ps": {"n": "Tanzschritte für Ungelenke", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Mit Fußabdrücken zum Ausschneiden. Zwei linke fehlen."},
+	"buch_is": {"n": "Zweihundert Katzennamen", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Efendi, Şeker, Minister. Und 197 weitere."},
+	"buch_du": {"n": "Grönland für Einsteiger", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Seite eins: Bringen Sie eine Jacke mit. Seite zwei: Eine wärmere."},
+	"buch_mu": {"n": "Kochen ohne Zwiebeln", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Hundertelf Rezepte von V. Rao. Unter jedem steht: KEINE ZWIEBELN!!!"},
+	"buch_sh": {"n": "Wörterbuch der Gesten", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Für Leute, die ihre Hände neu lernen. »Danke« ist eine sehr kleine Bewegung."},
+	"buch_ri": {"n": "Die Bäume der Tijuca", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Mit gepressten Blättern. Bei elf Bäumen steht: zuletzt gesehen heute."},
 	"schrott": {"n": "Brauchbare Platine", "art": "kram", "wert": 12, "txt": "Zange nimmt so etwas immer."},
 }
 
@@ -207,7 +222,7 @@ var QUESTS := {
 
 
 ## Aufstellung der Banden: wer in der Gruppe welche Aufgabe hat (in der Reihenfolge der Marken, Anfuehrer zaehlen nicht mit)
-const TRUPP := {"makler": ["", "schuetze", "sani"], "ratten": ["", "hacker", ""], "lichtgarde": ["", "sani", "schuetze"], "kaperer": ["schuetze", "", "sani"], "graeber": ["", "hacker"], "hotel": ["", "hacker", ""], "kabelwoelfe": ["", "hacker", "sani"], "pfaender": ["", "sani", "hacker"], "ritter": ["", "schuetze"], "pranken": ["", "sani", "schuetze"], "haie": ["", "sani", "", ""], "beute": ["", "schuetze", "sani", "hacker"]}
+const TRUPP := {"raeumer": ["", "schuetze"], "werftwache": ["", "hacker", "sani"], "gartenpfaender": ["", "sani"], "makler": ["", "schuetze", "sani"], "ratten": ["", "hacker", ""], "lichtgarde": ["", "sani", "schuetze"], "kaperer": ["schuetze", "", "sani"], "graeber": ["", "hacker"], "hotel": ["", "hacker", ""], "kabelwoelfe": ["", "hacker", "sani"], "pfaender": ["", "sani", "hacker"], "ritter": ["", "schuetze"], "pranken": ["", "sani", "schuetze"], "haie": ["", "sani", "", ""], "beute": ["", "schuetze", "sani", "hacker"]}
 const ROLLEN := {
 	"sani": {"zusatz": "Sanitäter", "u": "Heilt die anderen", "hp": .9},
 	"hacker": {"zusatz": "Störer", "u": "Raubt dir Aktionspunkte über Funk", "hp": .85},
@@ -226,6 +241,8 @@ var FEINDGRUPPEN := {}
 var HEIMAT := {}
 ## Taten, die sich herumsprechen: {id: {"t": Meldung, "s": Gerücht, "w": Wirkung auf dein Ansehen anderswo}}
 var TATEN := {}
+## Was die Begleiter zu Taten sagen (aus reise.gd und dem Umland)
+var MEINUNG := Reise.MEINUNG.duplicate()
 ## Auftraege abseits des Pults: {id: stadt}
 var NEBEN := {}
 ## Zusaetzliche Personen, die erst auf Anlass da sind: {karte: {marke: [id, bedingungen]}}
@@ -235,7 +252,7 @@ var FORT := {}
 
 func _init() -> void:
 	for o: String in REIHE:
-		var g: GDScript = load("res://skripte/staedte/%s.gd" % o); var c := g.get_script_constant_map(); STAEDTE[o] = c
+		var c := Umland.stadt(o); STAEDTE[o] = c; MEINUNG.merge(c.get("MEINUNG", {}))
 		ORTE[o] = c.STADT.duplicate(); ORTE[o].pos = karte_punkt(c.STADT.lage) + {"london": Vector2(-14, -12), "paris": Vector2(0, 6)}.get(o, Vector2.ZERO)
 		FIGUREN.merge(c.FIGUREN); KISTEN.merge(c.KISTEN); LADEN.merge(c.LADEN); SPRUECHE.merge(c.SPRUECHE); SIEG.merge(c.SIEG); START.merge(c.START)
 		QUESTS[o] = c.QUEST; GRUPPEN[o] = c.STADT.leute

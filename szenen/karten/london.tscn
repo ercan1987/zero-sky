@@ -22,6 +22,10 @@ gizmo_extents = 26.0
 position = Vector2(1840, 1720)
 gizmo_extents = 26.0
 
+[node name="zum_sperrwerk" type="Marker2D" parent="Marken"]
+position = Vector2(1216, 1216)
+gizmo_extents = 26.0
+
 [node name="start" type="Marker2D" parent="Marken"]
 position = Vector2(1600, 1600)
 gizmo_extents = 26.0

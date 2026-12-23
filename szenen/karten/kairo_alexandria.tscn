@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/kairo_alexandria.webp" id="1"]
+
+[node name="Kairo_alexandria" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="zum_haupt" type="Marker2D" parent="Marken"]
+position = Vector2(1168, 1432)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(688, 1240)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2560, 1072)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(1984, 1456)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1120, 1504)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 664)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 1024)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 1432)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(688, 1096)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(1984, 1120)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(1168, 1288)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(1264, 1048)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(2320, 952)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1072)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(928, 1360)
+gizmo_extents = 26.0
+
+[node name="regal" type="Marker2D" parent="Marken"]
+position = Vector2(2224, 760)
+gizmo_extents = 26.0
+
+[node name="karren" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 736)
+gizmo_extents = 26.0
+
+[node name="linse" type="Marker2D" parent="Marken"]
+position = Vector2(1264, 664)
+gizmo_extents = 26.0
+
+[node name="brett" type="Marker2D" parent="Marken"]
+position = Vector2(1984, 736)
+gizmo_extents = 26.0

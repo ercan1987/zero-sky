@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/dubai_eis.webp" id="1"]
+
+[node name="Dubai_eis" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="zum_haupt" type="Marker2D" parent="Marken"]
+position = Vector2(1936, 1672)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(544, 1072)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2656, 1264)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(1216, 1552)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1840, 1576)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 952)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1456)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(1168, 904)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 1120)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(592, 1000)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(1024, 1408)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 1312)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1216)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 1456)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(1552, 1096)
+gizmo_extents = 26.0
+
+[node name="riss" type="Marker2D" parent="Marken"]
+position = Vector2(1504, 688)
+gizmo_extents = 26.0
+
+[node name="bohrkern" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 976)
+gizmo_extents = 26.0
+
+[node name="ladung" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1504)
+gizmo_extents = 26.0
+
+[node name="kessel" type="Marker2D" parent="Marken"]
+position = Vector2(976, 1192)
+gizmo_extents = 26.0

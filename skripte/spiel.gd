@@ -64,13 +64,16 @@ func quest(id: String) -> int:
 func hat(ding: String, n := 1) -> bool:
 	return int(inv.get(ding, 0)) >= n
 
+## Implantat eingebaut und seine Nebenwirkung nicht behoben (Dr. Lin in Suzhou)
+func neben(t: String) -> bool: return t in talente and not f("mild_" + t)
+
 func max_hp() -> int:
-	return 26 + int(attr.kraft) * 4 + (stufe - 1) * 6 + (14 if "zaeh" in talente else 0) - (8 if "schattenhaut" in talente else 0) - (10 if "nanoblut" in talente else 0)
+	return 26 + int(attr.kraft) * 4 + (stufe - 1) * 6 + (14 if "zaeh" in talente else 0) - (8 if neben("schattenhaut") else 0) - (10 if neben("nanoblut") else 0)
 
 func max_ap() -> int:
 	var a := 6 + int(attr.flink) / 2
 	if "wache" in talente: a += 1
-	if "ballast" in talente: a -= 1
+	if neben("ballast"): a -= 1
 	if "adrenalin" in talente and hp * 2 < max_hp(): a += 2
 	if "bein" in wunden: a -= 2
 	if ruestung != "": a -= int(Daten.GEGENSTAENDE[ruestung].get("minus", 0))
@@ -104,7 +107,7 @@ func fert(id: String) -> int:
 	g += int(bonus.get(id, 0))
 	if "taktgefuehl" in talente and id in ["reden", "handeln"]: g += 15
 	if "feinmech" in talente and id in ["mechanik", "hacken"]: g += 15
-	for m in FERT_MOD: if m in talente: g += int(FERT_MOD[m].get(id, 0))
+	for m in FERT_MOD: if m in talente and (neben(m) or int(FERT_MOD[m].get(id, 0)) > 0): g += int(FERT_MOD[m].get(id, 0))
 	if "kopf" in wunden and id in ["hacken", "mechanik", "schiessen"]: g -= 12
 	if "arm" in wunden and id in ["schiessen", "nahkampf"]: g -= 12
 	return clampi(g, 1, 120)
@@ -157,7 +160,7 @@ func ausruesten(ding: String) -> void:
 func heile(ding: String) -> int:
 	var g: Dictionary = Daten.GEGENSTAENDE[ding]
 	var n := int(g.heil * (1.0 + fert("heilen") / 100.0)) if ding == "tang" else int(g.heil)
-	if "adrenalin" in talente: n = int(n * .75)
+	if neben("adrenalin"): n = int(n * .75)
 	if not wunden.is_empty() and (ding == "tran" or (ding == "tang" and fert("heilen") >= 50)): meldung.emit("%s: versorgt." % WUNDEN[wunden.pop_back()][0], Stil.WASSER)
 	var vor := hp
 	hp = mini(hp + n, max_hp()); nimm(ding); Ton.fx("heilen")
@@ -193,6 +196,8 @@ func pruefe(bed: Array) -> bool:
 			"ab": ok = quest(t[1]) >= int(t[2])
 			"ruf": ok = ansehen(Daten.heimat(ort)) >= int(t[1])
 			"tat": ok = weiss(Daten.heimat(ort), t[1])
+			"talent": ok = t[1] in talente
+			"viele": ok = flaggen.keys().filter(func(k): return (k as String).begins_with(t[1])).size() >= int(t[2])
 			"min": ok = wert(t[1]) >= int(t[2])
 			"max": ok = wert(t[1]) <= int(t[2])
 			_: ok = f(s)
@@ -231,6 +236,7 @@ func wirke(liste: Array) -> void:
 			"station": entscheide(t[1])
 			"ruf": aendere_ruf(Daten.heimat(ort) if t.size() < 3 else t[1], int(t[-1]))
 			"tat": tu(t[1])
+			"mild": flaggen["mild_" + t[1]] = true; meldung.emit("%s eingestellt: keine Nebenwirkung mehr" % Daten.IMPLANTATE[t[1]][0], Stil.WASSER)
 			"nah": mag(t[1], int(t[2]))
 			"wunde": verwunde(t[1])
 			"zeit": zeit_vergeht(int(t[1]))
@@ -286,14 +292,14 @@ const RUFWORTE := [[60, "Man singt über dich"], [30, "Geschätzt"], [10, "Gern 
 
 func aendere_ruf(o: String, n: int) -> void:
 	if kapitel != 2 or not Daten.STAEDTE.has(o) or n == 0: return
-	if n > 0 and "marktader" in talente: n = ceili(n * .75)
+	if n > 0 and neben("marktader"): n = ceili(n * .75)
 	ruf[o] = clampi(int(ruf.get(o, 0)) + n, -100, 100)
 	meldung.emit("Ruf in %s %+d  (%s)" % [Daten.ORTE[o].n, n, rufwort(o)], Stil.WASSER if n > 0 else Stil.KORALLE)
 
 func tu(id: String) -> void:
 	for t in taten: if t[0] == id: return
 	taten.append([id, Daten.heimat(ort), flugzeit])
-	var m: Dictionary = Reise.MEINUNG.get(id, {})
+	var m: Dictionary = Daten.MEINUNG.get(id, {})
 	for a in Reise.MEINUNG_JEDE: if id == Daten.heimat(ort) + "_" + a: m = Reise.MEINUNG_JEDE[a]
 	for b in team.duplicate():
 		if m.has(b): aktion.emit("sagt", "%s|%s" % [b, m[b][1]]); mag(b, m[b][0])

@@ -1,0 +1,91 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/paris_spiegel.webp" id="1"]
+
+[node name="Paris_spiegel" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="zum_haupt" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 1552)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(448, 1216)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2752, 1312)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 1408)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1696)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 1072)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(1504, 688)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(1216, 1024)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(2032, 1336)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(928, 1216)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(1936, 1576)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(1456, 568)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(2224, 1144)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(1120, 1504)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(2656, 1216)
+gizmo_extents = 26.0
+
+[node name="beete" type="Marker2D" parent="Marken"]
+position = Vector2(2608, 1144)
+gizmo_extents = 26.0
+
+[node name="spiegel" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 832)
+gizmo_extents = 26.0
+
+[node name="brunnen" type="Marker2D" parent="Marken"]
+position = Vector2(1792, 1264)
+gizmo_extents = 26.0
+
+[node name="grammophon" type="Marker2D" parent="Marken"]
+position = Vector2(1360, 424)
+gizmo_extents = 26.0
+
+[node name="vitrine" type="Marker2D" parent="Marken"]
+position = Vector2(1120, 544)
+gizmo_extents = 26.0

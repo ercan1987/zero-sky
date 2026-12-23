@@ -11,7 +11,7 @@ centered = false
 [node name="Marken" type="Node2D" parent="."]
 
 [node name="kiste_a" type="Marker2D" parent="Marken"]
-position = Vector2(592, 1096)
+position = Vector2(496, 1048)
 gizmo_extents = 26.0
 
 [node name="kiste_b" type="Marker2D" parent="Marken"]
@@ -20,6 +20,10 @@ gizmo_extents = 26.0
 
 [node name="kiste_c" type="Marker2D" parent="Marken"]
 position = Vector2(2464, 1264)
+gizmo_extents = 26.0
+
+[node name="zum_alexandria" type="Marker2D" parent="Marken"]
+position = Vector2(592, 1144)
 gizmo_extents = 26.0
 
 [node name="start" type="Marker2D" parent="Marken"]

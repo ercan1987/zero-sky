@@ -22,6 +22,10 @@ gizmo_extents = 26.0
 position = Vector2(1792, 1840)
 gizmo_extents = 26.0
 
+[node name="zum_eis" type="Marker2D" parent="Marken"]
+position = Vector2(1168, 1144)
+gizmo_extents = 26.0
+
 [node name="start" type="Marker2D" parent="Marken"]
 position = Vector2(1696, 1648)
 gizmo_extents = 26.0
@@ -59,7 +63,7 @@ position = Vector2(1744, 1096)
 gizmo_extents = 26.0
 
 [node name="g3" type="Marker2D" parent="Marken"]
-position = Vector2(1168, 1144)
+position = Vector2(1456, 1288)
 gizmo_extents = 26.0
 
 [node name="g4" type="Marker2D" parent="Marken"]

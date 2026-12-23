@@ -69,8 +69,10 @@ func _zuhause(id: String) -> bool:
 func _init() -> void:
 	for o in Daten.STAEDTE:
 		for i in Daten.STAEDTE[o].D: D[i] = Daten.STAEDTE[o].D[i].duplicate()
-	for i in Eigenart.DAZU: # Antworten fuer besondere Figuren, vor der letzten ("Gehen") eingesetzt
-		var z: Dictionary = Eigenart.DAZU[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
+	var dazu: Array = [Eigenart.DAZU]
+	for o in Daten.STAEDTE: dazu.append(Daten.STAEDTE[o].get("FRAGEN", {}))
+	for q: Dictionary in dazu: for i in q: # Antworten fuer besondere Figuren und aus dem Umland, vor der letzten ("Gehen") eingesetzt
+		var z: Dictionary = q[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
 		for k in z.an: for a in z.an[k]: D[i][k].a.insert(maxi(0, D[i][k].a.size() - 1), a)
 	for i in Folgen.D: D.get_or_add(i, {}).merge(Folgen.D[i])
 	for i in Reise.D: D[i] = Reise.D[i]
@@ -436,8 +438,10 @@ func schluss_welt() -> Array:
 	for o: String in Daten.REIHE:
 		var c: Dictionary = Daten.STAEDTE[o].SCHLUSS; var auf: bool = S.f(o + "_offen") and n >= 4
 		r.append([o, hell if auf else 0.0, c[("bereit" if S.f(o + "_bereit") else "offen") if auf else "zu"]])
-		for e in Daten.STAEDTE[o].get("EPILOG", []):
-			if S.pruefe(e[0]): r.append([o, hell * .8 if auf else 0.0, e[1]]); break
+		var mehr: Array = []
+		for l in ["EPILOG", "NACHKLANG"]: for e in Daten.STAEDTE[o].get(l, []):
+			if S.pruefe(e[0]): mehr.append(e[1]); break
+		if not mehr.is_empty(): r.append([o, hell * .8 if auf else 0.0, " ".join(mehr)])
 	if S.morde() > 0 or Daten.REIHE.any(func(o): return Daten.STAEDTE[o].FIGUREN.keys().any(func(i): return S.f(i + "_tot"))):
 		r.append(["quadriga", hell * .6, "An manchen Stegen legt der Kormoran nicht mehr an. Dort kennt man deinen Namen, aber man sagt ihn leise."])
 	var bett: Array = []

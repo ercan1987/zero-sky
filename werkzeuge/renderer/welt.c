@@ -65,7 +65,7 @@ static void newyork(){float dz=0;SKY=V(.32f,.42f,.55f);SUNC=V(.50f,.58f,.72f);FA
  rail(V(-16,14,0),V(-5,14,0),mDark,3);rail(V(19,-14,0),V(19,-5,0),mDark,5);rail(V(9.2f,18.6f,0),V(19,18.6f,0),mMust,7);
  umland(300,26);hafen(-9,33);wrackboot(-2,17.5f,20,1.0f,mNavy,mNm);wrackboot(24,3,95,.9f,mRed,mNa);tag("fackel",px_(0,-14.4f),py_(0,-14.4f),2.2f);
  truheM("kiste_a",-25.0f,.2f,20,0);truheM("kiste_b",25.6f,6.4f,10,1);truheM("kiste_c",3.2f,29.5f,-15,0);
- M("start",0,24);M("p1",22.4f,1.0f);M("p2",-9,14);M("p3",7,11);M("p4",-22,3);M("p5",21.4f,5);M("p6",-3,4);M("g1",17,3.5f);M("g2",25.5f,1.5f);M("g3",1,6.5f);M("g4",12,16);}
+ tor_("zum_coney",-10.5f,9.6f,0,mNg); M("start",0,24);M("p1",22.4f,1.0f);M("p2",-9,14);M("p3",7,11);M("p4",-22,3);M("p5",21.4f,5);M("p6",-3,4);M("g1",17,3.5f);M("g2",25.5f,1.5f);M("g3",1,6.5f);M("g4",12,16);}
 
 // ================= 2 LONDON
 static void uhrturm(float x,float y){setT(x,y,-.8f,0,2.5f,2);int s=mSand;gbegin();box(0,0,-2,2.15f,2.15f,7.4f,.06f,s);for(int i=-1;i<2;i+=2)for(int j=-1;j<2;j+=2)box(i*2.1f,j*2.1f,-2,.32f,.32f,7.5f,.05f,s);box(0,0,.7f,2.4f,2.4f,.16f,.04f,s);box(0,0,5.45f,2.55f,2.55f,.2f,.04f,s);gend();
@@ -87,7 +87,7 @@ static void london(){float dz=0;SKY=V(.32f,.44f,.44f);SUNC=V(.46f,.60f,.58f);FOG
  rail(V(-15.6f,13.6f,0),V(-5.4f,13.6f,0),mDark,3);rail(V(19.6f,-13,0),V(19.6f,-3,0),mDark,5);rail(V(8.2f,18.0f,0),V(18.6f,18.0f,0),mMust,7);
  hochhaus(-24,2,3,3,2.6f,mBrick,0,mNc);hochhaus(-20,-12,2.4f,2.4f,3.2f,mPlatte,2,mNm);hochhaus(25,-12,3,2.6f,2.4f,mBrick,0,mNc);umland(330,28);hafen(-8,32);wrackboot(22.6f,6,95,.9f,mMint,mNg);
  truheM("kiste_a",-20.5f,-3.0f,10,0);truheM("kiste_b",22.4f,8.6f,10,1);truheM("kiste_c",3.0f,31,-15,0);
- M("start",0,24);M("p1",-3,-3);M("p2",-17,1);M("p3",12,9);M("p4",26,8.6f);M("p5",-19.5f,2.5f);M("p6",7,13);M("g1",22,1);M("g2",2,3);M("g3",-8,17);M("g4",3,22);}
+ tor_("zum_sperrwerk",-6.0f,10.6f,0,mNg); M("start",0,24);M("p1",-3,-3);M("p2",-17,1);M("p3",12,9);M("p4",26,8.6f);M("p5",-19.5f,2.5f);M("p6",7,13);M("g1",22,1);M("g2",2,3);M("g3",-8,17);M("g4",3,22);}
 
 // ================= 3 PARIS
 static void eiffel(){int m=mBrass;float B=11.5f,h1=8.6f;v3 f[4]={{-B,-B,-3},{B,-B,-3},{B,B,-3},{-B,B,-3}};for(int i=0;i<4;i++){v3 t=V(f[i].x*.30f-3.4f,f[i].y*.30f-3.4f,h1);if(i==2){gitter(V(B-.2f,B-.2f,-3),V(B-1.2f,B-1.2f,1.5f),1.25f,1.2f,3,.13f,m);continue;}gitter(f[i],t,1.5f,.9f,8,.13f,m);}
@@ -106,7 +106,7 @@ static void paris(){float dz=0;SKY=V(.42f,.40f,.50f);SUNC=V(.66f,.56f,.60f);FOGC
  rail(V(-13.4f,14.4f,0),V(-3.4f,14.4f,0),mDark,3);rail(V(17.6f,-12,0),V(17.6f,-3,0),mDark,5);rail(V(11,19.2f,0),V(20,19.2f,0),mMust,7);
  for(int i=0;i<7;i++){float x=-27+i*2.6f+R0(i,91),y=-20+R0(i,92)*5-(i%2)*4;hochhaus(x,y,1.8f,1.8f,.9f+R0(i,93),mSand,0,mNc);}hochhaus(26,-14,2.6f,2.4f,1.2f,mSand,2,mNa);umland(360,24);hafen(-11,33);wrackboot(24,3,95,.9f,mRed,mNm);
  truheM("kiste_a",-19.5f,1.5f,20,0);truheM("kiste_b",22.6f,7.6f,10,1);truheM("kiste_c",4.5f,33.5f,-15,0);
- M("start",3,25);M("p1",2,-1);M("p2",-14,8);M("p3",12,12);M("p4",22,4.5f);M("p5",5,14);M("p6",-7,9);M("g1",15,4);M("g2",-1,3);M("g3",-20,6);M("g4",3,29);}
+ tor_("zum_spiegel",-9.4f,10.6f,0,mNg); M("start",3,25);M("p1",2,-1);M("p2",-14,8);M("p3",12,12);M("p4",22,4.5f);M("p5",5,14);M("p6",-7,9);M("g1",15,4);M("g2",-1,3);M("g3",-20,6);M("g4",3,29);}
 
 // ================= 4 ISTANBUL
 static void minarett(float x,float y,float h,int kaputt){setT(x,y,0,0,kaputt?4:0,0);gbegin();cyl(0,0,-3,h*.62f,.62f,.52f,mSand);cyl(0,0,h*.62f,h*.66f,.62f,.95f,mSand);cyl(0,0,h*.66f,h*.68f,.98f,.98f,mSand);cyl(0,0,h*.68f,h*.86f,.46f,.42f,mSand);if(!kaputt){cyl(0,0,h*.86f,h*1.08f,.55f,.03f,mTuerk);ell(0,0,h*1.10f,.09f,.09f,.12f,mGold);}gend();gbegin();for(int i=0;i<8;i++){float a=i*.785f;cap(V(cosf(a)*.92f,sinf(a)*.92f,h*.68f),V(cosf(a)*.92f,sinf(a)*.92f,h*.74f),.03f,.03f,mDark);}gend();gbegin();tor(0,0,h*.745f,.92f,.045f,0,0,0,mNc);tor(0,0,h*.63f,.75f,.04f,0,0,0,mNa);gend();light(.8f,.8f,h*.7f,0x25e2ff,3,6,0);}
@@ -129,7 +129,7 @@ static void istanbul(){float dz=0;SKY=V(.36f,.44f,.52f);SUNC=V(.60f,.56f,.54f);F
  rail(V(-15,13.2f,0),V(-4.4f,13.2f,0),mDark,3);rail(V(18.2f,-14.4f,0),V(18.2f,-1.8f,0),mDark,5);rail(V(9.4f,19,0),V(19.4f,19,0),mMust,7);
  for(int i=0;i<5;i++){float x=-28+i*3.0f,y=-19-(i%2)*3.0f;setT(x,y,0,0,0,0);gbegin();ell(0,0,-.6f,1.9f,1.9f,1.7f,mCop2);cyl(0,0,1.0f,1.6f,.1f,.05f,mGold);gend();}umland(390,24);hafen(-10,33);
  truheM("kiste_a",-16.6f,6.0f,10,0);truheM("kiste_b",26.6f,8.4f,10,1);truheM("kiste_c",4.0f,31.6f,-15,0);
- M("start",-3.4f,27);M("p1",-15.5f,1);M("p2",19,2);M("p3",1,13);M("p4",25,3.4f);M("p5",-9,3.4f);M("p6",4,5.6f);M("g1",-19,9);M("g2",15.5f,7);M("g3",0,8);M("g4",-1,30);}
+ tor_("zum_insel",-7.8f,9.2f,0,mNg); M("start",-3.4f,27);M("p1",-15.5f,1);M("p2",19,2);M("p3",1,13);M("p4",25,3.4f);M("p5",-1.6f,1.6f);M("p6",4,5.6f);M("g1",-19,9);M("g2",15.5f,7);M("g3",0,8);M("g4",-1,30);}
 
 // ================= 5 KAIRO
 static void pyramide(float x,float y,float hb,int st,int m,float off){for(int i=0;i<st;i++){float r=hb*(1-i/(float)st);setT(x,y,0,0,0,0);gbegin();box(0,0,i*.62f+.1f-off,r,r,.42f,.05f,m);gend();}}
@@ -152,7 +152,7 @@ static void kairo(){float dz=0;GC1=0x7a5c38;GC2=0xa8845a;GC3=0xb89a70;GC4=0x6a50
  cable(V(-7.4f,10.6f,2.7f),V(-13.5f,-3,3.0f),.6f,1,mNa);cable(V(7.2f,5.4f,2.7f),V(15,5.6f,2.7f),.6f,1,mNg);
  crate(-7.0f,5.8f,0,.45f,20,mWood);crate(-6.2f,6.4f,0,.4f,45,mWood);crate(11,6.6f,0,.45f,12,mWood);barrel(14.4f,3.0f,0,mTuerk);barrel(-12,12.6f,0,mTar);for(int i=0;i<12;i++){float U=(R0(i,81)-.5f)*56,Vv=-26+R0(i,82)*44;if(objd(V(px_(U,Vv),py_(U,Vv),.5f),0)<1.3f)continue;rock(px_(U,Vv),py_(U,Vv),.3f+.5f*R0(i,83),mSandh);}dish(-1.8f,-.6f,0,40,1.1f);antenne(8.6f,10.8f,0,3.2f);haufen(-3,7.4f,.8f,4);
  hafen(-12,35);truheM("kiste_a",-23,4.4f,20,0);truheM("kiste_b",19.6f,-7.4f,-10,1);truheM("kiste_c",19.4f,11.4f,-15,0);
- M("start",0,26);M("p1",-14,4.4f);M("p2",14.6f,10.4f);M("p3",-19,17);M("p4",20,4);M("p5",-6,14);M("p6",6,17);M("g1",-6,1.4f);M("g2",7.4f,1.4f);M("g3",-12,-.8f);M("g4",1.6f,3.4f);}
+ tor_("zum_alexandria",-21.5f,11.4f,0,mNg); M("start",0,26);M("p1",-14,4.4f);M("p2",14.6f,10.4f);M("p3",-19,17);M("p4",20,4);M("p5",-6,14);M("p6",6,17);M("g1",-6,1.4f);M("g2",7.4f,1.4f);M("g3",-12,-.8f);M("g4",1.6f,3.4f);}
 
 // ================= 6 DUBAI
 static void dubai(){float dz=0;SKY=V(.50f,.42f,.36f);SUNC=V(.78f,.60f,.42f);FOGC=V(.34f,.24f,.16f);WDEEP=V(.030f,.026f,.014f);WTRUB=V(.9f,.75f,.5f);WSCH=V(.34f,.28f,.20f);WET=.7f;FARB2(dCo,0x6a6258,0x8e8270);
@@ -170,7 +170,7 @@ static void dubai(){float dz=0;SKY=V(.50f,.42f,.36f);SUNC=V(.78f,.60f,.42f);FOGC
  rail(V(-15,13.2f,0),V(-5,13.2f,0),mGold,3);rail(V(18.6f,-13,0),V(18.6f,-2,0),mGold,5);rail(V(10.4f,19.4f,0),V(19.8f,19.4f,0),mGold,7);
  hochhaus(-25,6,2.6f,2.6f,3.4f,mPlatte,3,mNa);hochhaus(4,-24,2.4f,2.4f,5.0f,mPlatte,3,mNa);hochhaus(15,-23,2.6f,2.4f,2.2f,mPlatte,0,mNa);hochhaus(-20,-16,2.2f,2.2f,6.0f,mPlatte,3,mNc);umland(420,20);hafen(-10,33);wrackboot(23.4f,3,95,1.0f,mSaltw,mNa);
  truheM("kiste_a",-21,1.0f,20,0);truheM("kiste_b",15.6f,9.4f,10,1);truheM("kiste_c",3.0f,33.4f,-15,0);
- M("start",2,26);M("p1",1.6f,-3);M("p2",20,3);M("p3",6.6f,12.6f);M("p4",-18.6f,3);M("p5",-13,1);M("p6",1,8);M("g1",23,1.6f);M("g2",3,3);M("g3",-9,5);M("g4",3,29);}
+ tor_("zum_eis",-8.6f,7.6f,0,mNg); M("start",2,26);M("p1",1.6f,-3);M("p2",20,3);M("p3",6.6f,12.6f);M("p4",-18.6f,3);M("p5",-13,1);M("p6",1,8);M("g1",23,1.6f);M("g2",3,3);M("g3",-3.4f,11.6f);M("g4",3,29);}
 
 // ================= 7 MUMBAI
 static void pylon(float x,float y,float h){setT(x,y,-1,0,0,0);gbegin();for(int i=-1;i<2;i+=2){cap(V(0,i*3.0f,-2),V(0,i*2.3f,3.2f),.75f,.65f,mWeiss);cap(V(0,i*2.3f,3.2f),V(0,i*.35f,h*.72f),.65f,.5f,mWeiss);}cap(V(0,0,h*.7f),V(0,0,h),.62f,.42f,mWeiss);cap(V(0,-2.4f,3.0f),V(0,2.4f,3.0f),.42f,.42f,mWeiss);gend();gbegin();nline(V(.5f,-.1f,h*.72f),V(.5f,-.1f,h-.2f),.06f,mNm);for(int i=-1;i<2;i+=2)nline(V(.62f,i*2.2f,3.4f),V(.55f,i*.5f,h*.68f),.05f,mNa);ell(0,0,h+.4f,.1f,.1f,.1f,mLampR);gend();light(2,0,h*.6f,0xff2e88,5,9,0);light(2,0,3,0xffa030,4,7,0);
@@ -189,7 +189,7 @@ static void mumbai(){float dz=0;SKY=V(.40f,.38f,.48f);SUNC=V(.62f,.52f,.52f);FOG
  crate(-14,.6f,0,.45f,20,mWood);crate(-13.2f,0,0,.4f,35,mWood);crate(9.6f,-5.4f,0,.4f,12,mWood);barrel(17.4f,-11.8f,0,mTuerk);barrel(.2f,10.0f,0,mMust);barrel(-4.0f,9.4f,0,mTar);haufen(12,16.6f,.9f,4);haufen(-14,6.6f,.7f,8);feuertonne(12.6f,15.0f);kasten_(9.0f,-1.6f,0,90,.6f,.4f,.8f,mNm);
  hochhaus(-26,8,2.8f,2.6f,1.4f,mPlatte,2,mNm);hochhaus(23,-19,2.6f,2.6f,2.4f,mPlatte,0,mNc);hochhaus(27,-9,2.4f,2.6f,1.6f,mPlatte,2,mNa);umland(450,16);hafen(-12,36);
  truheM("kiste_a",-21.4f,-2.4f,20,0);truheM("kiste_b",25.6f,7.6f,10,1);truheM("kiste_c",-20,13.4f,-15,0);
- M("start",-1.4f,28);M("p1",-3.4f,8.4f);M("p2",17,3.4f);M("p3",-14,9);M("p4",-8,18.4f);M("p5",-11,-3.4f);M("p6",8.4f,3);M("p7",-6.4f,22.4f);M("p8",24.4f,.4f);M("g1",19.4f,1.6f);M("g2",15,6.6f);M("g3",22,6.4f);M("g4",3,13);}
+ tor_("zum_werft",-14.0f,9.0f,0,mNg); M("start",-1.4f,28);M("p1",-3.4f,8.4f);M("p2",17,3.4f);M("p3",-8.6f,8.4f);M("p4",-8,18.4f);M("p5",-11,-3.4f);M("p6",8.4f,3);M("p7",-6.4f,22.4f);M("p8",24.4f,.4f);M("g1",19.4f,1.6f);M("g2",15,6.6f);M("g3",22,6.4f);M("g4",3,13);}
 
 // ================= 8 SHANGHAI
 static void perle(float x,float y){setT(x,y,0,0,0,0);gbegin();for(int i=0;i<3;i++){float a=(i*120+45)*DEG;cyl(cosf(a)*1.15f,sinf(a)*1.15f,-3,15,.52f,.5f,mConc);}for(int i=0;i<3;i++){float a=(i*120+105)*DEG;cap(V(cosf(a)*6.4f,sinf(a)*6.4f,-3),V(cosf(a)*1.6f,sinf(a)*1.6f,3.0f),.55f,.5f,mConc);}gend();
@@ -207,7 +207,7 @@ static void shanghai(){float dz=0;SKY=V(.40f,.36f,.44f);SUNC=V(.58f,.50f,.54f);F
  rail(V(-15,13.0f,0),V(-4.2f,13.0f,0),mDark,3);rail(V(18.4f,-14.2f,0),V(18.4f,-1.8f,0),mDark,5);rail(V(9.6f,18.8f,0),V(19.4f,18.8f,0),mMust,7);
  hochhaus(-24,4,2.6f,2.6f,5.6f,mPlatte,3,mNm);hochhaus(-26,-8,2.6f,2.6f,3.6f,mPlatte,2,mNc);hochhaus(4,-22,2.4f,2.4f,7.6f,mPlatte,3,mLampR);hochhaus(13,-25,2.8f,2.4f,5.0f,mPlatte,2,mNc);hochhaus(24,-20,2.8f,2.6f,2.6f,mPlatte,2,mNm);umland(480,20);hafen(-10,33);wrackboot(23,3.4f,95,.95f,mRotl,mLampR);
  truheM("kiste_a",-22.4f,3.6f,20,0);truheM("kiste_b",26.0f,5.6f,10,1);truheM("kiste_c",4.0f,32.6f,-15,0);
- M("start",-4,28);M("p1",2,-1.6f);M("p2",3.6f,14.6f);M("p3",18.6f,4);M("p4",-15,6);M("p5",9,8);M("p6",24.6f,1);M("g1",20,-.4f);M("g2",1.6f,3.6f);M("g3",-9,3);M("g4",2.6f,28.6f);}
+ tor_("zum_garten",-11.0f,7.6f,0,mNg); M("start",-4,28);M("p1",2,-1.6f);M("p2",3.6f,14.6f);M("p3",18.6f,4);M("p4",-15,6);M("p5",9,8);M("p6",24.6f,1);M("g1",20,-.4f);M("g2",1.6f,3.6f);M("g3",-9,3);M("g4",2.6f,28.6f);}
 
 // ================= 9 TOKIO
 static void torii(float x,float y,float rz,float s){setT(x,y,0,rz,0,0);gbegin();for(int i=-1;i<2;i+=2){cap(V(i*2.6f*s,0,-1),V(i*2.35f*s,0,4.6f*s),.34f*s,.3f*s,mRotl);cyl(i*2.6f*s,0,-.6f,.5f*s,.48f*s,.46f*s,mBlack);}box(0,0,3.7f*s,3.1f*s,.2f*s,.22f*s,.03f,mRotl);boxr(0,0,4.85f*s,3.7f*s,.34f*s,.24f*s,.04f,0,0,0,mRotl);boxr(0,0,5.16f*s,4.0f*s,.42f*s,.13f*s,.04f,0,0,0,mBlack);for(int i=-1;i<2;i+=2)boxr(i*3.75f*s,0,5.26f*s,.5f*s,.42f*s,.13f*s,.04f,0,i*-14,0,mBlack);box(0,0,4.25f*s,.3f*s,.24f*s,.4f*s,.02f,mBlack);gend();gbegin();nline(V(-3.0f*s,.22f*s,3.45f*s),V(3.0f*s,.22f*s,3.45f*s),.05f,mNm);nline(V(-3.6f*s,.38f*s,4.6f*s),V(3.6f*s,.38f*s,4.6f*s),.05f,mNm);gend();light(0,1.8f,3.2f*s,0xff2e88,7,9,0);}
@@ -243,7 +243,7 @@ static void rio(){float dz=0;GC1=0x2c2a20;GC2=0x54503c;GC3=0x4a5a34;GC4=0x5a4630
  laterneR(V(-1.6f,-1.2f,4.6f),V(9.2f,7.0f,3.0f),1.0f,9,mLamp);cable(V(-1.6f,-1.6f,4.6f),V(-15,6,3.4f),.9f,1,mNm);cable(V(1,-1.4f,4.2f),V(11,-6,4.2f),.6f,1,mNg);laterne(9.2f,6.6f,3.0f,mNa);laterne(-9.6f,9.0f,2.6f,mNm);laterne(-1.6f,13,2.6f,mNc);laterne(15.6f,-.8f,2.6f,mNg);feuertonne(6.6f,10.0f);campfire(-11.6f,10.8f);
  crate(-3.6f,5.0f,0,.45f,20,mWood);crate(12.6f,1.8f,0,.45f,12,mWood);barrel(10.6f,7.6f,0,mTuerk);barrel(-7.4f,4.6f,0,mMust);haufen(13.0f,4.8f,.8f,4);haufen(-5.6f,8.4f,.7f,8);for(int i=0;i<10;i++){float U=(R0(i,81)-.5f)*56,Vv=-14+R0(i,82)*36;if(objd(V(px_(U,Vv),py_(U,Vv),.5f),0)<1.4f)continue;rock(px_(U,Vv),py_(U,Vv),.3f+.5f*R0(i,83),mRockD);}for(int i=0;i<40;i++){float U=(R0(i,84)-.5f)*58,Vv=-18+R0(i,85)*42;if(objd(V(px_(U,Vv),py_(U,Vv),.4f),0)<.7f)continue;pflanze(px_(U,Vv),py_(U,Vv),0,i,.8f+.5f*R0(i,86));}
  hafen(-12,36);wrackboot(px_(13,31),py_(13,31),-30,1.0f,mGold,mNm);truheM("kiste_a",-22.6f,12.4f,20,0);truheM("kiste_b",15.4f,-4.6f,10,1);truheM("kiste_c",16.4f,14.0f,-15,0);
- M("start",1,27);M("p1",-6.6f,2.6f);M("p2",3,5.4f);M("p3",13.6f,1.6f);M("p4",-18,15);M("p5",-1.4f,16.4f);M("p6",18.6f,8);M("g1",-10,-.4f);M("g2",10,5.4f);M("g3",-4,8.4f);M("g4",18,-3);}
+ tor_("zum_wald",-16.0f,16.6f,0,mNg); M("start",1,27);M("p1",-6.6f,2.6f);M("p2",3,5.4f);M("p3",13.6f,1.6f);M("p4",-18,15);M("p5",-1.4f,16.4f);M("p6",18.6f,8);M("g1",-10,-.4f);M("g2",10,5.4f);M("g3",-4,8.4f);M("g4",18,-3);}
 
 // ================= TOKIO: Nachtmarkt an der grossen Kreuzung
 static void tokio_markt(){float dz=0;SKY=V(.42f,.36f,.54f);SUNC=V(.52f,.46f,.62f);FOGC=V(.20f,.14f,.24f);WDEEP=V(.012f,.012f,.030f);
@@ -297,9 +297,11 @@ static void see(){float dz=0;SKY=V(.34f,.42f,.48f);SUNC=V(.50f,.54f,.58f);FOGC=V
  hafen(-13,29);truheM("kiste_a",-9.4f,-15.6f,20,0);truheM("kiste_b",12.4f,2.0f,10,1);
  M("start",-2.4f,24);M("p1",-13,-10);M("p2",0,-3);M("p3",8.4f,5.6f);M("p4",-4,11);M("p5",12,-3);M("p6",-10,-9);M("g1",2,2);M("g2",10,3);M("g3",-5,-9);M("g4",-6.6f,12.6f);}
 
+#include "umland.c"
+#include "umland2.c"
 typedef struct{const char*n;void(*f)();int land;}Stadt;
-static Stadt ST[13]={{"newyork",newyork,0},{"london",london,0},{"paris",paris,0},{"istanbul",istanbul,0},{"kairo",kairo,1},{"dubai",dubai,0},{"mumbai",mumbai,0},{"shanghai",shanghai,0},{"tokio",tokio,0},{"rio",rio,1},{"tokio_markt",tokio_markt,0},{"tokio_ring",tokio_ring,0},{"see",see,0}};
-int main(int c,char**v){int sn=atoi(v[1]);SC=20+sn;STEP=atoi(v[2]);AA=atoi(v[3]);const char*nn=ST[sn].n;VD=V(-.61237f,-.61237f,-.5f);kitmats();dingmats();weltmats();SEA=1;
+static Stadt ST[]={{"newyork",newyork,0},{"london",london,0},{"paris",paris,0},{"istanbul",istanbul,0},{"kairo",kairo,1},{"dubai",dubai,0},{"mumbai",mumbai,0},{"shanghai",shanghai,0},{"tokio",tokio,0},{"rio",rio,1},{"tokio_markt",tokio_markt,0},{"tokio_ring",tokio_ring,0},{"see",see,0},{"newyork_coney",newyork_coney,0},{"london_sperrwerk",london_sperrwerk,0},{"paris_spiegel",paris_spiegel,1},{"istanbul_insel",istanbul_insel,1},{"kairo_alexandria",kairo_alexandria,1},{"dubai_eis",dubai_eis,1},{"mumbai_werft",mumbai_werft,1},{"shanghai_garten",shanghai_garten,1},{"rio_wald",rio_wald,1}};
+int main(int c,char**v){int sn=atoi(v[1]);SC=20+sn;STEP=atoi(v[2]);AA=atoi(v[3]);const char*nn=ST[sn].n;VD=V(-.61237f,-.61237f,-.5f);kitmats();dingmats();weltmats();umats();SEA=1;
  SUN=norm(V(-.25f,.6f,.95f));SUNC=V(.52f,.60f,.70f);SKY=V(.34f,.42f,.52f);BOUNCE=V(.12f,.16f,.18f);SUNK=2.2f;FOGC=V(.12f,.16f,.19f);EX=1.15f;
  ST[sn].f();int land_=ST[sn].land;
  if(!land_&&0)silhouette();if(land_)ground();USETILES=0;treibgut(land_?70:110,500+SC*9);kleinkram(170,700+SC*9);build_tiles();if(!land_)ground();fprintf(stderr,"%s prims %d groups %d lichter %d\n",nn,np,ng,nl);

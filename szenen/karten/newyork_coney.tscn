@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/newyork_coney.webp" id="1"]
+
+[node name="Newyork_coney" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="zum_haupt" type="Marker2D" parent="Marken"]
+position = Vector2(832, 1408)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(1024, 496)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2896, 1384)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(1360, 1576)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(928, 1456)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(1936, 904)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 928)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(928, 928)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(1552, 1240)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(976, 1192)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1456)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(2752, 1168)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(2656, 1264)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 1648)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 832)
+gizmo_extents = 26.0
+
+[node name="karussell" type="Marker2D" parent="Marken"]
+position = Vector2(1504, 1024)
+gizmo_extents = 26.0
+
+[node name="orgel" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 736)
+gizmo_extents = 26.0
+
+[node name="hebel" type="Marker2D" parent="Marken"]
+position = Vector2(2224, 952)
+gizmo_extents = 26.0
+
+[node name="traeger" type="Marker2D" parent="Marken"]
+position = Vector2(2416, 1288)
+gizmo_extents = 26.0

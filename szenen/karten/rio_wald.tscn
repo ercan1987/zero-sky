@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/rio_wald.webp" id="1"]
+
+[node name="Rio_wald" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="zum_haupt" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 1504)
+gizmo_extents = 26.0
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(448, 1168)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 1456)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 1552)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1792, 1600)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(2320, 1096)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(1072, 856)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(1216, 1312)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(1984, 1360)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(880, 1048)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1216)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(736, 1312)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(2368, 1360)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(1840, 1096)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(1408, 1456)
+gizmo_extents = 26.0
+
+[node name="pegel" type="Marker2D" parent="Marken"]
+position = Vector2(1696, 736)
+gizmo_extents = 26.0
+
+[node name="setzlinge" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 1216)
+gizmo_extents = 26.0
+
+[node name="meiler" type="Marker2D" parent="Marken"]
+position = Vector2(832, 688)
+gizmo_extents = 26.0
+
+[node name="seile" type="Marker2D" parent="Marken"]
+position = Vector2(1984, 832)
+gizmo_extents = 26.0

@@ -135,7 +135,7 @@ static void render(FILE*o){const float ox[4]={.125f,.625f,.375f,.875f},oy[4]={.3
     if(objd(g,0)<1.6f||1){float q=.75f*(1-shadow(add(g,V(0,0,.01f)),SUN,6,2.6f));float k=1-ao(g,V(0,0,1));sh+=clampf(q*.62f+maxf(k-.3f,0)*.6f,0,.72f);}}
   a/=4;sh/=4;float tot=a+(1-a)*0+sh;tot=clampf(tot,0,1);v3 cc=V(.05f,.12f,.17f);if(a>0)c=mul(c,.25f);/*c = praemultipliziert*/v3 r=tot>0?mul(add(c,mul(cc,sh)),1/(a+sh>0?a+sh:1)):V(0,0,0);uint8_t*q=fr+(y*FW+x)*4;q[0]=clampf(r.x,0,1)*255;q[1]=clampf(r.y,0,1)*255;q[2]=clampf(r.z,0,1)*255;q[3]=tot<.03f?0:tot*255;}
  fwrite(fr,1,sizeof fr,o);}
-static Look looks[80];static const char*nms[80];static int nlk=0;
+static Look looks[110];static const char*nms[110];static int nlk=0;
 static Look*mk(const char*n){nms[nlk]=n;Look*L=&looks[nlk++];memset(L,0,sizeof*L);L->skin=mSkA;L->pants=mPant;L->boots=mBoot;L->hair=mHairD;L->s=1;L->w=1;return L;}
 static void setup(){Look*L;
  L=mk("strippe");L->coat=mTechO;L->coat2=mTech;L->coatlen=1;L->led=mNc;L->visor=mNc;L->pack=mTech;L->hair=mHCy;L->iro=mHCy;L->arm=1;L->kragen=mTech;L->pants=mTech;L->beinled=mNc;L->mask=0;
@@ -201,6 +201,27 @@ L=mk("goro");L->coat=cCrm;L->coatlen=0;L->apron=cRot;L->hatT=2;L->hat=cBl;L->hai
 L=mk("emi");L->coat=mNavC;L->coat2=cRosa;L->coatlen=1;L->hair=mHairD;L->hairT=3;L->skin=mSkC;L->led=mNc;L->pack=cRosa;L->w=.9f;L->s=.97f;L->pants=mTech;L->goggles=1;
 L=mk("okabe");L->coat=cGold;L->coat2=mTech;L->coatlen=2;L->hair=mHairB;L->hairT=1;L->skin=mSkC;L->led=mNa;L->kragen=cVi;L->w=1.18f;L->s=.96f;L->pants=mTech;L->visor=mNa;
 L=mk("hisa");L->coat=cVi;L->coat2=cTk;L->coatlen=2;L->hair=mHairW;L->hairT=2;L->skin=mSkC;L->led=mNc;L->scarf=cCrm;L->w=1.02f;L->s=.95f;L->pants=mTech;
+ /* Umland */
+ L=mk("dot");L->coat=mRedC;L->coat2=cGold;L->coatlen=1;L->hatT=2;L->hat=cRosa;L->hair=mHairW;L->hairT=3;L->goggles=1;L->led=mNa;L->scarf=cCrm;L->w=1.06f;L->s=.95f;L->pants=mPantB;L->skin=mSkA;
+ L=mk("ezra");L->coat=mTechW;L->coatlen=1;L->hatT=3;L->hat=mMust;L->hair=mHairD;L->beard=1;L->skin=mSkB;L->led=mNc;L->pack=mNavC;L->pants=mNavC;L->w=.95f;L->s=1.05f;
+ L=mk("marsh");L->coat=mYel;L->coatlen=2;L->hatT=1;L->hat=mYel;L->hair=mHairW;L->hairT=2;L->led=mNg;L->scarf=mNavC;L->w=1.12f;L->pants=mTech;
+ L=mk("fenn");L->coat=mGrC;L->coatlen=0;L->hatT=2;L->hat=cGr;L->hair=mHairR;L->beard=2;L->led=mNa;L->apron=mTealC;L->w=1.08f;L->pants=mPantB;L->pack=cSand;
+ L=mk("solange");L->coat=cGr;L->coat2=cCrm;L->coatlen=2;L->hatT=14;L->hat=cCrm;L->hair=mHairB;L->hairT=2;L->led=mNg;L->apron=cCrm;L->w=.92f;L->pants=mPantB;L->skin=mSkA;
+ L=mk("graf");L->coat=cVi;L->coat2=cGold;L->coatlen=2;L->hatT=8;L->hat=cVi;L->hair=mHairW;L->hairT=2;L->scarf=cCrm;L->led=mNm;L->w=.94f;L->s=1.05f;L->pants=cCrm;L->beard=1;
+ L=mk("oksana");L->coat=mNavC;L->coat2=cBl;L->coatlen=1;L->hatT=3;L->hat=mTech;L->hair=mHairB;L->hairT=1;L->led=mNa;L->scarf=mYel;L->w=1.08f;L->arm=1;L->pants=mTech;
+ L=mk("selim");L->coat=mWhC;L->coatlen=2;L->hair=mHairD;L->beard=1;L->skin=mSkC;L->led=mNg;L->mask=mNg;L->visor=mNc;L->w=.95f;L->pants=mNavC;L->pack=mRedC;
+ L=mk("perihan");L->coat=cTk;L->coat2=cRosa;L->coatlen=2;L->hatT=2;L->hat=cRosa;L->hair=mHairW;L->hairT=1;L->skin=mSkC;L->led=mNm;L->scarf=cGold;L->w=1.12f;L->s=.9f;L->pants=cVi;
+ L=mk("idris");L->coat=mBrC;L->coatlen=2;L->hatT=2;L->hat=cRot;L->hair=mHairW;L->beard=3;L->skin=mSkB;L->led=mNa;L->w=1.0f;L->s=1.06f;L->pants=mPantB;L->scarf=cSand;L->arm=1;
+ L=mk("layla");L->coat=cBl;L->coat2=cCrm;L->coatlen=2;L->hair=mHairD;L->hairT=3;L->skin=mSkC;L->led=mNc;L->w=.92f;L->pants=mTech;L->pack=cSand;
+ L=mk("solberg");L->coat=mOrC;L->coatlen=2;L->hatT=6;L->hat=mOrC;L->hair=mHairB;L->hairT=2;L->goggles=1;L->led=mNc;L->kragen=mWhC;L->w=1.14f;L->s=1.04f;L->pants=mTech;L->pack=mTech;
+ L=mk("faisal");L->coat=mWhC;L->coat2=cGold;L->coatlen=2;L->hatT=11;L->hat=cBl;L->hair=mHairD;L->beard=1;L->skin=mSkC;L->led=mNa;L->w=1.0f;L->pants=cCrm;
+ L=mk("eisleute");L->coat=mTealC;L->coatlen=2;L->hatT=6;L->hat=mTealC;L->hair=mHairD;L->kragen=mWhC;L->goggles=1;L->led=mNc;L->w=1.16f;L->pants=mGrC;
+ L=mk("farhan");L->coat=mTechO;L->coatlen=0;L->hatT=1;L->hat=mMust;L->hair=mHairD;L->beard=2;L->skin=mSkB;L->led=mNa;L->visor=mNa;L->arm=1;L->apron=mBrC;L->w=1.14f;L->pants=mPantB;
+ L=mk("vasanti");L->coat=cRot;L->coat2=cGold;L->coatlen=2;L->hair=mHairW;L->hairT=2;L->skin=mSkB;L->led=mNm;L->scarf=cSand;L->w=.96f;L->s=.92f;L->pants=cVi;
+ L=mk("lin");L->coat=mTechW;L->coat2=cTk;L->coatlen=2;L->hair=mHairD;L->hairT=1;L->skin=mSkA;L->led=mNc;L->visor=mNc;L->arm=1;L->w=.9f;L->pants=mTech;L->schulter=1;
+ L=mk("tao");L->coat=cSand;L->coat2=cGr;L->coatlen=2;L->hatT=14;L->hat=cSand;L->hair=mHairD;L->skin=mSkA;L->led=mNg;L->w=1.06f;L->pants=mBrC;L->scarf=cGr;
+ L=mk("ivone");L->coat=cGr;L->coatlen=1;L->hatT=14;L->hat=cGr;L->hair=mHairW;L->hairT=2;L->skin=mSkB;L->goggles=1;L->led=mNg;L->pack=mBrC;L->pants=mPantB;L->w=1.0f;
+ L=mk("caua");L->coat=mTech;L->coat2=cRosa;L->coatlen=0;L->hatT=7;L->hair=mHCy;L->skin=mSkB;L->led=mNm;L->arm=1;L->w=1.1f;L->pants=cVi;L->schulter=2;
 L=mk("jun");L->coat=cTk;L->coatlen=0;L->hair=mHNeon;L->iro=mHNeon;L->skin=mSkC;L->visor=mNm;L->led=mNm;L->w=.94f;L->pants=cVi;L->beinled=mNc;L->arm=2;
 L=mk("sato");L->coat=mTechW;L->coat2=cGr;L->coatlen=2;L->hair=mHairW;L->beard=1;L->skin=mSkC;L->goggles=2;L->led=mNg;L->mask=mNg;L->pack=mTechW;L->w=.95f;L->pants=mTech;
 L=mk("michiko");L->coat=mNavC;L->coat2=cGold;L->coatlen=2;L->hatT=3;L->hat=mNavC;L->hair=mHairW;L->hairT=2;L->skin=mSkC;L->led=mNa;L->kragen=cGold;L->w=.96f;L->pants=mNavC;L->arm=1;
@@ -233,6 +254,7 @@ int main(int c,char**v){VD=V(-.61237f,-.61237f,-.5f);SUN=norm(V(-.25f,.7f,.95f))
  if(!strcmp(v[1],"icon")){icon(v[2]);SUN=norm(V(.1f,.9f,.75f));int N=128;uint8_t*im=malloc(N*N*4);float zm=(!strcmp(v[2],"haken")?.95f:!strcmp(v[2],"harpune")?.68f:!strcmp(v[2],"pistole")?.27f:!strcmp(v[2],"messer")?.32f:!strcmp(v[2],"nagler")?.42f:.46f);v3 r=norm(cross(VD,V(0,0,1))),u=cross(r,VD);
   for(int y=0;y<N;y++)for(int x=0;x<N;x++){v3 q=V(0,0,0);float a=0;for(int k=0;k<4;k++){float A=((x+(k&1)*.5f+.25f)/N*2-1)*zm,B=(1-(y+(k>>1)*.5f+.25f)/N*2)*zm;v3 o=add(add(mul(r,A),mul(u,B)),mul(VD,-3));float t;int h;if(march(o,VD,6,&t,&h)&&h>=0){q=add(q,tone(shade(add(o,mul(VD,t)),VD,h,0,0),1.1f));a++;}}uint8_t*p=im+(y*N+x)*4;for(int k=0;k<3;k++)p[k]=a?clampf((&q.x)[k]/a,0,1)*255:0;p[3]=a/4*255;}
   FILE*o=fopen(v[3],"wb");fwrite(im,1,N*N*4,o);fclose(o);return 0;}
+
  if(!strcmp(v[1],"portrait")){DETAIL=1;Look*L=0;for(int i=0;i<nlk;i++)if(!strcmp(nms[i],v[2]))L=&looks[i];int N=360;Pose P=stand(0,0);P.hyaw=-10;P.twist=-.15f;P.hl=V(.05f,.3f,.86f);human(L,&P,0,0);SUN=norm(V(.65f,.75f,.65f));SUNC=V(1.25f,1.25f,1.3f);SKY=V(.34f,.41f,.50f);RIM1=V(1.2f,.12f,.6f);RIM2=V(.08f,.9f,1.1f);
   float az=-28*DEG,el=5*DEG;v3 f=norm(V(-cosf(az)*cosf(el),-sinf(az)*cosf(el),-sinf(el)));VD=f;v3 r=norm(cross(f,V(0,0,1)));v3 u=cross(r,f);float s=L->s;v3 ct=V(.03f*s,0,1.60f*s);float zm=(L->hatT==5?.40f:.335f)*s;uint8_t*im=malloc(N*N*3);v3 bg1=V(.10f,.14f,.18f),bg2=V(.05f,.07f,.10f);
   for(int y=0;y<N;y++)for(int x=0;x<N;x++){v3 q=V(0,0,0);for(int k=0;k<4;k++){float a=((x+(k&1)*.5f+.25f)/N*2-1)*zm,b=(1-(y+(k>>1)*.5f+.25f)/N*2)*zm;v3 o=add(add(add(ct,mul(r,a)),mul(u,b)),mul(f,-3));float t;int h;if(march(o,f,6,&t,&h)&&h>=0)q=add(q,tone(shade(add(o,mul(f,t)),f,h,0,0),1.05f));else{float g=y/(float)N;float n=fbm(V(x*.012f,y*.03f,2),4);{v3 z=mul(mix3(bg1,bg2,g),.8f+.6f*n);float X=x/(float)N;float l1=expf(-powf((X-.14f+(n-.5f)*.05f)/.035f,2))*sst(.05f,.2f,g)*sst(.75f,.5f,g),l2=expf(-powf((X-.86f)/.05f,2))*sst(.25f,.4f,g);float w1=expf(-powf((X-.14f)/.16f,2))*.35f,w2=expf(-powf((X-.86f)/.2f,2))*.3f;z=add(z,add(mul(V(1,.16f,.5f),l1*.8f+w1),mul(V(.12f,.85f,1),l2*.6f+w2)));float rg=noise(V(x*.9f,y*.05f+x,3));z=mul(z,1-.25f*(rg>.72f));q=add(q,z);}}}
