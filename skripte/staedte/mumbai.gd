@@ -1,6 +1,6 @@
 extends RefCounted
 ## Mumbai: Die dritte Dose
-const STADT := {"nr": 7, "n": "Mumbai", "u": "Bootsstadt unter der zerbrochenen Brücke", "lage": Vector2(72.8, 19.0), "musik": "stadt", "sonne": Color(1.02, .98, 1.0), "schatten": Color(.80, .77, .90), "leute": "Mumbai"}
+const STADT := {"nr": 7, "n": "Mumbai", "u": "Bootsstadt unter der zerbrochenen Brücke", "lage": Vector2(72.8, 19.0), "musik": "mumbai", "sonne": Color(1.02, .98, 1.0), "schatten": Color(.80, .77, .90), "leute": "Mumbai"}
 const KIRA := "Fünftausend Boten, keine Adressen, keine Fehler. Und ich finde meinen zweiten Handschuh nicht."
 const FIGUREN := {
 	"anaya": {"n": "Anaya Deshpande", "u": "Vorarbeiterin der Dosenboten", "wer": true, "bild": "anaya_1", "por": "anaya", "grp": "mumbai", "mut": 65, "hp": 46, "ap": 9, "waffe": "messer", "s": [6, 11], "wap": 3, "rw": 1, "fert": 66, "aus": 12, "rs": 0, "flink": 8, "xp": 50, "ton": "treffer", "beute": [["messer", 1, 1], ["tee", 2, 1]]},

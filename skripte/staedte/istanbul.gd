@@ -1,6 +1,6 @@
 extends RefCounted
 ## Istanbul: Zwei Schlüssel
-const STADT := {"nr": 4, "n": "Istanbul", "u": "Zwischen zwei Ufern, von denen keins mehr da ist", "lage": Vector2(28.97, 41.0), "musik": "stadt", "sonne": Color(1.0, 1.0, 1.02), "schatten": Color(.74, .80, .88), "leute": "Istanbul"}
+const STADT := {"nr": 4, "n": "Istanbul", "u": "Zwischen zwei Ufern, von denen keins mehr da ist", "lage": Vector2(28.97, 41.0), "musik": "istanbul", "sonne": Color(1.0, 1.0, 1.02), "schatten": Color(.74, .80, .88), "leute": "Istanbul"}
 const KIRA := "Zwei Fähren, ein Streit, vierzig Jahre. Juno und ich schaffen das in einer Woche."
 const FIGUREN := {
 	"cemal": {"n": "Cemal Karadağ", "u": "Rote Linie, Kapitän", "wer": true, "bild": "cemal_5", "por": "cemal", "grp": "istanbul", "mut": 80, "hp": 62, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 64, "aus": 4, "rs": 2, "flink": 4, "xp": 70, "ton": "blech", "beute": [["schl_rot", 1, 1], ["axt", 1, 1]]},

@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var fehler := 0
 	var gesetzt := {}; var gefragt := {}
-	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "ruf", "tat"]
+	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "ruf", "tat", "nah", "wunde", "zeit", "see"]
 	for id in Dialoge.D:
 		for k in Dialoge.D[id]:
 			var n: Dictionary = Dialoge.D[id][k]
@@ -71,7 +71,7 @@ func _ready() -> void:
 		if d != "faust" and not ResourceLoader.exists(Daten.icon(d)): print("Icon? ", d); fehler += 1
 	for g in gefragt:
 		if g.ends_with("_tot") or g.ends_with("_weg") or g.ends_with("_feind"): continue
-		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim"]: print("Flagge nie gesetzt: ", g); fehler += 1
+		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim", "begleiter", "mit_zehn", "mit_pip"]: print("Flagge nie gesetzt: ", g); fehler += 1
 	for k in Daten.KISTEN:
 		for b in Daten.KISTEN[k].drin:
 			if not Daten.GEGENSTAENDE.has(b[0]): print("Kiste? ", k); fehler += 1

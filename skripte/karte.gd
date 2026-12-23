@@ -32,6 +32,7 @@ static var DINGE := {
 }
 ## Die Staedte der Welt dazunehmen (einmal beim Start)
 static func nimm_staedte() -> void:
+	DINGE["see"] = {"exit": "Der Kormoran"}; BESETZUNG["see"] = {}
 	for o in Daten.STAEDTE:
 		var c: Dictionary = Daten.STAEDTE[o]; BESETZUNG[o] = c.BESETZUNG
 		DINGE[o] = c.DINGE.merged({"station": "Pult von Station %d" % c.STADT.nr, "exit": "Der Kormoran"})
@@ -124,7 +125,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
 	_bevoelkere(marken[tor] if marken.has(tor) else start)
 	kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
-	Ton.musik(info.musik)
+	Ton.musik(info.musik); Ton.klang(heim)
 
 ## -1 = Schirm haelt (dunkler, dichter), 0 = unentschieden, 1 = losgelassen (heller, Truemmer fallen, aber keine Sonne)
 func _setze_himmel(s: float) -> void:
@@ -218,6 +219,7 @@ func _bevoelkere(start: Vector2i) -> void:
 	strippe.schritt.connect(_nach_schritt)
 	kleide_an(); _beruhigt()
 	var tote: Array = Spiel.tote.get(ort, [])
+	if ort == "see": BESETZUNG["see"] = Reise.BESATZUNG.get(Spiel.see, {})
 	var leute: Dictionary = BESETZUNG[ort].duplicate(); var gaeste: Dictionary = Daten.GAST.get(ort, {})
 	for m in gaeste: if Spiel.pruefe(gaeste[m][1]): leute[m] = gaeste[m][0]
 	for m in leute:
@@ -568,6 +570,7 @@ func wichtig(m: String) -> bool:
 		"leck": return Spiel.quest("stromdieb") == 1
 		"regler": return Spiel.quest("kuppel") == 1
 		"kaefig": return Spiel.quest("juno") == 1
+		"exit": return ort == "see"
 		"pult": return Spiel.f("horcher_tot") or not (Spiel.f("losung") or Spiel.f("drohnen_aus"))
 	return false
 

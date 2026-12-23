@@ -1,6 +1,6 @@
 extends RefCounted
 ## Paris: Licht auf Marken
-const STADT := {"nr": 3, "n": "Paris", "u": "Der Eiffelturm auf drei Beinen", "lage": Vector2(2.35, 48.85), "musik": "stadt", "sonne": Color(1.02, .99, 1.02), "schatten": Color(.80, .76, .90), "leute": "Paris"}
+const STADT := {"nr": 3, "n": "Paris", "u": "Der Eiffelturm auf drei Beinen", "lage": Vector2(2.35, 48.85), "musik": "paris", "sonne": Color(1.02, .99, 1.02), "schatten": Color(.80, .76, .90), "leute": "Paris"}
 const KIRA := "Es riecht nach Brot. Richtigem Brot. Wenn du jetzt eine Rede hältst, verpasse ich das."
 const FIGUREN := {
 	"odile": {"n": "Odile Garance", "u": "Präfektin des Lichts", "wer": true, "bild": "odile_4", "por": "odile", "grp": "lichtgarde", "feind": ["lichtgarde_feind"], "mut": 70, "hp": 56, "ap": 8, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 70, "aus": 12, "rs": 2, "flink": 7, "xp": 160, "ton": "leucht", "beute": [["leucht", 10, 1], ["tran", 2, 1]]},

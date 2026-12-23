@@ -9,6 +9,7 @@ func _init() -> void:
 		var c: Dictionary = (load("res://skripte/staedte/%s.gd" % o) as GDScript).get_script_constant_map()
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
+	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
 
 ## Ein Paket je Karte: Bild, Tiefe, alle, die dort stehen oder zu Gast sein koennen, und die Bilder der Dinge

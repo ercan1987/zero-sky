@@ -12,6 +12,9 @@ func _zeige() -> void:
 	a.add_child(Stil.text("Stufe %d" % Spiel.stufe, 28, Stil.SENF, Stil.fett))
 	a.add_child(Stil.text("Erfahrung %d von %d" % [Spiel.xp, Spiel.xp_bis(Spiel.stufe)], 21, Stil.GRAU))
 	for z in [["Lebenspunkte", "%d / %d" % [Spiel.hp, Spiel.max_hp()]], ["Aktionspunkte", Spiel.max_ap()], ["Schutz", Spiel.schutz()], ["Ausweichen", Spiel.ausweichen()]]: a.add_child(_paar(z[0], str(z[1])))
+	if Spiel.kapitel == 2 and not Spiel.team.is_empty():
+		a.add_child(Stil.text("Begleiter", 24, Stil.SALZ, Stil.fett))
+		for i in Spiel.team: a.add_child(Stil.text("%s %s" % [Daten.FIGUREN[i].n, Reise.naehe_wort(i)], 20, Stil.WASSER, null, true))
 	var b := VBoxContainer.new(); b.custom_minimum_size.x = 400; b.add_theme_constant_override("separation", 6); _r.add_child(b)
 	b.add_child(Stil.text("Fertigkeiten" + ("  ·  %d Punkte frei" % Spiel.punkte if Spiel.punkte > 0 else ""), 26, Stil.SALZ, Stil.fett))
 	for id: String in Daten.FERTIGKEITEN:

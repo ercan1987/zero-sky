@@ -1,6 +1,6 @@
 extends RefCounted
 ## Kairo: Drei Fragen
-const STADT := {"nr": 5, "n": "Kairo", "u": "Die Pyramiden, neuerdings mit Strand", "lage": Vector2(31.2, 30.0), "musik": "wildnis", "sonne": Color(1.06, 1.0, .92), "schatten": Color(.84, .78, .72), "leute": "Kairo"}
+const STADT := {"nr": 5, "n": "Kairo", "u": "Die Pyramiden, neuerdings mit Strand", "lage": Vector2(31.2, 30.0), "musik": "kairo", "sonne": Color(1.06, 1.0, .92), "schatten": Color(.84, .78, .72), "leute": "Kairo"}
 const KIRA := "Viereinhalbtausend Jahre alt und dichter als unser Boot. Ich will den Namen von dem Handwerker."
 const FIGUREN := {
 	"samira": {"n": "Dr. Samira Nabil", "u": "Archäologin", "wer": true, "bild": "samira_2", "por": "samira", "grp": "kairo", "mut": 60, "hp": 44, "ap": 8, "waffe": "haken", "s": [6, 12], "wap": 3, "rw": 2, "fert": 58, "aus": 8, "rs": 0, "flink": 6, "xp": 45, "ton": "treffer", "beute": [["stele", 1, 1], ["tran", 1, 1]]},

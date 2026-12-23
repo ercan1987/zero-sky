@@ -1,6 +1,6 @@
 extends RefCounted
 ## New York: Himmel im Angebot
-const STADT := {"nr": 1, "n": "New York", "u": "Freiheitsstatue, Oberkante Wasser", "lage": Vector2(-74.0, 40.7), "musik": "stadt", "sonne": Color(.98, 1.0, 1.05), "schatten": Color(.74, .80, .92), "leute": "New York"}
+const STADT := {"nr": 1, "n": "New York", "u": "Freiheitsstatue, Oberkante Wasser", "lage": Vector2(-74.0, 40.7), "musik": "newyork", "sonne": Color(.98, 1.0, 1.05), "schatten": Color(.74, .80, .92), "leute": "New York"}
 const KIRA := "Die verkaufen hier Luft nach Stockwerken. Ich halte seit zehn Minuten den Atem an, aus Protest."
 const FIGUREN := {
 	"sterling": {"n": "Sterling Vance", "u": "Obergeschoss AG, Vorstand", "wer": true, "bild": "sterling_4", "por": "sterling", "grp": "makler", "feind": ["makler_feind"], "mut": 60, "hp": 58, "ap": 8, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 68, "aus": 10, "rs": 2, "flink": 6, "xp": 160, "ton": "leucht", "beute": [["pistole2", 1, 1], ["leucht", 8, 1]]},

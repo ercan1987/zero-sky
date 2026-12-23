@@ -1,10 +1,10 @@
 class_name Pakete extends RefCounted
 ## Jede Stadt der Welt liegt in einem eigenen Datenpaket. Im Browser wird es erst bei der Anreise geladen, im Editor ist alles schon da.
-const FASSUNG := "3"
+const FASSUNG := "4"
 const ERSATZ := "https://ercan1987.github.io/zero-sky/"
 
 static func da(o: String) -> bool:
-	return not Daten.in_welt(o) or ResourceLoader.exists("res://szenen/karten/%s.tscn" % o)
+	return not (Daten.in_welt(o) or o == "see") or ResourceLoader.exists("res://szenen/karten/%s.tscn" % o)
 
 static func hole(o: String, knoten: Node, fortschritt: Callable) -> bool:
 	if da(o): return true

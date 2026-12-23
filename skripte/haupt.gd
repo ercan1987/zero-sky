@@ -35,7 +35,7 @@ func offen() -> bool:
 	return is_instance_valid(fenster)
 
 func _raeume() -> void:
-	schliesse()
+	schliesse(); Ton.klang("")
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	if karte: karte.queue_free(); karte = null
 	hud.visible = false
@@ -64,6 +64,7 @@ func weiter() -> void:
 		await _zu(); _weltkarte_allein()
 		if Spiel.ort == "berlin": return
 		var w: Weltkarte = fenster; w._wahl = Daten.heimat(Spiel.ort)
+		if Spiel.ort == "see": w._wahl = Spiel.flugziel
 		if not await _hole(Daten.heimat(Spiel.ort)) or not await _hole(Spiel.ort): return
 	await _zu(); reise_an(Spiel.ort, z)
 
@@ -107,7 +108,7 @@ func durchgang(ziel: String) -> void:
 
 ## Nachbarviertel im Hintergrund laden, waehrend du dich umsiehst
 func _hole_viertel(o: String) -> void:
-	for v in Daten.karten(o): if not Pakete.da(v): await Pakete.hole(v, self, func(_mb): pass)
+	for v in Daten.karten(o) + ["see"]: if not Pakete.da(v): await Pakete.hole(v, self, func(_mb): pass)
 
 ## Was sich ueber dich herumgesprochen hat, seit du zuletzt hier warst
 func _neuigkeiten(o: String) -> void:
@@ -133,6 +134,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.strippe.zelle)
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
 	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
+	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
 	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o)
 	_auf()
 
@@ -155,6 +157,8 @@ func _erledige() -> void:
 			"austritt": karte.entlasse(a[1]); hud.melde("%s bleibt zurück." % Daten.FIGUREN[a[1]].n)
 			"weg": karte.entferne(a[1])
 			"ende": schluss(a[1])
+			"sagt":
+				var wer: String = a[1].get_slice("|", 0); hud.melde("%s: »%s«" % [Daten.FIGUREN[wer].n, a[1].get_slice("|", 1)], Stil.SALZ)
 			"himmel": if karte: karte.himmel(a[1])
 	if karte: karte.aktualisiere_feinde()
 
@@ -163,6 +167,7 @@ func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
 
 func seekarte() -> void:
 	if karte.kampf.aktiv: return
+	if karte.ort == "see": await _zu(); reise_an(Spiel.flugziel); return
 	var s: Control = Seekarte.new() if Spiel.kapitel == 1 else Weltkarte.new()
 	s.haupt = self; oeffne(s)
 
@@ -170,10 +175,44 @@ func reise(o: String) -> void:
 	if not await _hole(o): return
 	var stunden := Spiel.reisezeit(Spiel.ort, o)
 	await _zu()
+	var spaet: Array = []; var merke := func(t: String, c: Color): spaet.append([t, c]) # Meldungen unterwegs zeigt erst die Ankunft
+	if Spiel.kapitel == 2: Spiel.meldung.connect(merke)
 	schliesse(); Spiel.zeit_vergeht(stunden)
-	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + stunden); for i in Spiel.team: Spiel.team_hp[i] = mini(Spiel.team_max(i), Spiel.team_leben(i) + stunden)
+	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + stunden)
+	for i in Spiel.team: Spiel.team_hp[i] = mini(Spiel.team_max(i), Spiel.team_leben(i) + stunden)
 	if Spiel.stunden <= 0 and Spiel.kapitel == 1: return
-	reise_an(o)
+	var ziel := o
+	if Spiel.kapitel == 2 and not ruhige_fluege:
+		var e := Reise.waehle(stunden)
+		if e != "": ziel = await _begegnung(e, o)
+	if Spiel.meldung.is_connected(merke): Spiel.meldung.disconnect(merke)
+	reise_an(ziel)
+	for m in spaet.slice(-6): hud.melde(m[0], m[1])
+
+var ruhige_fluege := false
+
+## Etwas passiert unterwegs. Gibt zurueck, wo es weitergeht: am Ziel oder auf dem treibenden Wrack
+func _begegnung(e: String, ziel: String) -> String:
+	Spiel.flaggen["seen_" + e] = true; var wrack: bool = await Pakete.hole("see", self, func(_mb): pass)
+	_raeume(); var p: Panorama = null; Ton.musik("wildnis")
+	if wrack: p = Panorama.new(); ui.add_child(p); p.zeige("see", 0.0)
+	var d := Dialogfenster.new(); d.haupt = self; d.setup(e, null); oeffne(d); _nach = []; _auf()
+	await d.vorbei
+	var l := _nach; _nach = []; schliesse(); var hin := ziel
+	for a in l:
+		match a[0]:
+			"laden":
+				oeffne(Handel.neu(self, a[1]))
+				while offen(): await get_tree().process_frame
+			"see":
+				if wrack:
+					Spiel.see = a[1]; Spiel.flugziel = ziel; hin = "see"; Spiel.tote.erase("see"); Spiel.flaggen.erase("beute_weg"); Spiel.flaggen.erase("beute_feind")
+					for k in Reise.TRUHE: Spiel.kisten.erase("see/" + k)
+					if a[1] != "tanker": Spiel.flaggen["beute_feind"] = true
+			"sagt": Spiel.meldung.emit("%s: »%s«" % [Daten.FIGUREN[a[1].get_slice("|", 0)].n, a[1].get_slice("|", 1)], Stil.SALZ)
+	await _zu(.3)
+	if p: p.queue_free()
+	return hin
 
 func _kampfende(sieg: bool) -> void:
 	if sieg:

@@ -8,6 +8,8 @@ extends Node
 
 func start_knoten(id: String) -> String:
 	var S := Spiel
+	if Reise.D.has(id): return "erst"
+	if id in S.team and id != "kira": return "mit"
 	if id == "station": return "erst" if S.f(Daten.heimat(S.ort) + "_bereit") else "warnung"
 	if id == "kira" and S.kapitel == 2: return "welt" if S.f("begleiter") else "welt_wartet"
 	var heim := Daten.heimat(S.ort)
@@ -40,6 +42,26 @@ func start_knoten(id: String) -> String:
 			return "heim" if S.f("juno_code") else "heim_erst"
 	return "erst"
 
+## Gespraeche mit denen, die mitreisen, und die Einladungen dazu
+func _begleiter() -> void:
+	for i in ["zehn", "pip"]:
+		var z: bool = i == "zehn"
+		D[i]["mit"] = {"t": "ICH BIN HINTER IHNEN. ICH SCHAUE MICH UM. BEIDES GLEICHZEITIG." if z else "Der Hofstaat ist vollzählig. Wohin des Wegs?", "a": [
+			{"t": "Was hältst du von {stadt}?", "zu": "mit_lage"}, {"t": "Wie geht es dir?", "zu": "mit_nah"},
+			{"t": "Du kannst nach Hause gehen, wenn du willst.", "zu": "mit_heim"}, {"t": "Nichts. Weiter.", "zu": ""}]}
+		D[i]["mit_lage"] = {"t": "@lage", "a": [{"t": "Weiter.", "zu": "mit"}]}
+		D[i]["mit_nah"] = {"t": "@nah", "a": [{"t": "Gut zu wissen.", "zu": "mit"}]}
+		D[i]["mit_heim"] = {"t": "NACH HAUSE. DAS KLINGT, ALS HÄTTE ICH EINS. SIE FINDEN MICH IN TOKIO, AM WASSER." if z else "Zurück nach London, zu meinen Fischen. Falls Sie es sich anders überlegen: Klopfen kostet nichts. Neuerdings.", "a": [
+			{"t": "Bis bald.", "zu": "", "do": ["austritt:" + i]}, {"t": "Nein, bleib.", "zu": "mit"}]}
+	var frage := {"t": "Willst du mehr sehen als dieses Wasser? Im Kormoran ist Platz.", "zu": "komm"}
+	for k in ["danach", "grab"]: D.zehn[k] = D.zehn[k].duplicate(true); D.zehn[k].a.insert(0, frage.merged({"wenn": ["zehn_frei"]}))
+	D.zehn["komm"] = {"t": "MEHR. ALS. DIESES. (Er sieht den Anleger entlang, bis dorthin, wo er aufhört.) MUSS ICH DORT AUF ETWAS WARTEN?", "a": [{"t": "Auf gar nichts.", "zu": "komm2"}, {"t": "Bleib ruhig noch.", "zu": ""}]}
+	D.zehn["komm2"] = {"t": "DANN KOMME ICH. BITTE GEHEN SIE VOR. ICH MÖCHTE EINMAL HINTER JEMANDEM HERGEHEN, DER ZURÜCKSCHAUT.", "do": ["beitritt:zehn"], "a": [{"t": "(Zurückschauen.)", "zu": ""}]}
+	D.pip["danach"] = D.pip["danach"].duplicate(true); D.pip["danach"].a.insert(0, {"t": "Majestät, im Kormoran wäre noch ein Thron frei.", "zu": "komm"})
+	D.pip["komm"] = {"t": "Ein Thron! … Es ist ein Klappsitz, oder? Sagen Sie nichts. Ein König ohne Reich ist ein Tourist, und ich wollte immer Tourist werden. Ich hole meinen Hut. Ach, ich habe ihn auf.", "do": ["beitritt:pip"], "a": [{"t": "Willkommen an Bord.", "zu": ""}]}
+	for k in ["welt", "welt_wartet"]: D.kira[k] = D.kira[k].duplicate(true); D.kira[k].a.insert(1, {"t": "Wie geht es dir?", "zu": "nah"})
+	D.kira["nah"] = {"t": "@nah", "a": [{"t": "Gut zu wissen.", "zu": ""}]}
+
 ## Gehoert die Person in die Stadt, in der du gerade bist?
 func _zuhause(id: String) -> bool:
 	return Daten.stadt(Spiel.ort).get("FIGUREN", {}).has(id)
@@ -51,6 +73,8 @@ func _init() -> void:
 		var z: Dictionary = Eigenart.DAZU[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
 		for k in z.an: for a in z.an[k]: D[i][k].a.insert(maxi(0, D[i][k].a.size() - 1), a)
 	for i in Folgen.D: D.get_or_add(i, {}).merge(Folgen.D[i])
+	for i in Reise.D: D[i] = Reise.D[i]
+	_begleiter()
 	for i in Folgen.NACH: # nach dem Hebel redet jeder zuerst darueber
 		for k in 3: D[i]["nach%d" % k] = {"t": Folgen.NACH[i][k], "do": ["set:nach_" + i, "xp:30"], "a": [{"t": ["Dann war es das wert.", "Es tut mir leid.", "Vielleicht ein andermal."][k], "zu": "@"}]}
 
@@ -416,6 +440,12 @@ func schluss_welt() -> Array:
 			if S.pruefe(e[0]): r.append([o, hell * .8 if auf else 0.0, e[1]]); break
 	if S.morde() > 0 or Daten.REIHE.any(func(o): return Daten.STAEDTE[o].FIGUREN.keys().any(func(i): return S.f(i + "_tot"))):
 		r.append(["quadriga", hell * .6, "An manchen Stegen legt der Kormoran nicht mehr an. Dort kennt man deinen Namen, aber man sagt ihn leise."])
+	var bett: Array = []
+	if S.f("zehn_vertraut") or "zehn" in S.team: bett.append("Nummer zehn steigt als Letzter aus dem Kormoran. »HIER WAR ICH NOCH NIE«, sagt er, und es klingt wie das Schönste, was man über einen Ort sagen kann.")
+	if S.f("pip_zoll"): bett.append("In der Londoner Tube bekommen dreihundert Leute einen Umschlag. Darin sind zwanzig Jahre Zoll und ein Zettel: Morgen. Pip.")
+	elif S.f("pip_vertraut") or "pip" in S.team: bett.append("Pip Marlow lässt sich von jedem, der ihn sehen will, die Hand schütteln. Kostenlos. Es ist die längste Schlange, die er je hatte.")
+	if S.f("reise_funk"): bett.append("Und irgendwo im Süden fragt eine Stimme auf Kanal 16 nicht mehr, ob jemand da ist. Sie sagt nur noch: Guten Abend.")
+	if not bett.is_empty(): r.append(["oberbaum", hell * .7, " ".join(bett)])
 	var kira: bool = not S.f("kira_tot") and not S.f("kira_feind")
 	r.append(["alex", hell, ("Der Kormoran setzt in Berlin auf, mit dem letzten Tropfen. Am Steg stehen alle, die laufen können. " if S.f("berlin_offen") or n >= 4 else "Der Kormoran setzt in Berlin auf, im Nebel, mit dem letzten Tropfen. ") + ("Kira springt als Erste an Land und behauptet, es sei langweilig gewesen. " if kira else "") + ("Du ziehst weiter Kabel. Nur dass sie jetzt von Stadt zu Stadt reichen, und wer an einem Ende spricht, den hört man am anderen lachen." if n >= 4 else "Du ziehst weiter Kabel, und sie reichen jetzt von Stadt zu Stadt. Es ist dunkel, aber niemand sitzt mehr allein darin.")])
 	return r

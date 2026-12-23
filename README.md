@@ -13,6 +13,14 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 
 **Kapitel 2, die Welt:** New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. Jede Stadt hat eine Station, einen eigenen Konflikt mit mehreren Lösungen und einen Hebel: Himmel freigeben oder Schirm halten. Die Reihenfolge ist frei, alle elf Stationen zusammen bestimmen das Ende. Auf dem Titelbild gibt es einen Direkteinstieg ohne Berlin.
 
+## Was die Reise trägt
+- **Tokio als Musterstadt:** drei Karten (`VIERTEL` in der Stadtdatei), zwölf Gesprächspartner, sieben verknüpfte Aufträge (`NEBEN`).
+- **Ruf und Folgen:** Ruf je Stadt, Taten sprechen sich mit Verzögerung herum, Leute tauchen woanders wieder auf (`skripte/folgen.gd`).
+- **Figurenbau:** 8 Startimplantate, 13 spätere mit Nebenwirkung, alle vier Stufen ein Attributpunkt, eigene Antworten für extreme Werte (`skripte/eigenart.gd`).
+- **Kampf:** Körperzonen, Sanitäter, Störer und Schützen, Deckungsanzeige, Ölfässer, Feuer, Strom im Wasser, Verletzungen.
+- **Unterwegs:** 21 Begegnungen, ein begehbares Wrack, bis zu zwei Begleiter (Kira, Nummer zehn, Pip) mit eigener Meinung (`skripte/reise.gd`).
+- **Klang:** je Stadt ein Musikstück und ein Umgebungsklang (`werkzeuge/renderer/ton3.py`).
+
 ## Starten
 - Projektordner in Godot 4.5 oder neuer öffnen, F5.
 - Browser-Version bauen: `GODOT=/pfad/zu/godot sh web/bauen.sh`, Ergebnis liegt in `docs/`. Lokal testen mit `python3 -m http.server -d docs`.
@@ -45,3 +53,4 @@ Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte de
 - `godot --headless res://test/pruefe_dialoge.tscn` prüft alle Dialogziele und Bedingungen.
 - `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an.
 - `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.
+- `-- tokio` spielt drei Wege durch Tokio samt allen Folgen, `-- taktik` prüft Fässer, Zonen, Rollen und Implantate, `-- reisen` jede Begegnung mit jedem Zweig.

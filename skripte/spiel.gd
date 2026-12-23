@@ -40,6 +40,9 @@ var schleicht := false
 ## 1 = Berlin, 2 = die Welt
 var kapitel := 1
 var flugzeit := 0
+## Zwischenlandung auf dem Wrack: wer dort ist und wohin es danach geht
+var see := ""
+var flugziel := ""
 ## Dein Ruf je Stadt, -100 bis 100
 var ruf := {}
 ## Was du getan hast und wann: [[tat, stadt, flugzeit]]. Nachrichten reisen langsamer als du.
@@ -228,6 +231,9 @@ func wirke(liste: Array) -> void:
 			"station": entscheide(t[1])
 			"ruf": aendere_ruf(Daten.heimat(ort) if t.size() < 3 else t[1], int(t[-1]))
 			"tat": tu(t[1])
+			"nah": mag(t[1], int(t[2]))
+			"wunde": verwunde(t[1])
+			"zeit": zeit_vergeht(int(t[1]))
 			"beitritt": tritt_bei(t[1] if t.size() > 1 else "kira")
 			"austritt": tritt_aus(t[1] if t.size() > 1 else "kira")
 			_: aktion.emit(t[0], t[1] if t.size() > 1 else "")
@@ -245,6 +251,14 @@ const TEAM := {"kira": ["begleiter", 46], "zehn": ["mit_zehn", 78], "pip": ["mit
 
 func team_max(id: String) -> int: return int(TEAM[id][1]) + (stufe - 1) * 5
 func team_leben(id: String) -> int: return clampi(int(team_hp.get(id, team_max(id))), 1, team_max(id))
+
+## Naehe zu einem Begleiter aendern. Wer zu oft enttaeuscht wird, geht
+func mag(id: String, n: int) -> void:
+	if not id in team or n == 0: return
+	naehe[id] = clampi(int(naehe.get(id, 0)) + n, -12, 15)
+	meldung.emit("%s %s." % [Daten.FIGUREN[id].n, "gefällt das" if n > 0 else "gefällt das nicht"], Stil.WASSER if n > 0 else Stil.KORALLE)
+	if naehe[id] <= -8:
+		aktion.emit("sagt", "%s|%s" % [id, {"kira": "Ich steige aus. Nicht aus dem Boot. Aus dem hier.", "zehn": "ICH GEHE JETZT. ICH HABE GELERNT, DASS MAN DAS DARF.", "pip": "Ein König weiß, wann er abdankt. Leb wohl."}[id]]); naehe[id] = -4; tritt_aus(id)
 
 func tritt_bei(id: String) -> void:
 	if id in team: return
@@ -279,6 +293,10 @@ func aendere_ruf(o: String, n: int) -> void:
 func tu(id: String) -> void:
 	for t in taten: if t[0] == id: return
 	taten.append([id, Daten.heimat(ort), flugzeit])
+	var m: Dictionary = Reise.MEINUNG.get(id, {})
+	for a in Reise.MEINUNG_JEDE: if id == Daten.heimat(ort) + "_" + a: m = Reise.MEINUNG_JEDE[a]
+	for b in team.duplicate():
+		if m.has(b): aktion.emit("sagt", "%s|%s" % [b, m[b][1]]); mag(b, m[b][0])
 
 ## Funk ist schneller als der Kormoran, braucht aber eine Nacht, bis ihn jemand weitererzaehlt: Auf kurzen Fluegen bist du vor deinem Ruf da
 func weiss(o: String, id: String) -> bool:
@@ -349,7 +367,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 	setze_quest("schirm", 1)
 
 # --- Speichern ----------------------------------------------------------------
-const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten"]
+const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}

@@ -1,6 +1,6 @@
 extends RefCounted
 ## London: Dreihundert im Trockenen
-const STADT := {"nr": 2, "n": "London", "u": "Uhrturm, dahinter das Riesenrad im Nebel", "lage": Vector2(-0.1, 51.5), "musik": "wildnis", "sonne": Color(.97, 1.02, .99), "schatten": Color(.72, .82, .82), "leute": "London"}
+const STADT := {"nr": 2, "n": "London", "u": "Uhrturm, dahinter das Riesenrad im Nebel", "lage": Vector2(-0.1, 51.5), "musik": "london", "sonne": Color(.97, 1.02, .99), "schatten": Color(.72, .82, .82), "leute": "London"}
 const KIRA := "Eine ganze Stadt unter dem Wasser, und die stellen sich trotzdem ordentlich an. Ich bin fast gerührt."
 const FIGUREN := {
 	"imogen": {"n": "Imogen Thorne", "u": "Glockenmeisterin", "wer": true, "bild": "imogen_2", "por": "imogen", "grp": "london", "mut": 70, "hp": 50, "ap": 7, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 62, "aus": 6, "rs": 1, "flink": 4, "xp": 50, "ton": "blitz", "beute": [["haken2", 1, .4], ["wasser", 2, 1]]},

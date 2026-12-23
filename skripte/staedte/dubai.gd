@@ -1,6 +1,6 @@
 extends RefCounted
 ## Dubai: Bitte nicht stören
-const STADT := {"nr": 6, "n": "Dubai", "u": "Hotel mit Meerblick, in alle Richtungen", "lage": Vector2(55.3, 25.2), "musik": "stadt", "sonne": Color(1.06, .99, .92), "schatten": Color(.84, .76, .74), "leute": "Dubai"}
+const STADT := {"nr": 6, "n": "Dubai", "u": "Hotel mit Meerblick, in alle Richtungen", "lage": Vector2(55.3, 25.2), "musik": "dubai", "sonne": Color(1.06, .99, .92), "schatten": Color(.84, .76, .74), "leute": "Dubai"}
 const KIRA := "Ein Pool. Die haben das ganze Meer und bauen einen Pool. Halt mal meine Harpune."
 const FIGUREN := {
 	"karim": {"n": "Karim-7", "u": "Concierge, seit 48 Jahren im Dienst", "wer": true, "bild": "karim_0", "por": "karim", "grp": "hotel", "feind": ["hotel_feind"], "mut": 999, "hp": 60, "ap": 7, "s": [5, 10], "wap": 3, "rw": 1, "fert": 60, "aus": 4, "rs": 4, "flink": 4, "xp": 130, "blech": true, "hack": 1, "ton": "blech", "beute": [["schrott", 3, 1], ["rechnung", 1, 1]]},

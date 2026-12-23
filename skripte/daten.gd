@@ -247,6 +247,9 @@ func _init() -> void:
 		for q in c.get("NEBEN", {}): QUESTS[q] = c.NEBEN[q]; NEBEN[q] = o
 		for i in c.FIGUREN:
 			if c.FIGUREN[i].has("feind"): FEINDGRUPPEN[c.FIGUREN[i].grp] = o
+	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
+	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
+	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
 	_folgen(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Folgen ueber Staedte hinweg (siehe folgen.gd)

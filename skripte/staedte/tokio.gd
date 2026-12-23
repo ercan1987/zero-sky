@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tokio: Nummer zehn wartet
-const STADT := {"nr": 10, "n": "Tokio", "u": "Kapselturm, Torii und zu viele Automaten", "lage": Vector2(139.7, 35.7), "musik": "stadt", "sonne": Color(.99, .98, 1.05), "schatten": Color(.77, .75, .94), "leute": "Tokio"}
+const STADT := {"nr": 10, "n": "Tokio", "u": "Kapselturm, Torii und zu viele Automaten", "lage": Vector2(139.7, 35.7), "musik": "tokio", "sonne": Color(.99, .98, 1.05), "schatten": Color(.77, .75, .94), "leute": "Tokio"}
 const KIRA := "Der Automat hat mich gelobt. Ich habe nichts gekauft. Ich gehe da noch mal hin."
 const FIGUREN := {
 	"haruto": {"n": "Haruto Kanda", "u": "Repariert, was noch grüßt", "wer": true, "bild": "haruto_1", "por": "haruto", "grp": "tokio", "mut": 65, "hp": 44, "ap": 8, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 64, "aus": 10, "rs": 1, "flink": 6, "xp": 50, "ton": "treffer", "beute": [["klinge2", 1, .5], ["schrott", 2, 1]]},

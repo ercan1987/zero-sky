@@ -1,6 +1,6 @@
 extends RefCounted
 ## Rio: Die letzte Gondel
-const STADT := {"nr": 11, "n": "Rio de Janeiro", "u": "Der Zuckerhut, eine Seilbahn, sehr viel Bass", "lage": Vector2(-43.2, -22.9), "musik": "stadt", "sonne": Color(1.0, 1.02, .98), "schatten": Color(.76, .82, .82), "leute": "Rio"}
+const STADT := {"nr": 11, "n": "Rio de Janeiro", "u": "Der Zuckerhut, eine Seilbahn, sehr viel Bass", "lage": Vector2(-43.2, -22.9), "musik": "rio", "sonne": Color(1.0, 1.02, .98), "schatten": Color(.76, .82, .82), "leute": "Rio"}
 const KIRA := "Ich tanze nicht. Das ist der Boden, der bewegt mich. Guck woandershin."
 const FIGUREN := {
 	"luana": {"n": "Luana Ferraz", "u": "Seilbahnmechanikerin", "wer": true, "bild": "luana_0", "por": "luana", "grp": "rio", "mut": 55, "hp": 44, "ap": 8, "s": [5, 10], "wap": 3, "rw": 1, "fert": 58, "aus": 8, "rs": 1, "flink": 6, "xp": 45, "beute": [["schrott", 3, 1], ["tran", 1, 1]]},

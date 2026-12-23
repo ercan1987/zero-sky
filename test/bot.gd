@@ -7,14 +7,14 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder"]: Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder"]: Engine.time_scale = 8.0
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
-	await w(.6)
+	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
-	elif modus in ["tokio", "tokiobilder", "taktik", "taktikbilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
+	elif modus in ["tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -401,6 +401,61 @@ func taktik() -> void:
 	k._totmann = true; K.strippe.hp = 3; k._schade(K.strippe, 50, null, false, "Test"); pruef(K.strippe.hp == 1 and not K.strippe.tot, "Totmannschalter")
 	# Implantate
 	for t in Daten.IMPLANTATE: welt_start(FAUST, ["schiessen", "nahkampf"], t); H.reise_an("london"); await w(.2); pruef(Spiel.max_hp() > 0 and Spiel.max_ap() >= 3 and Spiel.preis("tang", true) > 0, "Implantat " + t); H.oeffne(Bogen.neu(H)); await w(.05); H.schliesse()
+
+## Jede Begegnung, jeder Zweig, dazu Landung auf dem Wrack und die Begleiter
+func reisen() -> void:
+	for e: String in Reise.EREIGNIS:
+		var gesehen := {}; var offen_: Array = [[]]
+		while not offen_.is_empty() and gesehen.size() < 60:
+			var pfad: Array = offen_.pop_front(); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"handeln": 30, "heilen": 30, "schiessen": 40, "mechanik": 40}); Spiel.attr.auge = 7; Spiel.attr.flink = 7; Spiel.attr.kraft = 7
+			Spiel.geld = 400; Spiel.gib("tee", 2, true); Spiel.flaggen["reise_blau"] = true; Spiel.team = ["kira", "zehn"] if not e.begins_with("r_pip") and e != "r_motor" else ["pip"]; for b in Spiel.team: Spiel.flaggen[Spiel.TEAM[b][0]] = true
+			Spiel.ort = "berlin"; H._raeume(); H._begegnung(e, "london"); await w(.9)
+			if not (H.fenster is Dialogfenster): pruef(false, "Begegnung öffnet " + e); break
+			var i := 0; var ende_ := false
+			while H.fenster is Dialogfenster:
+				var kn: Array = H.fenster._a.get_children()
+				if i < pfad.size(): kn[pfad[i]].pressed.emit()
+				else:
+					var s: String = e + "/" + H.fenster.knoten; pruef(not H.fenster._t.text.contains("@"), "Platzhalter in " + s)
+					if not gesehen.has(s):
+						gesehen[s] = true
+						for k in kn.size(): if k > 0: offen_.append(pfad.slice(0, i) + [k])
+					pfad = pfad.slice(0, i) + [0]; kn[0].pressed.emit()
+				i += 1; await get_tree().process_frame
+				if i > 12: pruef(false, "Schleife in " + e); H.schliesse(); break
+			await w(.3)
+			while H.offen(): H.schliesse(); await w(.1)
+			await w(.4)
+		var alle: Array = Reise.D[e].keys(); var fehlt: Array = alle.filter(func(k): return not gesehen.has(e + "/" + k) and not k in ["nein", "leer", "treffer", "pech", "gelacht", "daneben", "teurer"]); pruef(fehlt.is_empty(), "%s nie gesehen: %s" % [e, fehlt])
+	print("BEGEGNUNGEN fertig")
+	for art in ["piraten", "kopfgeld", "tanker"]:
+		var siege := 0
+		for i in 4:
+			welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); Spiel.bonus.schiessen += 26; Spiel.waffe = "harpune"; Spiel.gib("bolzen", 40, true); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]
+			Spiel.see = art; Spiel.flugziel = "london"; if art != "tanker": Spiel.flaggen["beute_feind"] = true
+			H.reise_an("see"); await w(.2); H.karte.kampf.schnell = true
+			if art == "tanker": var L: Figur = H.karte.strippe; L.zelle = H.karte.freie_zelle(_figur("g3").zelle + Vector2i(3, 0)); H.karte.kampf.beginne("")
+			else:
+				var t := 0.0
+				while not H.karte.kampf.aktiv and t < 5: await w(.1); t += .1
+			pruef(H.karte.kampf.aktiv, "Kampf auf dem Wrack " + art)
+			if await bot_kampf(): siege += 1; await w(.2); H.karte._benutzt("exit"); await w(1.2); pruef(H.karte != null and H.karte.ort == "london", "weiter nach London nach " + art)
+			await w(.2); H._raeume(); await w(3); H._raeume()
+		print("KAMPF Wrack ", art, ": ", siege, "/4")
+	# Begleiter: einladen, mitnehmen, Meinung, gehen
+	welt_start(KOPF, ["reden", "hacken"], "feinmech", {"reden": 40}); Spiel.tritt_bei("kira"); H.reise_an("tokio"); await w(.5); await reden("zehn", ["Ich muss", "Ich komme"]); Spiel.gib("tonband", 1, true); await reden("zehn", ["Ich habe ihre", "Nichts", "Als"])
+	await reden("zehn", ["Willst du mehr", "Auf gar", "(Zurück"]); await w(.2); pruef("zehn" in Spiel.team and H.karte.gefolge.size() == 2, "Zehn dabei")
+	await H.reise("london"); await w(.6); pruef(H.karte.gefolge.size() == 2 and _figur("zehn") != null, "Zehn in London"); await reden("zehn", ["Was hältst", "Weiter", "Wie geht", "Gut zu", "Nichts"])
+	Spiel.flaggen["pip_raeumt"] = true; Spiel.flaggen["pip_getroffen"] = true; await reden("pip", ["Majestät", "Willkommen"]); await w(.1); pruef(not "pip" in Spiel.team, "nur zwei Plätze")
+	Spiel.tritt_aus("kira"); await w(.1); await reden("pip", ["Majestät", "Willkommen"]); await w(.2); pruef("pip" in Spiel.team and H.karte.gefolge.size() == 2, "Pip dabei")
+	pruef(Spiel.speichern(), "speichern"); Spiel.team = []; Spiel.laden(); pruef(Spiel.team.size() == 2, "Team geladen")
+	await H.reise("tokio"); await w(.5); pruef(H.karte.figuren.filter(func(f): return f.id == "zehn").size() == 1, "nur ein Zehn"); Spiel.tu("tk_opfer"); await w(.3); pruef(not "zehn" in Spiel.team, "Zehn geht nach dem Opfer"); H.reise_an("tokio"); await w(.4); pruef(_figur("zehn") != null and not _figur("zehn").ist_begleiter, "Zehn wieder daheim")
+
+func reisebilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech"); Spiel.team = ["kira", "zehn"]; Spiel.flaggen["begleiter"] = true; Spiel.flaggen["mit_zehn"] = true
+	H._begegnung("r_wal", "london"); await w(4); await foto("wal"); H.fenster.vorbei.emit(); await w(1.5)
+	Spiel.see = "piraten"; Spiel.flugziel = "london"; Spiel.flaggen["beute_feind"] = true; H.reise_an("see"); await w(1); _setze("p4", Vector2i(0, 0)); for b in H.karte.gefolge: b.zelle = H.karte.freie_zelle(H.karte.strippe.zelle); b.position = H.karte.mitte(b.zelle)
+	await w(4); await foto("wrack")
 
 func taktikbilder() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]; Spiel.waffe = "nagler"

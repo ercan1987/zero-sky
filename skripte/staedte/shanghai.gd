@@ -1,6 +1,6 @@
 extends RefCounted
 ## Shanghai: Geliehene Hände
-const STADT := {"nr": 8, "n": "Shanghai", "u": "Perlenturm und Fabrikboote", "lage": Vector2(121.5, 31.2), "musik": "stadt", "sonne": Color(1.02, .98, 1.02), "schatten": Color(.80, .76, .88), "leute": "Shanghai"}
+const STADT := {"nr": 8, "n": "Shanghai", "u": "Perlenturm und Fabrikboote", "lage": Vector2(121.5, 31.2), "musik": "shanghai", "sonne": Color(1.02, .98, 1.02), "schatten": Color(.80, .76, .88), "leute": "Shanghai"}
 const KIRA := "Mein linker Arm ist bezahlt. Ich habe die Quittung sogar tätowiert. Auf dem rechten."
 const FIGUREN := {
 	"shen": {"n": "Direktorin Shen Yulan", "u": "Neun-Hände-Gesellschaft", "wer": true, "bild": "shen_4", "por": "shen", "grp": "pfaender", "feind": ["pfaender_feind"], "mut": 75, "hp": 62, "ap": 9, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 72, "aus": 12, "rs": 3, "flink": 7, "xp": 180, "ton": "leucht", "beute": [["leucht", 10, 1], ["tran", 2, 1]]},
