@@ -26,9 +26,13 @@ var ap := 0
 var gelaehmt := 0
 var aus := false
 var brennt := 0
+## Getroffene Koerperzonen: arm (schwaecher), bein (langsam), auge (Runden blind)
+var zonen := {}
+var rolle := ""
 var ist_strippe := false
 var ist_begleiter := false
 var flieht := false    # laeuft im Kampf davon
+var phantom := false
 var angst := false     # ist entkommen oder eingeschuechtert, redet nicht mehr
 var beute: Array = []
 var _bild := ""
@@ -69,6 +73,16 @@ func setup(k: Node2D, i: String, z: Vector2i, m := "") -> void:
 	_licht = karte.lichtfarbe(zelle)
 	zeit = randf() * 3
 	_aktualisiere()
+
+## Aufgabe in der Bande: aendert Name, Werte und Verhalten
+func setze_rolle(r: String) -> void:
+	if r == "" or not Daten.ROLLEN.has(r): return
+	rolle = r; var d: Dictionary = Daten.ROLLEN[r]; daten = daten.duplicate()
+	daten.n = "%s (%s)" % [daten.n, d.zusatz]; daten.u = d.u
+	for k in ["wap", "ton"]: if d.has(k): daten[k] = d[k]
+	if d.has("rw"): daten.rw = maxi(int(d.rw), int(daten.get("rw", 1)))
+	if d.has("s") and int(daten.get("wap", 3)) > 0: var b := Spiel.entschieden() if Spiel.kapitel == 2 else 0; daten.s = [int(d.s[0]) + b / 3, int(d.s[1]) + b / 2]
+	hp_max = int(hp_max * d.hp); hp = hp_max
 
 func setze_bild(n: String) -> void:
 	if n == _bild: return
@@ -155,6 +169,7 @@ func rahmen_rect() -> Rect2:
 	return Rect2(position + Vector2(f[4], f[5]), Vector2(f[2], f[3]))
 
 func getroffen_von_maus(p: Vector2) -> bool:
+	if daten.has("fass"): return visible and not tot and Rect2(position + Vector2(-28, -66), Vector2(56, 80)).has_point(p)
 	if tot: return position.distance_to(p) < 52
 	var dreibein := _bild.begins_with("drohne"); var h := 95.0 if id == "krabbe" else (170.0 if dreibein else 118.0)
 	var b := 60.0 if id == "krabbe" or dreibein else 26.0

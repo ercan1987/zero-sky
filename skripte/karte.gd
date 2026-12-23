@@ -48,7 +48,13 @@ var licht := PackedByteArray()
 var marken := {}
 var figuren: Array[Figur] = []
 var strippe: Figur
-var kira: Figur
+var gefolge: Array[Figur] = []
+## Kira, falls sie mitgeht
+var kira: Figur:
+	get:
+		for b in gefolge: if b.id == "kira": return b
+		return null
+var faesser: Array[Figur] = []
 var astar := AStarGrid2D.new()
 var kamera := Camera2D.new()
 var kampf: Kampf
@@ -74,6 +80,7 @@ var zielen := false:
 var _jagd: Figur
 var _bild: ShaderMaterial
 var _truemmer: Truemmer
+var _geister: Array[Figur] = []
 var _dt := 0.0
 
 func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
@@ -112,6 +119,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	_truemmer = Truemmer.new(); _truemmer.menge = .5 if stand > 0 else 0.0; add_child(_truemmer); _setze_himmel(stand)
 	_ebene.y_sort_enabled = true; add_child(_ebene)
 	add_child(_oben)
+	var fl := Flammen.new(); fl.karte = self; add_child(fl)
 	kampf = Kampf.new(); kampf.karte = self; add_child(kampf)
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
 	_bevoelkere(marken[tor] if marken.has(tor) else start)
@@ -216,7 +224,7 @@ func _bevoelkere(start: Vector2i) -> void:
 		var id: String = leute[m]
 		if m in tote and not (gaeste.has(m) and gaeste[m][0] == id): continue
 		if Daten.FORT.has(ort + "/" + id) and Spiel.pruefe(Daten.FORT[ort + "/" + id]): continue
-		if id == "kira" and Spiel.f("begleiter"): continue
+		if id in Spiel.team: continue
 		if id == "juno" and Spiel.f("juno_heim"): continue
 		if Spiel.f(id + "_tot"): continue
 		var zu: Array = Daten.stadt(ort).get("UMZUG", {}).get(id, [])
@@ -224,26 +232,96 @@ func _bevoelkere(start: Vector2i) -> void:
 		var f := _neu(id, freie_zelle(platz) if id == "juno" else freie_zelle(platz, strippe.zelle), m)
 		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] or f.daten.get("bummelt", false) else 1
 	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
-	if Spiel.f("begleiter"): hole_kira()
-	elif Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind") and marken.has("exit"): _neu("kira", freie_zelle(marken["exit"]), "kira")
+	for b in Spiel.team: hole_begleiter(b)
+	if not "kira" in Spiel.team and Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind") and marken.has("exit"): _neu("kira", freie_zelle(marken["exit"]), "kira")
+	_verteile_rollen(); _stelle_faesser()
+	if "traumauge" in Spiel.talente: _phantome()
 	aktualisiere_feinde()
 
-func hole_kira() -> void:
-	for f in figuren:
-		if f.id == "kira": kira = f
-	if kira == null: kira = _neu("kira", freie_zelle(strippe.zelle + Vector2i(1, 1)), "kira")
-	kira.ist_begleiter = true; kira.hp = Spiel.kira_hp; kira._aktualisiere()
+## Traumauge: zwei Leute, die es nicht gibt. Kommt man naeher, sind sie weg
+func _phantome() -> void:
+	var l := figuren.filter(func(f): return f != strippe and f.daten.has("bild") and f.id != "krabbe" and f.id != "drohne")
+	for i in 2:
+		if l.is_empty(): return
+		var z := strippe.zelle + Vector2i(randi_range(-16, 16), randi_range(-16, 16)); z = freie_zelle(z, strippe.zelle)
+		if abstand(z, strippe.zelle) < 6: continue
+		var f := Figur.new(); f.setup(self, l.pick_random().id, z, "_phantom"); f.phantom = true; f.modulate.a = .8; _ebene.add_child(f); _geister.append(f)
 
-func entlasse_kira() -> void:
-	if kira == null: return
-	kira.ist_begleiter = false
-	if ort != "alex" and Spiel.kapitel == 1:
-		figuren.erase(kira); kira.queue_free()
-	kira = null
+func _pruefe_phantome() -> void:
+	for f: Figur in _geister:
+		if abstand(f.zelle, strippe.zelle) < 4: _geister.erase(f); schwebetext(f.position, ["…", "War da nicht …", "Niemand."].pick_random(), Stil.GRAU, 24); var t := f.create_tween(); t.tween_property(f, "modulate:a", 0.0, .35); t.tween_callback(f.queue_free); return
+
+## Jede Bande hat ihre Leute fuers Heilen, Stoeren und Schiessen
+func _verteile_rollen() -> void:
+	var n := {}
+	for f in figuren:
+		var g: String = f.daten.get("grp", "")
+		if not Daten.TRUPP.has(g) or f.daten.get("wer", false) or f.ist_begleiter or f.id == "vesna" or f.id == "schuetze": continue
+		var i: int = n.get(g, 0); n[g] = i + 1
+		if i < Daten.TRUPP[g].size(): f.setze_rolle(Daten.TRUPP[g][i])
+
+func hole_begleiter(id: String) -> void:
+	var b: Figur = null
+	for f in figuren: if f.id == id and not f.tot: b = f
+	if b == null: b = _neu(id, freie_zelle(strippe.zelle + Vector2i(1, 1 + gefolge.size())), id)
+	if b in gefolge: return
+	b.ist_begleiter = true; b.feindlich = false; b.angst = false; b.daten = b.daten.duplicate(); b.daten.erase("feind"); b.daten.fert = mini(62 + Spiel.stufe, 84)
+	if Daten.FIGUREN[id].has("s"): b.daten.s = [int(Daten.FIGUREN[id].s[0]) + Spiel.stufe / 3, int(Daten.FIGUREN[id].s[1]) + Spiel.stufe / 2]
+	b.hp_max = Spiel.team_max(id); b.hp = Spiel.team_leben(id); gefolge.append(b); b._aktualisiere()
+
+func entlasse(id: String) -> void:
+	for b in gefolge.duplicate():
+		if b.id != id: continue
+		b.ist_begleiter = false; gefolge.erase(b)
+		var hier: bool = id == "kira" and (ort == "alex" or (Spiel.kapitel == 2 and marken.has("exit")))
+		if not hier and not Daten.stadt(ort).get("FIGUREN", {}).has(id): figuren.erase(b); b.queue_free()
+
+## Greifst du Unschuldige an, macht nicht jeder mit
+func gefolge_bricht(z: Figur, g: String) -> void:
+	for b in gefolge.duplicate():
+		if b.id == "kira" or not (z == b or g in ["alex", "kuppel", "juno", heim, "gast"]): continue
+		schwebetext(b.position, {"zehn": "DAS WAR NICHT NÖTIG.", "pip": "Ohne mich!"}.get(b.id, "Nein."), Stil.KORALLE, 26)
+		Spiel.naehe[b.id] = int(Spiel.naehe.get(b.id, 0)) - 4; Spiel.team.erase(b.id); Spiel.flaggen.erase(Spiel.TEAM[b.id][0])
+		b.ist_begleiter = false; gefolge.erase(b); b.angst = true; hinweis.emit("%s verlässt dich." % b.anzeigename())
+
+# --- Faesser, Knall, Blitze ----------------------------------------------------------
+## Oelfaesser in der Naehe der Banden. Immer dieselben Plaetze, nie im Weg
+func _stelle_faesser() -> void:
+	var r := RandomNumberGenerator.new(); r.seed = hash(ort) + 7; var gang: Array = figuren.filter(func(f): return f.daten.has("feind") or f.id in HAIE or f.id in ["krabbe", "drohne"])
+	var weg: Array = []
+	for k in Spiel.tote.get(ort, []): if str(k).begins_with("fass"): weg.append(k)
+	for f: Figur in gang:
+		if faesser.size() >= 4: break
+		for v in 24:
+			var z: Vector2i = marken.get(f.marke, f.zelle) + Vector2i(r.randi_range(-4, 4), r.randi_range(-4, 4)); var gut := wert(z) == 0
+			for j in range(-1, 2): for i in range(-1, 2): gut = gut and begehbar(z + Vector2i(i, j)) and figur_auf(z + Vector2i(i, j)) == null
+			if not gut or faesser.any(func(a): return abstand(a.zelle, z) < 4) or marken.values().any(func(m): return abstand(m, z) < 1.8): continue
+			var n := "fass%d" % faesser.size(); var fa := _neu("fass", z, n); faesser.append(fa); fa.richtung = 0
+			if n in weg: fa.tot = true; fa.visible = false; break
+			raster[z.y * N + z.x] = 1; astar.set_point_solid(z); break
+
+func raeume_fass(fa: Figur) -> void:
+	raster[fa.zelle.y * N + fa.zelle.x] = 0; astar.set_point_solid(fa.zelle, false)
+	if not Spiel.tote.has(ort): Spiel.tote[ort] = []
+	Spiel.tote[ort].append(fa.marke)
+
+func knall(p: Vector2) -> void:
+	var k := Knall.new(); k.position = p + Vector2(0, -26); _oben.add_child(k)
+	for i in 8: get_tree().create_timer(i * .04).timeout.connect(func(): if is_instance_valid(kamera): kamera.offset = Vector2(randf_range(-9, 9), randf_range(-7, 7)) * (1 - i / 8.0) if i < 7 else Vector2.ZERO)
+
+func strahl(a: Vector2, b: Vector2, c: Color) -> void:
+	var l := Line2D.new(); l.width = 5; l.default_color = c; l.z_index = 40; l.points = [a, a.lerp(b, .5) + Vector2(0, -40), b]; l.joint_mode = Line2D.LINE_JOINT_ROUND
+	_oben.add_child(l); var tw := l.create_tween(); tw.tween_property(l, "modulate:a", 0.0, .6); tw.tween_callback(l.queue_free)
+
+func blitzfeld(zellen: Array) -> void:
+	for z: Vector2i in zellen:
+		var l := Line2D.new(); l.width = 2.5; l.default_color = Color(.6, 1, 1); l.z_index = 40; var p := mitte(z)
+		for i in 7: l.add_point(p + Vector2(lerpf(-40, 40, i / 6.0), randf_range(-14, 14)))
+		_oben.add_child(l); var tw := l.create_tween(); tw.tween_interval(randf() * .12); tw.tween_property(l, "modulate:a", 0.0, .45); tw.tween_callback(l.queue_free)
 
 func aktualisiere_feinde() -> void:
 	for f in figuren:
-		if f.tot or f.angst: continue
+		if f.tot or f.angst or f.ist_begleiter or f.daten.has("fass"): continue
 		if Spiel.kapitel == 2 and f.daten.get("bummelt", false) and Spiel.ansehen(heim) <= -60: f.angst = true; continue
 		if f.daten.has("still") and Spiel.pruefe(f.daten.still): f.aus = true; f.feindlich = false; continue
 		if f.daten.has("feind"):
@@ -266,7 +344,7 @@ func gruppe(f: Figur) -> String:
 ## Wie gefaehrlich wirkst du gerade?
 func drohung() -> float:
 	var s: Array = Daten.GEGENSTAENDE[Spiel.waffe].s
-	return 14.0 + Spiel.stufe * 6 + (s[0] + s[1]) * .7 + (8 if kira else 0) + 8 * int(Spiel.wut.get(heim, {}).get("tote", 0))
+	return 14.0 + Spiel.stufe * 6 + (s[0] + s[1]) * .7 + 8 * gefolge.size() + 8 * int(Spiel.wut.get(heim, {}).get("tote", 0))
 
 ## Kampf (true) oder Flucht (false): Mut, eigene Staerke und Freunde in der Naehe gegen deine Bedrohung
 func entschluss(f: Figur) -> bool:
@@ -351,10 +429,11 @@ func _process(dt: float) -> void:
 	if _dt < 0 and strippe: _dt = .12; _faerbe_dinge()
 	if kampf.aktiv or strippe == null: return
 	strippe.geschw = 2.6 if Spiel.schleicht else 4.6
-	if kira and not kira.tot and not kira.laeuft() and abstand(kira.zelle, strippe.zelle) > 3.2:
-		var z := freie_zelle(strippe.zelle, kira.zelle)
-		var p := astar.get_id_path(kira.zelle, z)
-		if p.size() > 1: p.pop_front(); kira.geschw = 4.9; kira.gehe(p)
+	for b in gefolge:
+		if b.tot or b.laeuft() or abstand(b.zelle, strippe.zelle) <= 3.2: continue
+		var z := freie_zelle(strippe.zelle, b.zelle)
+		var p := astar.get_id_path(b.zelle, z)
+		if p.size() > 1: p.pop_front(); b.geschw = 4.9; b.gehe(p)
 	_wander -= dt
 	if _wander < 0:
 		_wander = randf_range(1.5, 4)
@@ -381,6 +460,7 @@ func sichtweite() -> float:
 	return 10.0 - (Spiel.fert("schleichen") / 17.0 if Spiel.schleicht else 0.0)
 
 func _nach_schritt() -> void:
+	_pruefe_phantome()
 	if kampf.aktiv: return
 	if _jagd != null and is_instance_valid(_jagd) and not _jagd.tot:
 		strippe.ap = Spiel.max_ap()
@@ -515,6 +595,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			elif w is String: hinweis.emit(ding_name(w))
 
 func beschreibe(f: Figur) -> String:
+	if f.daten.has("fass"): return "Ein Ölfass, randvoll. Ein Schuss genügt."
 	if f.tot: return "%s. Rührt sich nicht mehr." % f.anzeigename()
 	var z := "unverletzt" if f.hp >= f.hp_max else ("angeschlagen" if f.hp > f.hp_max * .6 else ("schwer verletzt" if f.hp > f.hp_max * .25 else "fast am Ende"))
 	if f.angst: z += ", hat Angst vor dir"
@@ -541,6 +622,7 @@ func klick(p: Vector2) -> void:
 		_unten.markiere(z); laufe_zu(z)
 
 func sprich_an(f: Figur) -> void:
+	if f.daten.has("fass"): hinweis.emit("Ein Ölfass, randvoll. Ein Schuss genügt. Besser nicht danebenstehen."); return
 	if f.aus: hinweis.emit("%s: abgeschaltet." % f.anzeigename()); return
 	if f.id in ["drohne", "krabbe"]: hinweis.emit("Die Drohne ist dunkel." if f.aus else "Die Drohne mustert dich und verliert das Interesse."); return
 	if f.angst: hinweis.emit(["»Komm mir nicht zu nahe!«", "»Ich habe nichts gesehen. Wirklich nichts.«", "»Bitte. Geh einfach.«"].pick_random()); f.blicke(strippe.zelle); return
@@ -612,13 +694,14 @@ func _stadtding(m: String) -> void:
 func _kiste(k: String) -> void:
 	var d: Dictionary = Daten.KISTEN[k]
 	if Spiel.kisten.get(k, false): hinweis.emit("Leer."); return
-	if d.has("schloss") and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < int(d.schloss):
-		Ton.fx("fehler"); hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [d.schloss, maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
-	if d.get("diebstahl", false) and ort == "oberbaum" and not Spiel.f("vesna_freund") and not Spiel.f("bruecke_feind"):
+	if d.has("schloss") and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < Spiel.schloss(int(d.schloss)):
+		Ton.fx("fehler"); hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [Spiel.schloss(int(d.schloss)), maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
+	var flink := "klettfinger" in Spiel.talente
+	if not flink and d.get("diebstahl", false) and ort == "oberbaum" and not Spiel.f("vesna_freund") and not Spiel.f("bruecke_feind"):
 		for f in figuren:
 			if f.id in HAIE and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
 				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne("haie"); return
-	if d.get("diebstahl") is String and not Spiel.f(d.diebstahl + "_feind") and not Spiel.f(d.diebstahl + "_weg"):
+	if not flink and d.get("diebstahl") is String and not Spiel.f(d.diebstahl + "_feind") and not Spiel.f(d.diebstahl + "_weg"):
 		for f in figuren:
 			if gruppe(f) == d.diebstahl and not f.tot and not f.angst and not f.aus and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
 				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne(d.diebstahl); return

@@ -30,7 +30,7 @@ func _ready() -> void:
 	var g := _raster(h, 2)
 	for a: String in Kampf.ARTEN:
 		var b := Aktionsknopf.neu(a, Kampf.ARTEN[a][0], str(_arten.size() + 1), func(): waehle_art(a), Vector2(126, 54)); b.farbe = Stil.KORALLE; _arten[a] = b; g.add_child(b)
-	_arten.normal.tooltip_text = "Normaler Angriff zu den Kosten der Waffe"; _arten.gezielt.tooltip_text = "+25 % Treffer, mehr kritische Treffer, +2 AP"; _arten.laehmen.tooltip_text = "−10 % Treffer, +1 AP. Das Ziel verliert 3 AP"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate"
+	_arten.normal.tooltip_text = "Normaler Angriff zu den Kosten der Waffe"; _arten.gezielt.tooltip_text = "Rumpf, Beine, Arme oder Kopf: jede Zone wirkt anders. +2 AP"; _arten.laehmen.tooltip_text = "−10 % Treffer, +1 AP. Das Ziel verliert 3 AP"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate"
 	var v := _raster(h, 1)
 	_wechsel = Aktionsknopf.neu("wechseln", "Waffe", "Q", wechsle_waffe, Vector2(138, 54)); _wechsel.tooltip_text = "Nächste Waffe aus der Tasche. Im Kampf 1 AP"; v.add_child(_wechsel)
 	_heil = Aktionsknopf.neu("heilen", "Heilen", "H", heile, Vector2(138, 54)); _heil.tooltip_text = "Benutzt das passende Heilmittel aus der Tasche. Im Kampf 2 AP"; v.add_child(_heil)
@@ -58,6 +58,7 @@ func binde(k: Karte) -> void:
 	karte = k
 	for s in [k.kampf.gestartet, k.kampf.zug_gewechselt, k.zielwechsel]: s.connect(frisch)
 	k.kampf.beendet.connect(func(_s): frisch())
+	k.kampf.zonenwahl.connect(zonenwahl); k.kampf.zug_gewechselt.connect(_zonen_zu)
 	k.kampf.gestartet.connect(func(): ortsschild("Kampf", "Achte auf den Wind"))
 	Fenster.leere(_log); frisch()
 
@@ -99,6 +100,22 @@ func waehle_art(a: String) -> void:
 	k.art = a; Ton.fx("klick", -10)
 	if not k.aktiv: karte.ziele_an(true)
 	frisch()
+
+## Gezielter Angriff: Wohin genau?
+var _zonen: Control
+func zonenwahl(z: Figur) -> void:
+	_zonen_zu(); var s := Schild.neu(14); _zonen = s; add_child(s); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); s.add_child(v)
+	v.add_child(Stil.text("Wohin zielst du?", 22, Stil.SALZ, Stil.fett)); var k := karte.kampf
+	for i: String in Kampf.ZONEN:
+		k.zone = i; var c := k.chance(karte.strippe, z)
+		var b := Stil.knopf("%s   %d %%\n%s" % [Kampf.ZONEN[i][0], c, Kampf.ZONEN[i][2]], func(): _zonen_zu(); k.zone = i; k.greife_an(z), 19); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.x = 270; v.add_child(b)
+	k.zone = ""; v.add_child(Stil.knopf("Doch nicht", _zonen_zu, 18))
+	var q: Vector2 = karte.get_viewport().get_canvas_transform() * z.scheitel(); s.reset_size.call_deferred()
+	s.position = (q + Vector2(50, -60)).clamp(Vector2(10, 10), size - Vector2(330, 520))
+
+func _zonen_zu() -> void:
+	if is_instance_valid(_zonen): _zonen.queue_free()
+	_zonen = null
 
 func beende() -> void:
 	if karte.kampf.nur_fluechtende(): karte.kampf.lass_laufen()
@@ -178,6 +195,9 @@ func _process(_dt: float) -> void:
 
 func _figurtext(s: Figur) -> String:
 	var t := s.anzeigename(); var k := karte.kampf
+	if s.daten.has("fass"):
+		if not karte.zielen and not (k.aktiv and k.am_zug == karte.strippe): return t + "\nExplodiert bei einem Treffer"
+		var w := k.warum_nicht(s); return t + ("\n%d %% Treffer · %d AP\nSchaden im Umkreis, danach Feuer" % [k.chance(karte.strippe, s), k.angriff_ap()] if w == "" else "\n" + w)
 	if s.tot: return t + "\nDurchsuchen"
 	if not karte.zielen and not (k.aktiv and s.feindlich and k.am_zug == karte.strippe):
 		return t if k.aktiv or s.feindlich or s.angst or s.id in ["drohne", "krabbe"] else t + "\nReden"
@@ -192,6 +212,9 @@ func _figurtext(s: Figur) -> String:
 		var n := karte.helfer(s)
 		if n > 0: t += "\n%d %s helfen" % [n, "würde" if n == 1 else "würden"]
 	elif s.flieht: t += "\nFlieht"
+	if s.rolle != "" and s.feindlich: t += "\n" + str(s.daten.u)
+	for zo in s.zonen: if zo != "auge" or s.zonen.auge > 0: t += "\n" + {"arm": "Arm getroffen", "bein": "Lahm", "auge": "Geblendet"}[zo]
+	if s.feindlich and karte.wert(s.zelle) == 2: t += "\nSteht im Wasser"
 	var wi := k.windwert(karte.strippe.zelle, s.zelle) if k.aktiv else 0
 	if g == "" and k.art != "hacken" and int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2:
 		if wi != 0: t += "\nWind %+d %%" % wi
@@ -204,7 +227,7 @@ func _male_namen() -> void:
 	var tr := karte.get_viewport().get_canvas_transform(); var k := karte.kampf; _belegt.clear()
 	if k.aktiv:
 		for f in karte.figuren:
-			if f.tot or f.angst or not f.visible or not (f.feindlich or f == karte.strippe or f == karte.kira): continue
+			if f.tot or f.angst or not f.visible or not (f.feindlich or f == karte.strippe or f.ist_begleiter): continue
 			var p := tr * f.scheitel(); var c := Stil.WASSER if not f.feindlich else (Stil.SENF if f.flieht else Stil.KORALLE)
 			_namen.draw_rect(Rect2(p - Vector2(33, 9), Vector2(66, 9)), Color(Stil.TINTE, .9)); _namen.draw_rect(Rect2(p - Vector2(31, 7), Vector2(62.0 * clampf(float(f.hp) / f.hp_max, 0, 1), 5)), c)
 			if f.flieht: _schildchen(p - Vector2(0, 16), "flieht", Stil.SENF, 17)
@@ -220,7 +243,7 @@ func _male_namen() -> void:
 			if f == karte.strippe or not f.visible or (karte.schwebt is Figur and f == karte.schwebt): continue
 			if f.tot:
 				if not f.beute.is_empty() and (karte.zeige_alles or Karte.abstand(f.zelle, karte.strippe.zelle) < 6): _schildchen(tr * f.scheitel(), "%s durchsuchen" % f.anzeigename(), Stil.SENF)
-			elif karte.zeige_alles: _schildchen(tr * f.scheitel(), f.anzeigename(), Stil.KORALLE if f.feindlich else Stil.SALZ)
+			elif karte.zeige_alles: _schildchen(tr * f.scheitel(), f.anzeigename(), Stil.KORALLE if f.feindlich else (Stil.SENF if f.daten.has("fass") else Stil.SALZ))
 	if karte.zielen and not haupt.offen():
 		var p := _namen.get_local_mouse_position(); var c := Stil.KORALLE
 		_namen.draw_arc(p, 19, 0, TAU, 40, c, 2.2, true)
@@ -229,7 +252,7 @@ func _male_namen() -> void:
 func _schloss(m: String) -> String:
 	var d: Dictionary = Daten.KISTEN.get(karte.ort + "/" + m, {})
 	if not d.has("schloss"): return ""
-	return "" if maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) >= int(d.schloss) else "Schloss %d" % d.schloss
+	return "" if maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) >= Spiel.schloss(int(d.schloss)) else "Schloss %d" % Spiel.schloss(int(d.schloss))
 
 func _schildchen(p: Vector2, t: String, c: Color, gr := 20, zusatz := "") -> void:
 	var b := Stil.eng_fett.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var b2 := Stil.eng.get_string_size(zusatz, HORIZONTAL_ALIGNMENT_LEFT, -1, gr - 2).x + 10 if zusatz != "" else 0.0
@@ -256,6 +279,7 @@ func _male_pegel(c: Control) -> void:
 	c.draw_string(Stil.eng, Vector2(71, 64), "von %d Leben" % mx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.GRAU)
 	c.draw_string(Stil.eng, Vector2(71, 86), "Schutz %d" % Spiel.schutz(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.GRAU)
 	c.draw_string(Stil.eng_fett, Vector2(71, 110), "%d Watt" % Spiel.geld, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Stil.SENF)
+	for i in Spiel.wunden.size(): c.draw_circle(Vector2(152 - i * 15, 96), 5, Stil.KORALLE)
 
 func _spruch(c: Control, t: String, f: Color) -> void:
 	var b := Stil.fett.get_string_size(t, 0, -1, 24).x

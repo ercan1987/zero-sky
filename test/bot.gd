@@ -7,14 +7,14 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder"]: Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder"]: Engine.time_scale = 8.0
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6)
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
-	elif modus in ["tokio", "tokiobilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
+	elif modus in ["tokio", "tokiobilder", "taktik", "taktikbilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -98,7 +98,7 @@ func kaempfe() -> void:
 			Spiel.stufe = fall[2]; Spiel.bonus.schiessen += 14 * (fall[2] - 1); Spiel.bonus.nahkampf += 6 * (fall[2] - 1); Spiel.hp = Spiel.max_hp()
 			for g in fall[3]: Spiel.gib(g, 1, true); Spiel.ausruesten(g)
 			Spiel.gib("naegel", 60, true); Spiel.gib("bolzen", 30, true); Spiel.gib("tran", 2, true); Spiel.gib("tang", 3, true)
-			if fall[0] != "quadriga": Spiel.flaggen["begleiter"] = true
+			if fall[0] != "quadriga": Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]
 			if fall[1] == "horcher": Spiel.flaggen["losung"] = true
 			if fall[0] == "kuppel": Spiel.quests["kuppel"] = 1
 			Spiel.flaggen["bruecke_frei"] = true
@@ -250,7 +250,7 @@ func bilder() -> void:
 	Spiel.gib("nagler"); Spiel.gib("naegel", 40); Spiel.gib("kette"); Spiel.gib("tran", 2); Spiel.gib("folie", 2); Spiel.ausruesten("nagler"); H.karte.kleide_an()
 	H.oeffne(Tasche.neu(H)); await w(.3); await foto("tasche"); Spiel.punkte = 9; Spiel.talent_offen = 1; H.oeffne(Bogen.neu(H)); await w(.3); await foto("bogen")
 	H.seekarte(); await w(.2); H.fenster._waehle("oberbaum"); await w(.3); await foto("stadtplan"); H.schliesse()
-	Spiel.flaggen["begleiter"] = true; H.reise_an("kuppel"); await w(.5); _setze("edda", Vector2i(1, 2)); await w(2); await foto("kuppel"); Spiel.quests["kuppel"] = 1
+	Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]; H.reise_an("kuppel"); await w(.5); _setze("edda", Vector2i(1, 2)); await w(2); await foto("kuppel"); Spiel.quests["kuppel"] = 1
 	for o in [["quadriga", "krabbe1", "", "normal"], ["oberbaum", "vesna", "haie", "normal"], ["teufelsberg", "drohne2", "", "hacken"]]:
 		Spiel.hp = Spiel.max_hp(); if o[0] == "oberbaum": Spiel.flaggen["bruecke_frei"] = true
 		H.reise_an(o[0]); await w(.3); _setze(o[1], Vector2i(4, 0)); var L: Figur = H.karte.strippe
@@ -351,12 +351,67 @@ func tokio() -> void:
 		for m in H.karte.alle_dinge(): pruef(H.karte.dinge.has(m) and not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(H.karte.marken[m])).is_empty(), "Ding erreichbar: %s/%s" % [H.karte.ort, m])
 
 func tokiobilder() -> void:
-	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 40}); Spiel.flaggen["begleiter"] = true
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 40}); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]
 	for z in [["tokio", "p8"], ["tokio_markt", "p1"], ["tokio_markt", "p4"], ["tokio_ring", "p1"], ["tokio_ring", "p3"]]:
 		H.reise_an(z[0]); await w(.3); _setze(z[1], Vector2i(2, 2)); await w(2.6); H.karte.zeige_alles = z[1] == "p4"; await w(.3); await foto(z[0] + "_" + z[1])
 	await reden("rika", []); await w(2.5); await foto("rika"); H.schliesse()
 	H.reise_an("tokio"); await w(.4); _setze("g3", Vector2i(2, 2)); Spiel.wirke(["station:offen"]); await w(5.5); await foto("himmel_frei")
 	Spiel.flaggen.erase("tokio_offen"); Spiel.flaggen["tokio_zu"] = true; H.reise_an("tokio"); await w(.4); _setze("g3", Vector2i(2, 2)); await w(2); await foto("himmel_halten")
+
+func taktik() -> void:
+	var fass := 0
+	for o: String in Karte.BESETZUNG:
+		welt_start(FAUST, ["schiessen", "nahkampf"], "windleser") if Daten.in_welt(o) else start(); H.reise_an(o); await w(.3); var K: Karte = H.karte; var ro := {}
+		for f in K.figuren: if f.rolle != "": ro[f.rolle] = ro.get(f.rolle, 0) + 1
+		for fa in K.faesser: pruef(K.wert(fa.zelle) == 1 and fa.visible, "Fass steht")
+		fass += K.faesser.size(); print("ORT ", o, " Fässer ", K.faesser.size(), " Rollen ", ro)
+		for f in K.figuren: pruef(f.daten.has("fass") or f == K.strippe or f.id == "juno" or not K.astar.get_id_path(K.strippe.zelle, K.freie_zelle(f.zelle)).is_empty(), "Weg trotz Fass zu %s/%s" % [o, f.id])
+	pruef(fass > 12, "genug Fässer: %d" % fass)
+	# Fass neben Feinden, Kettenreaktion, Feuer
+	welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); H.reise_an("newyork"); await w(.4); var K: Karte = H.karte; var k := K.kampf; k.schnell = true
+	var fa: Figur = K.faesser[0]; var opfer: Array = K.figuren.filter(func(f): return f.daten.get("grp", "") == "makler" and not f.daten.get("wer", false)); var q: Figur = opfer[0]
+	q.zelle = K.freie_zelle(fa.zelle); q.position = K.mitte(q.zelle); var vor := q.hp; Spiel.waffe = "harpune"; k.explodiere(fa); await w(.3)
+	pruef(q.hp < vor and fa.tot and K.wert(fa.zelle) == 0 and not k.feuer.is_empty(), "Explosion wirkt: %d -> %d" % [vor, q.hp]); pruef(k.aktiv and q.feindlich, "Bande wehrt sich nach dem Knall")
+	# Zonen
+	while k.aktiv and not (k.am_zug == K.strippe and not k.beschaeftigt): await get_tree().process_frame
+	q.hp = 200; q.hp_max = 200
+	for zo in ["bein", "arm", "auge"]:
+		for i in 60:
+			if q.zonen.has(zo): break
+			await k._schlag(K.strippe, q, 95, 1, false, "treffer", false, 0, 0, zo)
+		pruef(q.zonen.has(zo), "Zone " + zo)
+	k.art = "gezielt"; k.zone = "auge"; var ca := k.chance(K.strippe, q); k.zone = "rumpf"; pruef(k.chance(K.strippe, q) >= ca, "Kopf schwerer als Rumpf"); k.zone = ""; k.art = "normal"
+	# Sanitaeter und Stoerer
+	for f in K.figuren: if f.feindlich and not f.tot: f.hp = f.hp_max
+	var a: Figur = opfer[1]; a.rolle = "sani"; a.ap = 7; q.hp = 40; q.zelle = K.freie_zelle(a.zelle); for i in 3: if K.sicht(a.zelle, q.zelle): break
+	if not q in k.reihe: k.reihe.append(q)
+	if not a in k.reihe: k.reihe.append(a)
+	a.feindlich = true; q.feindlich = true; var ok: bool = await k._rolle(a, [K.strippe]); pruef(ok and q.hp > 40, "Sanitäter heilt: %s %d" % [ok, q.hp])
+	a.rolle = "hacker"; a.ap = 7; K.strippe.zelle = K.freie_zelle(a.zelle); k._geschossen = false; K.strippe.gelaehmt = 0; Spiel.bonus["hacken"] = -100
+	for i in 12: k._geschossen = false; a.ap = 7; await k._rolle(a, [K.strippe]); if K.strippe.gelaehmt > 0: break
+	pruef(K.strippe.gelaehmt > 0, "Störer raubt AP")
+	# Strom im Wasser
+	var nass := Vector2i(-1, -1)
+	for j in 87: for i in 87: if K.wert(Vector2i(i, j)) == 2 and K.wert(Vector2i(i + 1, j)) == 2: nass = Vector2i(i, j)
+	pruef(nass.x > 0, "nasse Felder in New York")
+	if nass.x > 0:
+		q.zelle = nass; a.zelle = nass + Vector2i(1, 0); a.hp = 50; k._strom(nass, 8, q); pruef(a.hp == 42, "Strom läuft weiter: %d" % a.hp)
+	# Verletzung und Heilung
+	Spiel.verwunde("arm"); pruef(Spiel.fert("nahkampf") < 100 and "arm" in Spiel.wunden, "Verletzt"); Spiel.gib("tran", 1, true); Spiel.heile("tran"); pruef(Spiel.wunden.is_empty(), "Klarsaft heilt")
+	k._totmann = true; K.strippe.hp = 3; k._schade(K.strippe, 50, null, false, "Test"); pruef(K.strippe.hp == 1 and not K.strippe.tot, "Totmannschalter")
+	# Implantate
+	for t in Daten.IMPLANTATE: welt_start(FAUST, ["schiessen", "nahkampf"], t); H.reise_an("london"); await w(.2); pruef(Spiel.max_hp() > 0 and Spiel.max_ap() >= 3 and Spiel.preis("tang", true) > 0, "Implantat " + t); H.oeffne(Bogen.neu(H)); await w(.05); H.schliesse()
+
+func taktikbilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]; Spiel.waffe = "nagler"
+	Spiel.talent_offen = 1; Spiel.attr_offen = 1; Spiel.verwunde("bein"); H.reise_an("newyork"); await w(1); H.oeffne(Bogen.neu(H)); await w(.4); await foto("bogen"); H.schliesse()
+	var K: Karte = H.karte; var f: Figur = _figur("g1"); var L: Figur = K.strippe; L.zelle = K.freie_zelle(f.zelle + Vector2i(4, 4)); L.position = K.mitte(L.zelle); K.kira.zelle = K.freie_zelle(L.zelle); K.kira.position = K.mitte(K.kira.zelle); K.kamera.position = K._begrenzt(L.position)
+	K.kampf.beginne("makler"); var t := 0.0
+	while t < 20 and not (K.kampf.am_zug == L and not K.kampf.beschaeftigt): await w(.2); t += .2
+	await w(1); await foto("schutzfelder"); K.kampf.art = "gezielt"; var z: Figur = null
+	for g in K.kampf.reihe: if g.feindlich and K.kampf.chance(L, g) > 0: z = g
+	if z: K.schwebt = z; L.ap = 9; K.kampf.greife_an(z); await w(.5); await foto("zonen"); H.hud._zonen_zu()
+	K.kampf.art = "normal"; K.schwebt = K.faesser[0]; await w(.4); await foto("fass"); K.kampf.explodiere(K.faesser[0]); await w(.18); await foto("knall"); await w(1.2); await foto("feuer")
 
 ## Gaeste, Nachgespraeche und verbotene Doppelgaenger
 func folgen() -> void:
@@ -429,7 +484,7 @@ func weltkampf() -> void:
 		for lage in [0, 6]:
 			var siege := 0; var rest := 0; var o: String = Daten.FEINDGRUPPEN[g]
 			for i in 4:
-				welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); Spiel.flaggen["begleiter"] = i < 3
+				welt_start(FAUST, ["schiessen", "nahkampf"], "windleser"); Spiel.flaggen["begleiter"] = i < 3; Spiel.team = ["kira"] if i < 3 else []
 				Spiel.bonus.schiessen += 26 + lage * 5; Spiel.gib("harpune2" if lage else "harpune", 1, true); Spiel.waffe = "harpune2" if lage else "harpune"; Spiel.gib("bolzen", 40, true)
 				if lage: Spiel.gib_xp(1700); Spiel.gib("mantel", 1, true); Spiel.ruestung = "mantel"
 				Spiel.hp = Spiel.max_hp(); var n := 0
@@ -447,7 +502,7 @@ func weltkampf() -> void:
 			print("BANDE ", o, "/", g, " nach ", lage, " Städten: ", siege, "/4 Siege, Leben ", rest / maxi(1, siege), " von ", Spiel.max_hp())
 
 func weltbilder() -> void:
-	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech"); Spiel.flaggen["begleiter"] = true
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech"); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]
 	Spiel.ort = "berlin"; H._weltkarte_allein(); await w(1); H.fenster._waehle("tokio"); await w(.8); await foto("weltkarte")
 	var wo := {"newyork": "sterling", "london": "imogen", "paris": "bastien", "istanbul": "teemann", "kairo": "samira", "dubai": "karim", "mumbai": "anaya", "shanghai": "wei", "tokio": "zehn", "rio": "onca"}
 	for o in Daten.REIHE:

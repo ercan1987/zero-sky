@@ -32,6 +32,25 @@ const TALENTE := {
 	"feinmech": ["Cortexbuchse", "+15 auf Hacken und Technik."],
 }
 
+## Spaetere Implantate: staerker, aber jedes will etwas dafuer. [Name, Vorteil, Nebenwirkung]
+const IMPLANTATE := {
+	"schattenhaut": ["Schattenhaut", "+25 auf Schleichen.", "Dünn wie Papier: −8 Lebenspunkte."],
+	"adrenalin": ["Adrenalinpumpe", "Unter halbem Leben hast du +2 Aktionspunkte.", "Heilmittel wirken ein Viertel schwächer."],
+	"eisenlunge": ["Eisenlunge", "Feuer und Strom schaden dir nur halb.", "Man hört dich atmen: −12 auf Schleichen."],
+	"kaltauge": ["Kaltes Auge", "+15 % kritische Treffer.", "Du blinzelst nie: −10 auf Reden."],
+	"traumauge": ["Traumauge", "+20 auf Hacken.", "Manchmal siehst du Leute, die nicht da sind."],
+	"marktader": ["Marktader", "Alles kostet dich ein Sechstel weniger.", "Man merkt es: Dein Ruf steigt langsamer."],
+	"hydraulik": ["Hydraulikgriff", "+4 Schaden im Nahkampf, und du zählst als 2 Punkte kräftiger.", "Zu grob für Feines: −12 auf Technik."],
+	"spiegelhaut": ["Spiegelhaut", "Jeder fünfte Schuss prallt von dir ab.", "Du glänzt: −25 auf Schleichen."],
+	"nanoblut": ["Nanoblut", "Im Kampf heilst du 3 Punkte pro Runde.", "Es braucht Platz: −10 Lebenspunkte."],
+	"klettfinger": ["Klettfinger", "Schlösser sind für dich 15 Punkte leichter, und beim Stehlen sieht keiner hin.", "Alles bleibt kleben: −8 % Treffer mit Schusswaffen."],
+	"ballast": ["Ballastknochen", "+3 Schutz.", "Schwer: −1 Aktionspunkt."],
+	"totmann": ["Totmannschalter", "Einmal pro Kampf überlebst du den letzten Treffer mit 1 Punkt.", "Der Schalter zuckt: −6 % Treffer."],
+	"zweitstimme": ["Zweite Stimme", "Einmal pro Gespräch darfst du eine misslungene Probe wiederholen, mit +12.", "Sie mischt sich ein: −12 auf Handeln."],
+}
+static func implantat(t: String) -> String:
+	return "%s: %s" % TALENTE[t] if TALENTE.has(t) else "%s: %s Nebenwirkung: %s" % IMPLANTATE[t]
+
 const GEGENSTAENDE := {
 	"watt": {"n": "Watt", "art": "geld", "wert": 1, "txt": "Geladene Zellen. Das Geld der Stadt."},
 	"faust": {"n": "Fäuste", "art": "waffe", "s": [2, 5], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 0, "ton": "treffer"},
@@ -187,6 +206,13 @@ var QUESTS := {
 }
 
 
+## Aufstellung der Banden: wer in der Gruppe welche Aufgabe hat (in der Reihenfolge der Marken, Anfuehrer zaehlen nicht mit)
+const TRUPP := {"makler": ["", "schuetze", "sani"], "ratten": ["", "hacker", ""], "lichtgarde": ["", "sani", "schuetze"], "kaperer": ["schuetze", "", "sani"], "graeber": ["", "hacker"], "hotel": ["", "hacker", ""], "kabelwoelfe": ["", "hacker", "sani"], "pfaender": ["", "sani", "hacker"], "ritter": ["", "schuetze"], "pranken": ["", "sani", "schuetze"], "haie": ["", "sani", "", ""], "beute": ["", "schuetze", "sani", "hacker"]}
+const ROLLEN := {
+	"sani": {"zusatz": "Sanitäter", "u": "Heilt die anderen", "hp": .9},
+	"hacker": {"zusatz": "Störer", "u": "Raubt dir Aktionspunkte über Funk", "hp": .85},
+	"schuetze": {"zusatz": "Schütze", "u": "Sucht Deckung und schießt", "rw": 9, "wap": 4, "ton": "nagler", "s": [6, 11], "hp": .85}}
+
 # --- Die Welt: zehn Staedte, je eine Datei in skripte/staedte -----------------------------
 const REIHE := ["newyork", "london", "paris", "istanbul", "kairo", "dubai", "mumbai", "shanghai", "tokio", "rio"]
 const BERLIN := Vector2(13.4, 52.5)
@@ -221,7 +247,7 @@ func _init() -> void:
 		for q in c.get("NEBEN", {}): QUESTS[q] = c.NEBEN[q]; NEBEN[q] = o
 		for i in c.FIGUREN:
 			if c.FIGUREN[i].has("feind"): FEINDGRUPPEN[c.FIGUREN[i].grp] = o
-	_folgen()
+	_folgen(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Folgen ueber Staedte hinweg (siehe folgen.gd)
 func _folgen() -> void:

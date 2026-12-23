@@ -81,6 +81,7 @@ func beginne_welt(offen_: bool) -> void:
 func starte_welt() -> void:
 	await _zu()
 	for k in ["juno_frei", "juno_heim", "juno_code", "wissen_himmel", "begleiter", "kira_getroffen", "evakuiert", "dach_dicht"]: Spiel.flaggen[k] = true
+	Spiel.team = ["kira"]
 	Spiel.gib_xp(1050); Spiel.geld = 260; Spiel.inv = {"messer": 1, "haken": 1, "nagler": 1, "harpune": 1, "naegel": 60, "bolzen": 14, "kette": 1, "tang": 4, "tran": 3, "schrott": 2}
 	Spiel.waffe = "nagler"; Spiel.ruestung = "kette"; Spiel.hp = Spiel.max_hp()
 	beginne_welt(true)
@@ -150,8 +151,8 @@ func _erledige() -> void:
 		match a[0]:
 			"laden": oeffne(Handel.neu(self, a[1]))
 			"kampf": karte.kampf.beginne(a[1])
-			"beitritt": karte.hole_kira(); hud.melde("Kira begleitet dich.")
-			"austritt": karte.entlasse_kira(); hud.melde("Kira bleibt zurück.")
+			"beitritt": karte.hole_begleiter(a[1]); hud.melde("%s begleitet dich." % Daten.FIGUREN[a[1]].n)
+			"austritt": karte.entlasse(a[1]); hud.melde("%s bleibt zurück." % Daten.FIGUREN[a[1]].n)
 			"weg": karte.entferne(a[1])
 			"ende": schluss(a[1])
 			"himmel": if karte: karte.himmel(a[1])
@@ -170,7 +171,7 @@ func reise(o: String) -> void:
 	var stunden := Spiel.reisezeit(Spiel.ort, o)
 	await _zu()
 	schliesse(); Spiel.zeit_vergeht(stunden)
-	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + stunden); Spiel.kira_hp = mini(46, Spiel.kira_hp + stunden)
+	Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + stunden); for i in Spiel.team: Spiel.team_hp[i] = mini(Spiel.team_max(i), Spiel.team_leben(i) + stunden)
 	if Spiel.stunden <= 0 and Spiel.kapitel == 1: return
 	reise_an(o)
 

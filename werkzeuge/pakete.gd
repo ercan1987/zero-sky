@@ -26,7 +26,7 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 				if FileAccess.file_exists("res://figuren/%s.webp" % b): _dazu(roh, "figuren/%s.json" % b); _dazu(bilder, "figuren/%s.webp" % b)
 				elif not FileAccess.file_exists("res://figuren/%s.png" % b): printerr("FEHLT Figur ", b)
 			var p: String = alle[i].get("por", "")
-			if p != "": _dazu(bilder, "portraits/%s.webp" % p)
+			if p != "" and FileAccess.file_exists("res://portraits/%s.webp" % p): _dazu(bilder, "portraits/%s.webp" % p)
 		for m in c.DIALOGDINGE: if dinge.has(m) and FileAccess.file_exists("res://portraits/%s.webp" % c.DIALOGDINGE[m]): _dazu(bilder, "portraits/%s.webp" % c.DIALOGDINGE[m])
 		var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/%s.stadt" % v); k.pck_start(ziel)
 		for f: String in roh: _pack(k, "res://" + f)

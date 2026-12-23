@@ -8,6 +8,7 @@ var knoten := ""
 var _t: Label
 var _a: VBoxContainer
 var _zeit := 0.0
+var _zweite := false
 
 func setup(i: String, f: Figur) -> void:
 	id = i; figur = f
@@ -65,6 +66,8 @@ func antworte(a: Dictionary) -> void:
 		if Spiel.probe(a.probe):
 			var fl := "probe_%s_%s" % [id, a.zu]
 			if not Spiel.f(fl): Spiel.flaggen[fl] = true; Spiel.gib_xp(20 + int(a.probe[1]) / 2 if a.probe[1] > 10 else 30)
+		elif "zweitstimme" in Spiel.talente and not _zweite and Spiel.wert(a.probe[0]) + (12 if a.probe[1] > 10 else 1) >= int(a.probe[1]):
+			_zweite = true; Spiel.meldung.emit("Die zweite Stimme sagt es noch einmal. Besser.", Stil.WASSER); Spiel.gib_xp(20)
 		else: ziel = a.nein; Ton.fx("fehler", -10)
 	if a.has("do"): Spiel.wirke(a.do)
 	if ziel == "": vorbei.emit()

@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfdsqc47qjhww"
-path="res://.godot/imported/pip_4.webp-910ae38ab0f66f64a54e28ea3b4bab70.ctex"
+uid="uid://3u3hjatlc4at"
+path="res://.godot/imported/fass_0.png-ff5757908c8c7743ca35bec5a3f8497a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://figuren/pip_4.webp"
-dest_files=["res://.godot/imported/pip_4.webp-910ae38ab0f66f64a54e28ea3b4bab70.ctex"]
+source_file="res://figuren/fass_0.png"
+dest_files=["res://.godot/imported/fass_0.png-ff5757908c8c7743ca35bec5a3f8497a.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.86
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

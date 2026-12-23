@@ -47,6 +47,9 @@ func _zuhause(id: String) -> bool:
 func _init() -> void:
 	for o in Daten.STAEDTE:
 		for i in Daten.STAEDTE[o].D: D[i] = Daten.STAEDTE[o].D[i].duplicate()
+	for i in Eigenart.DAZU: # Antworten fuer besondere Figuren, vor der letzten ("Gehen") eingesetzt
+		var z: Dictionary = Eigenart.DAZU[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
+		for k in z.an: for a in z.an[k]: D[i][k].a.insert(maxi(0, D[i][k].a.size() - 1), a)
 	for i in Folgen.D: D.get_or_add(i, {}).merge(Folgen.D[i])
 	for i in Folgen.NACH: # nach dem Hebel redet jeder zuerst darueber
 		for k in 3: D[i]["nach%d" % k] = {"t": Folgen.NACH[i][k], "do": ["set:nach_" + i, "xp:30"], "a": [{"t": ["Dann war es das wert.", "Es tut mir leid.", "Vielleicht ein andermal."][k], "zu": "@"}]}
