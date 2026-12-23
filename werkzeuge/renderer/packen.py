@@ -12,7 +12,7 @@ def dinge(n,d,m,Q):
         x,y=q.popleft()
         for a,b in((1,0),(-1,0),(0,1),(0,-1)):
             if ok(x+a,y+b) and (x+a,y+b) not in seen:seen.add((x+a,y+b));q.append((x+a,y+b))
-    P=24;W=2048;x=y=h=0;teile=[];aus={}
+    P=24;W=2560 if n=='tokio_ring' else 2048;x=y=h=0;teile=[];aus={}
     for k,name in enumerate(d['dinge']):
         ma=(o==k+1).astype(np.uint8);ma=cv2.morphologyEx(ma,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))
         c,l,st,_=cv2.connectedComponentsWithStats(ma);
@@ -82,7 +82,7 @@ def rest():
         n=os.path.basename(p)[2:-4];im=np.fromfile(p,np.uint8).reshape(128,128,4);cv2.imwrite(S+f'icons/{n}.png',im[...,[2,1,0,3]]);imp(S+f'icons/{n}.png',0,1)
     im=cv2.imread(R+'t/p_strippe.ppm');cv2.imwrite(S+'icons/app.png',cv2.resize(im,(256,256),interpolation=cv2.INTER_AREA));imp(S+'icons/app.png',0,1)
 # --- Die Welt: Staedte als webp, damit das Repo klein bleibt
-WELT=("newyork","london","paris","istanbul","kairo","dubai","mumbai","shanghai","tokio","rio")
+WELT=("newyork","london","paris","istanbul","kairo","dubai","mumbai","shanghai","tokio","rio","tokio_markt","tokio_ring","see")
 def webp(p,im,q=95,kind=1,iq=.9):cv2.imwrite(p,im,[cv2.IMWRITE_WEBP_QUALITY,q]);imp(p,kind,iq)
 def welt(nur=None):
     for n in (nur or WELT):
@@ -96,7 +96,7 @@ def welt(nur=None):
         daten(n,R+'outw/');os.remove(S+f'karten/{n}_dinge.png.import');d=cv2.imread(S+f'karten/{n}_dinge.png');os.remove(S+f'karten/{n}_dinge.png');webp(S+f'karten/{n}_dinge.webp',d,101,0,1.0)
         t=open(S+f'szenen/karten/{n}.tscn').read().replace(f'karten/{n}.png',f'karten/{n}.webp');open(S+f'szenen/karten/{n}.tscn','w').write(t)
         a=json.load(open(S+f'karten/{n}.json'))['dinge']
-        for ding,por in {'kairo':[('sphinx','sphinx')],'tokio':[('automat','tk_automat'),],'dubai':[('kapseln','du_kapseln')],'newyork':[('tafel','ny_tafel')],'london':[('pumpe','ld_pumpe')],'paris':[('ofen','ps_ofen'),('aufzug','ps_aufzug')],'istanbul':[('schloss','is_schloss')],'mumbai':[('dabba','mu_dabba'),('kasten','mu_kasten')],'shanghai':[('server','sh_server'),('werkbank','sh_werkbank')],'rio':[('motor','ri_motor'),('boxen','ri_boxen'),('gondel','ri_gondel')]}.get(n,[]):
+        for ding,por in {'kairo':[('sphinx','sphinx')],'tokio':[('automat','tk_automat'),],'tokio_markt':[('kern','tk_kern'),('buero','tk_buero'),('wanne','tk_wanne'),('kessel','tk_kessel')],'tokio_ring':[('weiche','tk_weiche'),('liegen','tk_liegen'),('grab','tk_grab')],'dubai':[('kapseln','du_kapseln')],'newyork':[('tafel','ny_tafel')],'london':[('pumpe','ld_pumpe')],'paris':[('ofen','ps_ofen'),('aufzug','ps_aufzug')],'istanbul':[('schloss','is_schloss')],'mumbai':[('dabba','mu_dabba'),('kasten','mu_kasten')],'shanghai':[('server','sh_server'),('werkbank','sh_werkbank')],'rio':[('motor','ri_motor'),('boxen','ri_boxen'),('gondel','ri_gondel')]}.get(n,[]):
             x,y,w,h=a[ding]['r'];cx,cy=x+w//2,y+h//2
             r=max(w,h)//2+4
             if ding=='sphinx':r=int(r*.62);cx+=int(w*.12);cy-=int(h*.12)
@@ -113,7 +113,7 @@ def weltfiguren():
         os.symlink(p,R+f'einz/spr/{n}.raw');R=alt+'einz/';figuren();R=alt
         im=cv2.imread(S+f'figuren/{n}.png',-1);os.remove(S+f'figuren/{n}.png');os.remove(S+f'figuren/{n}.png.import');webp(S+f'figuren/{n}.webp',im,95,1,.86)
 def weltrest():
-    for n in open(R+'neu.txt').read().split()+['ismail']:webp(S+f'portraits/{n}.webp',cv2.imread(R+f't/p_{n}.ppm'))
+    for n in (open(R+'neu.txt').read()+' '+open(R+'neu10.txt').read()).split()+['ismail']:webp(S+f'portraits/{n}.webp',cv2.imread(R+f't/p_{n}.ppm'))
     for neu,alt,dh in(('klinge2','messer',75),('haken2','haken',-60),('beil2','axt',-120),('nagler2','nagler',60),('harpune2','harpune',70),('pistole2','pistole',-70)):
         im=cv2.imread(S+f'icons/{alt}.png',-1);h=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2HSV);h[...,0]=(h[...,0].astype(int)+dh//2)%180;h[...,1]=np.clip(h[...,1].astype(int)+40,0,255);im[...,:3]=cv2.cvtColor(h,cv2.COLOR_HSV2BGR);cv2.imwrite(S+f'icons/{neu}.png',im);imp(S+f'icons/{neu}.png',0,1)
 for a in sys.argv[1:]:globals()[a]()

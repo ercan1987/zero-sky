@@ -46,9 +46,9 @@ func provoziere(z: Figur) -> void:
 		"horcher", "juno", "krabbe": pass
 		_ when Daten.FEINDGRUPPEN.has(g): Spiel.flaggen[g + "_feind"] = true
 		_:
-			if not Spiel.wut.has(karte.ort): Spiel.wut[karte.ort] = {"seit": Spiel.stunden, "tote": 0}
-			Spiel.wut[karte.ort].seit = Spiel.stunden
-	if kira and (z == kira or g in ["alex", "kuppel", "juno", karte.ort]): _kira_bricht()
+			if not Spiel.wut.has(karte.heim): Spiel.wut[karte.heim] = {"seit": Spiel.stunden, "tote": 0}
+			Spiel.wut[karte.heim].seit = Spiel.stunden; Spiel.aendere_ruf(karte.heim, -15)
+	if kira and (z == kira or g in ["alex", "kuppel", "juno", karte.heim]): _kira_bricht()
 	for f in karte.figuren:
 		if f == karte.strippe or f.tot or f.aus or f.feindlich or f.ist_begleiter: continue
 		if f == z or (karte.gruppe(f) == g and Karte.abstand(f.zelle, z.zelle) < 22):
@@ -149,7 +149,7 @@ func lass_laufen() -> void:
 	beende_zug()
 
 func kann_ablegen() -> bool:
-	return aktiv and not duell and am_zug == karte.strippe and not beschaeftigt and Karte.abstand(karte.strippe.zelle, karte.marken["exit"]) <= 3.0
+	return aktiv and not duell and karte.marken.has("exit") and am_zug == karte.strippe and not beschaeftigt and Karte.abstand(karte.strippe.zelle, karte.marken["exit"]) <= 3.0
 
 ## Mit dem Boot aus dem Kampf fliehen
 func lege_ab() -> void:
@@ -342,7 +342,7 @@ func _stirb(z: Figur) -> void:
 		karte.hinweis.emit("Kira geht zu Boden."); return
 	karte.hinweis.emit("%s ist besiegt." % z.anzeigename())
 	Spiel.gib_xp(int(z.daten.get("xp", 20)))
-	if Spiel.wut.has(karte.ort) and karte.gruppe(z) == karte.ort: Spiel.wut[karte.ort].tote = int(Spiel.wut[karte.ort].tote) + 1
+	if Spiel.wut.has(karte.heim) and karte.gruppe(z) == karte.heim: Spiel.wut[karte.heim].tote = int(Spiel.wut[karte.heim].tote) + 1; Spiel.aendere_ruf(karte.heim, -20); Spiel.tu(karte.heim + "_blut")
 	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"] or z.daten.get("wer", false): Spiel.person_tot(z.id)
 	for b in z.daten.get("beute", []):
 		if randf() < b[2]: z.beute.append([b[0], b[1]])
@@ -383,8 +383,17 @@ func _pruefe_ende() -> bool:
 ## Ist eine ganze Gruppe erledigt oder verjagt, wirkt ihr Eintrag aus SIEG
 func _banden_besiegt() -> void:
 	for g: String in Daten.FEINDGRUPPEN:
-		if Daten.FEINDGRUPPEN[g] != karte.ort or Spiel.f(g + "_weg") or not karte.figuren.any(func(f): return karte.gruppe(f) == g and (f.tot or f.angst)): continue
-		if karte.figuren.all(func(f): return karte.gruppe(f) != g or f.tot or f.angst or f.aus): Spiel.flaggen[g + "_weg"] = true; Spiel.wirke(Daten.SIEG.get(g, []))
+		if Daten.FEINDGRUPPEN[g] != karte.heim or Spiel.f(g + "_weg") or not karte.figuren.any(func(f): return karte.gruppe(f) == g and (f.tot or f.angst)): continue
+		if karte.figuren.all(func(f): return karte.gruppe(f) != g or f.tot or f.angst or f.aus) and not _anderswo(g): Spiel.flaggen[g + "_weg"] = true; Spiel.wirke(Daten.SIEG.get(g, []))
+
+## Steht im Nachbarviertel noch jemand aus der Gruppe?
+func _anderswo(g: String) -> bool:
+	for v in Daten.karten(karte.heim):
+		if v == karte.ort: continue
+		for m in Karte.BESETZUNG[v]:
+			var id: String = Karte.BESETZUNG[v][m]
+			if Daten.FIGUREN[id].grp == g and not m in Spiel.tote.get(v, []) and not Spiel.f(id + "_tot") and not (Daten.FORT.has(v + "/" + id) and Spiel.pruefe(Daten.FORT[v + "/" + id])): return true
+	return false
 
 # --- Flucht -----------------------------------------------------------------------------------
 func _ueberlegt(f: Figur) -> void:

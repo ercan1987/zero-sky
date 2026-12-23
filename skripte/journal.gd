@@ -14,5 +14,5 @@ static func neu(h: Node) -> Journal:
 ## In der Welt stehen die neuen Auftraege oben
 static func _reihe() -> Array:
 	var r: Array = Spiel.quests.keys()
-	if Spiel.kapitel == 2: r = r.filter(func(q): return q == "schirm" or Daten.STAEDTE.has(q)) + r.filter(func(q): return q != "schirm" and not Daten.STAEDTE.has(q))
+	if Spiel.kapitel == 2: r = r.filter(func(q): return q == "schirm" or Daten.STAEDTE.has(q) or Daten.NEBEN.has(q)) + r.filter(func(q): return q != "schirm" and not Daten.STAEDTE.has(q) and not Daten.NEBEN.has(q))
 	return r

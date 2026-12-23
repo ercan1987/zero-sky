@@ -56,7 +56,7 @@ static func vergiss() -> void:
 func setup(k: Node2D, i: String, z: Vector2i, m := "") -> void:
 	karte = k; id = i; zelle = z; marke = m
 	daten = Daten.FIGUREN.get(i, {})
-	if Spiel.kapitel == 2 and Daten.STAEDTE.has(k.ort) and daten.has("grp") and i != "kira": # wer spaeter kommt, trifft auf Vorbereitete
+	if Spiel.kapitel == 2 and Daten.in_welt(k.ort) and daten.has("grp") and i != "kira": # wer spaeter kommt, trifft auf Vorbereitete
 		var st := Spiel.entschieden(); daten = daten.duplicate(); daten.hp = int(daten.hp * (1.12 + .07 * st)); daten.fert = mini(int(daten.get("fert", 50)) + 3 + st, 82)
 		if daten.has("s"): daten.s = [int(daten.s[0]) + 1 + st / 3, int(daten.s[1]) + 1 + st / 2]
 	hp_max = int(daten.get("hp", 20)); hp = hp_max

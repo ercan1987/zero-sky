@@ -196,7 +196,17 @@ static void setup(){Look*L;
  L=mk("luana");L->coat=cGr;L->pants=mTech;L->hair=mHairD;L->hairT=1;L->skin=mSkB;L->goggles=1;L->led=mNg;L->apron=mMust;L->w=.95f;L->arm=1;
  L=mk("onca");L->coat=cGold;L->coat2=mTech;L->coatlen=1;L->hair=mHNeon;L->iro=mHNeon;L->skin=mSkB;L->led=mNm;L->visor=mNm;L->w=1.0f;L->kragen=mMust;L->arm=2;L->pants=mTech;L->schulter=2;
  L=mk("taenzerin");L->coat=cRosa;L->hair=mHCy;L->hairT=3;L->skin=mSkC;L->led=mNm;L->hatT=7;L->w=.92f;L->pants=cTk;L->beinled=mNg;
- L=mk("pranke");L->coat=mTech;L->coatlen=0;L->armor=mMust;L->hatT=4;L->hat=mMust;L->skin=mSkB;L->led=mNa;L->mask=mNm;L->pants=mTech;L->arm=1;L->w=1.12f;}
+ L=mk("pranke");L->coat=mTech;L->coatlen=0;L->armor=mMust;L->hatT=4;L->hat=mMust;L->skin=mSkB;L->led=mNa;L->mask=mNm;L->pants=mTech;L->arm=1;L->w=1.12f;
+L=mk("goro");L->coat=cCrm;L->coatlen=0;L->apron=cRot;L->hatT=2;L->hat=cBl;L->hair=mHairD;L->beard=2;L->skin=mSkC;L->led=mNa;L->w=1.24f;L->pants=mNavC;L->arm=1;
+L=mk("emi");L->coat=mNavC;L->coat2=cRosa;L->coatlen=1;L->hair=mHairD;L->hairT=3;L->skin=mSkC;L->led=mNc;L->pack=cRosa;L->w=.9f;L->s=.97f;L->pants=mTech;L->goggles=1;
+L=mk("okabe");L->coat=cGold;L->coat2=mTech;L->coatlen=2;L->hair=mHairB;L->hairT=1;L->skin=mSkC;L->led=mNa;L->kragen=cVi;L->w=1.18f;L->s=.96f;L->pants=mTech;L->visor=mNa;
+L=mk("hisa");L->coat=cVi;L->coat2=cTk;L->coatlen=2;L->hair=mHairW;L->hairT=2;L->skin=mSkC;L->led=mNc;L->scarf=cCrm;L->w=1.02f;L->s=.95f;L->pants=mTech;
+L=mk("jun");L->coat=cTk;L->coatlen=0;L->hair=mHNeon;L->iro=mHNeon;L->skin=mSkC;L->visor=mNm;L->led=mNm;L->w=.94f;L->pants=cVi;L->beinled=mNc;L->arm=2;
+L=mk("sato");L->coat=mTechW;L->coat2=cGr;L->coatlen=2;L->hair=mHairW;L->beard=1;L->skin=mSkC;L->goggles=2;L->led=mNg;L->mask=mNg;L->pack=mTechW;L->w=.95f;L->pants=mTech;
+L=mk("michiko");L->coat=mNavC;L->coat2=cGold;L->coatlen=2;L->hatT=3;L->hat=mNavC;L->hair=mHairW;L->hairT=2;L->skin=mSkC;L->led=mNa;L->kragen=cGold;L->w=.96f;L->pants=mNavC;L->arm=1;
+L=mk("rika");L->coat=mTech;L->coat2=mTechW;L->coatlen=2;L->hair=mHairW;L->hairT=3;L->goggles=2;L->skin=mSkC;L->armor=cRot;L->led=mLampR;L->schulter=1;L->arm=2;L->w=1.0f;L->s=1.05f;L->pants=mTech;L->beinled=mLampR;
+L=mk("kenta");L->coat=mGrC;L->coatlen=1;L->hatT=14;L->hat=mBrC;L->hair=mHairD;L->skin=mSkC;L->led=mLampR;L->scarf=cRot;L->w=.94f;L->s=1.02f;L->pants=mPantB;L->schulter=2;
+L=mk("nozomi");L->coat=cRosa;L->coat2=mGloss;L->coatlen=1;L->hair=mHPu;L->hairT=1;L->skin=mSkC;L->led=mNm;L->kragen=mGloss;L->w=.91f;L->pants=mGloss;L->beinled=mNm;L->visor=0;}
 static const char*namen="";
 static void icon(const char*n){setT(0,0,0,0,0,0);v3 d=norm(V(-.72f,.72f,.55f));v3 h=mul(d,-.12f);
  #define IS(q) (!strcmp(n,q))

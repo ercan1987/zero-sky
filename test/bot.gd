@@ -7,14 +7,14 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder"]: Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder"]: Engine.time_scale = 8.0
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6)
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
-	elif modus in ["welt", "weltkampf", "weltbilder"]: await call(modus)
+	elif modus in ["tokio", "tokiobilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -309,6 +309,8 @@ const WEGE_WELT := [
 func _schritte(l: Array) -> void:
 	for s in l:
 		if s is String:
+			if s.begins_with("geh:"): await geh(s.get_slice(":", 1)); continue
+			if s.begins_with("ist:"): pruef(Spiel.pruefe([s.substr(4)]), "Zustand " + s); continue
 			if s.begins_with("geld:"): Spiel.geld = maxi(Spiel.geld, int(s.get_slice(":", 1))); continue
 			var m: String = s.get_slice(":", 1); Spiel.flaggen["_ruhe"] = true
 			var L: Figur = H.karte.strippe
@@ -320,6 +322,69 @@ func _schritte(l: Array) -> void:
 			for g in H.karte.figuren: if Daten.FEINDGRUPPEN.has(H.karte.gruppe(g)): g.angst = false
 		else: await reden(s[0], s[1])
 		await w(.15)
+
+func geh(v: String) -> void:
+	var h := Daten.heimat(H.karte.ort); H.karte._benutzt("zum_" + v); await w(1.2)
+	pruef(H.karte != null and H.karte.ort == (h if v == "haupt" else h + "_" + v), "Weg nach " + v)
+
+const WEGE_TOKIO := [
+	["wahrheit+rat+roboter", [["haruto", ["Was ist", "Kann man", "Ich bin"]], ["zehn", ["Ich muss", "Ich komme"]], ["emi", ["Wer klaut", "Was sagt", "Das klingt"]], "geh:markt", ["goro", ["Eine Suppe", "Danke"]], ["hisa", ["Womit", "Dann frage"]], ["kessel", ["Ein Handtuch", "Das Handtuch"]], ["okabe", ["Ich schlafe"]], ["buero", ["Das Zahlenschloss", "Die Zelle", "Die Decke"]], ["jun", ["Was ist", "Das ist kein", "Ich frage"]], ["kern", ["Willst du", "Dann bleib", "Er wird"]], ["jun", ["Danke"]], ["hisa", ["Auf deinen", "Ich habe eine Not", "Er wird"]], ["nozomi", ["Darf ich", "(Singen", "Unter Kabeln"]], "geh:ring", ["michiko", ["Was ist", "Was fehlt", "Ich kümmere"]], ["weiche", ["Das Gestänge", "Freie"]], ["sato", ["Kann ich", "Ich sehe"]], ["liegen", ["Die Kanüle", "Langsam"]], ["sato", ["Emi zählt", "Von mir", "Bis"]], ["rika", ["Sie sind", "Was ist", "Du warst", "Er wartet", "Vielleicht"]], ["grab", ["Das Namensschild", "(Einstecken"]], ["kenta", ["Du willst", "Haruto am", "Lauf"]], ["michiko", ["Diese acht", "Es sind", "Jawohl"]], ["michiko", ["Okabes", "Dann führt", "Schönste"]], "geh:haupt", ["kenta", ["Fang"]], ["haruto", ["Acht Akkus", "(Sich", "Er hat"]], ["emi", ["Gewöhn"]], ["zehn", ["Ich habe sie", "Sie hat", "Weil sie", "Immer"]], "geh:ring", ["zehn", ["Schöne", "Dafür"]], ["rika", ["Ich habe es Zehn", "Er ist zu", "Gute"]], "geh:haupt", "ist:tk_rat", "ist:tk_robos_wach", "ist:quest:tk_meister:9", "ist:quest:tk_spiel:9", "ist:quest:tk_bad:9", "ist:ruf:60"]],
+	["zug+rika+spende", [["zehn", ["Ich muss", "Ich komme"]], ["emi", ["Wer klaut", "Einer", "Ich finde"]], "geh:ring", ["michiko", ["Was ist", "Was fehlt", "Ich kümmere"]], ["sato", ["Ich huste"]], ["sato", ["Emi zählt", "Stehlen", "(Gehen"]], ["rika", ["Ich gehe"]], "geh:markt", ["buero", ["Warten, bis", "Die Zelle", "Die Decke"]], ["goro", ["Eine Suppe", "Danke"]], ["goro", ["Hast du Fett", "Du wirst"]], ["nozomi", ["Kannst du", "Es ist für", "Versprochen"]], "geh:ring", ["weiche", ["Goros", "Danke"]], ["michiko", ["Ein Akku", "Die Weiche", "(Zurück", "Pünktlich"]], ["rika", ["Etwas Schrift", "Nimm du", "Lass ihm"]], ["rika", ["Bin schon"]], "geh:haupt", ["emi", ["Es ist Dr", "Leg"]], ["zehn", ["Hör mal", "Du hast"]], "ist:quest:tk_ring:9", "ist:quest:tk_miete:9", "ist:tk_rika", "ist:tokio_bereit"]],
+	["verrat", [["haruto", ["Was ist", "Man könnte", "Ich suche"]], ["emi", ["Was sagt", "Und die Filter", "Ich finde"]], "geh:ring", ["sato", ["Ich huste"]], ["sato", ["Emi zählt", "Von mir", "Bis"]], ["grab", ["Alles"]], "geh:markt", ["okabe", ["Ich schlafe"]], ["okabe", ["Ihr Filterdieb", "Ja. Dr", "Nein"]], ["buero", ["Das Zahlen", "Nur das"]], ["okabe", ["Vierzehn", "Zweihundert Watt, und es", "(Gehen"]], ["kessel", ["Ein Handtuch", "Alle acht", "Schnell"]], ["kern", ["Willst", "Haruto vermisst", "Ja", "(Einst"]], ["kern", ["(Weiter"]], ["jun", ["Tut"]], ["hisa", ["Es wird"]], "geh:ring", ["liegen", ["(Gehen"]], ["michiko", ["Was ist", "Was fehlt", "Ich kümm"]], ["michiko", ["Diese acht", "Nein. Fahren", "Jetzt"]], "geh:haupt", ["emi", ["(Gehen"]], ["haruto", ["Sieben", "(Nichts"]], ["zehn", ["Ich muss", "(Die Wart", "Ich sage"]], "ist:!ruf:-20", "ist:tk_robo_opfer"]],
+]
+
+func tokio() -> void:
+	for p in WEGE_TOKIO:
+		welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 40, "mechanik": 45, "reden": 30, "schleichen": 30, "heilen": 20, "handeln": 20}); H.reise_an("tokio"); await w(.6)
+		var fv := fehler; await _schritte(p[1]); print("TOKIO ", p[0], ": Fehler ", fehler - fv, " Stufe ", Spiel.stufe, " Ruf ", Spiel.ruf, " Taten ", Spiel.taten.map(func(t): return t[0]))
+		for q in Daten.NEBEN: if Daten.NEBEN[q] == "tokio": print("   ", q, " ", Spiel.quest(q))
+		if H.karte.ort != "tokio": await geh("haupt")
+		await reden("station", ["freigeben", "FREI", "Weiter"]); pruef(Spiel.f("tokio_offen"), "Tokio entschieden")
+		await H.reise("shanghai"); await w(.5); print("   Shanghai weiss: ", Spiel.neuigkeiten("shanghai")); await H.reise("rio"); await w(.5); print("   Rio weiss: ", Spiel.neuigkeiten("rio"), " Ansehen ", Spiel.ansehen("rio"))
+	await folgen()
+	# Alle Wege begehbar, alle Dinge erreichbar
+	welt_start(KOPF, ["reden", "hacken"], "feinmech"); H.reise_an("tokio"); await w(.5)
+	for v in ["", "markt", "ring", "haupt"]:
+		if v != "": await geh(v)
+		for m in Karte.BESETZUNG[H.karte.ort]: pruef(_figur(m) != null, "Figur da: %s/%s" % [H.karte.ort, m])
+		for g in H.karte.figuren: pruef(not g.feindlich, "friedlich " + g.id); pruef(g.id == "strippe" or not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(g.zelle)).is_empty(), "Person erreichbar " + g.id)
+		for m in H.karte.alle_dinge(): pruef(H.karte.dinge.has(m) and not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(H.karte.marken[m])).is_empty(), "Ding erreichbar: %s/%s" % [H.karte.ort, m])
+
+func tokiobilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 40}); Spiel.flaggen["begleiter"] = true
+	for z in [["tokio", "p8"], ["tokio_markt", "p1"], ["tokio_markt", "p4"], ["tokio_ring", "p1"], ["tokio_ring", "p3"]]:
+		H.reise_an(z[0]); await w(.3); _setze(z[1], Vector2i(2, 2)); await w(2.6); H.karte.zeige_alles = z[1] == "p4"; await w(.3); await foto(z[0] + "_" + z[1])
+	await reden("rika", []); await w(2.5); await foto("rika"); H.schliesse()
+	H.reise_an("tokio"); await w(.4); _setze("g3", Vector2i(2, 2)); Spiel.wirke(["station:offen"]); await w(5.5); await foto("himmel_frei")
+	Spiel.flaggen.erase("tokio_offen"); Spiel.flaggen["tokio_zu"] = true; H.reise_an("tokio"); await w(.4); _setze("g3", Vector2i(2, 2)); await w(2); await foto("himmel_halten")
+
+## Gaeste, Nachgespraeche und verbotene Doppelgaenger
+func folgen() -> void:
+	for k: String in Folgen.GAST:
+		for m in Folgen.GAST[k]:
+			var id: String = Folgen.GAST[k][m][0]
+			if not Folgen.D.has(id): continue
+			welt_start(KOPF, ["reden", "hacken"], "feinmech", {"handeln": 30}); Spiel.flugzeit = 200
+			for b: String in Folgen.GAST[k][m][1]:
+				if b.begins_with("ab:"): Spiel.quests[b.get_slice(":", 1)] = 9
+				elif not b.begins_with("!"): Spiel.flaggen[b] = true
+			H.reise_an(k); await w(.4); var f := _figur(m); pruef(f != null and f.id == id, "Gast %s in %s" % [id, k])
+			if f == null: continue
+			pruef(not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(f.zelle)).is_empty(), "Gast erreichbar " + id)
+			for r in 2:
+				await reden(m, []); pruef(H.fenster is Dialogfenster and H.fenster.knoten == ["fremd", "fremd2"][r], "Knoten von %s: %s" % [id, H.fenster.knoten if H.fenster is Dialogfenster else "-"]); H.schliesse(); await w(.1)
+			for ort in Daten.FORT:
+				if ort.get_slice("/", 1) == id and Spiel.pruefe(Daten.FORT[ort]): H.reise_an(ort.get_slice("/", 0)); await w(.3); pruef(_figur(id) == null, "daheim weg: " + id)
+	for id: String in Folgen.NACH:
+		for l in 3:
+			var o := ""
+			for q in Daten.REIHE: if Daten.STAEDTE[q].FIGUREN.has(id): o = q
+			welt_start(KOPF, ["reden", "hacken"], "feinmech"); Spiel.quests[o] = 9; Spiel.flaggen[o + "_zugang"] = true; Spiel.flaggen[id + "_getroffen"] = true; Spiel.flaggen[o + ("_zu" if l == 2 else "_offen")] = true
+			if l == 0: Spiel.flaggen[o + "_bereit"] = true
+			if id == "noura" and l == 1: continue
+			H.reise_an(o); await w(.4); await reden(id, []); pruef(H.fenster is Dialogfenster and H.fenster.knoten == "nach%d" % l, "Nachgespräch %s %d" % [id, l])
+			if H.fenster is Dialogfenster: H.fenster._a.get_child(0).pressed.emit(); await w(.1); pruef(H.fenster is Dialogfenster and not H.fenster.knoten.begins_with("nach"), "danach normal " + id); H.schliesse()
+	print("FOLGEN geprüft")
 
 func welt() -> void:
 	var alles := {"hacken": 40, "mechanik": 45, "reden": 30, "schleichen": 30}
@@ -375,8 +440,8 @@ func weltkampf() -> void:
 				if H.karte.kira: H.karte.kira.zelle = H.karte.freie_zelle(L.zelle + Vector2i(1, 0))
 				H.karte.kampf.schnell = true; H.karte.kampf.beginne(g); pruef(H.karte.kampf.aktiv, "Kampf " + g)
 				if await bot_kampf():
-					siege += 1; rest += Spiel.hp; await w(.2); pruef(Spiel.f(g + "_weg"), "Bande weg " + g)
-					for w_ in Daten.SIEG.get(g, []): if w_.begins_with("set:"): pruef(Spiel.f(w_.trim_prefix("set:")), "Wirkung " + w_)
+					siege += 1; rest += Spiel.hp; await w(.2); var rest_da: bool = H.karte.kampf._anderswo(g); pruef(Spiel.f(g + "_weg") != rest_da, "Bande weg " + g)
+					for w_ in Daten.SIEG.get(g, []) if not rest_da else []: if w_.begins_with("set:"): pruef(Spiel.f(w_.trim_prefix("set:")), "Wirkung " + w_)
 					for f in H.karte.figuren: pruef(not f.feindlich or f.tot or f.id == "kaper", "Rest friedlich %s" % f.id)
 				await w(.2); H._raeume(); await w(3); H._raeume()
 			print("BANDE ", o, "/", g, " nach ", lage, " Städten: ", siege, "/4 Siege, Leben ", rest / maxi(1, siege), " von ", Spiel.max_hp())

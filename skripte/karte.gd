@@ -5,6 +5,7 @@ class_name Karte extends Node2D
 signal rede(id: String, figur: Figur)
 signal pluendern(titel: String, beute: Array, geld: int, schluessel: String)
 signal ausgang
+signal durchgang(ziel: String)
 signal hinweis(text: String)
 signal ende(art: String)
 signal verloren
@@ -34,10 +35,13 @@ static func nimm_staedte() -> void:
 	for o in Daten.STAEDTE:
 		var c: Dictionary = Daten.STAEDTE[o]; BESETZUNG[o] = c.BESETZUNG
 		DINGE[o] = c.DINGE.merged({"station": "Pult von Station %d" % c.STADT.nr, "exit": "Der Kormoran"})
+		for v in c.get("VIERTEL", {}): BESETZUNG[v] = c.VIERTEL[v].BESETZUNG; DINGE[v] = c.VIERTEL[v].DINGE
 
 const HAIE := ["hai", "haiklinge", "schuetze", "vesna"]
 
 var ort := ""
+## Stadt, zu der diese Karte gehoert (gleich ort, wenn sie kein Viertel ist)
+var heim := ""
 var tiefe: Texture2D
 var raster := PackedByteArray()
 var licht := PackedByteArray()
@@ -68,12 +72,16 @@ var zielen := false:
 		if schwebt is Figur and is_instance_valid(schwebt): _saum(schwebt)
 		zielwechsel.emit()
 var _jagd: Figur
+var _bild: ShaderMaterial
+var _truemmer: Truemmer
 var _dt := 0.0
 
-func lade(o: String, start := Vector2i(-1, -1)) -> void:
-	ort = o
+func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
+	ort = o; heim = Daten.heimat(o)
 	var info: Dictionary = Daten.ORTE[o]
 	_sonne = info.sonne; _schatten = info.schatten
+	var stand := (1.0 if Spiel.f(heim + "_offen") else (-1.0 if Spiel.f(heim + "_zu") else 0.0)) if Spiel.kapitel == 2 else 0.0
+	_sonne *= 1.0 + stand * .10; _schatten *= 1.0 + stand * .12
 	tiefe = load(Daten.bild("res://karten/%s_tiefe" % o))
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karten/%s.json" % o))
 	raster = (d.grid as String).to_ascii_buffer()
@@ -86,7 +94,7 @@ func lade(o: String, start := Vector2i(-1, -1)) -> void:
 	var m := ShaderMaterial.new(); m.shader = load("res://shader/karte.gdshader")
 	m.set_shader_parameter("tiefe", tiefe); m.set_shader_parameter("rauschen", rauschbild())
 	m.set_shader_parameter("nebel", .30)
-	bild.material = m
+	bild.material = m; _bild = m
 	astar.region = Rect2i(0, 0, N, N); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE; astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.update()
@@ -101,13 +109,26 @@ func lade(o: String, start := Vector2i(-1, -1)) -> void:
 		var g := Ding.new(); g.setup(k, d.dinge[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
 	var asche := Asche.new(); add_child(asche)
+	_truemmer = Truemmer.new(); _truemmer.menge = .5 if stand > 0 else 0.0; add_child(_truemmer); _setze_himmel(stand)
 	_ebene.y_sort_enabled = true; add_child(_ebene)
 	add_child(_oben)
 	kampf = Kampf.new(); kampf.karte = self; add_child(kampf)
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
-	_bevoelkere(start)
+	_bevoelkere(marken[tor] if marken.has(tor) else start)
 	kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
 	Ton.musik(info.musik)
+
+## -1 = Schirm haelt (dunkler, dichter), 0 = unentschieden, 1 = losgelassen (heller, Truemmer fallen, aber keine Sonne)
+func _setze_himmel(s: float) -> void:
+	_bild.set_shader_parameter("nebel", .30 - s * (.16 if s > 0 else .22)); _bild.set_shader_parameter("stand", s)
+
+## Der Hebel faellt: Man sieht es sofort
+func himmel(art: String) -> void:
+	var z := 1.0 if art == "offen" else -1.0
+	var t := create_tween(); t.tween_method(_setze_himmel, 0.0, z, 5.0).set_trans(Tween.TRANS_SINE)
+	if z > 0:
+		_truemmer.menge = 7.0; create_tween().tween_property(_truemmer, "menge", .5, 14.0).set_delay(4)
+		for i in 10: get_tree().create_timer(.4 + i * .35).timeout.connect(func(): if is_instance_valid(kamera): kamera.offset = Vector2(randf_range(-5, 5), randf_range(-4, 4)) if i < 9 else Vector2.ZERO)
 
 static var _rb: Texture2D
 static func rauschbild() -> Texture2D:
@@ -189,9 +210,12 @@ func _bevoelkere(start: Vector2i) -> void:
 	strippe.schritt.connect(_nach_schritt)
 	kleide_an(); _beruhigt()
 	var tote: Array = Spiel.tote.get(ort, [])
-	for m in BESETZUNG[ort]:
-		var id: String = BESETZUNG[ort][m]
-		if m in tote: continue
+	var leute: Dictionary = BESETZUNG[ort].duplicate(); var gaeste: Dictionary = Daten.GAST.get(ort, {})
+	for m in gaeste: if Spiel.pruefe(gaeste[m][1]): leute[m] = gaeste[m][0]
+	for m in leute:
+		var id: String = leute[m]
+		if m in tote and not (gaeste.has(m) and gaeste[m][0] == id): continue
+		if Daten.FORT.has(ort + "/" + id) and Spiel.pruefe(Daten.FORT[ort + "/" + id]): continue
 		if id == "kira" and Spiel.f("begleiter"): continue
 		if id == "juno" and Spiel.f("juno_heim"): continue
 		if Spiel.f(id + "_tot"): continue
@@ -201,7 +225,7 @@ func _bevoelkere(start: Vector2i) -> void:
 		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] or f.daten.get("bummelt", false) else 1
 	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
 	if Spiel.f("begleiter"): hole_kira()
-	elif Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind"): _neu("kira", freie_zelle(marken["exit"]), "kira")
+	elif Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind") and marken.has("exit"): _neu("kira", freie_zelle(marken["exit"]), "kira")
 	aktualisiere_feinde()
 
 func hole_kira() -> void:
@@ -220,6 +244,7 @@ func entlasse_kira() -> void:
 func aktualisiere_feinde() -> void:
 	for f in figuren:
 		if f.tot or f.angst: continue
+		if Spiel.kapitel == 2 and f.daten.get("bummelt", false) and Spiel.ansehen(heim) <= -60: f.angst = true; continue
 		if f.daten.has("still") and Spiel.pruefe(f.daten.still): f.aus = true; f.feindlich = false; continue
 		if f.daten.has("feind"):
 			f.feindlich = Spiel.pruefe(f.daten.feind) and not Spiel.f(gruppe(f) + "_weg"); continue
@@ -229,7 +254,7 @@ func aktualisiere_feinde() -> void:
 			if Spiel.f("drohnen_aus" if ort == "teufelsberg" else "kuppel_aus"): f.aus = true
 			elif Spiel.f("drohnen_sauer") and ort == "teufelsberg": f.feindlich = true
 		elif f.id in HAIE: f.feindlich = Spiel.f("bruecke_feind")
-		elif Spiel.wut.has(ort) and gruppe(f) == ort and not f.ist_begleiter:
+		elif Spiel.wut.has(heim) and gruppe(f) == heim and not f.ist_begleiter:
 			if not f.angst and entschluss(f): empoere(f, false)
 			else: f.angst = true; f.feindlich = false
 		if f.id == "kira" and Spiel.f("kira_feind") and not f.angst: empoere(f, false)
@@ -241,7 +266,7 @@ func gruppe(f: Figur) -> String:
 ## Wie gefaehrlich wirkst du gerade?
 func drohung() -> float:
 	var s: Array = Daten.GEGENSTAENDE[Spiel.waffe].s
-	return 14.0 + Spiel.stufe * 6 + (s[0] + s[1]) * .7 + (8 if kira else 0) + 8 * int(Spiel.wut.get(ort, {}).get("tote", 0))
+	return 14.0 + Spiel.stufe * 6 + (s[0] + s[1]) * .7 + (8 if kira else 0) + 8 * int(Spiel.wut.get(heim, {}).get("tote", 0))
 
 ## Kampf (true) oder Flucht (false): Mut, eigene Staerke und Freunde in der Naehe gegen deine Bedrohung
 func entschluss(f: Figur) -> bool:
@@ -279,8 +304,8 @@ func versteckt_sich(f: Figur) -> void:
 
 ## Nach einem Tag ohne Tote ist der Aerger verraucht
 func _beruhigt() -> void:
-	if not Spiel.wut.has(ort) or int(Spiel.wut[ort].tote) > 0 or int(Spiel.wut[ort].seit) - Spiel.stunden < 16: return
-	Spiel.wut.erase(ort); hinweis.emit.call_deferred("%s hat sich wieder beruhigt. Vergessen ist es nicht." % Daten.GRUPPEN.get(ort, "Der Ort"))
+	if not Spiel.wut.has(heim) or int(Spiel.wut[heim].tote) > 0 or int(Spiel.wut[heim].seit) - Spiel.stunden < 16: return
+	Spiel.wut.erase(heim); hinweis.emit.call_deferred("%s hat sich wieder beruhigt. Vergessen ist es nicht." % Daten.GRUPPEN.get(heim, "Der Ort"))
 
 func ziele_an(an: bool) -> void:
 	zielen = an and not gesperrt
@@ -453,11 +478,12 @@ func _faerbe_dinge() -> void:
 
 ## Dinge, die ein laufender Auftrag braucht, leuchten von selbst
 func wichtig(m: String) -> bool:
-	if Daten.STAEDTE.has(ort):
-		var fertig := Spiel.f(ort + "_offen") or Spiel.f(ort + "_zu")
-		if m == "station": return not fertig and Spiel.station_frei(ort)
+	if Daten.in_welt(ort):
+		var fertig := Spiel.f(heim + "_offen") or Spiel.f(heim + "_zu")
+		if m.begins_with("zum_"): return true
+		if m == "station": return not fertig and Spiel.station_frei(heim)
 		if m == "exit": return fertig
-		return Daten.STAEDTE[ort].WICHTIG.has(m) and Spiel.pruefe(Daten.STAEDTE[ort].WICHTIG[m])
+		return Daten.stadt(ort).WICHTIG.has(m) and Spiel.pruefe(Daten.stadt(ort).WICHTIG[m])
 	match m:
 		"leck": return Spiel.quest("stromdieb") == 1
 		"regler": return Spiel.quest("kuppel") == 1
@@ -523,10 +549,23 @@ func sprich_an(f: Figur) -> void:
 		f.weg.clear(); strippe.blicke(f.zelle); f.blicke(strippe.zelle)
 		var id := f.id
 		if f.marke == "wache": id = "wache"
-		if Daten.SPRUECHE.has(id): schwebetext(f.position, "…", Stil.WASSER, 26); hinweis.emit(Daten.SPRUECHE[id].pick_random()); return
+		if Daten.SPRUECHE.has(id): schwebetext(f.position, "…", Stil.WASSER, 26); hinweis.emit(spruch(id)); return
 		if id in ["hai", "haiklinge", "schuetze"]: hinweis.emit("»Red mit Vesna, nicht mit mir.«"); return
 		if id == "wache" and Spiel.f("bruecke_frei"): hinweis.emit("»Vesna sitzt unten am Feuer.«"); return
 		rede.emit(id, f))
+
+## Was Leute auf der Strasse sagen: Geruechte ueber dich, Eigenes, und je nach Ruf ein anderer Ton
+func spruch(id: String) -> String:
+	var a := Spiel.ansehen(heim) if Spiel.kapitel == 2 else 0
+	if a <= -30 and randf() < .6: return ["»Du. Geh auf die andere Seite vom Steg.«", "»Ich rede nicht mit dir. Ich will heute Abend noch zu Hause ankommen.«", "»Man hat uns von dir erzählt. Leider.«"].pick_random()
+	var neu := Spiel.neuigkeiten(heim) if Spiel.kapitel == 2 else []
+	if not neu.is_empty() and randf() < .45: return Daten.TATEN[neu.pick_random()].s
+	if a >= 35 and randf() < .25: return ["»Du bist das! Setz dich, setz dich. Nein, auf den guten Stuhl.«", "»Meine Tochter will auch Strippe werden. Daran bist du schuld. Danke.«"].pick_random()
+	var l: Array = []
+	for s in Daten.SPRUECHE[id]:
+		if s is String: l.append(s)
+		elif Spiel.pruefe(s[0]): l.append(s[1]); l.append(s[1])
+	return l.pick_random()
 
 func benutze(m: String) -> void:
 	laufe_zu(nahe(marken[m], 1.5), func(): _benutzt(m))
@@ -535,7 +574,8 @@ func _benutzt(m: String) -> void:
 	strippe.blicke(dinge[m].kern if dinge.has(m) else marken[m])
 	var k := ort + "/" + m
 	if Daten.KISTEN.has(k): _kiste(k); return
-	if Daten.STAEDTE.has(ort) and m != "exit": _stadtding(m); return
+	if m.begins_with("zum_"): durchgang.emit(heim if m == "zum_haupt" else heim + "_" + m.trim_prefix("zum_")); return
+	if Daten.in_welt(ort) and m != "exit": _stadtding(m); return
 	match m:
 		"exit": ausgang.emit()
 		"leck":
@@ -559,13 +599,13 @@ func _benutzt(m: String) -> void:
 		"mast": hinweis.emit("Die Schüssel zeigt senkrecht nach oben. Sie hört nicht zu. Sie sendet.")
 
 func _stadtding(m: String) -> void:
-	var c: Dictionary = Daten.STAEDTE[ort]
+	var c: Dictionary = Daten.stadt(ort)
 	if m == "station":
-		if Spiel.f(ort + "_offen"): hinweis.emit("Der Hebel steht auf FREI. Über dir fehlt ein Stück Schwarm, und die Nachbarstationen haben die Lücke schon gestopft.")
-		elif Spiel.f(ort + "_zu"): hinweis.emit("Der Hebel steht auf HALTEN. Das Pult summt zufrieden.")
-		elif Spiel.station_frei(ort): rede.emit("station", null)
+		if Spiel.f(heim + "_offen"): hinweis.emit("Der Hebel steht auf FREI. Über dir fehlt ein Stück Schwarm, und die Nachbarstationen haben die Lücke schon gestopft.")
+		elif Spiel.f(heim + "_zu"): hinweis.emit("Der Hebel steht auf HALTEN. Das Pult summt zufrieden.")
+		elif Spiel.station_frei(heim): rede.emit("station", null)
 		else:
-			Ton.fx("fehler", -12); hinweis.emit(c.STATION.zu); Spiel.setze_quest(ort, 1)
+			Ton.fx("fehler", -12); hinweis.emit(c.STATION.zu); Spiel.setze_quest(heim, 1)
 	elif c.DIALOGDINGE.has(m): rede.emit(c.DIALOGDINGE[m], null)
 	else: hinweis.emit(c.HINWEISE.get(m, ding_name(m)))
 

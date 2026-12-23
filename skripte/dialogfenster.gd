@@ -26,9 +26,9 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
 	var n: String = ("Laderegler" if id == "regler" else "Steuerpult") if figur == null else ("Spreehai am Posten" if id == "wache" else figur.anzeigename())
 	var u: String = ("Reichstagskuppel" if id == "regler" else "Station Teufelsberg") if figur == null else ("Vesnas Bande" if id == "wache" else str(figur.daten.get("u", "")))
-	if figur == null and Daten.STAEDTE.has(Spiel.ort):
-		var c: Dictionary = Daten.STAEDTE[Spiel.ort]; u = c.STADT.n
-		n = "Station %d" % c.STADT.nr if id == "station" else str(c.DINGE.get(c.DIALOGDINGE.find_key(id), ""))
+	if figur == null and Daten.in_welt(Spiel.ort):
+		var c: Dictionary = Daten.stadt(Spiel.ort); u = c.STADT.n
+		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(c.DIALOGDINGE.find_key(id), ""))
 	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
 	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))
 	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul)
@@ -55,8 +55,8 @@ func gehe_zu(k: String) -> void:
 		_a.add_child(b)
 
 func _text(t: String) -> String:
-	if not Daten.STAEDTE.has(Spiel.ort): return t
-	var c: Dictionary = Daten.STAEDTE[Spiel.ort]
+	if not Daten.in_welt(Spiel.ort): return t
+	var c: Dictionary = Daten.stadt(Spiel.ort)
 	return t.replace("@kira", c.KIRA).replace("{stadt}", c.STADT.n).replace("{nr}", str(c.STADT.nr))
 
 func antworte(a: Dictionary) -> void:
@@ -68,6 +68,7 @@ func antworte(a: Dictionary) -> void:
 		else: ziel = a.nein; Ton.fx("fehler", -10)
 	if a.has("do"): Spiel.wirke(a.do)
 	if ziel == "": vorbei.emit()
+	elif ziel == "@": gehe_zu(Dialoge.start_knoten(id))
 	else: gehe_zu(ziel)
 
 func _process(dt: float) -> void:

@@ -63,8 +63,8 @@ func weiter() -> void:
 	if Spiel.kapitel == 2:
 		await _zu(); _weltkarte_allein()
 		if Spiel.ort == "berlin": return
-		var w: Weltkarte = fenster; w._wahl = Spiel.ort
-		if not await _hole(Spiel.ort): return
+		var w: Weltkarte = fenster; w._wahl = Daten.heimat(Spiel.ort)
+		if not await _hole(Daten.heimat(Spiel.ort)) or not await _hole(Spiel.ort): return
 	await _zu(); reise_an(Spiel.ort, z)
 
 # --- Kapitel 2: die Welt -----------------------------------------------------------
@@ -93,17 +93,46 @@ func _hole(o: String) -> bool:
 	if is_instance_valid(w) and w is Weltkarte: w.fehler("%s ist gerade nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal." % Daten.ORTE[o].n)
 	return false
 
-func reise_an(o: String, z := Vector2i(-1, -1)) -> void:
+## Zu Fuss in ein anderes Viertel derselben Stadt
+func durchgang(ziel: String) -> void:
+	if karte.kampf.aktiv or offen(): return
+	var von := karte.ort
+	if not Pakete.da(ziel):
+		hud.melde("Der Weg wird frei geräumt …", Stil.WASSER)
+		if not await Pakete.hole(ziel, self, func(_mb): pass): hud.melde("Dort ist gerade kein Durchkommen. Prüf deine Verbindung.", Stil.KORALLE); return
+		if karte == null or karte.ort != von or karte.kampf.aktiv or offen(): return
+	await _zu(.25)
+	reise_an(ziel, Vector2i(-1, -1), "zum_" + ("haupt" if von == Daten.heimat(von) else von.trim_prefix(Daten.heimat(von) + "_")))
+
+## Nachbarviertel im Hintergrund laden, waehrend du dich umsiehst
+func _hole_viertel(o: String) -> void:
+	for v in Daten.karten(o): if not Pakete.da(v): await Pakete.hole(v, self, func(_mb): pass)
+
+## Was sich ueber dich herumgesprochen hat, seit du zuletzt hier warst
+func _neuigkeiten(o: String) -> void:
+	for t in Spiel.neuigkeiten(o):
+		var k := "gehoert_%s_%s" % [o, t]
+		if not Spiel.f(k) and hud: Spiel.flaggen[k] = true; hud.melde("In %s hat es sich herumgesprochen: %s" % [Daten.ORTE[o].n, Daten.TATEN[t].t], Stil.SENF)
+
+## Wer beliebt ist, findet am Anleger etwas vor
+func _geschenk(o: String) -> void:
+	if Spiel.ansehen(o) < 40 or Spiel.f("geschenk_" + o): return
+	Spiel.flaggen["geschenk_" + o] = true; hud.melde("Am Anleger steht ein Paket mit deinem Namen. Darin: etwas Warmes und etwas Nützliches.", Stil.WASSER)
+	Spiel.gib("brot", 2, true); Spiel.gib("tran", 2, true); Spiel.gib(["bolzen", "naegel", "leucht"].pick_random(), 10, true)
+
+func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	_raeume(); Spiel.ort = o; Spiel.schleicht = false
 	if Spiel.kapitel == 2: Figur.vergiss()
 	karte = Karte.new(); add_child(karte); move_child(karte, 0)
-	karte.lade(o, z)
+	karte.lade(o, z, tor)
 	karte.rede.connect(func(id, f): rede(id, f))
-	karte.pluendern.connect(_pluendern); karte.ausgang.connect(seekarte)
+	karte.pluendern.connect(_pluendern); karte.ausgang.connect(seekarte); karte.durchgang.connect(durchgang)
 	karte.hinweis.connect(func(t): hud.melde(t))
 	karte.kampf.beendet.connect(_kampfende)
 	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.strippe.zelle)
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
+	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
+	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o)
 	_auf()
 
 func rede(id: String, f: Figur) -> void:
@@ -125,6 +154,7 @@ func _erledige() -> void:
 			"austritt": karte.entlasse_kira(); hud.melde("Kira bleibt zurück.")
 			"weg": karte.entferne(a[1])
 			"ende": schluss(a[1])
+			"himmel": if karte: karte.himmel(a[1])
 	if karte: karte.aktualisiere_feinde()
 
 func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
@@ -147,8 +177,8 @@ func reise(o: String) -> void:
 func _kampfende(sieg: bool) -> void:
 	if sieg:
 		hud.melde("Der Kampf ist vorbei."); karte.aktualisiere_feinde()
-		if Spiel.wut.has(karte.ort):
-			hud.melde("%s vergisst das nicht. %s" % [Daten.GRUPPEN[karte.ort], "Es gab Tote. Hier redet niemand mehr mit dir." if int(Spiel.wut[karte.ort].tote) > 0 else "Bleib eine Weile weg, bis sich alle beruhigt haben."], Stil.SENF)
+		if Spiel.wut.has(karte.heim):
+			hud.melde("%s vergisst das nicht. %s" % [Daten.GRUPPEN[karte.heim], "Es gab Tote. Hier redet niemand mehr mit dir." if int(Spiel.wut[karte.heim].tote) > 0 else "Bleib eine Weile weg, bis sich alle beruhigt haben."], Stil.SENF)
 		return
 	await get_tree().create_timer(1.4).timeout
 	await _zu(.8)

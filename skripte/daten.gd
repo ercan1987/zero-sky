@@ -73,6 +73,12 @@ const GEGENSTAENDE := {
 	"dose_b": {"n": "Schwere Blechdose", "art": "quest", "wert": 0, "ico": "wasser", "txt": "Es klappert darin. Maschinenöl und Kardamom."},
 	"dose_c": {"n": "Warme Blechdose", "art": "quest", "wert": 0, "ico": "wasser", "txt": "Viel Butter. KEINE ZWIEBELN!!!"},
 	"vertrag": {"n": "Urvertrag", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Neun Paragrafen. Der letzte ist handschriftlich."},
+	"robo_akku": {"n": "Warme Akkus", "art": "quest", "wert": 0, "ico": "spule", "txt": "Acht Stück. Auf jedem steht mit Filzstift eine Zahl. Sie sind wärmer, als sie sein müssten."},
+	"notzelle": {"n": "Notstromzelle", "art": "quest", "wert": 0, "ico": "spule", "txt": "Fabrikneu, mit Staub. Herr Okabe hat sie für schlechte Zeiten zurückgelegt. Für seine."},
+	"quittung": {"n": "Okabes Kassenbuch", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Vierzehn Zahlungen an »R. T., Sicherheit«, jede in der Nacht vor einem Auszug."},
+	"schild10": {"n": "Namensschild", "art": "quest", "wert": 0, "ico": "chip", "txt": "Dr. A. Shirane, Station 10. Jemand hat es sehr oft poliert."},
+	"kern7": {"n": "Kern von Sieben", "art": "quest", "wert": 0, "ico": "chip", "txt": "Eine Kugel, die leise zählt. Sie ist bei 4212."},
+	"fett": {"n": "Dose Schweinefett", "art": "quest", "wert": 0, "ico": "wasser", "txt": "Von Goro. Schmiert Nudeln, Gelenke und Weichen."},
 	"tonband": {"n": "Tonband", "art": "quest", "wert": 0, "ico": "folie", "txt": "Auf dem Etikett: Ansagen, A. Shirane. Letzte Aufnahme."},
 	"muenze": {"n": "Alte Münze", "art": "kram", "wert": 15, "ico": "watt", "txt": "Hundert von irgendetwas. Automaten lieben sie."},
 	"riemen": {"n": "Antriebsriemen", "art": "quest", "wert": 0, "ico": "spule", "txt": "Gefettet und ohne Riss. Vibriert noch ein bisschen im Takt."},
@@ -147,7 +153,7 @@ var KISTEN := {
 }
 
 ## Wer fuer einen Auftrag gebraucht wird. Stirbt die Person, ist er gescheitert.
-const QUEST_PERSON := {"juno": "juno", "dach": "zange", "stromdieb": "stulle", "kuppel": "edda", "warnung": "hatice"}
+var QUEST_PERSON := {"juno": "juno", "dach": "zange", "stromdieb": "stulle", "kuppel": "edda", "warnung": "hatice"}
 var GRUPPEN := {"alex": "Der Alex", "kuppel": "Die Kuppel", "haie": "Vesnas Bande", "drohne": "Die Station", "horcher": "Der Horcher", "krabbe": "Der Schwarm"}
 const RUFE_KAMPF := {"alex": ["Finger weg von uns!", "Alle zusammen!", "Das bereust du!", "Bist du irre?"], "kuppel": ["Nicht in meinem Garten!", "Raus hier!"], "haie": ["Den holen wir uns!", "Zu den Waffen!"]}
 const RUFE_FLUCHT := ["Hilfe!", "Weg hier!", "Bitte nicht!", "Lauft!"]
@@ -190,6 +196,16 @@ var SIEG := {}
 var START := {}
 ## Gruppen, die erst auf Anlass feindlich werden: {gruppe: stadt}
 var FEINDGRUPPEN := {}
+## Stadtviertel mit eigener Karte: {viertel: stadt}
+var HEIMAT := {}
+## Taten, die sich herumsprechen: {id: {"t": Meldung, "s": Gerücht, "w": Wirkung auf dein Ansehen anderswo}}
+var TATEN := {}
+## Auftraege abseits des Pults: {id: stadt}
+var NEBEN := {}
+## Zusaetzliche Personen, die erst auf Anlass da sind: {karte: {marke: [id, bedingungen]}}
+var GAST := {}
+## Wer unter welchen Bedingungen weg ist: {"karte/person": bedingungen}
+var FORT := {}
 
 func _init() -> void:
 	for o: String in REIHE:
@@ -197,8 +213,23 @@ func _init() -> void:
 		ORTE[o] = c.STADT.duplicate(); ORTE[o].pos = karte_punkt(c.STADT.lage) + {"london": Vector2(-14, -12), "paris": Vector2(0, 6)}.get(o, Vector2.ZERO)
 		FIGUREN.merge(c.FIGUREN); KISTEN.merge(c.KISTEN); LADEN.merge(c.LADEN); SPRUECHE.merge(c.SPRUECHE); SIEG.merge(c.SIEG); START.merge(c.START)
 		QUESTS[o] = c.QUEST; GRUPPEN[o] = c.STADT.leute
+		TATEN.merge(c.get("TATEN", {})); FORT.merge(c.get("FORT", {}))
+		for k in c.get("GAST", {}): GAST.get_or_add(k, {}).merge(c.GAST[k])
+		for v: String in c.get("VIERTEL", {}):
+			HEIMAT[v] = o; ORTE[v] = ORTE[o].duplicate(); ORTE[v].merge(c.VIERTEL[v], true)
+		QUEST_PERSON.merge(c.get("NEBEN_PERSON", {}))
+		for q in c.get("NEBEN", {}): QUESTS[q] = c.NEBEN[q]; NEBEN[q] = o
 		for i in c.FIGUREN:
 			if c.FIGUREN[i].has("feind"): FEINDGRUPPEN[c.FIGUREN[i].grp] = o
+	_folgen()
+
+## Folgen ueber Staedte hinweg (siehe folgen.gd)
+func _folgen() -> void:
+	FIGUREN.merge(Folgen.FIGUREN); LADEN.merge(Folgen.LADEN); FORT.merge(Folgen.FORT); TATEN.merge(Folgen.TATEN)
+	for k in Folgen.GAST: GAST.get_or_add(k, {}).merge(Folgen.GAST[k])
+	for o: String in REIHE:
+		for a: String in Folgen.JEDE:
+			var j: Array = Folgen.JEDE[a]; TATEN["%s_%s" % [o, a]] = {"t": j[0] % ORTE[o].n, "s": j[1] % ORTE[o].n, "w": j[2]}
 
 ## Laenge und Breite auf die Weltkarte (1600 x 900)
 static func karte_punkt(l: Vector2) -> Vector2:
@@ -212,4 +243,9 @@ static func icon(ding: String) -> String:
 	var p := "res://icons/%s.png" % ding
 	return p if ResourceLoader.exists(p) else "res://icons/%s.png" % Daten.GEGENSTAENDE[ding].get("ico", ding)
 
-func stadt(o: String) -> Dictionary: return STAEDTE.get(o, {})
+## Die Stadt, zu der eine Karte gehoert
+func heimat(o: String) -> String: return HEIMAT.get(o, o)
+func stadt(o: String) -> Dictionary: return STAEDTE.get(heimat(o), {})
+func in_welt(o: String) -> bool: return STAEDTE.has(heimat(o))
+## Alle Karten einer Stadt
+func karten(o: String) -> Array: return [o] + STAEDTE.get(o, {}).get("VIERTEL", {}).keys()

@@ -1,13 +1,20 @@
 class_name Pakete extends RefCounted
 ## Jede Stadt der Welt liegt in einem eigenen Datenpaket. Im Browser wird es erst bei der Anreise geladen, im Editor ist alles schon da.
-const FASSUNG := "1"
+const FASSUNG := "2"
 const ERSATZ := "https://ercan1987.github.io/zero-sky/"
 
 static func da(o: String) -> bool:
-	return not Daten.STAEDTE.has(o) or ResourceLoader.exists("res://szenen/karten/%s.tscn" % o)
+	return not Daten.in_welt(o) or ResourceLoader.exists("res://szenen/karten/%s.tscn" % o)
 
 static func hole(o: String, knoten: Node, fortschritt: Callable) -> bool:
 	if da(o): return true
+	while _laeuft.has(o): # laedt schon im Hintergrund
+		fortschritt.call(float(JavaScriptBridge.eval("window.zsLade || 0", true)) if OS.has_feature("web") else 0.0); await knoten.get_tree().process_frame
+	if da(o): return true
+	_laeuft[o] = true; var gut := await _lade(o, knoten, fortschritt); _laeuft.erase(o); return gut
+
+static var _laeuft := {}
+static func _lade(o: String, knoten: Node, fortschritt: Callable) -> bool:
 	var basis := ERSATZ
 	if OS.has_feature("web"): basis = str(JavaScriptBridge.eval("new URL('.', location.href).href", true))
 	var ziel := ("/tmp/%s.pck" if OS.has_feature("web") else "user://%s.pck") % o

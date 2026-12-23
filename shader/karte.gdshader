@@ -4,6 +4,8 @@ uniform sampler2D tiefe : filter_nearest, repeat_disable;
 uniform sampler2D rauschen : filter_linear_mipmap, repeat_enable;
 uniform float nebel = 0.3;
 uniform float sonne = 0.0;
+// -1 Schirm haelt, 1 losgelassen: nur Helligkeit und Farbe, der Himmel bleibt bedeckt
+uniform float stand = 0.0;
 void fragment(){
 	vec3 m = texture(tiefe, UV).rgb;
 	vec2 uv = UV; float t = TIME;
@@ -26,6 +28,8 @@ void fragment(){
 	float d = smoothstep(0.40, 0.75, n1 * 0.65 + n2 * 0.35);
 	vec3 grau = vec3(0.34, 0.42, 0.50);
 	c = mix(c, grau, nebel * d * (1.0 - sonne * 0.85));
+	if (stand > 0.0) c = mix(c, pow(c, vec3(0.86)) * vec3(1.07, 1.05, 1.02) + vec3(0.012, 0.012, 0.010), stand);
+	else if (stand < 0.0) c = mix(c, pow(c, vec3(1.10)) * vec3(0.84, 0.88, 0.95), -stand);
 	if (sonne > 0.001) {
 		float l = dot(c, vec3(0.3, 0.59, 0.11));
 		float loch = smoothstep(0.62 - sonne * 0.45, 0.74 - sonne * 0.35, texture(rauschen, UV * vec2(0.9, 0.7) + vec2(t * 0.004, 0.0)).r * 0.7 + n2 * 0.3);

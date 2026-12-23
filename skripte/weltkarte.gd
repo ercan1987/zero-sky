@@ -32,9 +32,9 @@ func _stand(o: String) -> String:
 	return "Station %d: noch offen" % Daten.ORTE[o].nr if Spiel.quest(o) > 0 else "Station %d: unbekannt" % Daten.ORTE[o].nr
 
 func _waehle(o: String) -> void:
-	Ton.fx("klick", -10); _wahl = o if o != Spiel.ort else ""
+	Ton.fx("klick", -10); _wahl = o if o != Daten.heimat(Spiel.ort) else ""
 	var d: Dictionary = Daten.ORTE[o]
-	_i.text = "%s\n%s\n%s\n%s" % [d.n, d.u, _stand(o), "Du bist hier." if o == Spiel.ort else "Flug: %d Stunden" % Spiel.reisezeit(Spiel.ort, o)]
+	_i.text = "%s\n%s\n%s\nRuf: %s\n%s" % [d.n, d.u, _stand(o), Spiel.rufwort(o), "Du bist hier." if o == Daten.heimat(Spiel.ort) else "Flug: %d Stunden" % Spiel.reisezeit(Spiel.ort, o)]
 	_b.disabled = _wahl == ""; _s.queue_redraw()
 
 func laedt(mb: float) -> void:
@@ -56,7 +56,7 @@ func _male() -> void:
 	var lauf := fposmod(_t * 150, 2100) - 250
 	for p in _land:
 		var d := absf(p.x - lauf); _s.draw_rect(Rect2(p - Vector2(1.7, 1.7), Vector2(3.4, 3.4)), Color(Stil.WASSER, .26 + .42 * maxf(0, 1 - d / 130.0)))
-	var hier := _pos(Spiel.ort)
+	var hier := _pos(Daten.heimat(Spiel.ort))
 	if _wahl != "":
 		var z := _pos(_wahl); var pk := PackedVector2Array(); var hoch := minf(130, hier.distance_to(z) * .22)
 		for i in 41: var q := i / 40.0; pk.append(hier.lerp(z, q) - Vector2(0, sin(q * PI) * hoch))
@@ -69,7 +69,7 @@ func _male() -> void:
 		if auf: _s.draw_circle(p, 6, c)
 		elif zu: _s.draw_line(p - Vector2(6, 0), p + Vector2(6, 0), c, 4)
 		else: _s.draw_arc(p, 13 + 14 * fposmod(_t * .7 + p.x * .01, 1), 0, TAU, 28, Color(c, .6 * (1 - fposmod(_t * .7 + p.x * .01, 1))), 2, true)
-		if o == Spiel.ort: _s.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -20), p + Vector2(-9, -36), p + Vector2(9, -36)]), Stil.SENF)
+		if o == Daten.heimat(Spiel.ort): _s.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -20), p + Vector2(-9, -36), p + Vector2(9, -36)]), Stil.SENF)
 		var t: String = "Berlin" if o == "berlin" else Daten.ORTE[o].n; var br := Stil.fett.get_string_size(t, 0, -1, 23).x
 		# Schrift dorthin, wo kein Nachbar sitzt
 		var v: Vector2 = {"london": Vector2(-br - 20, -4), "paris": Vector2(-br - 20, 20), "berlin": Vector2(18, -8), "istanbul": Vector2(20, 2), "kairo": Vector2(-br - 20, 16), "dubai": Vector2(-br - 20, 12)}.get(o, Vector2(-br / 2, 38))

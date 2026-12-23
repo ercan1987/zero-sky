@@ -16,6 +16,7 @@ func _ready() -> void:
 func musik(n: String) -> void:
 	if n == _jetzt: return
 	_jetzt = n
+	if not ResourceLoader.exists("res://audio/musik_%s.ogg" % n): n = "stadt"
 	var s: AudioStreamOggVorbis = load("res://audio/musik_%s.ogg" % n)
 	s.loop = true
 	var alt := _a; _a = _b; _b = alt

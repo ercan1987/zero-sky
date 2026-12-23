@@ -8,8 +8,11 @@ extends Node
 
 func start_knoten(id: String) -> String:
 	var S := Spiel
-	if id == "station": return "erst" if S.f(S.ort + "_bereit") else "warnung"
+	if id == "station": return "erst" if S.f(Daten.heimat(S.ort) + "_bereit") else "warnung"
 	if id == "kira" and S.kapitel == 2: return "welt" if S.f("begleiter") else "welt_wartet"
+	var heim := Daten.heimat(S.ort)
+	if S.kapitel == 2 and Folgen.D.has(id) and Daten.GAST.get(S.ort, {}).values().any(func(g): return g[0] == id) and S.quest(heim) >= 0 and not _zuhause(id): return "fremd2" if S.f("fremd_" + id.trim_suffix("_gast").replace("bootsfrau", "bote")) else "fremd"
+	if Folgen.NACH.has(id) and _zuhause(id) and S.quest(heim) == 9 and not S.f("nach_" + id): return "nach2" if S.f(heim + "_zu") else ("nach0" if S.f(heim + "_bereit") else "nach1")
 	for r in Daten.START.get(id, []):
 		if S.pruefe(r[0]): return r[1]
 	match id:
@@ -37,8 +40,16 @@ func start_knoten(id: String) -> String:
 			return "heim" if S.f("juno_code") else "heim_erst"
 	return "erst"
 
+## Gehoert die Person in die Stadt, in der du gerade bist?
+func _zuhause(id: String) -> bool:
+	return Daten.stadt(Spiel.ort).get("FIGUREN", {}).has(id)
+
 func _init() -> void:
-	for o in Daten.STAEDTE: D.merge(Daten.STAEDTE[o].D)
+	for o in Daten.STAEDTE:
+		for i in Daten.STAEDTE[o].D: D[i] = Daten.STAEDTE[o].D[i].duplicate()
+	for i in Folgen.D: D.get_or_add(i, {}).merge(Folgen.D[i])
+	for i in Folgen.NACH: # nach dem Hebel redet jeder zuerst darueber
+		for k in 3: D[i]["nach%d" % k] = {"t": Folgen.NACH[i][k], "do": ["set:nach_" + i, "xp:30"], "a": [{"t": ["Dann war es das wert.", "Es tut mir leid.", "Vielleicht ein andermal."][k], "zu": "@"}]}
 
 var D := {
 "station": {
@@ -398,6 +409,8 @@ func schluss_welt() -> Array:
 	for o: String in Daten.REIHE:
 		var c: Dictionary = Daten.STAEDTE[o].SCHLUSS; var auf: bool = S.f(o + "_offen") and n >= 4
 		r.append([o, hell if auf else 0.0, c[("bereit" if S.f(o + "_bereit") else "offen") if auf else "zu"]])
+		for e in Daten.STAEDTE[o].get("EPILOG", []):
+			if S.pruefe(e[0]): r.append([o, hell * .8 if auf else 0.0, e[1]]); break
 	if S.morde() > 0 or Daten.REIHE.any(func(o): return Daten.STAEDTE[o].FIGUREN.keys().any(func(i): return S.f(i + "_tot"))):
 		r.append(["quadriga", hell * .6, "An manchen Stegen legt der Kormoran nicht mehr an. Dort kennt man deinen Namen, aber man sagt ihn leise."])
 	var kira: bool = not S.f("kira_tot") and not S.f("kira_feind")

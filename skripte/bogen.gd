@@ -22,6 +22,7 @@ func _zeige() -> void:
 	var c := VBoxContainer.new(); c.custom_minimum_size.x = 380; c.add_theme_constant_override("separation", 6); _r.add_child(c)
 	c.add_child(Stil.text("Attribute", 26, Stil.SALZ, Stil.fett))
 	for id: String in Daten.ATTRIBUTE: c.add_child(_paar(Daten.ATTRIBUTE[id][0], str(Spiel.attr[id])))
+	if Spiel.kapitel == 2 and Daten.in_welt(Spiel.ort): c.add_child(_paar("Ruf in " + Daten.ORTE[Daten.heimat(Spiel.ort)].n, "%+d  %s" % [Spiel.ansehen(Daten.heimat(Spiel.ort)), Spiel.rufwort(Daten.heimat(Spiel.ort))]))
 	c.add_child(Stil.text("Implantate" if Spiel.talent_offen == 0 else "Neues Implantat wählen", 26, Stil.SALZ if Spiel.talent_offen == 0 else Stil.SENF, Stil.fett))
 	for t in Spiel.talente: c.add_child(Stil.text("%s: %s" % Daten.TALENTE[t], 20, Stil.WASSER, null, true))
 	if Spiel.talent_offen > 0:

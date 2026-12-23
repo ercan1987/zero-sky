@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var fehler := 0
 	var gesetzt := {}; var gefragt := {}
-	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station"]
+	var bekannt := ["set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "ruf", "tat"]
 	for id in Dialoge.D:
 		for k in Dialoge.D[id]:
 			var n: Dictionary = Dialoge.D[id][k]
@@ -14,7 +14,7 @@ func _ready() -> void:
 			for a in n.a:
 				wirk.append_array(a.get("do", []))
 				for z in [a.zu, a.get("nein", "")]:
-					if z != "" and not Dialoge.D[id].has(z): print("Ziel fehlt ", id, "/", k, " -> ", z); fehler += 1
+					if z != "" and z != "@" and not Dialoge.D[id].has(z): print("Ziel fehlt ", id, "/", k, " -> ", z); fehler += 1
 				if a.has("probe") and not a.has("nein"): print("nein fehlt ", id, "/", k); fehler += 1
 				if a.has("probe") and not (Daten.ATTRIBUTE.has(a.probe[0]) or Daten.FERTIGKEITEN.has(a.probe[0])): print("Probe? ", a.probe); fehler += 1
 				if not a.has("wenn"): sicher = true
@@ -32,6 +32,7 @@ func _ready() -> void:
 				var t: PackedStringArray = w.split(":")
 				if not t[0] in bekannt: print("Wirkung? ", w); fehler += 1
 				if t[0] == "set": gesetzt[t[1]] = true
+				if t[0] == "tat" and not Daten.TATEN.has(t[1]): print("Tat? ", w); fehler += 1
 				if t[0] == "einmal": gesetzt[t[1]] = true
 				if t[0] == "gib" and not Daten.GEGENSTAENDE.has(t[1]): print("Ding? ", w); fehler += 1
 				if t[0] == "quest" and not Daten.QUESTS[t[1]][1].has(int(t[2])): print("Quest? ", w); fehler += 1
@@ -42,14 +43,16 @@ func _ready() -> void:
 			for w in c.SIEG[g]:
 				if w.begins_with("set:"): gesetzt[w.trim_prefix("set:")] = true
 			if not Daten.FEINDGRUPPEN.has(g): print("SIEG ohne Gruppe ", g); fehler += 1
-		for m in c.BESETZUNG:
-			var i: String = c.BESETZUNG[m]
+		var besetzt: Array = c.BESETZUNG.values(); var dinge: Dictionary = c.DINGE.duplicate()
+		for v in c.get("VIERTEL", {}): besetzt += c.VIERTEL[v].BESETZUNG.values(); dinge.merge(c.VIERTEL[v].DINGE)
+		for i: String in besetzt:
 			if not c.FIGUREN.has(i): print("Figur? ", o, i); fehler += 1
 			elif not Dialoge.D.has(i) and not c.SPRUECHE.has(i): print("stumm: ", o, "/", i); fehler += 1
-		for m in c.DINGE:
+		for m: String in dinge:
+			if m.begins_with("zum_"): continue
 			if not c.DIALOGDINGE.has(m) and not c.HINWEISE.has(m): print("Ding ohne Text ", o, "/", m); fehler += 1
 		for m in c.DIALOGDINGE:
-			if not Dialoge.D.has(c.DIALOGDINGE[m]) or not c.DINGE.has(m): print("Dingdialog? ", m); fehler += 1
+			if not Dialoge.D.has(c.DIALOGDINGE[m]) or not dinge.has(m): print("Dingdialog? ", m); fehler += 1
 		for i in c.START:
 			for r in c.START[i]:
 				if not Dialoge.D[i].has(r[1]): print("Start? ", i, " ", r[1]); fehler += 1
@@ -60,6 +63,10 @@ func _ready() -> void:
 		for i in c.LADEN: for b in c.LADEN[i]: if not Daten.GEGENSTAENDE.has(b[0]): print("Ware? ", b); fehler += 1
 		for a in ["bereit", "offen", "zu"]: if not c.SCHLUSS.has(a): print("Schluss? ", o); fehler += 1
 		if not gesetzt.has(o + "_zugang") or not gesetzt.has(o + "_bereit"): print("nie offen/bereit: ", o); fehler += 1
+		for w in c.WICHTIG: if not dinge.has(w): print("WICHTIG ohne Ding ", o, "/", w); fehler += 1
+		for l in [c.get("FORT", {}).values(), c.get("EPILOG", []).map(func(e): return e[0]), c.get("GAST", {}).values().map(func(g): return g.values().map(func(x): return x[1]).reduce(func(a, b): return a + b))]:
+			for bed in l: for b in bed: if not b.contains(":"): gefragt[b.trim_prefix("!")] = o
+		for i in c.SPRUECHE: for z in c.SPRUECHE[i]: if z is Array: for b in z[0]: if not b.contains(":"): gefragt[b] = i
 	for d in Daten.GEGENSTAENDE:
 		if d != "faust" and not ResourceLoader.exists(Daten.icon(d)): print("Icon? ", d); fehler += 1
 	for g in gefragt:

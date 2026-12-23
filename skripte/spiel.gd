@@ -34,12 +34,16 @@ var schleicht := false
 ## 1 = Berlin, 2 = die Welt
 var kapitel := 1
 var flugzeit := 0
+## Dein Ruf je Stadt, -100 bis 100
+var ruf := {}
+## Was du getan hast und wann: [[tat, stadt, flugzeit]]. Nachrichten reisen langsamer als du.
+var taten: Array = []
 
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0
 	geld = 40; inv = {"messer": 1, "tang": 2, "fisch": 1}; waffe = "messer"; ruestung = ""
 	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
-	kira_hp = 46; schleicht = false; kapitel = 1; flugzeit = 0
+	kira_hp = 46; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
 	hp = max_hp()
 
 func f(n: String) -> bool:
@@ -133,7 +137,15 @@ func heile(ding: String) -> int:
 func preis(ding: String, kauf: bool) -> int:
 	var w := float(Daten.GEGENSTAENDE[ding].wert)
 	var h := clampf(fert("handeln") / 100.0, 0, 1)
+	if kapitel == 2: w *= marktlage(ding) * (1.0 - ansehen(Daten.heimat(ort)) * (.0025 if kauf else -.0015))
 	return maxi(1, int(round(w * (1.35 - .35 * h)))) if kauf else maxi(1, int(w * (.4 + .35 * h)))
+
+## Wo der Himmel offen ist, waechst wieder etwas; wo der Schirm haelt, gibt es Strom und Munition
+func marktlage(ding: String) -> float:
+	var o := Daten.heimat(ort); var essen: bool = Daten.GEGENSTAENDE[ding].art == "heilung"; var muni: bool = Daten.GEGENSTAENDE[ding].art == "munition"
+	if f(o + "_offen"): return .7 if essen else (1.35 if muni else 1.0)
+	if f(o + "_zu"): return 1.35 if essen else (.7 if muni else 1.0)
+	return 1.0
 
 # --- Dialogsprache -----------------------------------------------------------
 func pruefe(bed: Array) -> bool:
@@ -147,6 +159,11 @@ func pruefe(bed: Array) -> bool:
 			"hat": ok = hat(t[1], int(t[2]) if t.size() > 2 else 1)
 			"geld": ok = geld >= int(t[1])
 			"quest": ok = quest(t[1]) == int(t[2])
+			"ab": ok = quest(t[1]) >= int(t[2])
+			"ruf": ok = ansehen(Daten.heimat(ort)) >= int(t[1])
+			"tat": ok = weiss(Daten.heimat(ort), t[1])
+			"min": ok = wert(t[1]) >= int(t[2])
+			"max": ok = wert(t[1]) <= int(t[2])
 			_: ok = f(s)
 		if ok == nein: return false
 	return true
@@ -181,10 +198,19 @@ func wirke(liste: Array) -> void:
 				hp = max_hp(); kira_hp = 46; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
 			"station": entscheide(t[1])
+			"ruf": aendere_ruf(Daten.heimat(ort) if t.size() < 3 else t[1], int(t[-1]))
+			"tat": tu(t[1])
 			"beitritt": flaggen["begleiter"] = true; aktion.emit("beitritt", "")
 			"austritt": flaggen.erase("begleiter"); aktion.emit("austritt", "")
 			_: aktion.emit(t[0], t[1] if t.size() > 1 else "")
-	geaendert.emit()
+	_merke_taten(); geaendert.emit()
+
+## Was gerade geschehen ist, wird zur Tat und spricht sich herum
+func _merke_taten() -> void:
+	if kapitel != 2: return
+	var o := Daten.heimat(ort)
+	for t in Folgen.TATEN:
+		if Folgen.TATEN[t].o == o and pruefe(Folgen.TATEN[t].f) and f(o + "_zugang"): tu(t)
 
 func setze_quest(id: String, st: int) -> void:
 	if quest(id) >= st or (st == 1 and f(str(Daten.QUEST_PERSON.get(id, "")) + "_tot")): return
@@ -198,6 +224,38 @@ func person_tot(id: String) -> void:
 	for q in Daten.QUEST_PERSON:
 		if Daten.QUEST_PERSON[q] == id and quest(q) > 0: setze_quest(q, 8)
 	if id == "juno": flaggen.erase("juno_heim")
+
+# --- Ruf ------------------------------------------------------------------------------
+const RUFWORTE := [[60, "Man singt über dich"], [30, "Geschätzt"], [10, "Gern gesehen"], [-9, "Unbekannt"], [-29, "Schief angesehen"], [-59, "Verhasst"], [-999, "Gefürchtet"]]
+
+func aendere_ruf(o: String, n: int) -> void:
+	if kapitel != 2 or not Daten.STAEDTE.has(o) or n == 0: return
+	ruf[o] = clampi(int(ruf.get(o, 0)) + n, -100, 100)
+	meldung.emit("Ruf in %s %+d  (%s)" % [Daten.ORTE[o].n, n, rufwort(o)], Stil.WASSER if n > 0 else Stil.KORALLE)
+
+func tu(id: String) -> void:
+	for t in taten: if t[0] == id: return
+	taten.append([id, Daten.heimat(ort), flugzeit])
+
+## Funk ist schneller als der Kormoran, braucht aber eine Nacht, bis ihn jemand weitererzaehlt: Auf kurzen Fluegen bist du vor deinem Ruf da
+func weiss(o: String, id: String) -> bool:
+	for t in taten:
+		if t[0] == id: return t[1] == o or flugzeit - int(t[2]) >= reisezeit(t[1], o) / 2 + 10
+	return false
+
+func neuigkeiten(o: String) -> Array:
+	return taten.filter(func(t): return t[1] != o and Daten.TATEN.has(t[0]) and weiss(o, t[0])).map(func(t): return t[0])
+
+## Eigener Ruf in der Stadt plus das, was man aus der Ferne gehoert hat
+func ansehen(o: String) -> int:
+	var n := int(ruf.get(o, 0))
+	for t in neuigkeiten(o): n += int(Daten.TATEN[t].w)
+	return clampi(n, -100, 100)
+
+func rufwort(o: String) -> String:
+	var n := ansehen(o)
+	for r in RUFWORTE: if n >= r[0]: return r[1]
+	return ""
 
 func morde() -> int:
 	var n := 0
@@ -213,6 +271,7 @@ func zeit_vergeht(n: int) -> void:
 
 func reisezeit(a: String, b: String) -> int:
 	if kapitel == 2: # Grosskreis, der Kormoran schafft 420 km/h
+		a = Daten.heimat(a); b = Daten.heimat(b)
 		var p: Array = [a, b].map(func(o): return (Daten.STAEDTE[o].STADT.lage if Daten.STAEDTE.has(o) else Daten.BERLIN) * PI / 180.0)
 		return maxi(2, roundi(acos(clampf(sin(p[0].y) * sin(p[1].y) + cos(p[0].y) * cos(p[1].y) * cos(p[0].x - p[1].x), -1, 1)) * 6371 / 420.0))
 	var k := "%s-%s" % [a, b]
@@ -228,11 +287,14 @@ func offene() -> int:
 	return (["berlin"] + Daten.REIHE).filter(func(o): return f(o + "_offen")).size()
 
 func station_frei(o: String) -> bool:
-	return Daten.STAEDTE[o].STATION.frei.any(func(b): return pruefe(b))
+	return Daten.stadt(o).STATION.frei.any(func(b): return pruefe(b))
 
 func entscheide(art: String) -> void:
-	if f(ort + "_offen") or f(ort + "_zu"): return
-	flaggen[ort + "_" + art] = true; setze_quest(ort, 9); gib_xp(150); Ton.fx("flut" if art == "offen" else "glocke", -4)
+	var o := Daten.heimat(ort)
+	if f(o + "_offen") or f(o + "_zu"): return
+	flaggen[o + "_" + art] = true; setze_quest(o, 9); gib_xp(150); Ton.fx("flut" if art == "offen" else "glocke", -4)
+	tu(o + ("_zu" if art == "zu" else ("_offen_b" if f(o + "_bereit") else "_offen_n"))); aktion.emit("himmel", art)
+	if art == "offen": aendere_ruf(o, 12 if f(o + "_bereit") else -20)
 	var n := entschieden()
 	if n >= Daten.REIHE.size(): setze_quest("schirm", 9); aktion.emit("ende", "welt")
 	else: meldung.emit("%d von 10 Stationen entschieden." % n, Stil.WASSER)
@@ -244,7 +306,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 	setze_quest("schirm", 1)
 
 # --- Speichern ----------------------------------------------------------------
-const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp", "wut", "kapitel", "flugzeit"]
+const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "kira_hp", "wut", "kapitel", "flugzeit", "ruf", "taten"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -267,7 +329,7 @@ func _hole_alten_stand() -> void:
 	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
 func laden() -> Vector2i:
-	wut = {}; kapitel = 1; flugzeit = 0
+	wut = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:
