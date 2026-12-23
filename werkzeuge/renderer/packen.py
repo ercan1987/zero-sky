@@ -107,13 +107,14 @@ def weltfiguren():
     alt=R
     for p in sorted(glob.glob(R+'sprw/*.raw')):
         n=os.path.basename(p)[:-4]
+        if n in ('pip_4','zehn_0'):continue # Begleiter bleiben png im Hauptpaket
         if os.path.exists(S+f'figuren/{n}.webp') and os.path.getmtime(S+f'figuren/{n}.webp')>os.path.getmtime(p):continue
         os.makedirs(R+'einz/spr',exist_ok=True)
         for q in glob.glob(R+'einz/spr/*'):os.remove(q)
         os.symlink(p,R+f'einz/spr/{n}.raw');R=alt+'einz/';figuren();R=alt
         im=cv2.imread(S+f'figuren/{n}.png',-1);os.remove(S+f'figuren/{n}.png');os.remove(S+f'figuren/{n}.png.import');webp(S+f'figuren/{n}.webp',im,95,1,.86)
 def weltrest():
-    for n in (open(R+'neu.txt').read()+' '+open(R+'neu10.txt').read()+' '+open(R+'neu11.txt').read()).split()+['ismail']:webp(S+f'portraits/{n}.webp',cv2.imread(R+f't/p_{n}.ppm'))
+    for n in (n for n in (open(R+'neu.txt').read()+' '+open(R+'neu10.txt').read()+' '+open(R+'neu11.txt').read()).split()+['ismail'] if n not in ('pip','zehn')):webp(S+f'portraits/{n}.webp',cv2.imread(R+f't/p_{n}.ppm'))
     for neu,alt,dh in(('klinge2','messer',75),('haken2','haken',-60),('beil2','axt',-120),('nagler2','nagler',60),('harpune2','harpune',70),('pistole2','pistole',-70)):
         im=cv2.imread(S+f'icons/{alt}.png',-1);h=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2HSV);h[...,0]=(h[...,0].astype(int)+dh//2)%180;h[...,1]=np.clip(h[...,1].astype(int)+40,0,255);im[...,:3]=cv2.cvtColor(h,cv2.COLOR_HSV2BGR);cv2.imwrite(S+f'icons/{neu}.png',im);imp(S+f'icons/{neu}.png',0,1)
 for a in sys.argv[1:]:globals()[a]()

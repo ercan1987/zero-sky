@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfdsqc47qjhww"
-path="res://.godot/imported/pip_4.webp-910ae38ab0f66f64a54e28ea3b4bab70.ctex"
+uid="uid://b7230wsekkghl"
+path="res://.godot/imported/zehn_0.png-e164cb28df96bf41b6fc31cbd34df8e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://figuren/pip_4.webp"
-dest_files=["res://.godot/imported/pip_4.webp-910ae38ab0f66f64a54e28ea3b4bab70.ctex"]
+source_file="res://figuren/zehn_0.png"
+dest_files=["res://.godot/imported/zehn_0.png-e164cb28df96bf41b6fc31cbd34df8e2.ctex"]
 
 [params]
 
