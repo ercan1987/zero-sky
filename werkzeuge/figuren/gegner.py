@@ -110,7 +110,7 @@ def hai(axt=True):
     zz=np.array([noise.noise(Vector(p)*14) for p in L.A]); m=(np.isin(r,[7,8,3])|((r==2)&(L.A[:,2]<L.J['spine05____head'][2]+.04)))&ko&(L.A[:,2]>fz+(.01 if axt else .13+.05*zz)); ho=L.schale('Hose',m,.007,np_,.003,rauh=.008); rauh(ho,.016,.055)
     # Weste oder Kapuzenjacke aus der Rettungsinsel
     pl=K.verfall(K.plane('Insel',rot,gr=5,menge=.85,rau=.5),.9,[(br+Z(.14,-.10,.0),.06),(br+Z(-.12,-.12,-.12),.07),(br+Z(.02,.14,.02),.08)],kante='#a5866c',blut=[(br+Z(.08,-.14,-.10),.07)],grau=.12,schlamm=.4,boden=bo+.6)
-    ma=L.mantel('Weste',pl,saum=.46 if axt else .42,fall=.05 if axt else .08,dick=.020 if axt else .016,rest=.08,biege=1.2,bilder=60,ohne_arm=('L','R') if axt else ('L',),aermel=.52,zack=.055,offen=.05 if axt else .02,wand=.005,seite=.0 if axt else .03,risse=((40,.12),(95,.07),(150,.14),(205,.09),(260,.13),(320,.10)))
+    ma=L.mantel('Weste',pl,saum=.46 if axt else .42,fall=.05 if axt else .08,dick=.020 if axt else .016,rest=.08,biege=1.2,bilder=60,achsel=.165,ohne_arm=('L','R') if axt else ('L',),aermel=.52,zack=.055,offen=.05 if axt else .02,wand=.005,seite=.0 if axt else .03,risse=((40,.12),(95,.07),(150,.14),(205,.09),(260,.13),(320,.10)))
     grund(L,'shoes03',gu); s_=np.isin(r,[7,8])&(L.A[:,2]<knie-.09)&(L.A[:,2]>fz-.02)&ko
     if axt: L.schale('Schaft',s_,.022,gu,.004,rauh=.012)
     else: L.schale('Schiene',s_&(L.A[:,0]<0)&(L.A[:,1]<L.J['foot.R____head'][1]+.0),.030,st,.004)

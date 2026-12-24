@@ -601,6 +601,7 @@ func weltkampf() -> void:
 				for q in Daten.REIHE: if q != o and n < lage: Spiel.flaggen[q + "_zu"] = true; n += 1
 				H.reise_an(o); await w(.4); var ziel: Figur = null
 				for f in H.karte.figuren: if H.karte.gruppe(f) == g and (ziel == null or f.daten.get("wer", false)): ziel = f
+				if ziel == null: H._raeume(); break   # Bande wohnt im Umland, siehe umland()
 				var L: Figur = H.karte.strippe; L.zelle = H.karte.freie_zelle(ziel.zelle + Vector2i(3, 3)); L.position = H.karte.mitte(L.zelle)
 				if H.karte.kira: H.karte.kira.zelle = H.karte.freie_zelle(L.zelle + Vector2i(1, 0))
 				H.karte.kampf.schnell = true; H.karte.kampf.beginne(g); pruef(H.karte.kampf.aktiv, "Kampf " + g)

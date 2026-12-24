@@ -1,0 +1,29 @@
+"""Was starr an einem Knochen haengt: Waffen an der Hand, Geraete am Ruecken, Helme am Kopf"""
+import bpy,numpy as np; from scipy.spatial import cKDTree
+R='wrist.R'; S2='spine02'
+FEST={'krause':{R:'Stock Griff Muffe x'},'bolle':{R:'Stange Huelse Haken Spitze Laterne Flamme Gitter Buegel'},'vesna':{R:'Stiel Blatt'},'hai':{R:'Stiel Motor Glut Zul -Blatt','shoulder01.L':'+Blatt',S2:'Flosse Niet','head':'Kamm'},'klinge':{R:'Griff Parier Klinge Summ Zelle','shoulder01.L':'+Blatt',S2:'Flosse Niet'},
+ 'schuetze':{R:'Griff Gehaeuse Kappe Lauf Lauf2 Vorder Muendung Trommel Nagel Abzug Visier Glimm','shoulder01.R':'Flosse Niet',S2:'Flasche Ventil Flg'},'horcher':{R:'Stange Isolator Zinke Funke',S2:'Schuessel Strebe Empf Halter Kasten Dach Lueft Antenne Schrank Tuerblatt Innen Platte Uhr Blatt Zeiger Schlitz Lampe Draht Kabel Text','spine01':'Halsring Schraube'},
+ 'kira':{R:'Lauf Kolben Kappe Kasten Abzug Muendung Speer Spitze Haken Zug Schelle','pelvis.L':'Scheibe Bo Halter Wickel+x Nabe Kurbel Griff Lampe'},'edda':{'head':'Hut Hutband Schleier'},'milo':{'head':'Helm Rand Lampe Birne Kinnriemen'},'mann':{'spine01':'Kabel'},'juno':{'head':'Muschel Polster Kn Buegel Ant',S2:'Brett Taste'}}
+def festmachen(n,waffe):
+    sc=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get()
+    def pkt(o):
+        e=o.evaluated_get(dg); me=e.to_mesh(); m=np.array(o.matrix_world); v=np.array([tuple(x.co) for x in me.vertices]).reshape(-1,3) if me else np.zeros((0,3)); e.to_mesh_clear(); return v@m[:3,:3].T+m[:3,3]
+    W=[]
+    for k,t in FEST.get(n,{}).items():
+        if k==R and waffe: continue
+        for o in sc.objects:
+            if 'k' in o or o.type not in('MESH','CURVE'): continue
+            st=o.name.split('.')[0]
+            for w in t.split():
+                sg=w[0] if w[0] in '+-' else ''; w=w.lstrip('+-'); xw=w.endswith('+x'); w=w[:-2] if xw else w
+                if st!=w: continue
+                p=pkt(o)
+                if not len(p) or (sg=='-' and p[:,0].mean()>0) or (sg=='+' and p[:,0].mean()<0) or (xw and p[:,0].mean()<.13): continue
+                o['k']=k
+                if k==R: W.append(p)
+    if W: # Wicklungen auf dem Stiel mitnehmen
+        t=cKDTree(np.concatenate(W))
+        for o in sc.objects:
+            if 'k' not in o and o.type in('MESH','CURVE') and o.name.startswith(('Wickel','Seil')):
+                p=pkt(o)
+                if len(p) and t.query(p)[0].max()<.034: o['k']=R

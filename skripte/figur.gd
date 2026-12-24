@@ -91,6 +91,7 @@ func setze_bild(n: String) -> void:
 	_bild = n
 	var a := atlas(n)
 	_tex = a.tex; _fr = a.f; _an = a.an; _n = a.get("n", BILDER); _t = a.get("t", TEMPO)
+	_mat.set_shader_parameter("hell", 1.0 if a.has("t") else 0.0)
 	queue_redraw()
 
 func anzeigename() -> String:

@@ -121,7 +121,7 @@ func _geschenk(o: String) -> void:
 
 func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	_raeume(); Spiel.ort = o; Spiel.schleicht = false
-	if Spiel.kapitel == 2: Figur.vergiss()
+	Figur.vergiss()
 	karte = Karte.new(); add_child(karte); move_child(karte, 0)
 	karte.lade(o, z, tor)
 	karte.rede.connect(func(id, f): rede(id, f))

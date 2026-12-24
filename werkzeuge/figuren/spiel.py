@@ -23,7 +23,19 @@ def rx(a,k):
 def euler(d): x,y,z=[math.radians(v) for v in d]; return C4@rx(y,1)@rx(z,2)@rx(x,0)@C4.T
 class Puppe:
     def __init__(s,datei):
-        z=np.load(datei); s.z={k:z[k] for k in z.files}; s.P,s.T,s.F,s.HP,s.HF=[s.z[k] for k in('P','T','F','HP','HF')]; s.boden=float(z['boden']); s.G={b:g for b,g in zip(B0,s.z['G'])}; s.bk=(s.G['upperleg01.L']+s.G['upperleg01.R'])/2; s.po=json.loads(str(z['pose'])); s.bi=np.where((s.z['W'].max(0)>1e-4)|(s.z['HW'].max(0)>1e-4 if len(s.z['HW']) else False))[0]; s.W=s.z['W'][:,s.bi]; s.HW=s.z['HW'][:,s.bi]; s.kopfhaut()
+        z=np.load(datei); s.z={k:z[k] for k in z.files}; s.P,s.T,s.F,s.HP,s.HF=[s.z[k] for k in('P','T','F','HP','HF')]; s.boden=float(z['boden']); s.G={b:g for b,g in zip(B0,s.z['G'])}; s.bk=(s.G['upperleg01.L']+s.G['upperleg01.R'])/2; s.po=json.loads(str(z['pose'])); s.bi=np.where((s.z['W'].max(0)>1e-4)|(s.z['HW'].max(0)>1e-4 if len(s.z['HW']) else False))[0]; s.W=s.z['W'][:,s.bi]; s.HW=s.z['HW'][:,s.bi]; s.kopfhaut(); s.krumen()
+    def krumen(s,haltungen=()):
+        """abgerissene Stoffkrumen entfernen: unter den Boden Gefallenes, kleine Inseln, die nichts beruehren, und ueberdehnte Dreiecke"""
+        from scipy import ndimage as nd
+        s.T=s.T[(s.P[:,2]>s.boden-.03)[s.T].all(1)]; R=s.P
+        for D,k in [(None,{})]+list(haltungen):
+            P=R if D is None else s.stelle(D,**k)[0]; T=s.T
+            if D is not None:
+                l=lambda P_:np.max([np.linalg.norm(P_[T[:,a]]-P_[T[:,b]],axis=1) for a,b in((0,1),(1,2),(2,0))],0); T=T[~(l(P)>np.maximum(l(R)*4,.10))]
+            h=.014; im=np.zeros(len(P),bool); im[T.ravel()]=1; q=((np.clip(P,-3,3)+3)/h).astype(int)+1; g=np.zeros((int(6/h)+4,)*3,bool); g[tuple(q[im].T)]=1; l,k_=nd.label(g,np.ones((3,3,3))); L=l[tuple(q.T)]; c=np.bincount(L[im],minlength=k_+1); t=np.unique(np.sort(L[T],1),axis=0); v=np.zeros(k_+1,bool); v[t[t[:,0]!=t[:,2]].ravel()]=1; lose=(c<450)&~v; s.T=T[~lose[L[T[:,0]]]]
+        if len(s.HP): # Faeden und Haare ohne Halt
+            from scipy.spatial import cKDTree
+            im=np.zeros(len(R),bool); im[s.T.ravel()]=1; ok=(cKDTree(R[im]).query(s.HP[:,0],distance_upper_bound=.05)[0]<.05)&(s.HP[...,2].min(1)>s.boden-.03); s.HP,s.HW,s.HF=s.HP[ok],s.HW[ok],s.HF[ok]
     def kopfhaut(s):
         from scipy.spatial import cKDTree
         if not len(s.HP): return
@@ -87,12 +99,13 @@ def folge(p,st):
     for a,n in enumerate(NB):
         for f in range(n): R.append((a,f)+({0:lambda:stand(p,f,st),1:lambda:lauf(p,f/n,st),2:lambda:angriff(p,f,st),3:lambda:treffer(p,f,st),4:lambda:fall(p,f,st)}[a]()))
     return R
+def saeubern(p,R): n=len(p.T); p.krumen([(D,{x:y for x,y in k.items() if x!='blitz'}) for a,f,D,k in R if (a,f) in((1,2),(1,7),(2,2),(2,5),(3,1),(4,3),(4,7))]); print('Krumen',n-len(p.T))
 def leuchten(o,A,ort,farbe,boden,richt):
     for i,d in enumerate(richt):
         a=-(1-d)*math.pi/4; ca,sa=math.cos(a),math.sin(a); X=ca*ort[0]+sa*ort[1]; Y=-sa*ort[0]+ca*ort[1]; x=X*MASS+AX; y=AY-((ort[2]-boden)*.8660254+Y*.5)*MASS; g=np.exp(-((np.mgrid[:H,:B][1]-x)**2+(np.mgrid[:H,:B][0]-y)**2)/(2*3.0**2)); g2=np.exp(-((np.mgrid[:H,:B][1]-x)**2+(np.mgrid[:H,:B][0]-y)**2)/(2*8.5**2))*.32; g=np.clip(g*1.3+g2,0,1)[...,None]; q=o[i].astype(float)/255; al=q[...,3:]+(1-q[...,3:])*g; c=(q[...,:3]*q[...,3:]*(1-g)+np.array(farbe)*g*1.0)/np.maximum(al,1e-4); o[i]=(np.concatenate([np.clip(c,0,1),al],2)*255+.5).astype(np.uint8)
     return o
 def satz(datei,name,st,ordner='/home/claude/figur/satz/',nur=None):
-    p=Puppe(datei); R=folge(p,st); Q=np.zeros((len(R),8,H,B,4),np.uint8); t=time.time()
+    p=Puppe(datei); R=folge(p,st); saeubern(p,R); Q=np.zeros((len(R),8,H,B,4),np.uint8); t=time.time()
     for j,(a,f,D,k) in enumerate(R):
         if nur and (a,f) not in nur: continue
         bl=k.pop('blitz',False); P,HP,m=p.stelle(D,**k); o=entwickeln(blitz(P,p.T,p.F,HP,p.HF,p.boden)); Q[j]=leuchten(o,None,m,st.get('blitzfarbe',(1,.86,.55)),p.boden,range(8)) if bl else o

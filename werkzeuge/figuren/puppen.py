@@ -13,4 +13,4 @@ for a in sys.argv[1:]:
     if not w and not os.path.exists(f'/home/claude/figur/portraet/{n}.png'):
         import portraet; portraet.portraet(L,n)
     if nurp: continue
-    p=Puppe(L); d=f'/home/claude/figur/puppen/{a.replace(":","_")}.npz'; p.sichern(d); print('PUPPE',a,'%.0fs'%(time.time()-t),flush=True)
+    import fest; fest.festmachen(n,w); p=Puppe(L); d=f'/home/claude/figur/puppen/{a.replace(":","_")}.npz'; p.sichern(d); print('PUPPE',a,'%.0fs'%(time.time()-t),flush=True)

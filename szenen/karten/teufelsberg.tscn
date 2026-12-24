@@ -31,7 +31,7 @@ position = Vector2(976, 1288)
 gizmo_extents = 26.0
 
 [node name="horcher" type="Marker2D" parent="Marken"]
-position = Vector2(1408, 1072)
+position = Vector2(1504, 1072)
 gizmo_extents = 26.0
 
 [node name="pult" type="Marker2D" parent="Marken"]
