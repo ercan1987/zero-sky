@@ -373,7 +373,9 @@ func beginne_welt(berlin_offen: bool) -> void:
 	setze_quest("schirm", 1)
 
 # --- Speichern ----------------------------------------------------------------
-const FELDER := ["rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
+## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
+var aussehen := {}
+const FELDER := ["aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -396,7 +398,7 @@ func _hole_alten_stand() -> void:
 	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
 func laden() -> Vector2i:
-	wut = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0
+	wut = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:

@@ -45,6 +45,7 @@ var _mat := ShaderMaterial.new()
 var _licht := Color.WHITE
 var _letztes := -1
 var _halt := false
+var _drei: Strippenbild       # die Spielfigur ist echtes 3D aus dem Figuren-Builder
 
 static func atlas(n: String) -> Dictionary:
 	if not _atlas.has(n):
@@ -86,7 +87,14 @@ func setze_rolle(r: String) -> void:
 	if d.has("s") and int(daten.get("wap", 3)) > 0: var b := Spiel.entschieden() if Spiel.kapitel == 2 else 0; daten.s = [int(d.s[0]) + b / 3, int(d.s[1]) + b / 2]
 	hp_max = int(hp_max * d.hp); hp = hp_max
 
+## Neu einkleiden, wenn sich Aussehen oder Implantate geaendert haben
+func kleide() -> void:
+	if _drei: _drei.kleide(); queue_redraw()
+
 func setze_bild(n: String) -> void:
+	if ist_strippe:
+		if _drei == null: _drei = Strippenbild.new(); add_child(_drei); _n = Strippe3D.BILDER; _t = Strippe3D.TEMPO; _an = {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0}; _mat.set_shader_parameter("hell", 1.0); _mat.set_shader_parameter("fein", float(Strippenbild.FEIN)); _mat.set_shader_parameter("vormal", 1.0)
+		_bild = n; _drei.waffe(int(n.get_slice("_", 1))); queue_redraw(); return
 	if n == _bild: return
 	_bild = n
 	var a := atlas(n)
@@ -173,6 +181,7 @@ func _rahmen() -> Array:
 	return _fr[int(_an[str(a)]) + richtung * int(_n[a]) + mini(_index(), int(_n[a]) - 1)]
 
 func rahmen_rect() -> Rect2:
+	if _drei: return Rect2(position + (Vector2(-80, -60) if tot else Vector2(-40, -142)), Vector2(160, 90) if tot else Vector2(80, 160))
 	var f := _rahmen()
 	return Rect2(position + Vector2(f[4], f[5]), Vector2(f[2], f[3]))
 
@@ -188,6 +197,7 @@ func scheitel() -> Vector2:
 	return Vector2(position.x, minf(rahmen_rect().position.y, position.y - 40) - 8)
 
 func _draw() -> void:
+	if _drei: _drei.stelle(anim, _index(), richtung); draw_texture_rect(_drei.get_texture(), Strippenbild.FELD, false); return
 	if _tex == null: return
 	var f := _rahmen()
 	draw_texture_rect_region(_tex, Rect2(f[4], f[5], f[2], f[3]), Rect2(f[0], f[1], f[2], f[3]))

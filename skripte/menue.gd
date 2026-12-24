@@ -9,6 +9,10 @@ static func neu(h: Node) -> Menue:
 		h.schliesse(), 26)
 	i.add_child(s)
 	var l := Stil.knopf("Letzten Stand laden", func(): h.weiter(), 26); l.disabled = not Spiel.gibt_stand(); i.add_child(l)
+	var au := Stil.knopf("Aussehen ändern", func():
+		if h.karte.kampf.aktiv: h.hud.melde("Mitten im Kampf? Später."); h.schliesse()
+		else: h.spiegel(), 26)
+	i.add_child(au)
 	i.add_child(stimmknopf(26))
 	for b: String in Ton.laut: i.add_child(_regler(b))
 	i.add_child(Stil.knopf("Zum Titel", func(): await h._zu(); h.titel(), 26))

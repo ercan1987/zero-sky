@@ -7,7 +7,7 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder"]: Engine.time_scale = 8.0
+	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
@@ -241,7 +241,7 @@ func ende(t: String) -> void:
 func bilder() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/bilder")
 	await w(3); await foto("titel")
-	H.erstelle(); await w(.3); H.fenster._vor({"kraft": 5, "flink": 6, "auge": 8, "kopf": 3, "stimme": 3}, ["schiessen", "nahkampf"], "windleser"); await w(.3); await foto("erstellung")
+	H.erstelle(); await w(1.0); pruef(H.fenster is Spiegel, "Figuren-Builder"); await foto("spiegel"); H.fenster._wuerfle(); await w(.5); var au: Dictionary = H.fenster.a.duplicate(true); Spiel.aussehen = au; H.werte(); await w(.5); pruef(H.fenster is Erstellung, "Werte"); H.fenster._vor({"kraft": 5, "flink": 6, "auge": 8, "kopf": 3, "stimme": 3}, ["schiessen", "nahkampf"], "windleser"); await w(.3); await foto("erstellung")
 	start(); H.starte_neu(); await w(3); await foto("vorspann")
 	H.reise_an("alex"); await w(1.2); await foto("alex")
 	_setze("hatice", Vector2i(1, 2)); H.karte.zeige_alles = true

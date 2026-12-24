@@ -36,3 +36,21 @@ Bilder neuer Berliner liegen als webp im Hauptpaket. Weltfiguren stehen einzeln 
 - `spiel.py` (`krumen`, `saeubern`): wirft beim Laden abgerissene Stofffetzen und haltlose Fäden weg.
 - `pruef.py satz …`: Kontaktbogen `/tmp/bl.png` mit Stand, Gang, Angriff und Fall, vor jedem langen Lauf ansehen.
 - Helligkeit im Spiel: Uniform `hell` in `shader/figur.gdshader`, gilt nur für die neuen Figuren (Bogen mit Feld `t`).
+
+## Spielfigur und Figuren-Builder (echtes 3D)
+Die Spielfigur ist kein Bildsatz, sondern ein 3D-Modell in Godot. Je Körper (m, w) laufen vier Schritte:
+
+| Schritt | Befehl | Ergebnis |
+| --- | --- | --- |
+| Grundfigur | `python3 d3bau.py m` | `d3/m.blend` |
+| Auswahl: Frisuren, Bärte, Hüte, Verbände, Implantate | `python3 d3teile.py m` | `d3/m2.blend` |
+| Einbrennen, Gesichtsregler, 35 Bewegungsbilder für 6 Waffen | `python3 d3aus.py m` (rund 10 Minuten) | `d3/aus_m/` |
+| Haut und Masken / Packen (beide Körper) | `python3 d3haut.py`, `python3 d3pack.py` | `roh3d/`, `strippe3d/` |
+
+Danach im Spielordner: `godot --headless --import`, `python3 werkzeuge/strippe3d_bilder.py`, nochmal `--import`, dann `godot --headless --path . --script res://werkzeuge/strippe3d_import.gd` → `strippe3d/m.res`, `w.res`. Vorschaubilder der fertigen Köpfe: `res://test/koepfe.tscn`. `roh3d/` ist Zwischenablage und liegt nicht im Repo.
+
+- `skripte/aussehen.gd`: alles, was wählbar ist (Farben, Frisuren, Regler). Gespeichert wird nur ein kleines Dictionary in `Spiel.aussehen`.
+- `skripte/strippe3d.gd`: setzt das Modell zusammen; `strippenbild.gd` rechnet es für die Karte, `strippenblick.gd` für Builder und Porträt; `spiegel.gd` ist der Bildschirm.
+- `shader/strippe3d.gdshaderinc`: Knochen, Regler, Haut, Haare, Licht. Das Licht entspricht `blitz.c`, sonst passt die Figur nicht zu den anderen.
+- Gesicht, gemessen ab Kopfgelenk nach oben: Nasenspitze -1 cm, Oberlippe -3 cm, Mundspalt -3,5 cm, Kinn -6,5 cm. Bärte richten sich danach.
+- Neues Teil: in `d3teile.py` einen Block `with teil('name')` anlegen, in `aussehen.gd` eintragen.

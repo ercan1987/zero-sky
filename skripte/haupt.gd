@@ -45,7 +45,18 @@ func titel() -> void:
 	var t := Titel.new(); t.haupt = self; oeffne(t); _auf(1.2)
 
 func erstelle(welt := false) -> void:
+	Spiel.talente = []
+	var s := Spiegel.new(); s.haupt = self; s.abbruch = titel; s.fertig = func(): werte(welt)
+	oeffne(s)
+
+## Zweiter Schritt nach dem Aussehen: Attribute, Fertigkeiten, Implantat
+func werte(welt := false) -> void:
 	var e := Erstellung.new(); e.haupt = self; e.welt = welt; oeffne(e)
+
+## Aus dem Menue: umziehen, Haare schneiden, Dreck abwaschen
+func spiegel() -> void:
+	var s := Spiegel.new(); s.haupt = self; s.knopf_weiter = "Fertig"; s.abbruch = schliesse; s.fertig = func(): schliesse(); karte.strippe.kleide(); Spiel.speichern(karte.strippe.zelle)
+	oeffne(s)
 
 func starte_neu() -> void:
 	await _zu()
