@@ -17,8 +17,8 @@ $GODOT_HEAD_INCLUDE
 <script>
 // Die Engine liegt gepackt neben der Seite und wird im Browser entpackt.
 {const alt=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u&&u.url||u);
-if(/\.wasm(\?|$)/.test(s)){const r=await alt(s.replace(/\.wasm/,'.wasm.bin'),o);return r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'content-type':'application/wasm'}}):r}
-if(/\.pck(\?|$)/.test(s)){const t=await Promise.all([1,2].map(i=>alt(s.replace(/\.pck/,'.daten'+i+'.bin'),o)));const f=t.find(r=>!r.ok);if(f)return f;
+if(/\.wasm(\?|$)/.test(s)){const r=await alt(s.replace(/\.wasm(\?.*)?$/,'.wasm.bin?v=__FASSUNG__'),o);return r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'content-type':'application/wasm'}}):r}
+if(/\.pck(\?|$)/.test(s)){const t=await Promise.all([1,2].map(i=>alt(s.replace(/\.pck(\?.*)?$/,'.daten'+i+'.bin?v=__FASSUNG__'),o)));const f=t.find(r=>!r.ok);if(f)return f;
 return new Response(new ReadableStream({async start(c){for(const r of t){const l=r.body.getReader();for(;;){const x=await l.read();if(x.done)break;c.enqueue(x.value)}}c.close()}}),{status:200})}
 // GitHub Pages schickt Stadtpakete gepackt; der Browser hat sie hier schon entpackt, also die alten Angaben weglassen.
 if(/\.stadt(\?|$)/.test(s)){window.zsLade=0;const r=await alt(u,o);if(!r.ok)return r;const l=r.body.getReader(),t=[];let n=0;for(;;){const x=await l.read();if(x.done)break;t.push(x.value);n+=x.value.length;window.zsLade=n/1048576}
