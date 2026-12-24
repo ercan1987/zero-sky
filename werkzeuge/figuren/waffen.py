@@ -19,6 +19,7 @@ def halten(P,po,w):
             if best is None or k<best[0]: best=(k,q,T,TA)
         print('Stange',round(best[0])); po.update(best[1]); haengen(P,po,'L',L_); return dict(TO=best[2],TA=best[3])
     if w=='axt': TO=Z(-.31,-.25,.09); TA=greif(P,po,'R',TO,Z(-.06,-.88,-.46).normalized(),.0155,pol=(-.6,.7,-.4),kipp=28); haengen(P,po,'L',L_); return dict(TO=TO,TA=TA)
+    if w=='messer': TO=Z(-.27,-.34,.18); TA=greif(P,po,'R',TO,Z(.10,-.96,.22).normalized(),.0135,pol=(-.6,.6,-.7),kipp=28); haengen(P,po,'L',L_); return dict(TO=TO,TA=TA)
     if w=='pistole': TO=Z(-.29,-.20,.05); g=greif(P,po,'R',TO,Z(.0,-.93,.36).normalized(),.0145,pol=(-.5,.75,-.4),kipp=28); haengen(P,po,'L',L_); return dict(TO=TO,g=g)
     return zweihand(P,po,Z(.56,-.81,-.15),.250 if w=='nadler' else .33,.081)
 def bauen(L,w,h):
@@ -31,6 +32,8 @@ def bauen(L,w,h):
     elif w=='axt':
         TA=h['TA']; u=TO+TA*.46; o=TO-TA*.22; stab('Stiel',o,u,.0155,hz); sb=baum([x for x in bpy.data.objects if x.name.startswith('Stiel')]); achse(sb,TO-TA*.09,TO+TA*.09,10,.024,G['vb'],weit=.04,ab=.0004,wirr=.08,dick=.0012); ob=Z(1,0,0).cross(TA).normalized(); ob=ob if ob.z<0 else -ob; q=Matrix((ob,TA.cross(ob),TA)).transposed(); c=u-TA*.05
         platte('Blatt',[(-.05,-.05),(.05,-.05),(.11,-.10),(.18,-.11),(.20,.0),(.18,.11),(.11,.085),(.05,.045),(-.05,.045)],me,c,q,.012); koerperform('Motor','zyl',ru,(.068,.068,.10),c-ob*.065,q@Matrix.Rotation(math.pi/2,3,'Y'),.005,22); rohr('Glut',[Z(*x) for x in lauf([c+q@Z(.181,0,-.106),c+q@Z(.201,0,0),c+q@Z(.181,0,.106)],16)],.0045,K.licht('Glut','#ff5a1c',7)); rohr('Zul',[Z(*x) for x in lauf([c-ob*.05-TA*.03,TO+TA*.2-ob*.05,TO+TA*.1-ob*.03],12)],.005,gs); L.mund=list(c+ob*.18)
+    elif w=='messer':
+        TA=h['TA']; stab('Griff',TO-TA*.065,TO+TA*.065,.0135,hz); ob=Z(1,0,0).cross(TA).normalized(); ob=ob if ob.z>0 else -ob; q=Matrix((ob,TA.cross(ob),TA)).transposed(); platte('Hippe',[(-.014,0),(.016,0),(.022,.12),(.012,.20),(-.030,.27),(-.075,.29),(-.030,.235),(-.010,.17)],st,TO+TA*.065,q,.005); L.mund=list(TO+TA*.3)
     elif w=='pistole':
         g=h['g']; X=Z(1,0,0).cross(g).normalized(); X=X if X.z<0 else -X; X=(X*.97+g*.24).normalized(); tr=X.cross(g).normalized(); auf=tr.cross(X).normalized(); auf=auf if auf.dot(g)>0 else -auf; q=Matrix((X.cross(auf)*-1,auf,X)).transposed(); q=q if q.determinant()>0 else Matrix((X.cross(auf),auf,X)).transposed(); B=TO+auf*.068; pt=lambda l,a=0,s=0: B+X*l+auf*a+q.col[0]*s
         stab('Griff',TO-g*.060,TO+g*.055,.0150,hz); koerperform('Gehaeuse','wuerfel',me,(.044,.062,.17),pt(.045,.010),q,.008); stab('Lauf',pt(.11,.012),pt(.27,.012),.0160,ru)

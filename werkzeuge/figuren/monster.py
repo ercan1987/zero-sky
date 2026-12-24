@@ -17,7 +17,7 @@ def wurst(name,punkte,rad,mat,seite=(0,0,1),n=26,m=18,beul=.0,sk=30,kante=0,seg=
             V.append(p.tolist())
     for i in range(n):
         for j in range(m): a=i*m+j; b=i*m+(j+1)%m; F.append((a,b,b+m,a+m))
-    F.append(tuple(reversed(range(m)))); F.append(tuple(range(n*m,n*m+m))); me=bpy.data.meshes.new(name); me.from_pydata(V,[],F); o=obj(name,me); o.data.materials.append(mat); glatt(o); mod(o,'SUBSURF',levels=sub,render_levels=sub)
+    F.append(tuple(reversed(range(m)))); F.append(tuple(range(n*m,n*m+m))); me=bpy.data.meshes.new(name); me.from_pydata(V,[],F); o=obj(name,me); bearb(o,lambda b: bmesh.ops.recalc_face_normals(b,faces=b.faces)); o.data.materials.append(mat); glatt(o); mod(o,'SUBSURF',levels=sub,render_levels=sub)
     if seg: o['k']=seg
     if name in('Merus','Prop','Carpus','Hand','Arm'): rauh(o,.005,.03); rauh(o,.0025,.010)
     return o
@@ -32,7 +32,7 @@ def rauh(o,st,gr):
     if any(x.type=='SOLIDIFY' for x in o.modifiers) and o.name.startswith('Hose'): o.modifiers.move(len(o.modifiers)-1,0)
 def stand(): return {o.name for o in bpy.context.scene.objects}
 def fell(o,n,laenge,mat,maske=None,richt=(0,0,-.5),dicke=.0004,streu=.35,seg=6,name='Fell'):
-    me=o.data; C=[(np.array(f.center),np.array(f.normal),f.area,[np.array(me.vertices[i].co) for i in f.vertices]) for f in me.polygons if len(f.vertices)==4]; C=[c for c in C if maske is None or maske(c[0],c[1])]
+    me=o.data.copy(); me.transform(o.matrix_world); C=[(np.array(f.center),np.array(f.normal),f.area,[np.array(me.vertices[i].co) for i in f.vertices]) for f in me.polygons if len(f.vertices)==4]; C=[c for c in C if maske is None or maske(c[0],c[1])]
     if not C: return
     a=np.array([c[2] for c in C]); w=rng.choice(len(C),n,p=a/a.sum()); P=np.zeros((n,seg,3))
     for i,k in enumerate(w):

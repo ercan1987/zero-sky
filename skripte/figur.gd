@@ -98,6 +98,9 @@ func anzeigename() -> String:
 
 func spiele(a: int) -> void:
 	if not _an.has(str(a)): return
+	if daten.has("bildk") and not ist_strippe: # im Kampf die Waffe in der Hand, sonst freie Haende
+		var ernst: bool = feindlich or a == 2 or (karte and karte.kampf and karte.kampf.aktiv)
+		if a < 3: setze_bild(daten.bildk if ernst else daten.bild)
 	anim = a; zeit = 0; _halt = false; _letztes = -1; queue_redraw()
 
 func dauer(a: int) -> float: return float(_n[a]) / float(_t[a])

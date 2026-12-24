@@ -57,10 +57,10 @@ class Leib:
         n=np.zeros(len(me.vertices)*3); me.vertex_normals.foreach_get('vector',n); c=s.B[k]+n.reshape(-1,3)*dicke
         if rauh: c+=n.reshape(-1,3)*np.array([[noise.noise(Vector(p)*28)] for p in c])*rauh
         me.vertices.foreach_set('co',c.ravel()); glatt(o); mod(o,'SOLIDIFY',thickness=wand,offset=1); mod(o,'SUBSURF',levels=sub,render_levels=sub); o.data.materials.append(mat); s.teile.append(o); return o
-    def mantel(s,name,mat,saum=.45,weite=1.0,aermel=.92,schlitz=True,kragen=.0,dick=.022,fall=.10,bilder=64,voxel=.0125,offen=.02,wand=.005,biege=1.2,kinder=(),rest=.05,seite=0,hals=0,ohne_arm=(),risse=(),zack=0,abst=.008):
+    def mantel(s,name,mat,saum=.45,weite=1.0,aermel=.92,schlitz=True,kragen=.0,dick=.022,fall=.10,bilder=64,voxel=.0125,offen=.02,wand=.005,biege=1.2,kinder=(),rest=.05,seite=0,hals=0,ohne_arm=(),risse=(),zack=0,abst=.008,achsel=0):
         """Schale um Rumpf und Arme, darunter ein Rock bis zum Saum, dann echte Stoffsimulation"""
         import hashlib
-        sl='/tmp/tuch_'+hashlib.md5(repr((name,s.B.round(4).tobytes(),saum,weite,aermel,schlitz,dick,fall,bilder,voxel,offen,biege,rest,seite,hals,ohne_arm)+((tuple(risse),zack) if risse or zack else ())+((abst,'arm') if abst!=.008 else ())).encode()).hexdigest()+'.npz'
+        sl='/tmp/tuch_'+hashlib.md5(repr((name,s.B.round(4).tobytes(),saum,weite,aermel,schlitz,dick,fall,bilder,voxel,offen,biege,rest,seite,hals,ohne_arm)+((tuple(risse),zack) if risse or zack else ())+((abst,'arm') if abst!=.008 else ())+((achsel,) if achsel else ())).encode()).hexdigest()+'.npz'
         def fertig(o):
             o.data.materials.clear(); o.data.materials.append(mat); glatt(o); mod(o,'SMOOTH',iterations=2,factor=.4); mod(o,'SOLIDIFY',thickness=wand,offset=1); mod(o,'SUBSURF',levels=1,render_levels=1); s.teile.append(o); return o
         if os.path.exists(sl):
@@ -100,7 +100,7 @@ class Leib:
                 for sd,h in((1,'L'),(-1,'R')):
                     a,e=handg[h]; d=e-a; t=((p-a)@d)/(d@d)
                     if p[0]*sd>.2 and t>ae[h]-.03+zack*.9*noise.noise(Vector(p)*30): raus=True
-                if h and any((p[0]*(1 if q=='L' else -1)>0 and ((p-handg[q][0])@(handg[q][1]-handg[q][0]))/((handg[q][1]-handg[q][0])@(handg[q][1]-handg[q][0]))>.06 and p[2]>s.J['spine03____head'][2]) for q in ohne_arm): raus=True
+                if h and any((p[0]*(1 if q=='L' else -1)>achsel and ((p-handg[q][0])@(handg[q][1]-handg[q][0]))/((handg[q][1]-handg[q][0])@(handg[q][1]-handg[q][0]))>.06 and p[2]>s.J['spine03____head'][2]) for q in ohne_arm): raus=True
                 if schlitz and p[1]<nk[1]-.02 and p[2]<halsz and abs(p[0]-seite)<offen*(1+max(0,(hu-p[2])*1.2)): raus=True
                 if raus: weg.append(v)
             bmesh.ops.delete(b,geom=weg,context='VERTS'); bmesh.ops.triangulate(b,faces=[]); 
@@ -147,7 +147,7 @@ def koerperform(name,art,mat,gr=(1,1,1),ort=(0,0,0),dreh=None,fase=.0,seg=24):
     glatt(o,35); return o
 def ring(mitte,rx,ry,dreh=Matrix.Identity(3),n=48,wackel=0,ph=0):
     return [Vector(mitte)+dreh@Vector((rx*math.cos(2*math.pi*i/n),ry*math.sin(2*math.pi*i/n),wackel*math.sin(3*2*math.pi*i/n+ph))) for i in range(n)]
-def haare(L,name,maske,n,laenge,mat,richtung,dicke=.0002,kraus=0.,streu=.25,fall=.5,seg=7,knochen='head'):
+def haare(L,name,maske,n,laenge,mat,richtung,dicke=.0002,kraus=0.,streu=.25,fall=.5,seg=7,knochen='head',norm=.9):
     """Straehnen aus der Kopfhaut: maske(p) in Ruhelage, richtung(p,n)->Vector"""
     f=[q for q in FV if (q<13380).all() and maske(L.A[q].mean(0))]; f=np.array(f)
     if len(f)==0: print('keine Haarflaeche',name); return
@@ -156,9 +156,10 @@ def haare(L,name,maske,n,laenge,mat,richtung,dicke=.0002,kraus=0.,streu=.25,fall
     ruhe=(L.A[f[w,0]]+L.A[f[w,2]])/2; Dm=np.array(L.dreh(knochen)); P=np.zeros((n,seg,3)); P[:,0]=p-no*.001
     ln=np.array([laenge(q) if callable(laenge) else laenge for q in ruhe])*(1+rng.normal(0,.18,n)); r=np.array([list(richtung(Vector(q),Vector(Dm.T@m))) for q,m in zip(ruhe,no)]); r=r@Dm.T; r+=rng.normal(0,streu,r.shape)*.35; r/=np.linalg.norm(r,axis=1,keepdims=True)+1e-9; ph=rng.random((n,3))*6.3
     for i in range(1,seg):
-        t=i/(seg-1); q=no*max(0,.5-t)*.9+r+np.array([0,0,-1])*fall*t; q/=np.linalg.norm(q,axis=1,keepdims=True); P[:,i]=P[:,i-1]+q*(ln/(seg-1))[:,None]+kraus*np.sin(ph+t*14)*(ln/(seg-1))[:,None]
+        t=i/(seg-1); q=no*max(0,.5-t)*norm+r+np.array([0,0,-1])*fall*t; q/=np.linalg.norm(q,axis=1,keepdims=True); P[:,i]=P[:,i-1]+q*(ln/(seg-1))[:,None]+kraus*np.sin(ph+t*14)*(ln/(seg-1))[:,None]
         if kraus==0 or True: # nicht in den Kopf hinein
-            m=np.array(L.gel(knochen))+np.array([0,0,.085]); dv=P[:,i]-m; dd=np.linalg.norm(dv/np.array([.074,.094,.104]),axis=1); k=dd<1.03; P[k,i]=m+dv[k]/dd[k,None]*1.04
+            if i==1: ko_=L.A[(REG==0)]-L.J['head____head']; ko_=ko_[ko_[:,2]>.055]; lo_,hi_=ko_.min(0),ko_.max(0); mz=hi_[2]-(hi_[2]-.0)*.52; mm_=np.array([(lo_[0]+hi_[0])/2,(lo_[1]+hi_[1])/2,mz]); rr_=np.array([(hi_[0]-lo_[0])/2*.99,(hi_[1]-lo_[1])/2*.99,hi_[2]-mz]); m0=np.array(L.gel(knochen))
+            dv=(P[:,i]-m0)@Dm-mm_; dd=np.linalg.norm(dv/rr_,axis=1); k=(dd<1.02)&(dv[:,2]>-.03); P[k,i]=m0+(mm_+dv[k]/dd[k,None]*1.03)@Dm.T
     h=bpy.data.hair_curves.new(name); h.add_curves([seg]*n); h.attributes['position'].data.foreach_set('vector',P.astype(np.float32).ravel()); ra=h.attributes.get('radius') or h.attributes.new('radius','FLOAT','POINT'); ra.data.foreach_set('value',np.tile(np.linspace(1,.35,seg)*dicke,n).astype(np.float32)); o=obj(name,h); h.materials.append(mat); L.teile.append(o); return o
 
 from mathutils.bvhtree import BVHTree

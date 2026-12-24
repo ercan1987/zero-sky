@@ -151,11 +151,13 @@ def bolle():
     for t in(.30,.34,.62,.80): achse(st,u.lerp(o,t),u.lerp(o,t+.015),2,.025,G['kb'] if t<.5 else G['vb'],weit=.05,ab=.001)
     fransen(L,ma,1300,.03,G['faden']); fransen(L,ma,90,.09,G['faden'])
     return L
-def kira():
+def kira(waffe=None):
     neu(); P=form(0,29,.68,.17,.60,.62,extra={'nose/nose-hump-incr':.9,'asym/asym-nose-1-l':.9,'asym/asym-nose-3-l':.6,'nose/nose-width2-incr':.3,'cheek/l-cheek-bones-incr':.7,'cheek/r-cheek-bones-incr':.7,'cheek/l-cheek-volume-decr':.6,'cheek/r-cheek-volume-decr':.6,'head/head-diamond':.35,'chin/chin-prominent-incr':.25,'mouth/mouth-angles-down':.15,'mouth/mouth-lowerlip-volume-incr':.2,'eyes/l-eye-bag-incr':.4,'eyes/r-eye-bag-incr':.4,'eyes/l-eye-height2-decr':.35,'eyes/r-eye-height2-decr':.35,'eyebrows/eyebrows-angle-down':.05,'neck/neck-scale-horiz-decr':.2,'torso/torso-vshape-incr':.25})
     po={'spine03':(-2,0,-3),'spine02':(0,-5,2),'spine01':(0,0,2),'neck01':(4,8,0),'head':(-2,10,3),'clavicle.R':(0,0,-3),'upperleg01.L':(-9,5,7),'upperleg01.R':(2,-5,-1),'lowerleg01.L':(15,0,0),'lowerleg01.R':(2,0,0)}
     M=posen(P,po); sh=Vector(B2((M[BN.index('upperarm01.R')]@np.append(P[BM['joints'][next(b for b in BM['bones'] if b['name']=='upperarm01.R')['head']]].mean(0),1))[None,:3])[0])
-    auf=sh+Z(.012,.0,.088); TO=auf+Z(.02,-.185,-.08); TA=(auf-TO).normalized(); greif(P,po,'R',TO,TA,.0150,pol=(-.3,-.1,-1)); TO=Vector(TO); haengen(P,po,'L',(.335,-.135,.07)); L=rahmen(P,po)
+    if waffe: import waffen; hw=waffen.halten(P,po,waffe)
+    else: auf=sh+Z(.012,.0,.088); TO=auf+Z(.02,-.185,-.08); TA=(auf-TO).normalized(); greif(P,po,'R',TO,TA,.0150,pol=(-.3,-.1,-1)); TO=Vector(TO); haengen(P,po,'L',(.335,-.135,.07))
+    L=rahmen(P,po)
     me=K.blech('Blech','#4b5552',.7); ru=K.blech('Rost','#6b6a5e',.9); st=K.blech('Stahl','#767a77',.6,.45); rm=K.riemen('Riemen','#3a2c1f'); gu=K.gummi('Gummi','#23241f',.8); al=K.blech('Orange','#a34a1c',.75); hz=K.oelzeug('Holz','#4a3422','#241911',.8,.6)
     G=zeug(); g=L.gel; kl,kr=g('lowerleg01.L'),g('lowerleg01.R'); br=g('spine02'); bo=float(L.B[:13380,2].min()); hu=(g('upperleg01.L')+g('upperleg01.R'))/2; r=REG; zk=lambda f=9: np.array([noise.noise(Vector(p)*f) for p in L.A])
     # verwaschenes Hemd, Neoprenhose: rechts unter dem Knie abgerissen
@@ -185,19 +187,21 @@ def kira():
         for i in range(7-j%2):
             w=ring(m+Z(-.028+.0045*(j%2)+i*.0092,0,0),.046+j*.0105,.046+j*.0105,q,36,.0025,i+j*3); rohr('Wickel',w,.0052,G['hanf'],True)
     koerperform('Nabe','zyl',al,(.05,.05,.03),m+Z(.050,0,0),q,.004); rohr('Kurbel',[m+Z(.066,0,0),m+Z(.070,.03,-.035),m+Z(.070,.05,-.055),m+Z(.105,.05,-.055)],.0055,st); koerperform('Griff','zyl',hz,(.022,.022,.038),m+Z(.105,.05,-.055),(0,math.pi/2,0),.003,14); koerperform('Lampe','kugel',K.licht('Amber','#ff9a2e',5),(.011,.011,.011),t+Z(.016,-.03,.026),seg=10)
-    # Harpune ueber der rechten Schulter: Rohr, Holzschaft, Gummizuege, Speer mit Widerhaken
-    X=TA; se=Z(0,0,1).cross(X).normalized(); hoch=X.cross(se).normalized(); Q=Matrix((se,hoch,X)).transposed(); pt=lambda l,h=0,s=0: TO+X*l+hoch*h+se*s
-    stab('Lauf',pt(-.10),pt(.86),.0150,me); koerperform('Kolben','wuerfel',hz,(.034,.062,.16),pt(-.17,-.012),Q,.010); koerperform('Kappe','wuerfel',gu,(.037,.068,.014),pt(-.255,-.012),Q,.004); koerperform('Kasten','wuerfel',ru,(.034,.046,.12),pt(.135,-.014),Q,.004); rohr('Abzug',[pt(.10,-.035),pt(.10,-.062),pt(.15,-.066),pt(.165,-.036)],.0032,st); koerperform('Muendung','wuerfel',al,(.050,.056,.055),pt(.84,.004),Q,.006)
-    rohr('Speer',[pt(.12,.022),pt(.5,.0225),pt(1.12,.022)],.0050,st); koerperform('Spitze','kegel',st,(.020,.020,.075),pt(1.15,.022),Q,.0006,8)
-    for s in(-1,1): rohr('Haken',[pt(1.105,.022),pt(1.085,.022+.0,s*.012),pt(1.05,.022,s*.030)],.0030,st); rohr('Zug',[pt(.83,.004,s*.026),pt(.55,.014,s*.024),pt(.25,.020,s*.016),pt(.215,.030,0)],.0058,gu)
-    for l in(.30,.62): koerperform('Schelle','zyl',ru,(.040,.040,.020),pt(l),Q,.002,20)
-    lauf=baum([o for o in bpy.data.objects if o.name.startswith('Lauf')]); achse(lauf,pt(-.055),pt(.055),8,.020,G['vb'],weit=.04,ab=.0004,wirr=.08,dick=.0012); achse(lauf,pt(.44),pt(.50),4,.022,G['kb'],weit=.04,ab=.001)
-    ru2=[pt(.80,-.02),pt(.55,-.10),pt(.32,-.16)+Z(.05,0,0),g('spine01')+Z(-.03,.17,-.05),br+Z(.06,.17,-.16),hu+Z(.15,.13,.05),m+Z(0,.055,.03)]
-    from mathutils.geometry import interpolate_bezier
-    fein=[]; 
-    for i in range(len(ru2)-1):
-        a,b=Vector(ru2[i]),Vector(ru2[i+1]); ta=(Vector(ru2[min(i+1,len(ru2)-1)])-Vector(ru2[max(i-1,0)]))/6; tb=(Vector(ru2[min(i+2,len(ru2)-1)])-Vector(ru2[i]))/6; fein+=interpolate_bezier(a,a+ta,b-tb,b,14)[:-1]
-    seil(fein,.0062,G['hanf'])
+    if waffe: waffen.bauen(L,waffe,hw)
+    else:
+        # Harpune ueber der rechten Schulter: Rohr, Holzschaft, Gummizuege, Speer mit Widerhaken
+        X=TA; se=Z(0,0,1).cross(X).normalized(); hoch=X.cross(se).normalized(); Q=Matrix((se,hoch,X)).transposed(); pt=lambda l,h=0,s=0: TO+X*l+hoch*h+se*s
+        stab('Lauf',pt(-.10),pt(.86),.0150,me); koerperform('Kolben','wuerfel',hz,(.034,.062,.16),pt(-.17,-.012),Q,.010); koerperform('Kappe','wuerfel',gu,(.037,.068,.014),pt(-.255,-.012),Q,.004); koerperform('Kasten','wuerfel',ru,(.034,.046,.12),pt(.135,-.014),Q,.004); rohr('Abzug',[pt(.10,-.035),pt(.10,-.062),pt(.15,-.066),pt(.165,-.036)],.0032,st); koerperform('Muendung','wuerfel',al,(.050,.056,.055),pt(.84,.004),Q,.006)
+        rohr('Speer',[pt(.12,.022),pt(.5,.0225),pt(1.12,.022)],.0050,st); koerperform('Spitze','kegel',st,(.020,.020,.075),pt(1.15,.022),Q,.0006,8)
+        for s in(-1,1): rohr('Haken',[pt(1.105,.022),pt(1.085,.022+.0,s*.012),pt(1.05,.022,s*.030)],.0030,st); rohr('Zug',[pt(.83,.004,s*.026),pt(.55,.014,s*.024),pt(.25,.020,s*.016),pt(.215,.030,0)],.0058,gu)
+        for l in(.30,.62): koerperform('Schelle','zyl',ru,(.040,.040,.020),pt(l),Q,.002,20)
+        lauf=baum([o for o in bpy.data.objects if o.name.startswith('Lauf')]); achse(lauf,pt(-.055),pt(.055),8,.020,G['vb'],weit=.04,ab=.0004,wirr=.08,dick=.0012); achse(lauf,pt(.44),pt(.50),4,.022,G['kb'],weit=.04,ab=.001)
+        ru2=[pt(.80,-.02),pt(.55,-.10),pt(.32,-.16)+Z(.05,0,0),g('spine01')+Z(-.03,.17,-.05),br+Z(.06,.17,-.16),hu+Z(.15,.13,.05),m+Z(0,.055,.03)]
+        from mathutils.geometry import interpolate_bezier
+        fein=[]; 
+        for i in range(len(ru2)-1):
+            a,b=Vector(ru2[i]),Vector(ru2[i+1]); ta=(Vector(ru2[min(i+1,len(ru2)-1)])-Vector(ru2[max(i-1,0)]))/6; tb=(Vector(ru2[min(i+2,len(ru2)-1)])-Vector(ru2[i]))/6; fein+=interpolate_bezier(a,a+ta,b-tb,b,14)[:-1]
+        seil(fein,.0062,G['hanf'])
     # Haut: vom Wind geroetet, Seilnarben an den Unterarmen
     k=g('head'); R=L.dreh('head'); h=lambda x,y,z:k+R@Z(x,y,z)
     L.koerper(K.wunden(K.haut('Haut','skin_middleage_caucasian_female.jpg','#dcc0b0',schmutz=1),brand=[(h(.062,-.055,.035),.022),(g('lowerarm01.L').lerp(g('wrist.L'),.72),.028)],schorf=.42,russ=[(h(.033,-.095,.058),.024),(h(-.033,-.095,.058),.022),(h(.05,-.07,.0),.022),(kr+Z(0,-.05,-.17),.05)],blass=.24,blut=[(h(-.022,-.12,.020),.010)]),drunter=.005); L.augen('eyes_grey.png'); L.brauen(4,'#4a3a2a',True)

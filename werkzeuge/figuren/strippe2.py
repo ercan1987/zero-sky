@@ -74,7 +74,8 @@ def bau(frau=False,waffe='haken'):
     koerperform('Trag','wuerfel',ru,(.2,.03,.30),br+Rb@Z(0,.13,.04),Rb,.006); gurt('Trage',bv2,br+Z(.105,0,.05),(1,0,0),.034,rm,.004,.004,10)
     q,_=umlauf(bv2,br+Z(-.105,0,.05),(1,0,0),.016,90,glaett=12); seil(q,.008,hanf,True)
     # Pruefgeraet, mit Klebeband befestigt
-    a,e=el,g('wrist.L'); d=(e-a).normalized(); bvm=baum([ma]); achse(bvm,a.lerp(e,.44),a.lerp(e,.52),2,.03,kb,weit=.078); achse(bvm,a.lerp(e,.72),a.lerp(e,.80),3,.03,kb,weit=.072)
+    a,e=el,g('wrist.L'); d=(e-a).normalized(); bvm=baum([ma]); zw=waffe in('nadler','harpune')
+    if not zw: achse(alle,a.lerp(e,.44),a.lerp(e,.52),2,.03,kb,weit=.078); achse(alle,a.lerp(e,.72),a.lerp(e,.80),3,.03,kb,weit=.072)
     au=(Z(1,-.55,.1)-d*Z(1,-.55,.1).dot(d)).normalized(); hh=bvm.ray_cast(a.lerp(e,.63)+au*.3,-au)[0] or a.lerp(e,.63)+au*.05; Rm=Matrix((d.cross(au),d,au)).transposed(); koerperform('Dose','wuerfel',ru,(.062,.10,.03),hh+au*.012,Rm,.005); koerperform('Schirm','wuerfel',K.licht('LichtC','#37d6cf',1.6),(.032,.03,.004),hh+au*.028+d*-.016,Rm,.001)
     for i in range(3): rohr('Draht',[hh+au*.03+d*.03+d.cross(au)*(-.016+.016*i),hh+au*.055+d*(.05+.01*i),hh+au*.02+d*.075+d.cross(au)*(.02*i-.02)],.0022,kab if i%2 else kab2)
     sch=g('upperarm01.L'); rohr('Leitung',[hh+d*-.05+au*.01,a+au*.08+Z(0,0,.02),sch+Z(.055,-.06,-.05),sch+Z(-.05,-.085,.03),g('neck01')+Z(.05,-.03,.03)],.005,kab2)
@@ -103,12 +104,12 @@ def bau(frau=False,waffe='haken'):
     # Fransen
     fransen(L,ma,1500,.035,faden); fransen(L,ma,130,.11,faden)
     return L
-def bilder(L,n,quer=0):
+def bilder(L,n,quer=0,kurz=False):
     bpy.context.scene['kopf']=list(L.gel('head')); bpy.context.scene['boden']=float(L.B[:13380,2].min()); bpy.ops.wm.save_as_mainfile(filepath=f'/home/claude/figur/aus/{n}.blend')
     welt(); flaeche((-1.6,-3,2),(0,0,.1),1.8,200,'#ffe9d0'); flaeche((2.4,1.6,1.4),(0,0,.2),1.2,70,'#8fd6de'); flaeche((-2.0,1.8,1.2),(0,0,.2),1.2,40,'#ffb08a')
     kamera((.9,-4,.5),(0,0,.04),58); male(f'/home/claude/figur/aus/{n}_1.png',700,1000,40)
     k=L.gel('head')+Vector((0,0,.05)); kamera(k+Vector((.18,-1.3,.03)),k+Vector((0,0,-.03)),80); male(f'/home/claude/figur/aus/{n}_k.png',800,800,32)
-    for h in 'RL':
+    for h in '' if kurz else 'RL':
         c=(L.gel(f'finger3-1.{h}')+L.gel(f'wrist.{h}'))/2; w=Vector((-.55 if h=='R' else .55,-1,.25)).normalized(); kamera(c+w*.75,c,55); male(f'/home/claude/figur/aus/{n}_h{h}.png',500,500,16)
 if __name__=='__main__':
     t=time.time(); w=len(sys.argv)>1; L=bau(w); print('gebaut',time.time()-t,flush=True); bilder(L,'strippew2' if w else 'strippe2'); print(time.time()-t)
