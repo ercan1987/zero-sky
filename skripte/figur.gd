@@ -39,6 +39,8 @@ var _bild := ""
 var _tex: Texture2D
 var _fr: Array
 var _an: Dictionary
+var _n: Array = BILDER        # Bilder je Bewegung, die neuen Figuren haben mehr
+var _t: Array = TEMPO
 var _mat := ShaderMaterial.new()
 var _licht := Color.WHITE
 var _letztes := -1
@@ -88,7 +90,7 @@ func setze_bild(n: String) -> void:
 	if n == _bild: return
 	_bild = n
 	var a := atlas(n)
-	_tex = a.tex; _fr = a.f; _an = a.an
+	_tex = a.tex; _fr = a.f; _an = a.an; _n = a.get("n", BILDER); _t = a.get("t", TEMPO)
 	queue_redraw()
 
 func anzeigename() -> String:
@@ -98,9 +100,11 @@ func spiele(a: int) -> void:
 	if not _an.has(str(a)): return
 	anim = a; zeit = 0; _halt = false; _letztes = -1; queue_redraw()
 
+func dauer(a: int) -> float: return float(_n[a]) / float(_t[a])
+
 func spiele_warte(a: int) -> void:
 	spiele(a)
-	await get_tree().create_timer(BILDER[a] / TEMPO[a]).timeout
+	await get_tree().create_timer(dauer(a)).timeout
 	if anim == a and a != 4: spiele(0)
 
 func blicke(z: Vector2i) -> void:
@@ -141,7 +145,7 @@ func _process(dt: float) -> void:
 	var b := _index()
 	if b != _letztes:
 		_letztes = b; queue_redraw()
-		if anim == 1 and ist_strippe and b % 4 == 0: Ton.fx("schritt%d" % (randi() % 4), -13 if not Spiel.schleicht else -24)
+		if anim == 1 and ist_strippe and b % (int(_n[1]) / 2) == 0: Ton.fx("schritt%d" % (randi() % 4), -13 if not Spiel.schleicht else -24)
 	var l: Color = karte.lichtfarbe(zelle)
 	if not l.is_equal_approx(_licht):
 		_licht = _licht.lerp(l, minf(1, dt * 7)); _mat.set_shader_parameter("licht", _licht)
@@ -155,14 +159,14 @@ func saum(c: Color) -> void:
 	_mat.set_shader_parameter("saum", c)
 
 func _index() -> int:
-	var n: int = BILDER[anim]
-	var tempo: float = TEMPO[anim] * (geschw / 4.6 if anim == 1 else 1.0)
+	var n: int = _n[anim]
+	var tempo: float = _t[anim] * (geschw / 4.6 if anim == 1 else 1.0)
 	var b := int(zeit * tempo)
 	return mini(b, n - 1) if anim >= 2 else b % n
 
 func _rahmen() -> Array:
 	var a := anim if _an.has(str(anim)) else 0
-	return _fr[int(_an[str(a)]) + richtung * BILDER[a] + mini(_index(), BILDER[a] - 1)]
+	return _fr[int(_an[str(a)]) + richtung * int(_n[a]) + mini(_index(), int(_n[a]) - 1)]
 
 func rahmen_rect() -> Rect2:
 	var f := _rahmen()

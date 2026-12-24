@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8xje7sla4s0h"
-path="res://.godot/imported/strippe_5.png-a12c5fde5c1b74efca5efc9dfe0edafe.ctex"
+uid="uid://ck2j4rxegx8on"
+path="res://.godot/imported/strippe_3.webp-7bfed49e951e04489a04131e2a1275e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://figuren/strippe_5.png"
-dest_files=["res://.godot/imported/strippe_5.png-a12c5fde5c1b74efca5efc9dfe0edafe.ctex"]
+source_file="res://figuren/strippe_3.webp"
+dest_files=["res://.godot/imported/strippe_3.webp-7bfed49e951e04489a04131e2a1275e4.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.86
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

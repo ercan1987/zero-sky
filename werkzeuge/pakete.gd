@@ -11,7 +11,7 @@ func _init() -> void:
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
 	summe += _stimmen("berlin")
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
-	for b in ["pip_4", "zehn_0", "kira_3"]: if not FileAccess.file_exists("res://figuren/%s.png" % b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
+	for b in ["pip_4", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
 
 ## Ein Paket je Karte: Bild, Tiefe, alle, die dort stehen oder zu Gast sein koennen, und die Bilder der Dinge
@@ -26,6 +26,7 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 		for i: String in leute:
 			for b: String in [alle[i].bild, alle[i].get("bildk", "")]:
 				if b == "": continue
+				if _im_hauptpaket(b): continue
 				if FileAccess.file_exists("res://figuren/%s.webp" % b): _dazu(roh, "figuren/%s.json" % b); _dazu(bilder, "figuren/%s.webp" % b)
 				elif not FileAccess.file_exists("res://figuren/%s.png" % b): printerr("FEHLT Figur ", b)
 			var p: String = alle[i].get("por", "")
@@ -50,3 +51,8 @@ func _dazu(l: Array, f: String) -> void: if not f in l: l.append(f)
 func _pack(k: PCKPacker, f: String) -> void:
 	if not FileAccess.file_exists(f): printerr("FEHLT ", f); return
 	k.add_file(f, ProjectSettings.globalize_path(f))
+
+## Berliner und Begleiter liegen im Hauptpaket: alles, was die Exportregeln nicht ausnehmen
+func _im_hauptpaket(b: String) -> bool:
+	if FileAccess.file_exists("res://figuren/%s.png" % b): return true
+	return FileAccess.file_exists("res://figuren/%s.webp" % b) and not FileAccess.get_file_as_string("res://export_presets.cfg").contains("figuren/%s.webp" % b)
