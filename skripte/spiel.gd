@@ -218,6 +218,7 @@ func wirke(liste: Array) -> void:
 		var t: PackedStringArray = (w as String).split(":")
 		match t[0]:
 			"set": flaggen[t[1]] = true
+			"los": flaggen.erase(t[1])
 			"gib": gib(t[1], int(t[2]))
 			"nimm": nimm(t[1], int(t[2]))
 			"geld":

@@ -28,6 +28,7 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
 	var n: String = ("Laderegler" if id == "regler" else "Steuerpult") if figur == null else ("Spreehai am Posten" if id == "wache" else figur.anzeigename())
 	var u: String = ("Reichstagskuppel" if id == "regler" else "Station Teufelsberg") if figur == null else ("Vesnas Bande" if id == "wache" else str(figur.daten.get("u", "")))
+	if figur == null and Alexander.DIALOGDINGE.values().has(id): n = Alexander.DINGE[Alexander.DIALOGDINGE.find_key(id)]; u = "Alexanderplatz"
 	if figur == null and Daten.in_welt(Spiel.ort):
 		var c: Dictionary = Daten.stadt(Spiel.ort); u = c.STADT.n
 		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(c.DIALOGDINGE.find_key(id), ""))

@@ -10,11 +10,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Stil.thema
 	var g := ColorRect.new(); g.color = Stil.TINTE; g.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(g)
 	_s = Control.new(); _s.anchor_left = .5; _s.anchor_right = .5; _s.anchor_top = .5; _s.anchor_bottom = .5; _s.offset_left = -800; _s.offset_top = -450; _s.offset_right = 800; _s.offset_bottom = 450; add_child(_s); _s.draw.connect(_male)
-	for o: String in Daten.ORTE:
+	for o: String in _orte():
 		var p: Vector2 = Daten.ORTE[o].pos
 		var b := Button.new(); b.flat = true; b.focus_mode = FOCUS_NONE; b.position = p - Vector2(60, 60); b.size = Vector2(120, 120); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND; b.pressed.connect(func(): _waehle(o)); _s.add_child(b)
 	var t := Stil.text("Berlin", 54, Stil.SALZ, Stil.schwer); t.position = Vector2(70, 50); _s.add_child(t)
-	var u := Stil.text("Spree überall. Mittlere Tiefe 26 Meter.", 24, Stil.WASSER, Stil.schrift); u.position = Vector2(74, 122); _s.add_child(u)
+	var u := Stil.text("Das Wasser fällt. Vielerorts steht es noch.", 24, Stil.WASSER, Stil.schrift); u.position = Vector2(74, 122); _s.add_child(u)
 	var k := Schild.neu(24); k.position = Vector2(1150, 40); k.custom_minimum_size = Vector2(410, 0); _s.add_child(k)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); k.add_child(v)
 	_i = Stil.text("Wohin, Strippe?", 24, Stil.SALZ, null, true); _i.custom_minimum_size.x = 350; v.add_child(_i)
@@ -49,7 +49,7 @@ func _male() -> void:
 		var a: Vector2 = Daten.ORTE[k.get_slice("-", 0)].pos; var b: Vector2 = Daten.ORTE[k.get_slice("-", 1)].pos
 		var hell := _wahl != "" and k.contains(_wahl) and k.contains(Spiel.ort)
 		_s.draw_dashed_line(a, b, Stil.SENF if hell else Color(Stil.SALZ, .35), 5 if hell else 2.5, 14)
-	for o: String in Daten.ORTE:
+	for o: String in _orte():
 		var p: Vector2 = Daten.ORTE[o].pos; var c := Stil.SENF if o == _wahl else (Stil.KORALLE if o == Spiel.ort else Stil.SALZ)
 		_s.draw_circle(p, 34, Stil.EMAILLE); _s.draw_arc(p, 34, 0, TAU, 40, c, 4, true)
 		match o:
@@ -64,3 +64,6 @@ func _male() -> void:
 			"teufelsberg": _s.draw_circle(p + Vector2(0, -9), 9, c); _s.draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 18)), c); _s.draw_circle(p + Vector2(-16, 7), 6, c); _s.draw_circle(p + Vector2(16, 7), 6, c)
 		var t: String = Daten.ORTE[o].n; var br := Stil.fett.get_string_size(t, 0, -1, 28).x
 		_s.draw_string_outline(Stil.fett, p + Vector2(-br / 2, 68), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, 8, Stil.TINTE); _s.draw_string(Stil.fett, p + Vector2(-br / 2, 68), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, c)
+
+## Nur die Berliner Schauplaetze, nicht die Staedte der Welt
+func _orte() -> Array: return Daten.ORTE.keys().filter(func(o): return o != "see" and not Daten.in_welt(o))

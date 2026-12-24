@@ -2,14 +2,14 @@
 
 **Im Browser spielen: https://ercan1987.github.io/zero-sky/**
 
-Rundenbasiertes Cyberpunk-Endzeit-Rollenspiel im überfluteten Berlin und in zehn Städten der Welt. Godot 4.5, GL Compatibility.
+Rundenbasiertes Cyberpunk-Endzeit-Rollenspiel im auftauchenden Berlin und in zehn Städten der Welt. Godot 4.5, GL Compatibility.
 
-2049 schlug ein Meteorit in die Antarktis ein. Das Meer steht sechzig Meter höher, der Himmel ist zu. 2097 läuft in jedem Implantat der Stadt derselbe Zähler rückwärts.
+2049 schlug ein Meteorit in die Antarktis ein. Das Meer stieg sechzig Meter, der Himmel ist zu. Unter der Asche friert das Eis am Pol wieder fest, und die Städte tauchen auf. 2097 läuft in jedem Implantat der Stadt derselbe Zähler rückwärts.
 
 Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Chakra Petch und Barlow Condensed (SIL Open Font License, Lizenzen in `schrift/`).
 
 ## Schauplätze
-**Kapitel 1, Berlin:** Alexanderplatz mit der abgestürzten Fernsehturmkugel, Brandenburger Tor (nur die Quadriga ragt heraus), Reichstagskuppel, Oberbaumbrücke, Teufelsberg.
+**Kapitel 1, Berlin:** Alexanderplatz als große Stadt nach echtem Grundriss mit 18 begehbaren Häusern (`skripte/alexander.gd`, `werkzeuge/stadt/LIESMICH.md`), Brandenburger Tor (nur die Quadriga ragt heraus), Reichstagskuppel, Oberbaumbrücke, Teufelsberg.
 
 **Kapitel 2, die Welt:** New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. Jede Stadt hat eine Station, einen eigenen Konflikt mit mehreren Lösungen und einen Hebel: Himmel freigeben oder Schirm halten. Die Reihenfolge ist frei, alle elf Stationen zusammen bestimmen das Ende. Auf dem Titelbild gibt es einen Direkteinstieg ohne Berlin.
 
@@ -30,7 +30,7 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 - Browser-Version bauen: `GODOT=/pfad/zu/godot sh web/bauen.sh`, Ergebnis liegt in `docs/`. Lokal testen mit `python3 -m http.server -d docs`.
 
 ## Steuerung
-Linksklick gehen, reden, benutzen · Rechtsklick ansehen · Mausrad Zoom · Pfeiltasten Kamera · **Waffe anklicken oder A: jede Person angreifen** (Rechtsklick bricht ab) · 1 bis 4 Angriffsart (4 = Hacken) · Q Waffe wechseln · H heilen · S schleichen · Tab umsehen · I Tasche · C Werte · J Aufträge · Leertaste Zug beenden · Esc Menü
+Linksklick gehen, reden, benutzen · Rechtsklick ansehen · Mausrad Zoom · Pfeiltasten Kamera · M Stadtplan · **Waffe anklicken oder A: jede Person angreifen** (Rechtsklick bricht ab) · 1 bis 4 Angriffsart (4 = Hacken) · Q Waffe wechseln · H heilen · S schleichen · Tab umsehen · I Tasche · C Werte · J Aufträge · Leertaste Zug beenden · Esc Menü
 
 ## Angreifen und Folgen
 Jede Person hat Mut, Werte und eine Gruppe (`FIGUREN` in `daten.gd`). Wer angegriffen wird oder dazugehört, vergleicht Mut, eigene Stärke und Freunde in der Nähe mit deiner Bedrohung (Stufe, Waffe, Begleitung, Tote) und kämpft oder flieht; wer schwer verletzt ist, überlegt es sich noch einmal (`entschluss()` in `karte.gd`). Orte merken sich Angriffe, Tote lassen Aufträge scheitern. Kinder sind kein Ziel.
@@ -44,6 +44,9 @@ Jede Person hat Mut, Werte und eine Gruppe (`FIGUREN` in `daten.gd`). Wer angegr
 | Weltkarte und Nachladen der Stadtpakete | `skripte/weltkarte.gd`, `skripte/pakete.gd` |
 | Dialoge Berlins und Schlussbilder | `skripte/dialoge.gd` |
 | Regeln und Spielstand | `skripte/spiel.gd` |
+| Der große Alexanderplatz: Leute, neun Aufträge, Dinge, Zusatzmarken | `skripte/alexander.gd` |
+| Große Städte: Kacheln nachladen, Dächer öffnen, Stadtplan | `skripte/stadtbild.gd`, `skripte/ortsplan.gd`, `shader/stadt.gdshaderinc` |
+| Städte modellieren und rechnen (C) | `werkzeuge/stadt/` |
 | Rundenkampf, Hacken, Gegnerverhalten | `skripte/kampf.gd` |
 | Positionen von Figuren, Kisten und Boot | `szenen/karten/*.tscn`, Marker unter „Marken“ verschieben |
 | Renderer für Karten, Figuren, Icons (C) und Musik (Python) | `werkzeuge/renderer/` |
@@ -57,6 +60,7 @@ Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte de
 ## Tests
 - `godot --headless res://test/pruefe_dialoge.tscn` prüft alle Dialogziele und Bedingungen.
 - `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an.
+- `-- alexplatz` spielt alle Aufträge am großen Alexanderplatz durch, `-- stadt [marke,…]` macht dort Bilder.
 - `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.
 - `-- tokio` spielt drei Wege durch Tokio samt allen Folgen, `-- taktik` prüft Fässer, Zonen, Rollen und Implantate, `-- reisen` jede Begegnung mit jedem Zweig.
 - `-- umland` spielt 27 Lösungswege durch das Umland aller Städte, vier Bandenkämpfe und prüft, ob jede Person und jedes Ding erreichbar ist, `-- umlandbilder` macht Bildschirmfotos.

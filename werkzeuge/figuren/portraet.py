@@ -17,5 +17,5 @@ def mischen(n):
     a=cv2.imread(Z+n+'_roh.png',-1).astype(np.float32)/255
     if n not in('horcher','edda'):
         ys=np.where((a[...,3]>.5).any(1))[0]; o=max(0,min(140,int(ys[0])-34)); a=cv2.resize(a[o:o+400,70:470],(540,540),interpolation=cv2.INTER_CUBIC).clip(0,1)
-    ka,pu=ORT[WO.get(n,'alex')]; bg=cv2.imread(G+f'karten/{ka}.png').astype(np.float32)/255; x,y=pu[sum(map(ord,n))%len(pu)]; bg=bg[y-240:y+240,x-240:x+240]; bg=cv2.resize(cv2.GaussianBlur(bg,(0,0),7),(540,540)); yy,xx=np.mgrid[:540,:540]/539.-.5; bg=bg*(1.15-1.3*(xx**2+yy**2))[...,None]*.95
+    ka,pu=ORT[WO.get(n,'alex')]; bg=cv2.imread('/home/claude/figur/alex_bg.png' if ka=='alex' else G+f'karten/{ka}.png').astype(np.float32)/255; x,y=pu[sum(map(ord,n))%len(pu)]; bg=bg[y-240:y+240,x-240:x+240]; bg=cv2.resize(cv2.GaussianBlur(bg,(0,0),7),(540,540)); yy,xx=np.mgrid[:540,:540]/539.-.5; bg=bg*(1.15-1.3*(xx**2+yy**2))[...,None]*.95
     al=a[...,3:]; b=np.clip(a[...,:3]*1.18,0,1); b=b*al+bg*(1-al); b=cv2.resize(b,(360,360),interpolation=cv2.INTER_AREA); bl=cv2.GaussianBlur(b,(0,0),1.0); b=np.clip(b+.35*(b-bl),0,1); cv2.imwrite(Z+n+'.png',(b*255).astype(np.uint8))

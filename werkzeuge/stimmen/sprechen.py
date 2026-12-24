@@ -13,8 +13,11 @@ ROLLEN={
 'frau':({F4:1},.92,.3,''),'milo':({F2:.5,F4:.5},.92,2.6,'kind'),
 'bolle':({M1:.5,M5:.5},1.0,-.8,''),'stulle':({M1:.6,M3:.4},1.0,0,''),'zange':({M3:.75,M2:.25},.89,-.5,''),
 'krause':({M5:.5,M4:.5},.92,-.6,'alt'),'mann':({M2:1},1.0,0,''),'gaertner':({M4:.7,M3:.3},.97,1.0,'kuppel'),
-'wache':({M5:.6,M3:.4},1.05,-1.6,''),'horcher':({M4:1},.88,-1,'aufzug')}
-KLANG={'':'','raum':'aecho=0.9:0.5:28|41:0.10|0.07,','kuppel':'aecho=0.9:0.5:37|59:0.13|0.09,','alt':'vibrato=f=5.2:d=0.05,highpass=f=110,','kind':'highpass=f=160,',
+'wache':({M5:.6,M3:.4},1.05,-1.6,''),'horcher':({M4:1},.88,-1,'aufzug'),
+'rosa':({F3:.5,F2:.5},.93,-1.8,''),'lumen':({M4:.6,M2:.4},.86,.6,'raum'),'quast':({M3:.5,M5:.5},.94,1.2,'alt'),'addo':({F5:.5,F3:.5},.88,-1.4,'alt'),'jupp':({M1:.7,M4:.3},1.06,.8,'raum'),
+'nour':({F1:.4,F5:.6},1.0,.9,''),'kalle':({M2:.6,M1:.4},.97,-1.4,''),'wanda':({F2:.5,F1:.5},1.04,-.4,''),'puppe_chef':({F1:.7,F4:.3},.95,1.4,'blech'),'spaeher1':({M5:.7,M1:.3},.98,-2.0,''),
+**{k:'erz' for k in('a_uhr','a_server','a_neptun','a_anzeige','a_archiv','a_altar','a_plakat')}}
+KLANG={'':'','blech':'highpass=f=240,lowpass=f=5200,acrusher=bits=10:mix=0.22:mode=log,aecho=0.8:0.5:9|14:0.28|0.18,','raum':'aecho=0.9:0.5:28|41:0.10|0.07,','kuppel':'aecho=0.9:0.5:37|59:0.13|0.09,','alt':'vibrato=f=5.2:d=0.05,highpass=f=110,','kind':'highpass=f=160,',
 'aufzug':'highpass=f=280,lowpass=f=3400,acrusher=bits=9:mix=0.35:mode=log,aecho=0.8:0.6:11|17:0.35|0.25,'}
 NAMEN=[k for k,v in ROLLEN.items() if not isinstance(v,str)]
 b=open(M+'voice.bin','rb').read(); w=np.frombuffer(b[48:],dtype=np.float32); A=w[:128000].reshape(10,-1); B=w[128000:].reshape(10,-1)

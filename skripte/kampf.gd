@@ -103,7 +103,7 @@ func beginne(g: String, erst: Figur = null) -> void:
 	karte.strippe.hp = Spiel.hp; karte.strippe.hp_max = Spiel.max_hp(); karte.strippe.brennt = 0; karte.strippe.gelaehmt = 0
 	Spiel.schleicht = false
 	reihe = [karte.strippe]
-	for f in karte.gefolge: if not duell and not f.tot: reihe.append(f)
+	for f in karte.gefolge: if not duell and not g.begins_with("ring") and not f.tot: reihe.append(f)
 	_totmann = "totmann" in Spiel.talente; zone = ""
 	for f in reihe + feinde: f.zonen = {}
 	for f in feinde: reihe.append(f)
@@ -383,6 +383,7 @@ func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 	if z == karte.strippe and was != "" and "eisenlunge" in Spiel.talente: s = maxi(1, s / 2)
 	z.hp -= s
 	if z == karte.strippe and z.hp <= 0 and _totmann: _totmann = false; z.hp = 1; karte.schwebetext(z.position + Vector2(0, -40), "Totmannschalter!", Stil.SENF, 30)
+	if z == karte.strippe and z.hp <= 0 and gruppe.begins_with("ring"): z.hp = 1; Spiel.hp = 1; _ausgezaehlt(); return
 	if z == karte.strippe and krit and randf() < .5: Spiel.verwunde(["arm", "bein", "kopf"].pick_random())
 	karte.schwebetext(z.position, ("%d!" % s) if krit else str(s), Stil.SENF if krit else (Stil.KORALLE if z == karte.strippe or z.ist_begleiter else Stil.SALZ), 40 if krit else 32)
 	if z == karte.strippe: Spiel.hp = maxi(0, z.hp); Spiel.geaendert.emit()
@@ -392,6 +393,12 @@ func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 	if duell and z.id == "vesna" and z.hp <= 14: z.hp = 14; z.feindlich = false; return
 	if z.hp <= 0: _stirb(z)
 	else: z.spiele(3)
+
+## Im Ring stirbt keiner: Wer am Boden liegt, hat verloren und steht wieder auf
+func _ausgezaehlt() -> void:
+	Spiel.flaggen["ring_verloren"] = true; Spiel.flaggen.erase(gruppe + "_feind")
+	for f in reihe: if f != karte.strippe and not f.tot: f.hp = f.hp_max; f.feindlich = false; f.weg.clear(); f.spiele(0)
+	karte.strippe.spiele(3); karte.hinweis.emit("Du gehst zu Boden. Jupp zählt bis zehn. Er zählt sehr schnell."); Spiel.geaendert.emit()
 
 func _stirb(z: Figur) -> void:
 	z.sterbe()

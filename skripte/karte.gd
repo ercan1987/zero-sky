@@ -10,11 +10,15 @@ signal hinweis(text: String)
 signal ende(art: String)
 signal verloren
 signal zielwechsel
+signal betreten(haus: String)
 
-const N := 88
-const OFF := 44
-const BREITE := 3200.0
-const HOEHE := 2000.0
+## Masse der Karte. Die kleinen Karten sind 88 x 88 Felder gross, die Staedte 236 x 236
+var N := 88
+var OFF := 44
+var BREITE := 3200.0
+var HOEHE := 2000.0
+## Grosse Stadt aus Kacheln mit begehbaren Haeusern, sonst null
+var stadt: Stadtbild
 
 static var BESETZUNG := {
 	"alex": {"hatice": "hatice", "zange": "zange", "linh": "linh", "kira": "kira", "milo": "milo", "bolle": "bolle", "stulle": "stulle", "krause": "krause", "frau1": "frau", "frau2": "frau", "mann1": "mann", "mann2": "mann"},
@@ -32,6 +36,7 @@ static var DINGE := {
 }
 ## Die Staedte der Welt dazunehmen (einmal beim Start)
 static func nimm_staedte() -> void:
+	DINGE["alex"].merge(Alexander.DINGE); BESETZUNG["alex"].merge(Alexander.LEUTE)
 	DINGE["see"] = {"exit": "Der Kormoran"}; BESETZUNG["see"] = {}
 	for o in Daten.STAEDTE:
 		var c: Dictionary = Daten.STAEDTE[o]; BESETZUNG[o] = c.BESETZUNG
@@ -81,6 +86,7 @@ var zielen := false:
 var _jagd: Figur
 var _bild: ShaderMaterial
 var _truemmer: Truemmer
+var _asche: Asche
 var _geister: Array[Figur] = []
 var _dt := 0.0
 
@@ -90,19 +96,30 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	_sonne = info.sonne; _schatten = info.schatten
 	var stand := (1.0 if Spiel.f(heim + "_offen") else (-1.0 if Spiel.f(heim + "_zu") else 0.0)) if Spiel.kapitel == 2 else 0.0
 	_sonne *= 1.0 + stand * .10; _schatten *= 1.0 + stand * .12
-	tiefe = load(Daten.bild("res://karten/%s_tiefe" % o))
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karten/%s.json" % o))
-	raster = (d.grid as String).to_ascii_buffer()
-	for i in raster.size(): raster[i] -= 48
-	licht = PackedByteArray(); licht.resize(N * N * 4)
-	for i in N * N * 4: licht[i] = int(d.light[i])
-	var sz: Node2D = load("res://szenen/karten/%s.tscn" % o).instantiate()
-	add_child(sz)
-	var bild: Sprite2D = sz.get_node("Bild")
-	var m := ShaderMaterial.new(); m.shader = load("res://shader/karte.gdshader")
-	m.set_shader_parameter("tiefe", tiefe); m.set_shader_parameter("rauschen", rauschbild())
-	m.set_shader_parameter("nebel", .30)
-	bild.material = m; _bild = m
+	var dt: Texture2D; var db: Image; var dd: Dictionary
+	if Stadtbild.da(o):
+		stadt = Stadtbild.new(); add_child(stadt); stadt.lade(o); _bild = stadt.mat
+		N = stadt.kopf.n; OFF = stadt.kopf.off; BREITE = stadt.masse.x; HOEHE = stadt.masse.y
+		raster = stadt.raster(); licht = stadt.licht(); dd = stadt.kopf.dinge; db = stadt.atlas(); dt = ImageTexture.create_from_image(db)
+		for k: String in stadt.kopf.marken: marken[k] = Vector2i(int(stadt.kopf.marken[k][0]), int(stadt.kopf.marken[k][1]))
+		if o == "alex": for k: String in Alexander.MARKEN: marken[k] = Vector2i(Alexander.MARKEN[k][0] + OFF, Alexander.MARKEN[k][1] + OFF)
+	else:
+		tiefe = load(Daten.bild("res://karten/%s_tiefe" % o))
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karten/%s.json" % o)); dd = d.dinge
+		raster = (d.grid as String).to_ascii_buffer()
+		for i in raster.size(): raster[i] -= 48
+		licht = PackedByteArray(); licht.resize(N * N * 4)
+		for i in N * N * 4: licht[i] = int(d.light[i])
+		var sz: Node2D = load("res://szenen/karten/%s.tscn" % o).instantiate()
+		add_child(sz)
+		var bild: Sprite2D = sz.get_node("Bild")
+		var m := ShaderMaterial.new(); m.shader = load("res://shader/karte.gdshader")
+		m.set_shader_parameter("tiefe", tiefe); m.set_shader_parameter("rauschen", rauschbild())
+		m.set_shader_parameter("nebel", .30)
+		bild.material = m; _bild = m
+		for k in sz.get_node("Marken").get_children(): marken[str(k.name)] = zelle_bei(k.position)
+		dt = load(Daten.bild("res://karten/%s_dinge" % o)); db = dt.get_image()
+		if db.is_compressed(): db.decompress()
 	astar.region = Rect2i(0, 0, N, N); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE; astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.update()
@@ -110,13 +127,10 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 		var v := raster[j * N + i]
 		if v == 1 or v == 3 or v == 4: astar.set_point_solid(Vector2i(i, j))
 		elif v == 2: astar.set_point_weight_scale(Vector2i(i, j), 1.6)
-	for k in sz.get_node("Marken").get_children(): marken[str(k.name)] = zelle_bei(k.position)
-	var dt: Texture2D = load(Daten.bild("res://karten/%s_dinge" % o)); var db := dt.get_image()
-	if db.is_compressed(): db.decompress()
-	for k: String in d.dinge:
-		var g := Ding.new(); g.setup(k, d.dinge[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
+	for k: String in dd:
+		var g := Ding.new(); g.setup(k, dd[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
-	var asche := Asche.new(); add_child(asche)
+	_asche = Asche.new(); add_child(_asche)
 	_truemmer = Truemmer.new(); _truemmer.menge = .5 if stand > 0 else 0.0; add_child(_truemmer); _setze_himmel(stand)
 	_ebene.y_sort_enabled = true; add_child(_ebene)
 	add_child(_oben)
@@ -125,6 +139,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
 	_bevoelkere(marken[tor] if marken.has(tor) else start)
 	kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
+	if stadt: _haus_wechsel(); stadt.sofort(kamera.position); _verberge(true)
 	Ton.musik(info.musik); Ton.klang(heim)
 
 ## -1 = Schirm haelt (dunkler, dichter), 0 = unentschieden, 1 = losgelassen (heller, Truemmer fallen, aber keine Sonne)
@@ -186,10 +201,46 @@ func freie_zelle(um: Vector2i, von := Vector2i(-1, -1)) -> Vector2i:
 			var z := um + Vector2i(i, j)
 			if not begehbar(z) or figur_auf(z): continue
 			var d := Vector2(i, j).length() * 3.0 + (Vector2(z - von).length() * .5 if von.x >= 0 else 0.0)
-			if von.x >= 0 and von != z and astar.get_id_path(von, z).is_empty(): continue
+			if von.x >= 0 and von != z and not erreichbar(von, z): continue
 			if d < bd: bd = d; best = z
 		if bd < 1e8: return best
 	return best
+
+## In den grossen Staedten waere eine Wegsuche je Feld zu langsam: dort sind die zusammenhaengenden Flaechen vorberechnet
+func erreichbar(a: Vector2i, b: Vector2i) -> bool:
+	if stadt: return stadt.insel[a.y * N + a.x] == stadt.insel[b.y * N + b.x] and stadt.insel[a.y * N + a.x] > 0
+	return not astar.get_id_path(a, b).is_empty()
+
+## Nummer des Hauses, in dem ein Feld liegt, 0 = draussen
+func haus_bei(z: Vector2i) -> int:
+	return stadt.hz[z.y * N + z.x] if stadt and z.x >= 0 and z.y >= 0 and z.x < N and z.y < N else 0
+
+func haus_offen(h: int) -> bool: return stadt == null or stadt.offen(h)
+
+## Spielfigur und Begleiter an eine Marke stellen
+func setze_ab(m: String) -> void:
+	strippe.weg.clear(); _ziel = Callable(); _jagd = null; strippe.zelle = freie_zelle(marken[m]); strippe.position = mitte(strippe.zelle); strippe.spiele(0); strippe._aktualisiere()
+	for b in gefolge: b.weg.clear(); b.zelle = freie_zelle(strippe.zelle + Vector2i(1, 1), strippe.zelle); b.position = mitte(b.zelle); b.spiele(0); b._aktualisiere()
+	_folge = true; kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
+	if stadt: _haus_wechsel(); stadt.sofort(kamera.position, kamera.zoom.x); _verberge(true)
+
+## Offene Plaetze gelten als bekannt, sobald man dort war
+func _merke_platz() -> void:
+	var pl: Dictionary = Ortsplan.PLAETZE.get(ort, {})
+	for n in pl: if abstand(marken[pl[n]], strippe.zelle) < 9: Spiel.flaggen["war_%s_%s" % [ort, n]] = true
+
+var _drin := 0
+func _haus_wechsel() -> void:
+	var h := haus_bei(strippe.zelle)
+	if h == _drin: return
+	_drin = h; stadt.betrete(h); betreten.emit(stadt.hausname(h))
+
+## Leute und Dinge in geschlossenen Haeusern sieht man nicht
+func _verberge(gleich := false) -> void:
+	for f in figuren:
+		f.verborgen = not haus_offen(haus_bei(f.zelle)) and f != strippe
+		if gleich and f.verborgen: f.modulate.a = 0.0
+	for m: String in dinge: dinge[m].verborgen = not haus_offen(dinge[m].haus)
 
 func sicht(a: Vector2i, b: Vector2i) -> bool:
 	for z in linie(a, b):
@@ -289,7 +340,7 @@ func gefolge_bricht(z: Figur, g: String) -> void:
 # --- Faesser, Knall, Blitze ----------------------------------------------------------
 ## Oelfaesser in der Naehe der Banden. Immer dieselben Plaetze, nie im Weg
 func _stelle_faesser() -> void:
-	var r := RandomNumberGenerator.new(); r.seed = hash(ort) + 7; var gang: Array = figuren.filter(func(f): return f.daten.has("feind") or f.id in HAIE or f.id in ["krabbe", "drohne"])
+	var r := RandomNumberGenerator.new(); r.seed = hash(ort) + 7; var gang: Array = figuren.filter(func(f): return (f.daten.has("feind") and not gruppe(f).begins_with("ring")) or f.id in HAIE or f.id in ["krabbe", "drohne"])
 	var weg: Array = []
 	for k in Spiel.tote.get(ort, []): if str(k).begins_with("fass"): weg.append(k)
 	for f: Figur in gang:
@@ -427,25 +478,31 @@ func _process(dt: float) -> void:
 	if not gesperrt and v != Vector2.ZERO:
 		_folge = false; kamera.position = _begrenzt(kamera.position + v * 900 * dt)
 	if strippe and strippe.laeuft() and _folge: kamera.position = _begrenzt(strippe.position)
+	if stadt and strippe:
+		stadt.folge(strippe.position, (strippe.position.y - HOEHE / 2) / 24.0, strippe.zelle, dt); _haus_wechsel()
+		stadt.zweit = haus_bei(kampf.am_zug.zelle) if kampf.aktiv and is_instance_valid(kampf.am_zug) and kampf.am_zug != strippe else 0
 	_dt -= dt
-	if _dt < 0 and strippe: _dt = .12; _faerbe_dinge()
+	if _dt < 0 and strippe:
+		_dt = .12; _faerbe_dinge()
+		if stadt: _verberge(); _merke_platz()
 	if kampf.aktiv or strippe == null: return
-	strippe.geschw = 2.6 if Spiel.schleicht else 4.6
+	strippe.geschw = 2.6 if Spiel.schleicht else (5.8 if stadt else 4.6) # in der grossen Stadt geht es zuegiger
 	for b in gefolge:
 		if b.tot or b.laeuft() or abstand(b.zelle, strippe.zelle) <= 3.2: continue
 		var z := freie_zelle(strippe.zelle, b.zelle)
 		var p := astar.get_id_path(b.zelle, z)
-		if p.size() > 1: p.pop_front(); b.geschw = 4.9; b.gehe(p)
+		if p.size() > 1: p.pop_front(); b.geschw = 6.2 if stadt else 4.9; b.gehe(p)
 	_wander -= dt
 	if _wander < 0:
-		_wander = randf_range(1.5, 4)
+		_wander = randf_range(1.5, 4) if stadt == null else randf_range(.25, .8)
 		var w: Array = figuren.filter(func(f): return (f.id in ["frau", "mann", "krabbe"] or f.daten.get("bummelt", false)) and not f.laeuft() and not f.tot and not f.feindlich)
 		if not w.is_empty() and not gesperrt:
 			var f: Figur = w.pick_random()
-			var z := f.zelle + Vector2i(randi_range(-4, 4), randi_range(-4, 4))
-			if begehbar(z) and figur_auf(z) == null and abstand(z, marken.get(f.marke, z)) < 7:
+			var weit := 4 if stadt == null or haus_bei(f.zelle) > 0 else 9 # draussen in der Stadt gehen die Leute wirklich irgendwohin
+			var z := f.zelle + Vector2i(randi_range(-weit, weit), randi_range(-weit, weit))
+			if begehbar(z) and figur_auf(z) == null and abstand(z, marken.get(f.marke, z)) < weit + 5 and haus_bei(z) == haus_bei(f.zelle) and (stadt == null or erreichbar(f.zelle, z)):
 				var p := astar.get_id_path(f.zelle, z)
-				if p.size() > 1 and p.size() < 12: p.pop_front(); f.geschw = 2.2; f.gehe(p)
+				if p.size() > 1 and p.size() < 12 + (weit - 4) * 2: p.pop_front(); f.geschw = 2.2; f.gehe(p)
 		if not gesperrt: _wahrnehmung()
 
 func _begrenzt(p: Vector2) -> Vector2:
@@ -491,7 +548,7 @@ func laufe_zu(z: Vector2i, danach := Callable()) -> void:
 	if z == strippe.zelle:
 		if danach.is_valid(): danach.call()
 		return
-	var p := astar.get_id_path(strippe.zelle, z)
+	var p: Array[Vector2i] = astar.get_id_path(strippe.zelle, z) if stadt == null or erreichbar(strippe.zelle, z) else ([] as Array[Vector2i])
 	if p.is_empty():
 		hinweis.emit("Dort kommst du nicht hin."); return
 	p.pop_front()
@@ -521,21 +578,21 @@ func alle_dinge() -> Array:
 func _unter_maus(p: Vector2) -> Variant:
 	var best: Figur = null
 	for f in figuren:
-		if f == strippe or not f.visible: continue
+		if f == strippe or not f.visible or f.verborgen: continue
 		if f.tot and f.beute.is_empty(): continue
 		if f.getroffen_von_maus(p) and (best == null or (best.tot and not f.tot) or (f.position.y > best.position.y and f.tot == best.tot)): best = f
 	if best and not (zielen and best.tot): return best
 	if zielen: # im Zielmodus zaehlt auch knapp daneben
 		var bd := 62.0; best = null
 		for f in figuren:
-			if f == strippe or f.tot or not f.visible: continue
+			if f == strippe or f.tot or not f.visible or f.verborgen: continue
 			var d := (f.position + Vector2(0, -52)).distance_to(p)
 			if d < bd: bd = d; best = f
 		if best: return best
 	if not kampf.aktiv:
 		if zielen: return null
 		for m in dinge:
-			if dinge[m].getroffen(p): return m
+			if not dinge[m].verborgen and dinge[m].getroffen(p): return m
 	elif dinge.has("exit") and dinge.exit.getroffen(p): return "exit"
 	return null
 
@@ -554,6 +611,7 @@ func _faerbe_dinge() -> void:
 		if zeige_alles and not leer: s = maxf(s, .9)
 		if kampf.aktiv: s = .8 if m == "exit" and kampf.kann_ablegen() else 0.0
 		if an: s = 1.0 if not leer else .6
+		if g.verborgen: s = 0.0
 		g.soll = s; g.soll_fu = .16 if an else 0.0
 	for f in figuren:
 		if f.tot and not (schwebt is Figur and f == schwebt): f.saum(Color(Stil.SENF, .9) if not f.beute.is_empty() and not kampf.aktiv else Color(0, 0, 0, 0))
@@ -661,6 +719,9 @@ func _benutzt(m: String) -> void:
 	if Daten.KISTEN.has(k): _kiste(k); return
 	if m.begins_with("zum_"): durchgang.emit(heim if m == "zum_haupt" else heim + "_" + m.trim_prefix("zum_")); return
 	if Daten.in_welt(ort) and m != "exit": _stadtding(m); return
+	if ort == "alex" and Alexander.DIALOGDINGE.has(m): rede.emit(Alexander.DIALOGDINGE[m], null); return
+	if ort == "alex" and Alexander.HINWEISE.has(m):
+		for h in Alexander.HINWEISE[m]: if Spiel.pruefe(h[0]): hinweis.emit(h[1]); return
 	match m:
 		"exit": ausgang.emit()
 		"leck":
@@ -704,7 +765,7 @@ func _kiste(k: String) -> void:
 		for f in figuren:
 			if f.id in HAIE and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
 				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne("haie"); return
-	if not flink and d.get("diebstahl") is String and not Spiel.f(d.diebstahl + "_feind") and not Spiel.f(d.diebstahl + "_weg"):
+	if not flink and d.get("diebstahl") is String and not (d.has("ruhig") and Spiel.pruefe(d.ruhig)) and not Spiel.f(d.diebstahl + "_feind") and not Spiel.f(d.diebstahl + "_weg"):
 		for f in figuren:
 			if gruppe(f) == d.diebstahl and not f.tot and not f.angst and not f.aus and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
 				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne(d.diebstahl); return

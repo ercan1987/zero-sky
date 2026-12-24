@@ -10,7 +10,7 @@ func _process(dt: float) -> void:
 	if menge <= 0 and _l.is_empty(): return
 	_t -= dt * menge
 	if _t < 0 and menge > 0:
-		_t = randf_range(.5, 1.5); var z := Vector2(randf_range(100, 3100), randf_range(150, 1900)); var h := randf_range(700, 1100)
+		_t = randf_range(.5, 1.5); var k := get_viewport().get_canvas_transform().affine_inverse() * (get_viewport_rect().size / 2); var z := k + Vector2(randf_range(-1300, 1300), randf_range(-800, 900)); var h := randf_range(700, 1100)
 		_l.append({"z": z, "h": h, "h0": h, "v": randf_range(420, 640), "x": randf_range(-.35, .35), "r": randf(), "aus": 0.0})
 	for e in _l:
 		if e.h > 0:

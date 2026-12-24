@@ -7,20 +7,23 @@ var hud: Hud
 var fenster: Control
 var blende := ColorRect.new()
 var _nach: Array = []
+var _wort := Stil.text("Einen Moment …", 26, Stil.GRAU)
 
 func _ready() -> void:
 	add_child(ui); Karte.nimm_staedte()
 	hud = Hud.new(); hud.haupt = self; ui.add_child(hud); hud.visible = false
 	blende.color = Stil.TINTE; blende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var o := CanvasLayer.new(); o.layer = 20; add_child(o); o.add_child(blende)
+	_wort.set_anchors_and_offsets_preset(Control.PRESET_CENTER); _wort.grow_horizontal = Control.GROW_DIRECTION_BOTH; _wort.visible = false; blende.add_child(_wort)
 	Spiel.aktion.connect(_aktion)
 	titel()
 
 func _auf(d := .5) -> void:
-	var t := create_tween(); t.tween_property(blende, "color:a", 0.0, d); await t.finished
+	_wort.visible = false; var t := create_tween(); t.tween_property(blende, "color:a", 0.0, d); await t.finished
 
 func _zu(d := .35) -> void:
 	var t := create_tween(); t.tween_property(blende, "color:a", 1.0, d); await t.finished
+	_wort.visible = true; await get_tree().process_frame; await get_tree().process_frame
 
 func oeffne(c: Control) -> void:
 	schliesse(); fenster = c; ui.add_child(c)
@@ -62,7 +65,7 @@ func starte_neu() -> void:
 	await _zu()
 	var s := Schlussbilder.new()
 	s.bilder = Dialoge.vorspann_berlin()
-	s.fertig.connect(func(): await _zu(); reise_an("alex"))
+	s.fertig.connect(func(): await _zu(); await _braucht("alex"); reise_an("alex"))
 	_raeume(); Ton.musik("titel"); oeffne(s); _auf()
 
 func weiter() -> void:
@@ -74,7 +77,8 @@ func weiter() -> void:
 		var w: Weltkarte = fenster; w._wahl = Daten.heimat(Spiel.ort)
 		if Spiel.ort == "see": w._wahl = Spiel.flugziel
 		if not await _hole(Daten.heimat(Spiel.ort)) or not await _hole(Spiel.ort): return
-	await _zu(); reise_an(Spiel.ort, z)
+	if Spiel.ort == "alex" and not Spiel.f("alex_willkommen"): z = Vector2i(-1, -1) # Spielstand vom alten, kleinen Platz
+	await _zu(); await _braucht(Spiel.ort); reise_an(Spiel.ort, z)
 
 # --- Kapitel 2: die Welt -----------------------------------------------------------
 func _weltkarte_allein() -> void:
@@ -94,6 +98,14 @@ func starte_welt() -> void:
 	Spiel.gib_xp(1050); Spiel.geld = 260; Spiel.inv = {"messer": 1, "haken": 1, "nagler": 1, "harpune": 1, "naegel": 60, "bolzen": 14, "kette": 1, "tang": 4, "tran": 3, "schrott": 2}
 	Spiel.waffe = "nagler"; Spiel.ruestung = "kette"; Spiel.hp = Spiel.max_hp()
 	beginne_welt(true)
+
+## Wartet, bis die Karte da ist, und zeigt auf der dunklen Blende, wie weit es ist
+func _braucht(o: String) -> void:
+	while not Pakete.da(o):
+		_wort.visible = true
+		if not await Pakete.hole(o, self, func(mb): _wort.text = "%s wird geladen … %d MB" % [Daten.ORTE[o].n, int(mb)]):
+			_wort.text = "Keine Verbindung. Neuer Versuch …"; await get_tree().create_timer(3).timeout
+	_wort.text = "Einen Moment …"
 
 ## Datenpaket der Stadt laden und dabei die Weltkarte beschriften
 func _hole(o: String) -> bool:
@@ -138,13 +150,22 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	karte.rede.connect(func(id, f): rede(id, f))
 	karte.pluendern.connect(_pluendern); karte.ausgang.connect(seekarte); karte.durchgang.connect(durchgang)
 	karte.hinweis.connect(func(t): hud.melde(t))
+	karte.betreten.connect(func(h): _betreten(o, h))
 	karte.kampf.beendet.connect(_kampfende)
 	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.strippe.zelle)
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
 	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
+	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Hatice wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
 	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
 	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o)
 	_auf()
+
+## Beim ersten Mal steht gross da, wo man ist, danach nur noch als Meldung
+func _betreten(o: String, h: String) -> void:
+	if h == "" or not hud: return
+	var k := "war_%s_%s" % [o, h]
+	if Spiel.f(k): hud.melde(h, Stil.WASSER); return
+	Spiel.flaggen[k] = true; hud.ortsschild(h, Alexander.HAEUSER.get(h, "")); Spiel.gib_xp(10)
 
 func rede(id: String, f: Figur) -> void:
 	if karte.kampf.aktiv: return
@@ -180,6 +201,7 @@ func seekarte() -> void:
 	s.haupt = self; oeffne(s)
 
 func reise(o: String) -> void:
+	if o == "alex": await _braucht(o)
 	if not await _hole(o): return
 	var stunden := Spiel.reisezeit(Spiel.ort, o)
 	await _zu()
@@ -273,8 +295,18 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
 		KEY_3: if not offen(): hud.waehle_art("laehmen")
 		KEY_4: if not offen(): hud.waehle_art("hacken")
+		KEY_M when karte.stadt: plan()
 		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen dein Boot am Steg benutzen." if Spiel.kapitel == 1 else "Zum Reisen den Kormoran am Anleger benutzen.")
 		KEY_TAB: hud.umsehen()
+
+## Plan der grossen Stadt
+func plan() -> void:
+	if karte.stadt and not karte.kampf.aktiv: _umschalten("Ortsplan", func(): return Ortsplan.neu(self))
+
+## Vom Plan aus an einen bekannten Ort, mit allen, die dabei sind
+func springe(marke: String) -> void:
+	schliesse(); karte.gesperrt = true; await _zu(.3)
+	karte.setze_ab(marke); karte.gesperrt = false; Ton.fx("schritt0", -8); _auf(.4)
 
 func _umschalten(n: String, f: Callable) -> void:
 	if offen() and fenster.name.begins_with(n): schliesse(); return

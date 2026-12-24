@@ -33,6 +33,7 @@ var ist_strippe := false
 var ist_begleiter := false
 var flieht := false    # laeuft im Kampf davon
 var phantom := false
+var verborgen := false # steht in einem geschlossenen Haus
 var angst := false     # ist entkommen oder eingeschuechtert, redet nicht mehr
 var beute: Array = []
 var _bild := ""
@@ -69,8 +70,8 @@ func setup(k: Node2D, i: String, z: Vector2i, m := "") -> void:
 	hp_max = int(daten.get("hp", 20)); hp = hp_max
 	beute = []
 	setze_bild(daten.get("bild", "strippe_1"))
-	_mat.shader = load("res://shader/figur.gdshader")
-	_mat.set_shader_parameter("tiefe", karte.tiefe)
+	if karte.stadt: _mat.shader = load("res://shader/figur_stadt.gdshader"); karte.stadt.versorge(_mat)
+	else: _mat.shader = load("res://shader/figur.gdshader"); _mat.set_shader_parameter("tiefe", karte.tiefe)
 	material = _mat
 	position = karte.mitte(zelle)
 	_licht = karte.lichtfarbe(zelle)
@@ -137,6 +138,7 @@ func laeuft() -> bool:
 	return not weg.is_empty()
 
 func _process(dt: float) -> void:
+	if karte.stadt and not phantom: modulate.a = move_toward(modulate.a, 0.0 if verborgen else 1.0, dt * 4)
 	if not weg.is_empty():
 		var ziel: Vector2 = karte.mitte(weg[0])
 		var dz := weg[0] - zelle
@@ -163,7 +165,7 @@ func _process(dt: float) -> void:
 		_licht = _licht.lerp(l, minf(1, dt * 7)); _mat.set_shader_parameter("licht", _licht)
 
 func _aktualisiere() -> void:
-	_mat.set_shader_parameter("schluessel", (position.y - 1000.0) / 24.0)
+	_mat.set_shader_parameter("schluessel", (position.y - karte.HOEHE / 2) / 24.0)
 	_mat.set_shader_parameter("licht", _licht)
 	_mat.set_shader_parameter("durchblick", .38 if ist_strippe or ist_begleiter or feindlich else .2)
 

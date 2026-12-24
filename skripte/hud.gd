@@ -11,6 +11,7 @@ var _heil: Aktionsknopf
 var _schl: Aktionsknopf
 var _zeig: Aktionsknopf
 var _ende: Aktionsknopf
+var _plan: Aktionsknopf
 var _pegel: Control
 var _tage: Label
 var _tag: Label
@@ -47,6 +48,7 @@ func _ready() -> void:
 	var r := Schild.neu(16); r.anchor_left = 1; r.anchor_right = 1; r.offset_left = -236; r.offset_right = -20; r.offset_top = 18; r.grow_horizontal = GROW_DIRECTION_BEGIN; r.name = "Ecke"; add_child(r)
 	var rv := VBoxContainer.new(); rv.add_theme_constant_override("separation", 2); r.add_child(rv)
 	_tage = Stil.text("", 27, Stil.KORALLE, Stil.eng_fett); _tage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(_tage)
+	_plan = Aktionsknopf.neu("plan", "Plan", "M", func(): haupt.plan(), Vector2(180, 50)); _plan.tooltip_text = "Stadtplan: bekannte Orte anklicken und hingehen"; rv.add_child(_plan)
 	var wr := Control.new(); wr.name = "Wind"; wr.custom_minimum_size = Vector2(180, 142); wr.draw.connect(_male_wind.bind(wr)); rv.add_child(wr)
 	_tag = Stil.text("", 23, Stil.SALZ, Stil.eng_fett); _tag.add_theme_stylebox_override("normal", Stil.kasten(Color(Stil.TINTE, .92), 5, 12, 5)); _tag.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_tag); _tag.visible = false
 	Spiel.meldung.connect(melde); Spiel.geaendert.connect(frisch)
@@ -78,7 +80,7 @@ func frisch() -> void:
 	if k.nur_fluechtende(): _ende.setze("Laufen", "lassen")
 	else: _ende.setze("Zug", "beenden")
 	_tage.text = "Zähler  %03d h" % maxi(0, Spiel.stunden) if Spiel.kapitel == 1 else "Stationen  %d/10" % Spiel.entschieden()
-	get_node("Ecke").find_child("Wind", true, false).visible = k.aktiv
+	get_node("Ecke").find_child("Wind", true, false).visible = k.aktiv; _plan.visible = karte.stadt != null and not k.aktiv
 	_mittig.call_deferred()
 
 ## Die Leiste wird im Kampf breiter und bleibt trotzdem in der Mitte
@@ -227,7 +229,7 @@ func _male_namen() -> void:
 	var tr := karte.get_viewport().get_canvas_transform(); var k := karte.kampf; _belegt.clear()
 	if k.aktiv:
 		for f in karte.figuren:
-			if f.tot or f.angst or not f.visible or not (f.feindlich or f == karte.strippe or f.ist_begleiter): continue
+			if f.tot or f.angst or not f.visible or f.verborgen or not (f.feindlich or f == karte.strippe or f.ist_begleiter): continue
 			var p := tr * f.scheitel(); var c := Stil.WASSER if not f.feindlich else (Stil.SENF if f.flieht else Stil.KORALLE)
 			_namen.draw_rect(Rect2(p - Vector2(33, 9), Vector2(66, 9)), Color(Stil.TINTE, .9)); _namen.draw_rect(Rect2(p - Vector2(31, 7), Vector2(62.0 * clampf(float(f.hp) / f.hp_max, 0, 1), 5)), c)
 			if f.flieht: _schildchen(p - Vector2(0, 16), "flieht", Stil.SENF, 17)
@@ -237,10 +239,10 @@ func _male_namen() -> void:
 			var g: Ding = karte.dinge[m]; var an: bool = karte.schwebt is String and karte.schwebt == m
 			var leer: bool = g.kiste and Spiel.kisten.get(karte.ort + "/" + m, false)
 			var nah: bool = g.kiste and not leer and Karte.abstand(g.kern, karte.strippe.zelle) < 6
-			if not (an or nah or karte.zeige_alles) or karte.zielen: continue
+			if not (an or nah or karte.zeige_alles) or karte.zielen or g.verborgen: continue
 			_schildchen(tr * g.oben(), karte.ding_name(m), Stil.GRAU if leer else (Stil.SENF if g.kiste else Stil.WASSER), 22 if an else 20, _schloss(m) if not leer else "")
 		for f in karte.figuren:
-			if f == karte.strippe or not f.visible or (karte.schwebt is Figur and f == karte.schwebt): continue
+			if f == karte.strippe or not f.visible or f.verborgen or (karte.schwebt is Figur and f == karte.schwebt): continue
 			if f.tot:
 				if not f.beute.is_empty() and (karte.zeige_alles or Karte.abstand(f.zelle, karte.strippe.zelle) < 6): _schildchen(tr * f.scheitel(), "%s durchsuchen" % f.anzeigename(), Stil.SENF)
 			elif karte.zeige_alles: _schildchen(tr * f.scheitel(), f.anzeigename(), Stil.KORALLE if f.feindlich else (Stil.SENF if f.daten.has("fass") else Stil.SALZ))

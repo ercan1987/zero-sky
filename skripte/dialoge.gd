@@ -69,7 +69,8 @@ func _zuhause(id: String) -> bool:
 func _init() -> void:
 	for o in Daten.STAEDTE:
 		for i in Daten.STAEDTE[o].D: D[i] = Daten.STAEDTE[o].D[i].duplicate()
-	var dazu: Array = [Eigenart.DAZU]
+	for i in Alexander.D: D[i] = Alexander.D[i]
+	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN]
 	for o in Daten.STAEDTE: dazu.append(Daten.STAEDTE[o].get("FRAGEN", {}))
 	for q: Dictionary in dazu: for i in q: # Antworten fuer besondere Figuren und aus dem Umland, vor der letzten ("Gehen") eingesetzt
 		var z: Dictionary = q[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
@@ -416,6 +417,9 @@ func schluss(art: String) -> Array:
 		var h := "Milo stellt Frieda auf den höchsten Container. Sie braucht keine Lampe mehr. Am Nachmittag wirft sie einen Schatten, und Milo malt ihn mit Kreide nach." if hell else "Frieda schaut weiter nach oben, jeden Tag. Milo schaut manchmal mit."
 		if S.f("milo_verraten"): h = "Milo redet lange nicht mit dir. " + ("Dann steht eines Morgens eine Sonnenblume vor deiner Koje, in einer alten Konservendose." if hell else "Seine Lampe steht jetzt bei Stulle, im Regal.")
 		r.append(["alex", .9 if hell else 0.0, h])
+	for e in Alexander.NACHKLANG:
+		var satz: String = e[1] if hell else e[2]
+		if S.pruefe(e[0]) and satz != "": r.append(["alex", .9 if hell else 0.0, satz])
 	if S.morde() > 0:
 		r.append(["alex", .6 if hell else 0.0, "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab %s, und jeder kennt die Namen." % ("einen Toten durch deine Hand" if S.morde() == 1 else "%d Tote durch deine Hand" % S.morde())])
 	r.append(["quadriga", 1.0 if hell else 0.0, "Man nennt dich weiterhin die Strippe. " + ("Nur dass du jetzt im Sommer arbeitest. Und dass am Horizont, zum ersten Mal seit achtundvierzig Jahren, andere Städte zu sehen sind." if hell else "Und wenn nachts eine Drohne aufsteigt, schaust du ihr nach, und du weißt, was dahinter liegt.")])
@@ -425,6 +429,7 @@ func schluss(art: String) -> Array:
 func vorspann_berlin() -> Array:
 	return [
 		["teufelsberg", 0.0, "2049 schlug ein Meteorit in das Eis der Antarktis ein. Drei Tage später stand das Meer sechzig Meter höher, und der Himmel war zu. Seitdem hat ihn niemand mehr offen gesehen."],
+		["alex", 0.0, "Unter der Asche ist es kalt geworden, so kalt, dass das Eis am Pol wieder wächst. Seit ein paar Wintern gibt das Meer zurück, was es genommen hat. Erst Dächer, dann Balkone, zuletzt Straßen. Der Alexanderplatz taucht als Erster auf, weil dort die Pumpen laufen."],
 		["quadriga", 0.0, "Von Berlin blieb, was hoch genug war: Dächer, Türme, ein paar Sturköpfe. Dazwischen hängen Kabel. Wer Strom und Netz hat, lebt. Wer keins hat, ist Treibgut."],
 		["alex", 0.0, "Du bist eine Strippe. Du ziehst die Kabel zwischen den Inseln der Stadt. Und seit drei Nächten läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts."]]
 

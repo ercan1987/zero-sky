@@ -1,9 +1,10 @@
 class_name Pakete extends RefCounted
 ## Jede Stadt der Welt liegt in einem eigenen Datenpaket. Im Browser wird es erst bei der Anreise geladen, im Editor ist alles schon da.
-const FASSUNG := "7"
+const FASSUNG := "8"
 const ERSATZ := "https://ercan1987.github.io/zero-sky/"
 
 static func da(o: String) -> bool:
+	if o == "alex": return Stadtbild.da(o)
 	return not (Daten.in_welt(o) or o == "see") or ResourceLoader.exists("res://szenen/karten/%s.tscn" % o)
 
 static func hole(o: String, knoten: Node, fortschritt: Callable) -> bool:
@@ -14,6 +15,9 @@ static func hole(o: String, knoten: Node, fortschritt: Callable) -> bool:
 	_laeuft[o] = true; var gut := await _lade(o, knoten, fortschritt); _laeuft.erase(o); return gut
 
 static var _laeuft := {}
+## Der grosse Alexanderplatz kommt, waehrend man noch im Titel ist oder seine Figur baut
+static func hole_alex(knoten: Node) -> void: await hole("alex", knoten, func(_mb): pass)
+
 ## Stimmen fuer Berlin: laedt im Hintergrund, das Spiel wartet nicht darauf
 static func hole_stimmen(knoten: Node) -> void:
 	if Ton.stimmen_an and not stimmen_da() and not _laeuft.has("stimmen_berlin"):

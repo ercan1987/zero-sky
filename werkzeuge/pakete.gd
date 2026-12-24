@@ -9,7 +9,7 @@ func _init() -> void:
 		var c: Dictionary = Umland.stadt(o)
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
-	summe += _stimmen("berlin")
+	summe += _stimmen("berlin"); summe += _alex()
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	for b in ["pip_4", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
@@ -40,6 +40,21 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 			_pack(k, im)
 			for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
 		k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print(v, " ", gr / 1024, " KB, ", roh.size() + bilder.size(), " Dateien"); return gr
+
+## Der grosse Alexanderplatz mit allen, die nur dort leben
+func _alex() -> int:
+	var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/alex.stadt"); k.pck_start(ziel)
+	var bilder: Array = []
+	for i: String in Alexander.FIGUREN:
+		var d: Dictionary = Alexander.FIGUREN[i]
+		if not _im_hauptpaket(d.bild): _dazu(bilder, "figuren/%s.webp" % d.bild)
+		if FileAccess.file_exists("res://portraits/%s.webp" % d.get("por", "-")): _dazu(bilder, "portraits/%s.webp" % d.por)
+	for f: String in bilder:
+		if f.begins_with("figuren/"): _pack(k, "res://" + f.replace(".webp", ".json"))
+		var cf := ConfigFile.new(); if cf.load("res://" + f + ".import") != OK: printerr("FEHLT ", f); continue
+		_pack(k, "res://" + f + ".import"); for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
+	_pack(k, "res://karten/alex.stadt") # zuletzt: seine Anwesenheit heisst, dass alles da ist
+	k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print("alex ", gr / 1024, " KB, ", bilder.size(), " Bilder"); return gr
 
 ## Alle Aufnahmen einer Stadt in einem Paket
 func _stimmen(o: String) -> int:

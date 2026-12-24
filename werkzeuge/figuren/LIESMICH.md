@@ -21,7 +21,7 @@ Bauen dauert je Figur rund 1 bis 2 Minuten, ein Bildsatz mit 280 Bildern rund 2 
 
 ## Wer steckt wo
 - `strippe2.py` Spielfigur (Mann, Frau), `waffen.py` ihre sechs Waffen
-- `figuren2.py` Krause, Vesna, Bolle, Kira; `berlin.py` die uebrigen Berliner; `gegner.py` Horcher, Spreehaie, Schuetzin; `monster.py` Krabbe, Drohne
+- `figuren2.py` Krause, Vesna, Bolle, Kira; `berlin.py` die uebrigen Berliner; `leute.py` die 13 Neuen vom großen Alexanderplatz (Rosa, Lumen, Quast, Addo, Jupp, Nour, Kalle, Wanda, Schaufensterpuppe, vier Passanten); `gegner.py` Horcher, Spreehaie, Schuetzin; `monster.py` Krabbe, Drohne
 - `hand.py` Greifen, `verfall.py` und `stoff.py` Rost, Loecher, Wunden, `ding.py` Mantel, Haare, Riemen
 - `bewegung.py` haengt die fertige Figur an Knochen, `spiel.py` und `untier.py` bewegen sie, `blitz.c` rendert
 - `saetze.py` sagt, welche Figur im Spiel welche Haltung hat
@@ -29,7 +29,7 @@ Bauen dauert je Figur rund 1 bis 2 Minuten, ein Bildsatz mit 280 Bildern rund 2 
 ## Regeln
 Alles ist eigenstaendig, keine Nachbildung bekannter Figuren oder echter Personen. Milo ist ein Kind: nie verwundet, nie angreifbar. Der Himmel bleibt bedeckt. Freigaben und Reihenfolge stehen im Konzept.
 
-Bilder neuer Berliner liegen als webp im Hauptpaket. Weltfiguren stehen einzeln in `export_presets.cfg` unter `exclude_filter`.
+Bilder neuer Berliner liegen als webp im Hauptpaket. Ausnahme: Wer nur am großen Alexanderplatz lebt, steckt im Paket `docs/staedte/alex.stadt` und steht darum in `exclude_filter`. Weltfiguren stehen einzeln in `export_presets.cfg` unter `exclude_filter`.
 
 ## Starre Teile und Krümel
 - `fest.py`: Tabelle, welche Teile einer Figur starr an Hand, Rücken, Schulter oder Kopf hängen (Waffen, Schüsseln, Helme). Neue Waffe → Objektnamen dort eintragen, sonst biegt sie sich mit dem Arm.

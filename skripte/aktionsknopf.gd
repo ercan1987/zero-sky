@@ -53,6 +53,8 @@ static func zeichne(k: CanvasItem, z: String, c: Color) -> void:
 			k.draw_rect(Rect2(3, 6, 20, 17), c, false, w); k.draw_line(Vector2(13, 10), Vector2(13, 19), c, 3.4); k.draw_line(Vector2(8.5, 14.5), Vector2(17.5, 14.5), c, 3.4); k.draw_line(Vector2(9, 3), Vector2(17, 3), c, w)
 		"wechseln":
 			k.draw_line(Vector2(4, 9), Vector2(20, 9), c, w, true); k.draw_polyline([Vector2(15, 4), Vector2(21, 9), Vector2(15, 14)], c, w, true); k.draw_line(Vector2(22, 18), Vector2(6, 18), c, w, true); k.draw_polyline([Vector2(11, 13), Vector2(5, 18), Vector2(11, 23)], c, w, true)
+		"plan":
+			k.draw_polyline([Vector2(3, 6), Vector2(9.5, 3), Vector2(16.5, 6), Vector2(23, 3), Vector2(23, 20), Vector2(16.5, 23), Vector2(9.5, 20), Vector2(3, 23), Vector2(3, 6)], c, w, true); k.draw_line(Vector2(9.5, 3), Vector2(9.5, 20), Color(c, .6), 1.6, true); k.draw_line(Vector2(16.5, 6), Vector2(16.5, 23), Color(c, .6), 1.6, true)
 		"menue":
 			for i in 3: k.draw_line(Vector2(4, 6 + i * 7), Vector2(22, 6 + i * 7), c, 2.6)
 		"zeigen":

@@ -10,3 +10,8 @@ func _ready() -> void:
 		p.scale_amount_min = 1.6 + i * 1.6; p.scale_amount_max = 3.2 + i * 2.6; p.color = Color(.72, .77, .82, .42 if i == 0 else .22)
 		var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]); g.offsets = PackedFloat32Array([0, .4, 1]); p.color_ramp = g
 		add_child(p)
+
+## In der grossen Stadt zieht der Aschefall mit der Kamera mit
+func _process(_dt: float) -> void:
+	var k := get_parent() as Karte
+	if k and k.stadt: for p in get_children(): (p as Node2D).position = k.kamera.position + Vector2(-100, -150)

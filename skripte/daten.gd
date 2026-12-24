@@ -51,7 +51,7 @@ const IMPLANTATE := {
 static func implantat(t: String) -> String:
 	return "%s: %s" % TALENTE[t] if TALENTE.has(t) else ("%s: %s Nebenwirkung: behoben, in Suzhou." % IMPLANTATE[t].slice(0, 2) if Spiel.f("mild_" + t) else "%s: %s Nebenwirkung: %s" % IMPLANTATE[t])
 
-const GEGENSTAENDE := {
+var GEGENSTAENDE := {
 	"watt": {"n": "Watt", "art": "geld", "wert": 1, "txt": "Geladene Zellen. Das Geld der Stadt."},
 	"faust": {"n": "Fäuste", "art": "waffe", "s": [2, 5], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 0, "ton": "treffer"},
 	"messer": {"n": "Vibroklinge", "art": "waffe", "s": [4, 8], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 20, "ton": "treffer", "txt": "Schneidet Kabel, Tau und Argumente. Summt leise dabei."},
@@ -130,7 +130,7 @@ var FIGUREN := {
 	"linh": {"n": "Dr. Linh Voss", "u": "Implantatärztin", "bild": "linh_0", "por": "linh", "grp": "alex", "mut": 15, "hp": 30, "ap": 7, "s": [3, 6], "wap": 3, "rw": 1, "fert": 46, "aus": 8, "rs": 0, "flink": 5, "xp": 15, "beute": [["tang", 4, 1], ["tran", 2, 1]]},
 	"kira": {"n": "Kira Nowak", "u": "Harpunierin", "bild": "kira_3", "bildk": "kira_7", "por": "kira", "grp": "alex", "mut": 95, "xp": 60, "ton": "harpune", "beute": [["harpune", 1, 1], ["bolzen", 8, 1]], "hp": 46, "ap": 8, "waffe": "harpune", "fert": 66, "aus": 6, "rs": 2, "flink": 6},
 	"milo": {"n": "Milo", "u": "Junge aus den Containern", "bild": "milo_0", "por": "milo", "grp": "alex", "kind": true, "mut": 0, "hp": 18, "ap": 9, "flink": 8},
-	"bolle": {"n": "Bolle", "u": "Stegwache", "bild": "bolle_2", "por": "bolle", "grp": "alex", "mut": 85, "hp": 48, "ap": 7, "waffe": "haken", "s": [6, 12], "wap": 3, "rw": 2, "fert": 62, "aus": 6, "rs": 2, "flink": 4, "xp": 40, "ton": "blitz", "beute": [["haken", 1, 1], ["oelzeug", 1, 1], ["fisch", 1, 1]]},
+	"bolle": {"n": "Bolle", "u": "Hafenwache", "bild": "bolle_2", "por": "bolle", "grp": "alex", "mut": 85, "hp": 48, "ap": 7, "waffe": "haken", "s": [6, 12], "wap": 3, "rw": 2, "fert": 62, "aus": 6, "rs": 2, "flink": 4, "xp": 40, "ton": "blitz", "beute": [["haken", 1, 1], ["oelzeug", 1, 1], ["fisch", 1, 1]]},
 	"stulle": {"n": "Stulle", "u": "Herr über den Generator", "bild": "stulle_0", "bildk": "stulle_2", "por": "stulle", "grp": "alex", "mut": 45, "hp": 46, "ap": 7, "waffe": "haken", "s": [6, 11], "wap": 3, "rw": 2, "fert": 54, "aus": 2, "rs": 1, "flink": 3, "xp": 30, "ton": "blitz", "beute": [["haken", 1, 1], ["wasser", 2, 1], ["schrott", 2, 1]]},
 	"krause": {"n": "Opa Krause", "u": "Letzter Busfahrer Berlins", "bild": "krause_6", "por": "krause", "grp": "alex", "mut": 55, "hp": 24, "ap": 5, "s": [4, 8], "wap": 3, "rw": 1, "fert": 45, "aus": 0, "rs": 0, "flink": 1, "xp": 10, "beute": [["fisch", 1, 1]]},
 	"frau": {"n": "Netzläuferin", "u": "Alex", "bild": "frau_0", "por": "frau", "grp": "alex", "mut": 22, "hp": 28, "ap": 8, "s": [2, 6], "wap": 3, "rw": 1, "fert": 48, "aus": 10, "rs": 0, "flink": 6, "xp": 10, "beute": [["schrott", 1, 0.6], ["fisch", 1, 0.5]]},
@@ -148,7 +148,7 @@ var FIGUREN := {
 }
 
 var ORTE := {
-	"alex": {"n": "Alexanderplatz", "u": "Siedlung an der Fernsehturmkugel", "pos": Vector2(985, 385), "musik": "stadt",
+	"alex": {"n": "Alexanderplatz", "u": "Aufgetaucht, trockengepumpt, bewohnt", "pos": Vector2(985, 385), "musik": "stadt",
 		"sonne": Color(1.0, 1.0, 1.02), "schatten": Color(.74, .80, .88)},
 	"quadriga": {"n": "Brandenburger Tor", "u": "Nur die Quadriga ragt noch heraus", "pos": Vector2(655, 465), "musik": "wildnis",
 		"sonne": Color(.96, 1.0, 1.04), "schatten": Color(.72, .80, .88)},
@@ -171,7 +171,7 @@ var LADEN := {
 var KISTEN := {
 	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1]]},
 	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["tang", 2]], "geld": 25},
-	"alex/kiste_c": {"n": "Koffer hinter der Nudelbar", "drin": [["fisch", 2], ["schrott", 1]]},
+	"alex/kiste_c": {"n": "Koffer hinter der Schule", "drin": [["fisch", 2], ["schrott", 1]]},
 	"quadriga/folie": {"n": "Rollen vom Fährwrack", "drin": [["folie", 2]]},
 	"quadriga/kiste_a": {"n": "Frachtkoffer der Linie", "drin": [["bolzen", 6], ["tran", 1]], "geld": 20},
 	"quadriga/kiste_b": {"n": "Koffer mit Codeschloss", "schloss": 45, "drin": [["pistole", 1], ["leucht", 6]], "geld": 30},
@@ -267,7 +267,13 @@ func _init() -> void:
 	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
 	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
 	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
-	_folgen(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
+	_alex(); _folgen(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
+
+## Der grosse Alexanderplatz (siehe alexander.gd)
+func _alex() -> void:
+	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
+	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
+	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"
 
 ## Folgen ueber Staedte hinweg (siehe folgen.gd)
 func _folgen() -> void:

@@ -28,7 +28,7 @@ func _draw() -> void:
 				var c := karte.mitte(z); draw_polyline([c + Vector2(-9, -6), c + Vector2(-9, 2), c + Vector2(0, 9), c + Vector2(9, 2), c + Vector2(9, -6), c + Vector2(-9, -6)], Color(Stil.SALZ, .6), 2, true)
 			for z in k.wegvorschau: draw_colored_polygon(_raute(z, .3), Color(Stil.SENF, .75))
 		for f in karte.figuren:
-			if f.tot or f.angst or not f.visible: continue
+			if f.tot or f.angst or not f.visible or f.verborgen: continue
 			if f.feindlich: _ring(f.position, 40, Color(Stil.SENF if f.flieht else Stil.KORALLE, .9), 3)
 			elif f == karte.strippe or f.ist_begleiter: _ring(f.position, 40, Color(Stil.WASSER, .9), 3)
 			if f == k.am_zug: _ring(f.position, 48 + sin(Time.get_ticks_msec() * .006) * 3, Color(Stil.SENF, .95), 4)
