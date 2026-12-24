@@ -1419,5 +1419,733 @@
   "text": "Die Stadt kommt aus dem Wasser, junger Mensch, jedes Jahr ein Stockwerk. Das sind keine Ruinen, das sind Grundstücke. Jemandem haben die gehört. Und ich bin der Letzte, der dafür noch ein Formular hat.",
   "gehoert": "Die Stadt kommt aus dem Wasser junger Mensch jedes Jahr ein Stockwerk. Das sind keine Ruinen, das sind Grundstücke. Jemandem haben die gehört und ich bin der Letzte, der dafür noch ein Formular hat.",
   "lang": 12.81
+ },
+ "b42744a33a9a": {
+  "wer": "quast",
+  "fehler": 0.009,
+  "text": "Und Passage, Platte und Altbau stehen leer und trocken, das weiß ich selbst. Ich kann sie nicht zuweisen. Ohne Grundbuch ist ein Haus nur ein Haufen mit Fenstern. Und das Grundbuch lag in der Fundstelle, und die Fundstelle lag im Kaufhaus. Fragen Sie nicht, warum. Es gab einen Umzug.",
+  "gehoert": "und Passag. Platte und Altbau stehen leer und trocken, das weiß ich selbst. Ich kann sie nicht zuweisen. Ohne Grundbuch ist in Haus nur ein Haufen mit Fenstern. Und das Grundbuch lag in der Fundstelle und die Fundstelle lag im Kaufhaus. Fragen sie nicht, warum. Es gab einen Umzug.",
+  "lang": 18.33
+ },
+ "c1a4b7168a7c": {
+  "wer": "quast",
+  "fehler": 0,
+  "text": "Ohne! … Es gab einmal ein Formular für Notlagen. 27b. Die Vordrucke sind im Archiv, hier links, irgendwo zwischen Hundesteuer und Weltuntergang.",
+  "gehoert": "Ohne. Es gab einmal ein Formular für Notlagen. 27 B. Die Vordrucke sind im Archiv hier links, irgendwo zwischen Hundesteuer und Weltuntergang.",
+  "lang": 11.41
+ },
+ "616b6c17129c": {
+  "wer": "quast",
+  "fehler": 0.121,
+  "text": "… Das ist meine Handschrift. Da war ich achtzehn, ich durfte die Nummern eintragen. (Er blättert lange.) Alle verstorben, verzogen oder beides. Dann entscheidet das Amt. Das Amt bin ich. Wer soll hinein?",
+  "gehoert": "Das ist meine Handschrift. Da war ich 18, ich durfte die Nummern eintragen. Er blättert lange. Alle verstorben, verzogen oder beides. Dann entscheidet das Amt. Das Amt bin ich. Wer soll hinein?",
+  "lang": 12.69
+ },
+ "432d2a2fb705": {
+  "wer": "quast",
+  "fehler": 0.028,
+  "text": "27b. In dreifacher Ausfertigung, und Sie bringen mir die dritte. Die Vorschrift sagt: »Bei Naturereignissen genügt der Augenschein.« Ich habe achtundvierzig Jahre lang nicht hinausgesehen. … Einen Moment. … Ja. Das genügt. Wer soll hinein?",
+  "gehoert": "27 B. In dreifacher Ausfertigung und ZI bringen mir die Dritte. Die Vorschrift sagt, bei Naturereignissen genügt der Augenschein. Ich hab 48 Jahre lang nicht hinaus gesehen. Einen Moment. Hm. Ja. Das genügt. Wer soll hinein?",
+  "lang": 17.84
+ },
+ "0baae287a9df": {
+  "wer": "quast",
+  "fehler": 0.08,
+  "text": "Fristlos. … Dann wären sämtliche Eigentumsverhältnisse seit dem dritten September 2049 … gegenstandslos. (Er legt den Stempel hin. Er hebt ihn wieder auf.) Wissen Sie, wie lange ich darauf gewartet habe, dass das jemand sagt? Wer soll hinein?",
+  "gehoert": "Fristlos. Dann wären sämtliche Eigentumsverhältnisse seit dem 3. September 2049. Gegenstandslos. Er legt den Stempel hin, er hebt ihn wieder auf. Wissen Sie, wie lange ich darauf gewartet habe, dass das jemand sagt, wer soll hinein?",
+  "lang": 17.31
+ },
+ "f87f0dd05aff": {
+  "wer": "quast",
+  "fehler": 0,
+  "text": "Das Wasser ist keine zeichnungsberechtigte Person. Der Nächste, bitte.",
+  "gehoert": "Das Wasser ist keine zeichnungsberechtigte Person. Der nächste bitte.",
+  "lang": 4.22
+ },
+ "cb1ea38589cd": {
+  "wer": "quast",
+  "fehler": 0,
+  "text": "So wird es gemacht. (Er stempelt dreimal. Es klingt wie Applaus.) Richten Sie den Leuten aus, sie sollen sich die Füße abtreten. Und Strom beantragen. Bei Herrn … Stulle.",
+  "gehoert": "So wird es gemacht. Er stempelt dreimal. Es klingt wie Applaus. Richten Sie den Leuten aus, sie sollen sich die Füße abtreten und Strom beantragen. Bei Herrn Stulle.",
+  "lang": 11.97
+ },
+ "50cebd7f13f1": {
+  "wer": "quast",
+  "fehler": 0,
+  "text": "Heute Morgen kam jemand und hat sich über laute Nachbarn beschwert. Eine Beschwerde! Ich habe sie gerahmt.",
+  "gehoert": "Heute Morgen kam jemand und hat sich über laute Nachbarn beschwert, eine Beschwerde. Ich habe sie gerahmt.",
+  "lang": 7.42
+ },
+ "de5cd6f414f6": {
+  "wer": "addo",
+  "fehler": 0,
+  "text": "Nicht anfassen. Doch, anfassen, das ist der ganze Sinn. Nur nicht mit nassen Händen. Philomena Addo, geboren im Wedding, vierter Stock. Damals hieß das Hinterhaus. Später hieß es Glück.",
+  "gehoert": "nicht anfassen. Doch anfassen, das ist der ganze Sinn, nur nicht mit nassen Händen. Philomena Addo geboren im Wedding vierter Stock. Damals hieß das Hinterhaus. Später hieß es Glück.",
+  "lang": 14.57
+ },
+ "567c3f08d710": {
+  "wer": "addo",
+  "fehler": 0,
+  "text": "Du schon wieder. Gut. Bücher mögen Wiederholungstäter.",
+  "gehoert": "Du schon wieder. Gut. Bücher mögen Wiederholungstäter.",
+  "lang": 4.41
+ },
+ "469a3b93d50b": {
+  "wer": "addo",
+  "fehler": 0.013,
+  "text": "»Morgen fährt der Hunderter ans Meer«, Mono, ein Kratzer vor dem Refrain. Habe ich. Verkaufe ich nicht. Ich tausche. Bring mir etwas, das ich noch nicht gelesen habe. Das ist schwerer, als du denkst.",
+  "gehoert": "Morgen fährt der Hunderte ans Meer, Mono, ein Kratzer vor dem Refrain. Habe ich. Verkauf ich nicht. Ich tausche. Bring mir etwas, das ich noch nicht gelesen habe. Das ist schwerer, als du denkst.",
+  "lang": 14.47
+ },
+ "4138c9d395ea": {
+  "wer": "addo",
+  "fehler": 0,
+  "text": "»Ein linker Handschuh, rot. Ein Gebiss, oben. Ein Regenschirm, abgegeben am Tag des Einschlags.« Wer gibt an so einem Tag einen Regenschirm ab? … Das ist der beste Roman, den ich seit Jahren gesehen habe. Nimm die Platte.",
+  "gehoert": "Ein linker Handschuh, rot, ein Gebiss, oben, ein Regenschirm, abgegeben am Tag des Einschlags. Wer gibt an so einem Tag einen Regenschirm ab? Das ist der beste Roman, den ich seit Jahren gesehen habe. Nimm die Platte.",
+  "lang": 17.25
+ },
+ "c5a69d4d8143": {
+  "wer": "addo",
+  "fehler": 0.007,
+  "text": "»Ozon normal.« Zwölf Jahre lang, jeden Tag, dieselbe Zeile. Und darunter einmal, ganz klein: »Ich traue mich nicht.« … Nimm es zurück, ich kann es jetzt auswendig. Und nimm die Platte.",
+  "gehoert": "Ozone normal. 12 Jahre lang jeden Tag. Die selbe Zeile. Und darunter einmal ganz klein. Ich traue mich nicht. Nimm es zurück. Ich kann es jetzt auswendig. Und nimm die Platte.",
+  "lang": 15.45
+ },
+ "1ce93df4a6c1": {
+  "wer": "addo",
+  "fehler": 0,
+  "text": "Lore Krause. Sie hat hier immer Kochbücher gekauft und nie gekocht. … Warum sagst du das nicht gleich? Manche Dinge tauscht man nicht, die gibt man zurück.",
+  "gehoert": "Lore Krause. Sie hat hier immer Kochbücher gekauft und nie gekocht. Warum sagst du das nicht gleich? Manche Dinge tauscht man nicht, die gibt man zurück.",
+  "lang": 11.8
+ },
+ "bb54d47fb5b6": {
+  "wer": "addo",
+  "fehler": 0.139,
+  "text": "Eine rührende Geschichte. Ich habe achttausend davon, nach Farben sortiert. Bring mir eine neue.",
+  "gehoert": "Eine rührende Geschichte. Ich habe 8.000 davon, nach Farben sortiert. Bring mir eine neue.",
+  "lang": 7.07
+ },
+ "43c5353ae3d7": {
+  "wer": "addo",
+  "fehler": 0.028,
+  "text": "Vierzig. Dafür bekomme ich Kohle für eine Woche, und Kohle ist auch nur ein sehr altes Buch. Hier.",
+  "gehoert": "Dafür bekomme ich Kohle für eine Woche, und Kohle ist auch nur ein sehr altes Buch. Hier.",
+  "lang": 7.23
+ },
+ "83bbd2a20098": {
+  "wer": "addo",
+  "fehler": 0.006,
+  "text": "Dahin, wo es herkam. Unter dem grauen Deckel ist es so kalt geworden, dass am Pol alles wieder festfriert. Jeden Winter geht das Meer ein Stück zurück, und den Rest pumpt Stulle über den Damm. Erst kamen die Dächer, dann die Balkone, letztes Jahr die Straßen. Wir kriegen die Stadt wieder, weil keiner mehr eine Sonne hat. Ich nenne das keinen guten Tausch. Aber ich habe wieder ein Erdgeschoss.",
+  "gehoert": "Dahin, wo es herkam, unter dem grauen Deckel ist es so kalt geworden, dass am Pol alles wieder festfriert. Jeden Winter geht das Meer ein Stück zurück und den Rest pumpt Stulle über den Damm. Erst kamen die Dächer, dann die Balkone, letztes Jahr die Straßen. Wir kriegen die Stadt wieder, weil keiner mehr eine Sonne hat. Ich nenne das kein guten Tausch, aber ich habe wieder ein Erdgeschoss.",
+  "lang": 29.55
+ },
+ "14bad555f190": {
+  "wer": "addo",
+  "fehler": 0.007,
+  "text": "Kluge Frage. Stell sie nicht mir, ich habe nur Bücher. Nebenan im Haus des Lehrers steht ein Rechner, der all die Jahre den Pegel mitgeschrieben hat. Nour kriegt ihn nicht auf.",
+  "gehoert": "kluge Frage. Stell sie nicht mir, ich habe nur Bücher. Nebenan im Haus des Lehrers steht ein Rechner, der all die Jahre den Pegel mitgeschrieben hat. Nor kriegt ihn nicht auf.",
+  "lang": 12.78
+ },
+ "2acfb4afa344": {
+  "wer": "addo",
+  "fehler": 0.005,
+  "text": "Da drin läuft die Verkaufsanlage noch. Die Puppen holen jeden ab, der hereinkommt, sehr höflich. Und wer nichts kauft, den holen sie auch ab. Hinten im Lager liegt der Koffer der Fundstelle, das Rathaus weint ihm seit Jahren nach.",
+  "gehoert": "Da drin läuft die Verkaufsanlage noch. Die Pappen holen jeden ab, der hereinkommt, sehr höflich. Und wer nichts kauft, den holen sie auch ab. Hinten im Lager liegt der Koffer der Fundstelle, das Rathaus weint ihm seit Jahren nach.",
+  "lang": 16.23
+ },
+ "05d8ddc44255": {
+  "wer": "jupp",
+  "fehler": 0.015,
+  "text": "Meine Damen, meine Herren, meine Unentschlossenen! Du da. Du hast Arme. Das reicht hier als Bewerbung. Jupp Kanter. Ich sage an, du fällst um, alle haben einen schönen Abend.",
+  "gehoert": "Meine Damen, meine Herren, meine Unentschlossenen, du da, du hast Arme, das reicht hier als Bewerbung. Jupp Kantha, ich sage an du fällst um, alle haben einen schönen Abend.",
+  "lang": 11.5
+ },
+ "47c0ddcf5d32": {
+  "wer": "jupp",
+  "fehler": 0.015,
+  "text": "Drei. Kabel-Kurt, der kämpft für die Miete. Die Klinge vom Wedding, sieben Kämpfe, sieben Siege, null Freunde. Und Blech-Berta. Berta war mal eine Wachdrohne, dann hat ihr jemand Lippenstift gemalt. Regeln? Du hörst auf, wenn du liegst. Hier stirbt keiner, das gibt Papierkram.",
+  "gehoert": "3. Kabel Kurt, der kämpft für die Miete. Die Klinge vom Wedding 7 Kämpfe, 7 Siege, null Freunde. Und Blechbertha. Bertha war mal eine Wachtrohne, dann hat ihr jemand Lippenstift gemalt. Regeln? Du hörst auf, wenn du liegst. Hier stirbt keiner, das gibt Papierkram.",
+  "lang": 17.16
+ },
+ "cee1217ed548": {
+  "wer": "jupp",
+  "fehler": 0,
+  "text": "Da ist sie, die Strippe! Der Saal tobt! Der Saal ist zu viert, aber er tobt! Gegen wen?",
+  "gehoert": "Da ist sie die Strippe, der Saal tobt, der Saal ist zu viert, aber er tobt gegen wen?",
+  "lang": 7.0
+ },
+ "18e5d1c74f28": {
+  "wer": "jupp",
+  "fehler": 0.081,
+  "text": "Und er liegt! Er winkt! Er ist froh, dass es vorbei ist! Dreißig Watt für die Strippe. Kurt sagt, du hast Hände wie seine Mutter.",
+  "gehoert": "und er liegt. Er winkt. Er ist froh, dass es vorbei ist. 30 Watt für die Strippe. Kurt sagt, du hast Hände wie seine Mutter.",
+  "lang": 10.09
+ },
+ "72209031ad7e": {
+  "wer": "jupp",
+  "fehler": 0.045,
+  "text": "Sieben zu eins! Zum ersten Mal in ihrem Leben sieht die Klinge die Decke dieses Saals! Sie sagt, sie sei schön. Sechzig Watt!",
+  "gehoert": "7 zu 1. Zum ersten Mal in ihrem Leben sieht die Klinge die Decke dieses Saals. Sie sagt, sie sei schön. 60 Watt.",
+  "lang": 9.47
+ },
+ "a6ecac5eb0ee": {
+  "wer": "jupp",
+  "fehler": 0.005,
+  "text": "… (Er lässt das Mikrofon sinken.) Berta ist noch nie umgefallen. Nicht einmal, als das Dach kam. … Meine Damen, meine Herren: Der Gürtel geht an jemanden, der nachts Kabel zieht. Hundertzwanzig Watt. Und das hier hat dem letzten Meister gehört. Er braucht es nicht, er hat jetzt eine Bäckerei.",
+  "gehoert": "Er lässt das Mikrofon sinken. Bertha ist noch nie umgefallen. Nicht einmal als das Dach kam, meine Damen, meine Herren. Der Gürtel geht an jemanden, der nachts Kabel zieht. 120 Watt. Und das hier hat dem letzten Meister gehört. Er braucht es nicht, er hat jetzt eine Bäckerei.",
+  "lang": 18.2
+ },
+ "206a0c57e643": {
+  "wer": "jupp",
+  "fehler": 0.007,
+  "text": "Und der Boden gewinnt! Der Boden ist ungeschlagen seit Eröffnung! … Alles noch dran? Linh hat gesagt, ich soll dir das hier geben, wenn du wieder geradeaus guckst. Nochmal?",
+  "gehoert": "Und der Boden gewinnt. Der Boden ist ungeschlagen seit Eröffnung. Alles noch dran? Ling hat gesagt, ich soll dir das hier geben, wenn du wieder geradeaus guckst. Noch mal?",
+  "lang": 11.59
+ },
+ "1743d94f880c": {
+  "wer": "jupp",
+  "fehler": 0,
+  "text": "Champion! Ich habe deinen Namen auf die Bande geschrieben. Falsch, aber groß.",
+  "gehoert": "Champion, ich habe deinen Namen auf die Bande geschrieben. Falsch, aber groß.",
+  "lang": 5.23
+ },
+ "d82425977e74": {
+  "wer": "nour",
+  "fehler": 0.007,
+  "text": "Moment. … Und das, Kinder, ist eine Strippe. Strippen fallen nicht vom Himmel, sie klettern hin. Pause! … Nour Haddad. Neun Schüler, eine Tafel. Der dritte Stock war letztes Jahr noch Strand.",
+  "gehoert": "Moment und das Kinder ist eine Strippe. Strippen fallen nicht vom Himmel, sie klettern hin. Pause, nor haddad, neun Schüler, eine Tafel. Der dritte Stock war letztes Jahr noch Strand.",
+  "lang": 14.27
+ },
+ "9894791d16dc": {
+  "wer": "nour",
+  "fehler": 0,
+  "text": "Setz dich, wo du willst, außer auf die Weltkarte. Die trocknet noch.",
+  "gehoert": "Setz dich, wo du willst, außer auf die Weltkarte, die trocknet noch.",
+  "lang": 4.12
+ },
+ "0792f2c87095": {
+  "wer": "nour",
+  "fehler": 0.024,
+  "text": "Ist es schon Mittag? Ist es noch Mittag? … Kalle ist ein Engel mit Fettflecken. Setz dich, ich esse schnell, dann erkläre ich den Kindern, wie Suppe entsteht.",
+  "gehoert": "Ist es schon Mittag? Ist es noch Mittag? Kalle ist ein Engel mit Fettflecken. Setz dich, ich esse schnell, dann erkläre ich den Kindern, wie's super entsteht.",
+  "lang": 10.7
+ },
+ "94655b29a52e": {
+  "wer": "nour",
+  "fehler": 0.012,
+  "text": "Ob das Meer zurückkommt. Sechs sagen ja, zwei sagen nein, einer sagt, er wird sowieso Taucher. Ich habe gesagt, ich finde es heraus. Das sagt man so. Im Nebenzimmer steht der Rechner des Hauses, der hat den Pegel all die Jahre mitgeschrieben. Er will ein Passwort, und auf dem Schirm klebt ein Zettel: siehe Weltuhr.",
+  "gehoert": "Ob das Meer zurückkommt? Sechs sagen ja, zwei sagen nein, einer sagt er wird sowieso Taucher. Ich hab gesagt, ich finde es heraus. Das sagt man so. Im Nebenzimmer steht der Rechner des Hauses, der hat den Pegel all die Jahre mitgeschrieben. Er will ein Passwort und auf dem Schirm klebt ein Zettel. Siehe Weltour.",
+  "lang": 21.2
+ },
+ "825eafc0523d": {
+  "wer": "nour",
+  "fehler": 0,
+  "text": "Also kostet uns das Licht die Straße vor der Tür. … Zwei Finger. Das ist langsam. Das ist so langsam, dass man dabei groß werden kann. Was sage ich ihnen?",
+  "gehoert": "Also kostet uns das Licht die Straße vor der Tür, zwei Finger, das ist langsam, das ist so langsam, dass man dabei groß werden kann. Was sage ich Ihnen?",
+  "lang": 10.7
+ },
+ "1207e11c3746": {
+  "wer": "nour",
+  "fehler": 0.009,
+  "text": "Die Wahrheit. Ich hatte gehofft, dass du das sagst, und gehofft, dass nicht. Danke. Hier, das haben sie für dich gesammelt. Es ist sehr viel Kleingeld.",
+  "gehoert": "die Wahrheit. Ich hatte gehofft, dass du das sagst und gehofft das nicht. Danke. Hier, das haben sie für dich gesammelt. Es ist sehr viel klein Geld.",
+  "lang": 9.38
+ },
+ "3c0f7d1debc9": {
+  "wer": "nour",
+  "fehler": 0.043,
+  "text": "Was sie … (Sie dreht sich zur Tafel um und schreibt: WAS WÜRDET IHR BAUEN? Sofort sind neun Arme oben.) Treppen, die schwimmen. Ein Aufzug für Kühe. Was ist eine Kuh? … Du hast mir gerade ein ganzes Schuljahr geschenkt.",
+  "gehoert": "Was sie. Sie dreht sich zur Tafel um und schreibt, was würdet IHA boh'en? Sofort sind neun Arme oben. Treppen die schwimmen. Ein Aufzug für Kühe. Was ist eine Kuh? Du hast mir gerade ein ganzes Schuljahr geschenkt.",
+  "lang": 16.82
+ },
+ "401dcda92a94": {
+  "wer": "nour",
+  "fehler": 0,
+  "text": "Gut. … Gut. Dann lüge ich eben. Ich habe nur nie gelernt, wie man danach die Tafel wischt.",
+  "gehoert": "Gut, gut, dann lüge ich eben, ich habe nur nie gelernt, wie man danach die Tafel wischt.",
+  "lang": 6.13
+ },
+ "368d86889202": {
+  "wer": "nour",
+  "fehler": 0.04,
+  "text": "Jeder kann etwas lernen. Aufgabe eins: Lies, was da steht, und nicht, was du erwartest. Das gilt für Bücher, Schlösser und Leute.",
+  "gehoert": "Jeder kann etwas lernen. Aufgabe 1. Lies was da steht und nicht was du erwartest. Das gilt für Bücher, Schlösser und Leute.",
+  "lang": 9.41
+ },
+ "ae35cbb75748": {
+  "wer": "nour",
+  "fehler": 0,
+  "text": "Sie zeichnen seit gestern nur noch. Einer hat eine Stadt gemalt, in der jedes Haus ein Boot auf dem Dach hat. Er hat gesagt, das sei keine Angst, das sei Planung.",
+  "gehoert": "Sie zeichnen seit gestern nur noch. Einer hat eine Stadt gemalt, in der jedes Haus ein Boot auf dem Dach hat. Er hat gesagt, das sei keine Angst, das sei Planung.",
+  "lang": 9.92
+ },
+ "dc0c58c6cb44": {
+  "wer": "kalle",
+  "fehler": 0.014,
+  "text": "Setz dich. Steh wieder auf, hier ist kein Platz. Kalle. Ich koche seit elf Jahren dieselbe Brühe, ich habe den Topf nie ganz leer werden lassen. Im Grunde isst du hier Geschichte.",
+  "gehoert": "Setz dich. Steh wieder auf, hier ist kein Platz. Kalle, ich koche seit elf Jahren dieselbe Brühe. Ich hab den Topf nie ganz leer werden lassen. Im Grunde ist du hier Geschichte.",
+  "lang": 11.95
+ },
+ "32a36a427fbb": {
+  "wer": "kalle",
+  "fehler": 0.009,
+  "text": "Drei Schüsseln, drei Häuser, zwei Beine. Rosa in der Bar, gleich hinten raus im Berolinahaus, sonst trinkt sie das Abendbrot. Nour in der Schule im Haus des Lehrers, die vergisst das Essen, sobald jemand etwas fragt. Und Quast im Roten Rathaus. Der nimmt Suppe nur auf Antrag. Sag ihm, das hier ist der Antrag.",
+  "gehoert": "Drei Schüsseln, drei Häuser, zwei Beine. Rosa in der Bar gleich hinten raus im Bürolinahaus, sonst trinkt sie das Abendbrot. Nohr in der Schule im Haus des Lehrers, die vergisst das Essen, sobald jemand etwas fragt. Und Quast im Roten Rathaus, der nimmt Suppe nur auf Antrag. Sag ihm das hier ist der Antrag.",
+  "lang": 21.66
+ },
+ "2d02b99c9889": {
+  "wer": "kalle",
+  "fehler": 0.09,
+  "text": "Dreißig Watt. Und du kennst danach drei Leute, die etwas können. Das ist mehr wert, aber es klimpert nicht so schön.",
+  "gehoert": "30 Watt. Und du kennst danach drei Leute, die etwas können. Das ist mehr wert, aber es klimpert nicht so schön.",
+  "lang": 7.5
+ },
+ "21824494fac3": {
+  "wer": "kalle",
+  "fehler": 0,
+  "text": "Schon wieder leer, der Bauch? Oder schon wieder voll, der Kopf?",
+  "gehoert": "schon wieder leer der Bauch oder schon wieder voll der Kopf?",
+  "lang": 3.91
+ },
+ "a371c0622f87": {
+  "wer": "kalle",
+  "fehler": 0.013,
+  "text": "Dass im Hotel am Südrand nachts Licht brennt. Dass im Kaufhaus die Puppen grüßen. Und dass Jupp in der Kongresshalle jemanden sucht, der sich gern hinlegt. Such dir was aus, alles ungesund.",
+  "gehoert": "dass im Hotel am Südrand Nachts Licht brennt, dass im Kaufhaus die Puppen grüßen und das Jupp in der Kongresshalle jemanden sucht, der sich gern hinlegt. Sucht dir was aus, alles ungesund.",
+  "lang": 12.72
+ },
+ "0a202e78ae9f": {
+  "wer": "kalle",
+  "fehler": 0.055,
+  "text": "Sogar Quast? Mit Löffel? … Ich habe elf Jahre lang gekocht und mich nie gefragt, wer nicht kommt. Hier, dreißig, und zwei Tee. Und wenn du Hunger hast: Du stehst jetzt im Topf. Also, auf der Liste.",
+  "gehoert": "Sogar Quast mit Löffel. Ich habe elf Jahre lang gekocht und mich nie gefragt wer nicht kommt. Hier 30 und 2 Tee. Und wenn du Hunger hast, du stehst jetzt im Topf. Also auf der Liste.",
+  "lang": 13.6
+ },
+ "0d391bc14c3f": {
+  "wer": "kalle",
+  "fehler": 0.015,
+  "text": "Da ist ja meine Lieferung! Setz dich. Nein, wirklich. Ich habe einen Hocker gekauft.",
+  "gehoert": "Da ist ja meine Lieferung. Setz dich. Nein, wirklich. Ich hab einen Hocker gekauft.",
+  "lang": 6.35
+ },
+ "706e5e41a8a7": {
+  "wer": "wanda",
+  "fehler": 0,
+  "text": "Vorsicht, heiß! Nicht ich, der Ofen. Wanda. Ich backe mit dem, was da ist: Algenmehl, Salz, gute Laune. Heute fehlt das Mehl. Und wenn das Mehl fehlt, fehlt auch die Laune.",
+  "gehoert": "Vorsicht heiß. Nicht ich der Ofen. Wanda. Ich backe mit dem was da ist Algenmehl, Salz, gute Laune. Heute fehlt das Mehl. Und wenn das Mehl fehlt, fehlt auch die Laune.",
+  "lang": 11.84
+ },
+ "132088b90074": {
+  "wer": "wanda",
+  "fehler": 0,
+  "text": "Im Hinterhof, einmal die Straße hoch, gegenüber der Kirche. Vierzig Säcke, trocken, wunderbar. Und drei Krabben, die das auch wunderbar finden. Ich habe es mit dem Nudelholz versucht. Es war ein gutes Nudelholz.",
+  "gehoert": "Im Hinterhof einmal die Straße hoch gegenüber der Kirche, 40 Säcke, trocken, wunderbar. Und drei Krabben, die das auch wunderbar finden. Ich habe es mit dem Nudelholz versucht. Es war ein gutes Nudelholz.",
+  "lang": 12.87
+ },
+ "718a5a9d6a0a": {
+  "wer": "wanda",
+  "fehler": 0,
+  "text": "Und? Was machen die Untermieter?",
+  "gehoert": "Und was machen die Untermieter?",
+  "lang": 1.98
+ },
+ "971d1921450a": {
+  "wer": "wanda",
+  "fehler": 0.018,
+  "text": "Umsiedeln statt draufhauen! Warum denkt man an so was erst, wenn das Nudelholz kaputt ist? … (Zehn Minuten später klappert es die Straße hinunter, in Reih und Glied.) Schau dir das an. Eine Prozession.",
+  "gehoert": "umsiedeln statt drauf hauen. Warum denkt man an, so was erst, wenn das Nudelholz kaputt ist? Zehn Minuten später klappert es die Straße hinunter, in Rei und Glied. Schau dir das an, eine Prozession.",
+  "lang": 13.84
+ },
+ "ba02e467c726": {
+  "wer": "wanda",
+  "fehler": 0,
+  "text": "Der Hof ist frei! In zwei Stunden riecht der ganze Alex danach. Hier, die ersten drei. Die erste Rinde gehört dem, der den Hof gefegt hat, das ist ein altes Gesetz. Von heute.",
+  "gehoert": "Der Hof ist frei. In zwei Stunden riecht der ganze Alex danach. Hier, die ersten drei. Die erste Rinde gehört dem der den Hof gefegt hat, das ist ein altes Gesetz. Von heute.",
+  "lang": 10.97
+ },
+ "d9bbe196c29f": {
+  "wer": "wanda",
+  "fehler": 0,
+  "text": "Brot, Brötchen, Schrippen! Alles dasselbe, aber die Leute wollen eine Auswahl.",
+  "gehoert": "Brot, Brötchen, Schrippen, alles dasselbe, aber die Leute wollen eine Auswahl.",
+  "lang": 5.48
+ },
+ "0f4660af976c": {
+  "wer": "puppe_chef",
+  "fehler": 0.175,
+  "text": "Herzlich willkommen im Kaufhaus am Alexanderplatz! Sie sind heute unser … erster Kunde. Seit siebzehntausendfünfhundert Tagen. Wie dürfen wir Sie glücklich machen?",
+  "gehoert": "Herzlich Willkommen im Kaufhaus am Alexanderplatz. Sie sind heute unser erster Kunde, erster Kunde. Seit 17.500 Tagen, wie dürfen wir sie glücklich machen?",
+  "lang": 12.63
+ },
+ "10d80a1582f5": {
+  "wer": "puppe_chef",
+  "fehler": 0,
+  "text": "Umsehen ist seit dem Einschlag leider kostenpflichtig. Bitte kaufen Sie etwas. Oder bitte werden Sie etwas. Wir suchen noch jemanden für das Schaufenster.",
+  "gehoert": "Umsehen ist seit dem Einschlag leider kostenpflichtig. Bitte kaufen Sie etwas. Oder bitte werden Sie etwas. Wir suchen noch jemanden für das Schaufenster.",
+  "lang": 10.17
+ },
+ "c30984ed1f4b": {
+  "wer": "puppe_chef",
+  "fehler": 0.03,
+  "text": "Eine ausgezeichnete Wahl! Ein Regenschirm. Er geht nicht auf. Vielen Dank für Ihren Einkauf. (Vier weiße Köpfe verneigen sich gleichzeitig.) Die Fundstelle finden Sie hinten links. Bitte beehren Sie uns bald wieder. Bitte.",
+  "gehoert": "Eine ausgezeichnete Wahl, ein Regenschirm. Er geht nicht auf. Vielen Dank für ihren Einkauf. Vier weiße Köpfe verneigen sich gleichzeitig. Die Fundstelle finden Sie hinten links. Bitte beherren Sie uns bald wieder. Bitte.",
+  "lang": 14.54
+ },
+ "00cdc219699e": {
+  "wer": "puppe_chef",
+  "fehler": 0.014,
+  "text": "Revision! Bitte entschuldigen Sie die Unordnung, wir hatten … Wasser. Hier ist der Schrank. Der rote Schalter ist AUS, der grüne ist auch AUS, das ist ein Fehler, den wir seit 2047 … (Klick.)",
+  "gehoert": "Revision, bitte entschuldigen Sie die Unordnung, wir hatten Wasser. Hier ist der Schrank. Der rote Schalter ist AOS, der Grüne ist auch AOS. Das ist ein Fehler, den wir seit 2047. Klick.",
+  "lang": 15.75
+ },
+ "707dc0fd08f5": {
+  "wer": "puppe_chef",
+  "fehler": 0.027,
+  "text": "Ihr Ausweis ist … eine Büroklammer. Kolleginnen! Ladendiebstahl in der Herrenabteilung!",
+  "gehoert": "Ihr Ausweis ist eine Büroklammer, Kolleginnen. Ladendiebstahl in der Herne Abteilung",
+  "lang": 7.21
+ },
+ "fff621e48776": {
+  "wer": "puppe_chef",
+  "fehler": 0,
+  "text": "Feier … abend. Dieses Wort ist in meinem Wörterbuch. Es ist noch nie benutzt worden. (Sie dreht den Kopf einmal ganz herum.) Kolleginnen? Sie dürfen sich setzen. … Wie macht man das?",
+  "gehoert": "Feier, Abend. Dieses Wort ist in meinem Wörterbuch. Es ist noch nie benutzt worden. Sie dreht den Kopf einmal ganz herum. Kolleginnen. Sie dürfen sich setzen. Wie macht man das?",
+  "lang": 12.61
+ },
+ "c849719b6dcb": {
+  "wer": "puppe_chef",
+  "fehler": 0,
+  "text": "Unser Stammkunde! Heute im Angebot: noch ein Regenschirm.",
+  "gehoert": "Unser Stammkunde, heute im Angebot, noch ein Regenschirm.",
+  "lang": 4.0
+ },
+ "4bdd0512103b": {
+  "wer": "spaeher1",
+  "fehler": 0,
+  "text": "Zimmer sind aus. Alle. Auch die ohne Dach.",
+  "gehoert": "Zimmer sind aus. Alle. Auch die ohne Dach.",
+  "lang": 3.07
+ },
+ "41af3b001901": {
+  "wer": "spaeher1",
+  "fehler": 0,
+  "text": "Immer noch kein Zimmer frei.",
+  "gehoert": "immer noch kein Zimmer frei.",
+  "lang": 1.6
+ },
+ "bb8debcf69e6": {
+  "wer": "spaeher1",
+  "fehler": 0.036,
+  "text": "Und du bist die Strippe. Reg dich ab. Wir zählen nur. Container, Kabel, Köpfe. Vesna plant nicht gern blind.",
+  "gehoert": "Und du bist die Strippe, reg dich ab, wir zählen nur, Container, Kabel, Köpfe, Wesner plant nicht gern blind.",
+  "lang": 7.93
+ },
+ "f81475c8339a": {
+  "wer": "spaeher1",
+  "fehler": 0,
+  "text": "Du bist das mit dem Bündnis? Warum sagt uns das keiner? Wir liegen seit sechs Tagen in einem Hotel ohne Frühstück! … Los, einpacken.",
+  "gehoert": "Du bist das mit dem Bündnis. Warum sagt uns das keiner? Wir liegen seit sechs Tagen in einem Hotel ohne Frühstück. Los, einpacken.",
+  "lang": 10.76
+ },
+ "cf5d0ec04810": {
+  "wer": "spaeher1",
+  "fehler": 0.008,
+  "text": "Wie, ein Sturm? … Die Kleine da oben hat das auch gesagt, die mit dem Knopf im Ohr. Wir dachten, sie will uns ärgern. Einpacken. Sofort. Und Strippe? Danke. Sag das keinem.",
+  "gehoert": "Wie ein Sturm. Die Kleine da oben hat das auch gesagt, die mit dem Knopf im Ohr. Wir dachten, sie will uns ärgern. Einpacken. Sofort. Und Strippe. Danke. Sagt das keinem?",
+  "lang": 13.09
+ },
+ "db237059aa67": {
+  "wer": "spaeher1",
+  "fehler": 0,
+  "text": "(Er sieht dir auf die Hände. Dann auf seine Leute. Dann auf die Tür.) … Das Frühstück war sowieso schlecht.",
+  "gehoert": "Er sieht dir auf die Hände, dann auf seine Leute, dann auf die Tür. Das Frühstück war sowieso schlecht.",
+  "lang": 7.31
+ },
+ "5f6c5b50f951": {
+  "wer": "spaeher1",
+  "fehler": 0.02,
+  "text": "Süß. Sag das noch mal, wenn du dabei nicht nach hinten rutschst.",
+  "gehoert": "Süß, sagt das nochmal, wenn du dabei nicht nach hinten rutschst.",
+  "lang": 4.09
+ },
+ "e99c2b8d1374": {
+  "wer": "spaeher1",
+  "fehler": 0,
+  "text": "»Nichts zu holen.« Das ist ja nicht einmal gelogen. Abgemacht.",
+  "gehoert": "Nichts zu holen, das ist ja nicht einmal gelogen. Abgemacht.",
+  "lang": 4.19
+ },
+ "f5824fa97542": {
+  "wer": "a_uhr",
+  "fehler": 0.049,
+  "text": "Die Weltuhr. Zehn Städte stehen noch lesbar darauf, New York, Kairo, Tokio, und in allen ist es zehn nach drei. Der Einschlag war um zehn nach drei.",
+  "gehoert": "Die Welttour. Zehn Städte stehen noch lesbar darauf, New York, Cairo, Tokyo und in allen ist es zehn nach drei. Der Einschlag war um zehn nach drei.",
+  "lang": 10.3
+ },
+ "27458dad40da": {
+  "wer": "a_uhr",
+  "fehler": 0,
+  "text": "Klebeband, Filzstift, eine müde Handschrift: »Für alle, die es wieder vergessen: ZEIT IST ORT. Gruß, die Haustechnik im Haus des Lehrers.«",
+  "gehoert": "Klebeband, Filzstift, eine müde Handschrift. Für alle, die es wieder vergessen. Zeit IST ORT. Gruß, die Haustechnik im Haus des Lehrers.",
+  "lang": 11.73
+ },
+ "3f183a2e6eeb": {
+  "wer": "a_uhr",
+  "fehler": 0,
+  "text": "Irgendwo tief drin knackt es. Die Zeiger zucken kurz, als hätten sie schlecht geträumt.",
+  "gehoert": "Irgendwo tief drin knackt es, die Zeiger zucken kurz, als hätten sie schlecht geträumt.",
+  "lang": 5.74
+ },
+ "2e9c22854c7e": {
+  "wer": "a_uhr",
+  "fehler": 0,
+  "text": "Ein Zahn greift in den nächsten. Zehn Ringe drehen sich, rasten ein. In Rio ist es Mittag. In Tokio ist es schon morgen. Hinter dir bleiben Leute stehen und sagen eine Weile gar nichts.",
+  "gehoert": "Ein Zahn greift in den nächsten. Zehn Ringe drehen sich, rasten ein, in Rio ist es Mittag, in Tokio ist es schon morgen, hinter dir bleiben Leute stehen und sagen eine Weile gar nichts.",
+  "lang": 12.62
+ },
+ "94bcf8193ef0": {
+  "wer": "a_uhr",
+  "fehler": 0,
+  "text": "Sie geht. Zwei Minuten vor, aber sie geht. Jemand hat unter Berlin mit Kreide geschrieben: hier.",
+  "gehoert": "Sie geht. Zwei Minuten vor, aber sie geht. Jemand hat unter Berlin mit Kreide geschrieben. Hier.",
+  "lang": 6.78
+ },
+ "1cb85fe0bd40": {
+  "wer": "a_server",
+  "fehler": 0.011,
+  "text": "Ein Schrank voller Lüfter, warm wie ein Tier. Auf dem Schirm blinkt: PASSWORT? Daneben klebt ein Zettel: siehe Weltuhr.",
+  "gehoert": "Ein schrankvoller Lüfter, warm wie ein Tier, auf dem Schirm blinkt, Passwort. Daneben klebt ein Zettel, siehe Weltur.",
+  "lang": 9.73
+ },
+ "434967f31215": {
+  "wer": "a_server",
+  "fehler": 0.024,
+  "text": "FALSCH. NOCH BELIEBIG VIELE VERSUCHE. ICH HABE ZEIT.",
+  "gehoert": "Falsch. Noch beliebig viele Versuche. Ich hab Zeit.",
+  "lang": 3.57
+ },
+ "035cbc45b084": {
+  "wer": "a_server",
+  "fehler": 0,
+  "text": "FALSCH. ABER SCHÖN.",
+  "gehoert": "Falsch, aber schön.",
+  "lang": 1.9
+ },
+ "4b497cf607cc": {
+  "wer": "a_server",
+  "fehler": 0.004,
+  "text": "Achtundvierzig Jahre Pegel, eine einzige Kurve. Drei Tage steigt sie steil. Zwölf Jahre bleibt sie oben. Seit der Himmel zum zweiten Mal zuging, fällt sie, weil am Pol alles wieder festfriert. Darunter zwei gestrichelte Linien. DUNKEL: Berlin in vierzig Jahren trocken. HELL: Das Wasser kehrt zurück. Zwei Finger im Jahr.",
+  "gehoert": "48 Jahre Pegel, eine einzige Kurve, 3 Tage steigt sie steil. 12 Jahre bleibt sie oben, seit der Himmel zum zweiten Mal zuging. Fällt sie, weil am Pol alles wieder festfriert. Darunter 2 gestrichelte Linien. Dunkel. Berlin in 40 Jahren trocken. Hehl, das Wasser kehrt zurück. 2 Finger im Jahr.",
+  "lang": 25.77
+ },
+ "41389721fe1e": {
+  "wer": "a_server",
+  "fehler": 0.136,
+  "text": "Der Rechner schreibt weiter. Pegel heute: minus null Komma null eins. Er wirkt zufrieden.",
+  "gehoert": "Der Rechner schreibt weiter. Pegel heute minus 0,01. Er wirkt zufrieden.",
+  "lang": 6.59
+ },
+ "5cb59b595807": {
+  "wer": "a_neptun",
+  "fehler": 0,
+  "text": "Neptun hat noch drei Zacken und ein Handtuch von irgendwem. Im Becken steht klares, leuchtendes Wasser, am Grund liegt Kleingeld aus zwei Jahrhunderten.",
+  "gehoert": "Neptun hat noch drei Zacken und ein Handtuch von irgendwem. Im Becken steht klares, leuchtendes Wasser, am Grund liegt Kleingeld aus zwei Jahrhunderten.",
+  "lang": 10.38
+ },
+ "573bfcefa310": {
+  "wer": "a_neptun",
+  "fehler": 0,
+  "text": "Die Zelle sinkt, blinkt zweimal und geht aus. Du wünschst dir etwas. Es ist erstaunlich klein.",
+  "gehoert": "Die Zelle sinkt, blinkt zweimal und geht aus. Du wünschst dir etwas. Es ist erstaunlich klein.",
+  "lang": 6.57
+ },
+ "52e96d564aff": {
+  "wer": "a_neptun",
+  "fehler": 0,
+  "text": "Elf Watt, zwei Knöpfe, eine Krabbe. Eine alte Frau mit einem sehr großen Rucksack sieht dir zu und schüttelt den Kopf.",
+  "gehoert": "11 Watt, zwei Knöpfe, eine Krabbe. Eine alte Frau mit einem sehr großen Rucksack sieht dir zu und schüttelt den Kopf.",
+  "lang": 7.79
+ },
+ "6386260b530b": {
+  "wer": "a_anzeige",
+  "fehler": 0.02,
+  "text": "Die Anzeigetafel im Bahnhof. S 7 nach Potsdam: ca. 25 Minuten später. Seit achtundvierzig Jahren. Hinter der Klappe steckt eine Tastatur.",
+  "gehoert": "die Anzeigetafel im Bahnhof. S7 nach Potsdam. K. 25 Minuten später. Seit 48 Jahren. Hinter der Klappe steckt eine Tastatur.",
+  "lang": 11.96
+ },
+ "77b3fd9bd78f": {
+  "wer": "a_anzeige",
+  "fehler": 0,
+  "text": "Du wartest. Neben dir wartet ein Mann mit einer Aktentasche. Nach einer Weile nickt er dir zu und geht, wie jeden Abend.",
+  "gehoert": "du wartest. Neben dir wartet ein Mann mit einer Aktentasche. Nach einer Weile nickt er dir zu und geht wie jeden Abend.",
+  "lang": 8.09
+ },
+ "6b859e40950e": {
+  "wer": "a_anzeige",
+  "fehler": 0.043,
+  "text": "BITTE NICHT DAGEGEN LEHNEN, sagt die Tafel. Sie meint dich.",
+  "gehoert": "Bitte nicht, Dajegen Lähnen, sagt die Tafel. Sie meint dich.",
+  "lang": 5.59
+ },
+ "22074bd69e80": {
+  "wer": "a_anzeige",
+  "fehler": 0,
+  "text": "Ein leeres Feld blinkt. Ganz Alexanderplatz wird es lesen.",
+  "gehoert": "Ein leeres Feld blinkt. Ganz Alexanderplatz wird es lesen.",
+  "lang": 4.08
+ },
+ "1dac3a03f05d": {
+  "wer": "a_anzeige",
+  "fehler": 0,
+  "text": "Die Blättchen rattern. Drei Leute bleiben stehen, dann zehn. Einer liest es laut vor, für die hinten.",
+  "gehoert": "Die Blättchen rattern. Drei Leute bleiben stehen dann zehn. Einer liest es laut vor für die Hinten.",
+  "lang": 6.68
+ },
+ "33c61c893ed7": {
+  "wer": "a_anzeige",
+  "fehler": 0.034,
+  "text": "Deine Zeile steht noch da. Darunter: S 7 nach Potsdam, ca. 25 Minuten später.",
+  "gehoert": "Deine Zeile steht noch da. Darunter, S7 nach Potsdam. K, 25 Minuten später.",
+  "lang": 7.12
+ },
+ "0a0e823baf40": {
+  "wer": "a_archiv",
+  "fehler": 0.018,
+  "text": "Regale bis zur Decke. Hundesteuer, Falschparker, Hochzeiten. Die unteren drei Reihen sind Pappmaché, die oberen riechen noch nach Behörde.",
+  "gehoert": "Regale bis zur Decke, Hundesteuer, Falschparker, Hochzeiten. Die unteren drei Reihen sind Papmache, die oberen riechen noch nach Behörde.",
+  "lang": 9.25
+ },
+ "36125726f12e": {
+  "wer": "a_archiv",
+  "fehler": 0.027,
+  "text": "Du findest einen Antrag auf Verlängerung des Sommers 2048. Abgelehnt. 27b findest du nicht.",
+  "gehoert": "Du findest einen Antrag auf Verlängerung des Sommers 2048. Abgelehnt. 7. P. Findest du nicht.",
+  "lang": 7.99
+ },
+ "bc9c5a4d7445": {
+  "wer": "a_archiv",
+  "fehler": 0,
+  "text": "Da. 27b, dritte Ausfertigung, rosa. Jemand hat ein Butterbrotpapier als Lesezeichen hineingelegt. Sommer 2049.",
+  "gehoert": "Da! 27B, dritte Ausfertigung, Rosa. Jemand hat ein Butterbrot-Papier als Lesezeichen hineingelegt. Sommer 2049.",
+  "lang": 9.74
+ },
+ "dc1612034737": {
+  "wer": "a_archiv",
+  "fehler": 0,
+  "text": "»Liste der Fundsachen, 2048 bis 2049.« Handgeschrieben, mit kleinen Zeichnungen. Genau das Richtige für jemanden, der schon alles gelesen hat.",
+  "gehoert": "Liste der Fundsachen, 2048 bis 2049. Handgeschrieben, mit kleinen Zeichnungen, genau das Richtige für jemanden der schon alles gelesen hat.",
+  "lang": 12.02
+ },
+ "a6e273f03f28": {
+  "wer": "a_altar",
+  "fehler": 0.041,
+  "text": "Der Altar strahlt so hell, dass man die Augen zukneift. Es ist warm davor. Eigentlich sehr warm. Irgendwo surrt ein Lüfter.",
+  "gehoert": "Der Alter strahlt so hell, dass man die Augen zugneift. Es ist warm davor. Eigentlich sehr warm. Irgendwo sort ein Lüfter.",
+  "lang": 8.63
+ },
+ "eb1112dd6235": {
+  "wer": "a_altar",
+  "fehler": 0,
+  "text": "Du siehst eine Weile nur grüne Flecken. Sie sind auch ganz schön.",
+  "gehoert": "Du siehst eine Weile nur grüne Flecken. Sie sind auch ganz schön.",
+  "lang": 4.36
+ },
+ "49d3732954c2": {
+  "wer": "a_altar",
+  "fehler": 0,
+  "text": "Neben dir hält jemand die Hände ebenso hin. Ihr nickt euch zu.",
+  "gehoert": "Neben dir hält jemand die Hände ebenso hin. Ihr nickt euch zu.",
+  "lang": 4.03
+ },
+ "a0282358fd37": {
+  "wer": "a_altar",
+  "fehler": 0.09,
+  "text": "Ein Theaterscheinwerfer, zweitausend Watt, mit einem Aufkleber: Eigentum der Volksbühne. Das Kabel führt unter den Bänken hindurch direkt zu Stulles Generator.",
+  "gehoert": "Ein Theater-Scheinwerfer, 2000 Watt, mit einem Aufkleber, Eigentum der Volksbühne. Das Kabel führt unter den Benken hindurch direkt zu Stullesgenerator.",
+  "lang": 11.41
+ },
+ "4232a1901ce9": {
+  "wer": "a_altar",
+  "fehler": 0.3,
+  "text": "Zweitausend Watt Erleuchtung. Der Lüfter surrt.",
+  "gehoert": "2000 Watterleuchtung. Der Lüftersurt.",
+  "lang": 3.26
+ },
+ "8f8731a06841": {
+  "wer": "a_plakat",
+  "fehler": 0.023,
+  "text": "An der Säule kleben Zettel über Zetteln:\n»Musik gesucht. Rosa, Berolinahaus.« — »Gegner gesucht. Kongresshalle, über den Kanal, nach Jupp fragen.« — »Mehl gesucht. Wanda, Rosenthaler Straße.« — »Wer im Kaufhaus war: bitte melden.«",
+  "gehoert": "An der Säule Klebenzettel über Zetteln, Musik gesucht, Brosa, Borolina Haus, Gegner gesucht, Kongresshalle über den Kanal nach Juppfragen, Mehl gesucht, Wander, Rosenthaler Straße. Wer im Kaufhaus war, bitte melden.",
+  "lang": 16.81
+ },
+ "bdb957cf78ab": {
+  "wer": "a_plakat",
+  "fehler": 0,
+  "text": "»Amt für Wiederauftauchen, Rotes Rathaus. Sprechzeit: immer.« — »Kommt zum Licht. Marienkirche, täglich.« — »Brennt im Hotel bei euch auch nachts Licht? Hinweise an Bolle.« — Und ganz unten, in Kinderschrift: »Wer hat den Zähler angemacht. Bitte ausmachen.«",
+  "gehoert": "Amt für Wiederauftauchen, Rotes Rathaus. Sprechzeit, immer, kommt zum Licht, Marienkirche, täglich. Brennt im Hotel bei euch auch Nachtslicht, Hinweise an Bolle. Und ganz unten in Kinderschrift, wer hat den Zähler angemacht? Bitte ausmachen.",
+  "lang": 18.29
+ },
+ "330067e940ab": {
+  "wer": "erz",
+  "fehler": 0,
+  "text": "In der Rathauspassage zieht jemand die Vorhänge auf. Dann merkt er, dass er keine hat, und dass das zum ersten Mal ein Problem ist.",
+  "gehoert": "In der Rathauspassage zieht jemand die Vorhänge auf. Dann merkt er, dass er keine hat und dass das zum ersten Mal ein Problem ist.",
+  "lang": 8.95
+ },
+ "8e3d74cd8e92": {
+  "wer": "erz",
+  "fehler": 0,
+  "text": "In den drei Häusern am Alex brennt jede Nacht Licht. Herr Quast hat dafür eine Akte angelegt. Sie heißt: bewohnt.",
+  "gehoert": "In den drei Häusern am Alex brennt jede Nacht Licht. Herr Quast hat dafür eine Akte angelegt. Sie heißt, bewohnt.",
+  "lang": 7.56
+ },
+ "d5b96e8dc81a": {
+  "wer": "erz",
+  "fehler": 0,
+  "text": "Auf dem Dach vom Haus des Lehrers bauen neun Kinder eine Treppe, die schwimmen kann. Sie haben ausgerechnet, dass sie vierzig Jahre Zeit haben. Sie wollen in drei Wochen fertig sein.",
+  "gehoert": "Auf dem Dach vom Haus des Lehrers bauen neun Kinder eine Treppe, die schwimmen kann. Sie haben ausgerechnet, dass sie 40 Jahre Zeit haben. Sie wollen in drei Wochen fertig sein.",
+  "lang": 12.17
+ },
+ "e8faac917cfe": {
+  "wer": "erz",
+  "fehler": 0,
+  "text": "Das Wasser fällt weiter, zwei Finger im Jahr. Die Treppe, die schwimmen kann, bauen die Kinder trotzdem. Man weiß ja nie.",
+  "gehoert": "Das Wasser fällt weiter, zwei Finger im Jahr. Die Treppe, die schwimmen kann, bauen die Kinder trotzdem. Man weiß ja nie.",
+  "lang": 8.4
+ },
+ "f1fece5b3e37": {
+  "wer": "erz",
+  "fehler": 0.022,
+  "text": "Sechzig Leute nehmen die Augenbinden ab, einer nach dem anderen. »Gelb«, sagt Bruder Lumen. Mehr sagt er an diesem Tag nicht.",
+  "gehoert": "60 Leute nehmen die Augenbinden ab, einer nach dem anderen. Gelb, sagt Bruder Loomen. Mehr sagt er an diesem Tag nicht.",
+  "lang": 8.48
+ },
+ "22b19603132e": {
+  "wer": "erz",
+  "fehler": 0,
+  "text": "In der Marienkirche brennen zwölf Lampen. Niemand wartet mehr auf null. Sie kommen trotzdem, jeden Abend.",
+  "gehoert": "In der Marienkirche brennen zwölf Lampen. Niemand wartet mehr auf Null. Sie kommen trotzdem jeden Abend.",
+  "lang": 7.25
+ },
+ "7245727af61f": {
+  "wer": "erz",
+  "fehler": 0,
+  "text": "Die Gemeinde zum Licht hat draußen gewartet, mit offenen Augen. Danach lernen die Kinder am Alex, wie man jemanden über die Straße führt.",
+  "gehoert": "Die Gemeinde zum Licht hat draußen gewartet, mit offenen Augen. Danach lernen die Kinder am Alex, wie man jemanden über die Straße führt.",
+  "lang": 8.95
+ },
+ "b1f6af1ee134": {
+  "wer": "erz",
+  "fehler": 0.022,
+  "text": "Aus der Bar im Berolinahaus kommt Musik. Mit einem Kratzer, immer an derselben Stelle, und alle singen ihn mit.",
+  "gehoert": "Aus der Bar im Beroliner Haus kommt Musik. Mit einem Kratzer, immer an derselben Stelle, und alle singen ihn mit.",
+  "lang": 7.59
+ },
+ "b44ce37703fe": {
+  "wer": "erz",
+  "fehler": 0.01,
+  "text": "Unter der Asche ist es kalt geworden, so kalt, dass das Eis am Pol wieder wächst. Seit ein paar Wintern gibt das Meer zurück, was es genommen hat. Erst Dächer, dann Balkone, zuletzt Straßen. Der Alexanderplatz taucht als Erster auf, weil dort die Pumpen laufen.",
+  "gehoert": "Unter der Asche ist es kalt geworden, so kalt, dass das Eis am Pol wieder wächst. Seit ein paar Wintern gibt das Meer zurück, was es genommen hat. Erst Dächer, dann Balkone, zuletzt Straßen. Der Alexanderplatz taucht als Erster auf, weil dort die Pompeln laufen.",
+  "lang": 17.46
  }
 }

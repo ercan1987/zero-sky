@@ -28,6 +28,7 @@ ohr=WhisperModel(os.environ['OHR'],device='cpu',compute_type='int8',cpu_threads=
 ERSATZ=[("Hatice","Hatidsché"),("…","..."),("ENDE VON KAPITEL 1\n","Ende von Kapitel eins. "),("SCHIRM ENDE","Schirm Ende"),("'tschuldige","Tschuldige"),("'nen","nen"),("'ne ","ne "),("war'n se","warn se"),("hab's","habs"),("uff'n","uffn"),("war's","wars"),("wie's","wies"),("hätt et","hätt ett"),("Et wurde","Ett wurde"),("»",""),("«",""),("der... Rein","der. Rein"),("Psst.","Pst!"),("null","Null")]
 def sprechtext(t):
     for a,c in ERSATZ: t=t.replace(a,c)
+    if sum(c.isupper() for c in t)>.7*sum(c.isalpha() for c in t): t=re.sub(r'(^|[.!?] )(\w)',lambda m:m.group(1)+m.group(2).upper(),t.lower()) # Bildschirmtexte in Grossbuchstaben
     return t.strip()
 def rein(x,r): # Stille am Rand weg, weiche Raender
     l=np.where(np.abs(x)>.008)[0]
@@ -62,7 +63,7 @@ if __name__=='__main__':
         if (os.path.exists(aus) and e['wer'] not in nur and e['datei'] not in nur) or (nur and e['wer'] not in nur and e['datei'] not in nur): continue
         teile=[]; q=0; gehoert=''
         for t in re.split(r'(\([^)]*\))',e['text']): # Klammern liest die Erzaehlerin
-            if not t.strip(): continue
+            if not re.search(r'\w',t): continue
             wer='erz' if t.startswith('(') else rolle; q1,x,r,h=beste(sprechtext(t.strip('() ')),wer,4); q=max(q,q1); gehoert+=h+' '
             _,_,st,k=ROLLEN[wer]; p=2**(st/12); sf.write(TMP+'/a.wav',x,r)
             f=(f"rubberband=pitch={p}{':formant=preserved' if k!='kind' else ''}," if st else '')+'adeclick,equalizer=f=6800:t=q:w=2:g=-1.5,'+KLANG[k]+'apad=pad_dur=0.25'
