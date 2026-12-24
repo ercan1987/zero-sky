@@ -52,6 +52,7 @@ func lade(o: String) -> void:
 	if _f.get_buffer(4).get_string_from_ascii() != "ZSK1": push_error("Keine Stadt: " + o); return
 	var l := _f.get_32(); kopf = JSON.parse_string(_f.get_buffer(l).get_string_from_utf8()); _ab = 8 + l
 	masse = Vector2(kopf.w, kopf.h); _nx = kopf.nx; _ny = kopf.ny; _k = kopf.kacheln
+	stelle_um()
 	hz = _stueck(kopf.hz); insel = _stueck(kopf.insel); deck = _stueck(kopf.deck)
 	vorschau = ImageTexture.create_from_image(_webp(kopf.vor[0], kopf.vor[1], false))
 	var leer := Image.create(512, 512, false, Image.FORMAT_RGBA8)
@@ -61,6 +62,21 @@ func lade(o: String) -> void:
 	for i in PLAETZE: _frei.append(i)
 	for i in PLAETZE_C: _frei_c.append(i)
 	mat.shader = load("res://shader/stadt.gdshader"); versorge(mat); mat.set_shader_parameter("rauschen", Karte.rauschbild()); mat.set_shader_parameter("nebel", .30); material = mat
+
+## Austauschbare Kartenteile: Was du entschieden hast, sieht man. Wechselt die Kacheln, deren Bedingung jetzt gilt
+func stelle_um() -> void:
+	var neu: Array = kopf.kacheln.duplicate()
+	for v: Dictionary in kopf.get("varianten", []):
+		if not v.wenn.any(func(b): return Spiel.pruefe(b)): continue
+		for k: String in v.kacheln: for i in 10: neu[int(k) * 10 + i] = v.kacheln[k][i]
+	if neu == _k: return
+	var alt := _k; _k = neu
+	for k: int in _wo.keys(): if alt.slice(k * 10, k * 10 + 10) != neu.slice(k * 10, k * 10 + 10): _vergiss(k)
+	for a in _auftrag: if alt.slice(a[0] * 10, a[0] * 10 + 10) != neu.slice(a[0] * 10, a[0] * 10 + 10): a[3] = 0
+
+func _enter_tree() -> void: if not Spiel.geaendert.is_connected(_geaendert): Spiel.geaendert.connect(_geaendert)
+func _exit_tree() -> void: if Spiel.geaendert.is_connected(_geaendert): Spiel.geaendert.disconnect(_geaendert)
+func _geaendert() -> void: if kopf.get("varianten", []).size() > 0: stelle_um()
 
 func _feld(leer: Image, n: int) -> Texture2DArray:
 	var l: Array[Image] = []; l.resize(n); l.fill(leer)

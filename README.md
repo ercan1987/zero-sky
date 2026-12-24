@@ -14,7 +14,7 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 **Kapitel 2, die Welt:** New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. Jede Stadt hat eine Station, einen eigenen Konflikt mit mehreren Lösungen und einen Hebel: Himmel freigeben oder Schirm halten. Die Reihenfolge ist frei, alle elf Stationen zusammen bestimmen das Ende. Auf dem Titelbild gibt es einen Direkteinstieg ohne Berlin.
 
 ## Was die Reise trägt
-- **Tokio:** drei Karten (`VIERTEL` in der Stadtdatei), zwölf Gesprächspartner, sieben verknüpfte Aufträge (`NEBEN`).
+- **Tokio:** eine große Stadt rund um die Alle-gehen-Kreuzung mit 26 begehbaren Häusern, 25 Gesprächspartnern und 16 Aufträgen (`skripte/staedte/tokio.gd` und `skripte/umland/tokio.gd`). Entscheidungen verändern das Kartenbild: der Bronzehund sitzt wieder auf dem Sockel, die große Leinwand zeigt, was du gewählt hast.
 - **Umland der neun anderen Städte** (`skripte/umland/<stadt>.gd`): Coney Island, Sperrwerk in der Themse, Spiegelgarten von Versailles, Prinzeninsel, Leuchtturm und Bibliothek von Alexandria, Eisberg vor Dubai, Abwrackwerft in Mumbai, Garten von Suzhou, Tijuca-Wald. Jeder Ort stellt eine eigene Frage, die auf die Stadt zurückwirkt, mit drei bis vier Ausgängen. Der Weg führt durch das grüne Tor.
 - **Aufträge über Städte hinweg:** acht Bücher für Alexandria, eine Fernschachpartie, Saatgut, eine Orgelwalze, ein Eiskern, der als Beweis ganze Stadtkonflikte löst.
 - **Nebenwirkungen loswerden:** Dr. Lin in Suzhou stellt Implantate ein (`Spiel.neben()`).
@@ -62,5 +62,7 @@ Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte de
 - `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an.
 - `-- alexplatz` spielt alle Aufträge am großen Alexanderplatz durch, `-- stadt [marke,…]` macht dort Bilder.
 - `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.
+- `-- tokioplatz` spielt die neuen Tokioter Aufträge und drei Kämpfe, `-- zufall tokio 40` klickt sich zufällig durch jeden Dialog und nennt nie erreichte Knoten, `-- altstand` lädt Spielstände aus der Zeit der kleinen Tokio-Karten. Alle drei laufen mit `--headless` in Minuten.
+- `-- stadt marke,marke tokio [flagge,…]` macht Bilder in Tokio, wahlweise mit gesetzten Flaggen.
 - `-- tokio` spielt drei Wege durch Tokio samt allen Folgen, `-- taktik` prüft Fässer, Zonen, Rollen und Implantate, `-- reisen` jede Begegnung mit jedem Zweig.
 - `-- umland` spielt 27 Lösungswege durch das Umland aller Städte, vier Bandenkämpfe und prüft, ob jede Person und jedes Ding erreichbar ist, `-- umlandbilder` macht Bildschirmfotos.

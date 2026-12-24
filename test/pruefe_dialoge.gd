@@ -39,6 +39,7 @@ func _ready() -> void:
 				if t[0] == "gib" and not Daten.GEGENSTAENDE.has(t[1]): print("Ding? ", w); fehler += 1
 				if t[0] == "quest" and not Daten.QUESTS[t[1]][1].has(int(t[2])): print("Quest? ", w); fehler += 1
 	Karte.nimm_staedte()
+	for i in Daten.SPRUECHE: if Dialoge.D.has(i) and not i in ["frau", "mann"]: print("Spruch verdeckt Dialog: ", i); fehler += 1
 	for o in Daten.STAEDTE:
 		var c: Dictionary = Daten.STAEDTE[o]
 		for g in c.SIEG:
@@ -75,7 +76,7 @@ func _ready() -> void:
 	for q in Daten.QUEST_PERSON: if not Daten.QUESTS.has(q) or not Dialoge.D.has(Daten.QUEST_PERSON[q]): print("Questperson? ", q); fehler += 1
 	for g in gefragt:
 		if g.ends_with("_tot") or g.ends_with("_weg") or g.ends_with("_feind"): continue
-		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim", "begleiter", "mit_zehn", "mit_pip"]: print("Flagge nie gesetzt: ", g); fehler += 1
+		if not gesetzt.has(g) and not g in ["horcher_tot", "juno_heim", "begleiter", "mit_zehn", "mit_pip", "tk_ringer_verloren"]: print("Flagge nie gesetzt: ", g); fehler += 1
 	for k in Daten.KISTEN:
 		for b in Daten.KISTEN[k].drin:
 			if not Daten.GEGENSTAENDE.has(b[0]): print("Kiste? ", k); fehler += 1

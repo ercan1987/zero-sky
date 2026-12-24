@@ -60,7 +60,7 @@ class Teil:
     """Kleidung, Haar, Augen: sitzt auf dem Koerper"""
     def __init__(s,datei,P):
         s.m,r=pack(datei); s.ref=r['refs'].reshape(-1,3).astype(int); s.w=r['weights'].reshape(-1,3)
-        sc=np.array([abs(P[a][i]-P[b][i])/l if l else 1 for i,(a,b,l) in enumerate(s.m['scale'])]) if s.m.get('scale') else np.ones(3)
+        sc=np.array([abs(P[a][i]-P[b][i])/l if l else 1 for i,(a,b,l) in enumerate([q or (0,0,0) for q in s.m['scale']])]) if s.m.get('scale') else np.ones(3)
         s.P=np.einsum('ni,nij->nj',s.w,P[s.ref])+r['offsets'].reshape(-1,3)*sc
         s.W=np.einsum('ni,nij->nj',s.w,W0[s.ref]); s.fs=r['faceSizes']; s.fv=r['faceVerts'].astype(int); s.fu=r['faceUVs'].astype(int); s.uv=r['uvs'].reshape(-1,2); s.weg=r.get('deleteVerts',np.zeros(0,int)).astype(int)
 def netz(name,V,fs,fv,fu=None,uv=None,glatt=True):

@@ -1,0 +1,74 @@
+{
+"basis": {
+"mitte": [
+-7,
+-58
+],
+"wenn": []
+},
+"basis_laternen": {
+"mitte": [
+-70.5,
+73.5
+],
+"wenn": []
+},
+"bild_leute": {
+"mitte": [
+-7,
+-58
+],
+"wenn": [
+[
+"tk_bild_leute"
+]
+]
+},
+"bild_himmel": {
+"mitte": [
+-7,
+-58
+],
+"wenn": [
+[
+"tk_bild_himmel"
+]
+]
+},
+"bild_werbung": {
+"mitte": [
+-7,
+-58
+],
+"wenn": [
+[
+"tk_bild_werbung"
+]
+]
+},
+"hund_da": {
+"mitte": [
+-27,
+-25
+],
+"wenn": [
+[
+"tk_hund_da"
+]
+]
+},
+"hund_weg": {
+"mitte": [
+-76,
+-86
+],
+"wenn": [
+[
+"tk_hund_da"
+],
+[
+"tk_hund_geschmolzen"
+]
+]
+}
+}

@@ -32,6 +32,7 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 			var p: String = alle[i].get("por", "")
 			if p != "" and FileAccess.file_exists("res://portraits/%s.webp" % p): _dazu(bilder, "portraits/%s.webp" % p)
 		for m in c.DIALOGDINGE: if dinge.has(m) and FileAccess.file_exists("res://portraits/%s.webp" % c.DIALOGDINGE[m]): _dazu(bilder, "portraits/%s.webp" % c.DIALOGDINGE[m])
+		if FileAccess.file_exists("res://karten/%s.stadt" % v): roh = roh.filter(func(f): return not "karten/" in f); bilder.erase("karten/%s_dinge.webp" % v) # grosse Stadt aus Kacheln
 		var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/%s.stadt" % v); k.pck_start(ziel)
 		for f: String in roh: _pack(k, "res://" + f)
 		for f: String in bilder:
@@ -39,6 +40,7 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 			if cf.load(im) != OK: printerr("FEHLT ", im); continue
 			_pack(k, im)
 			for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
+		if FileAccess.file_exists("res://karten/%s.stadt" % v): _pack(k, "res://karten/%s.stadt" % v)
 		k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print(v, " ", gr / 1024, " KB, ", roh.size() + bilder.size(), " Dateien"); return gr
 
 ## Der grosse Alexanderplatz mit allen, die nur dort leben

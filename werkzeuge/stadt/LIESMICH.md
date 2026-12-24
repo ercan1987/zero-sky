@@ -8,6 +8,8 @@ Jede Stadt ist ein Programm in C, das Straßen, Häuser, Innenräume und Kram al
 - `stadt.h` Grundriss (`feld`, `rund`, `streif`) und Häuser (`haus()`): Wände, Türen, Fenster, Dach, Innenwände
 - `lauf.h` rechnet die drei Ebenen und das Laufraster
 - `berlin.c`, `berlin2.h` der Alexanderplatz
+- `tokio.c`, `tokio2.h` Tokio: Kreuzung, Ringbahnhof, Nachtgasse, Altstadt, Hafen
+- `varianten.sh`, `tokio_varianten.json` austauschbare Kartenteile (siehe unten)
 - `packen_stadt.py` macht daraus `karten/<name>.stadt` (Kacheln zum Nachladen)
 - `sicht.py` Vorschaubilder, `pruef.py` Erreichbarkeit aller Marken und Häuser, `blick.py` Ausschnitt mit umrandeten Klickdingen
 
@@ -30,8 +32,18 @@ Zu jedem Bildpunkt gibt es bis zu drei Farben: A mit allen Dächern, B ohne das 
 - `skripte/ortsplan.gd` Stadtplan mit Sprungzielen
 - `skripte/alexander.gd` Leute, Aufträge, Dinge und Texte. Neue Marken gehen dort ohne neues Rechnen (`MARKEN`)
 
+## Austauschbare Kartenteile
+Ein Ausschnitt der Stadt kann in mehreren Fassungen vorliegen, zum Beispiel die große Leinwand mit anderem Text. `VAR("name")` im Stadtprogramm fragt die Umgebungsvariable `VAR` ab, `varianten.sh <programm> <ordner>` rechnet die Ausschnitte, `varianten.json` im selben Ordner nennt Mitte und Bedingungen. Der Packer legt nur die betroffenen Kacheln zusätzlich ab; `Stadtbild.stelle_um()` tauscht sie im Spiel, sobald die Flagge gesetzt ist. Der Eintrag `basis` überklebt die Grundfassung, so lassen sich kleine Fehler ohne neuen Volllauf ausbessern.
+
+## Dinge hinter Häusern
+Was auf der Straße steht und von einem Haus verdeckt wird, meldet der Packer als „hinter Haus“. Solche Dinge zeigt das Spiel erst, wenn die Spielfigur danebensteht.
+
+## Texte und Leute einer großen Stadt
+Weltstädte: Geschichte in `skripte/staedte/<stadt>.gd`, alles für die große Karte in `skripte/umland/<stadt>.gd` (wird darübergelegt). Zog ein Ort von einer kleinen Karte um, steht unter `ALT`, welche Marke jetzt wo liegt; alte Spielstände wandern dann mit.
+
 ## Neue Stadt anlegen
 1. `berlin.c` als Vorlage kopieren, eigene `Stil`-Tabelle für die Fassaden, eigener Grundriss nach dem echten Stadtplan.
 2. Wahrzeichen zuerst, dann Straßen, dann Häuser, zuletzt Kram. Jede Stadt braucht eine eigene Bodenart, eine eigene Dachform und eine eigene Lichtfarbe, sonst sehen alle gleich aus.
 3. Häuser mit Türen nach vorn (unten rechts oder unten links im Bild), damit man sie sieht.
-4. `pruef.py` muss alle Häuser und Marken als erreichbar melden, bevor voll gerechnet wird.
+4. Hohe Häuser nach hinten, niedrige nach vorn: Ein Haus verdeckt rund das 1,2-Fache seiner Höhe dahinter. Gassen mit Leben nie hinter einen Turm legen.
+5. `pruef.py` muss alle Häuser und Marken als erreichbar melden, bevor voll gerechnet wird.

@@ -409,5 +409,24 @@ func laden() -> Vector2i:
 			else: set(k, d[k])
 	for k in attr: attr[k] = int(attr[k])
 	if f("begleiter") and not "kira" in team: team.append("kira") # Spielstaende von frueher
+	var z := Vector2i(int(d.zelle[0]), int(d.zelle[1]))
+	if _zieh_um(): z = Vector2i(-1, -1)
 	geaendert.emit()
-	return Vector2i(int(d.zelle[0]), int(d.zelle[1]))
+	return z
+
+## Spielstaende von frueher: Aus mehreren kleinen Karten ist eine grosse Stadt geworden. Tote und geoeffnete Kisten wandern mit
+func _zieh_um() -> bool:
+	var neu := false
+	for o: String in Daten.STAEDTE:
+		var alt: Dictionary = Daten.STAEDTE[o].get("ALT", {})
+		if alt.is_empty() or f(o + "_gross") or f(o + "_umgezogen"): continue
+		var weg: Array = []
+		for v: String in alt:
+			for m in tote.get(v, []): if alt[v].has(m): weg.append(alt[v][m])
+			for m: String in alt[v]:
+				if m.begins_with("kiste") and kisten.has(v + "/" + m): kisten[o + "/" + alt[v][m]] = kisten[v + "/" + m]; kisten.erase(v + "/" + m)
+			tote.erase(v)
+		if not weg.is_empty(): tote[o] = weg
+		if ort in alt: ort = o; neu = true
+		flaggen[o + "_umgezogen"] = true
+	return neu

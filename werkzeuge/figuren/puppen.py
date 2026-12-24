@@ -8,7 +8,9 @@ for a in sys.argv[1:]:
     if n in('strippe','strippew'): L=strippe2.bau(n=='strippew',w or 'haken')
     else:
         import figuren2,gegner,berlin,leute
-        if n in leute.ALLE: L=getattr(leute,n)()
+        import tokioleute
+        if n in tokioleute.ALLE: L=getattr(tokioleute,n)()
+        elif n in leute.ALLE: L=getattr(leute,n)()
         elif n in berlin.ALLE: L=getattr(berlin,n)(w or None)
         else: L=getattr(gegner if hasattr(gegner,n) and n not in('krause','vesna','bolle','kira') else figuren2,n)(*([w] if w else []))
     if not w and not os.path.exists(f'/home/claude/figur/portraet/{n}.png'):

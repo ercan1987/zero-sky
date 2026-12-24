@@ -5,6 +5,7 @@ var rahmen := Rect2()      # Lage auf der Karte
 var kern := Vector2i.ZERO  # Feld, auf dem das Ding steht
 var kiste := false
 var haus := 0              # steht in diesem Haus, 0 = draussen
+var versteckt := false     # draussen, aber hinter einem Haus: erst aus der Naehe zu sehen
 var verborgen := false
 var _tex: Texture2D
 var _bild: Image
@@ -17,7 +18,7 @@ var soll_fu := 0.0
 
 func setup(i: String, d: Dictionary, tex: Texture2D, bild: Image) -> void:
 	id = i; _tex = tex; _bild = bild
-	rahmen = Rect2(d.r[0], d.r[1], d.r[2], d.r[3]); _aus = Rect2(d.a[0], d.a[1], d.r[2], d.r[3]); kern = Vector2i(int(d.k[0]), int(d.k[1])); haus = int(d.get("h", 0))
+	rahmen = Rect2(d.r[0], d.r[1], d.r[2], d.r[3]); _aus = Rect2(d.a[0], d.a[1], d.r[2], d.r[3]); kern = Vector2i(int(d.k[0]), int(d.k[1])); haus = int(d.get("h", 0)); versteckt = d.has("v")
 	_mat.shader = load("res://shader/ding.gdshader"); material = _mat
 
 ## Oberkante des sichtbaren Umrisses, dort sitzt das Schild

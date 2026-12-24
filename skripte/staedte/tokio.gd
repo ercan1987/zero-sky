@@ -1,37 +1,38 @@
 extends RefCounted
 ## Tokio: Nummer zehn wartet
-const STADT := {"nr": 10, "n": "Tokio", "u": "Kapselturm, Torii und zu viele Automaten", "lage": Vector2(139.7, 35.7), "musik": "tokio", "sonne": Color(.99, .98, 1.05), "schatten": Color(.77, .75, .94), "leute": "Tokio"}
+const STADT := {"nr": 10, "n": "Tokio", "u": "Eine Kreuzung, ein Lächeln und zu viele Automaten", "lage": Vector2(139.7, 35.7), "musik": "tokio", "sonne": Color(.99, .98, 1.05), "schatten": Color(.77, .75, .94), "leute": "Tokio"}
 const KIRA := "Der Automat hat mich gelobt. Ich habe nichts gekauft. Ich gehe da noch mal hin."
 const FIGUREN := {
-	"haruto": {"n": "Haruto Kanda", "u": "Repariert, was noch grüßt", "wer": true, "bild": "haruto_1", "por": "haruto", "grp": "tokio", "mut": 65, "hp": 44, "ap": 8, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 64, "aus": 10, "rs": 1, "flink": 6, "xp": 50, "ton": "treffer", "beute": [["klinge2", 1, .5], ["schrott", 2, 1]]},
+	"haruto": {"n": "Haruto Kanda", "u": "Repariert, was noch grüßt", "wer": true, "bild": "haruto_0", "por": "haruto", "grp": "tokio", "mut": 65, "hp": 44, "ap": 8, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 64, "aus": 10, "rs": 1, "flink": 6, "xp": 50, "ton": "treffer", "beute": [["klinge2", 1, .5], ["schrott", 2, 1]]},
 	"zehn": {"n": "Nummer zehn", "u": "Wächter von Station 10", "wer": true, "bild": "zehn_0", "por": "zehn", "grp": "zehn", "feind": ["zehn_feind"], "mut": 999, "hp": 105, "ap": 8, "s": [11, 18], "wap": 4, "rw": 1, "fert": 70, "aus": 0, "rs": 6, "flink": 3, "xp": 260, "ton": "blech", "blech": true, "hack": 1, "beute": [["schrott", 4, 1], ["panzer3", 1, 1]]},
 	"goro": {"n": "Goro", "u": "Suppe und Gerüchte", "wer": true, "bild": "goro_0", "por": "goro", "grp": "tokio", "mut": 60, "hp": 48, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["brot", 1, 1], ["tee", 1, 1]]},
 	"emi": {"n": "Emi Fukuda", "u": "Kapsel 614, zählt alles", "wer": true, "bild": "emi_0", "por": "emi", "grp": "tokio", "mut": 25, "hp": 26, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["muenze", 1, 1]]},
-	"okabe": {"n": "Herr Okabe", "u": "Wohnraum in jeder Größe, solange sie klein ist", "wer": true, "bild": "okabe_4", "por": "okabe", "grp": "tokio", "mut": 40, "hp": 46, "ap": 7, "waffe": "pistole", "s": [8, 13], "wap": 4, "rw": 8, "fert": 60, "aus": 4, "rs": 2, "flink": 4, "xp": 60, "ton": "leucht", "beute": [["pistole", 1, 1], ["quittung", 1, 1], ["muenze", 3, 1]]},
+	"okabe": {"n": "Herr Okabe", "u": "Wohnraum in jeder Größe, solange sie klein ist", "wer": true, "bild": "okabe_0", "por": "okabe", "grp": "tokio", "mut": 40, "hp": 46, "ap": 7, "waffe": "pistole", "s": [8, 13], "wap": 4, "rw": 8, "fert": 60, "aus": 4, "rs": 2, "flink": 4, "xp": 60, "ton": "leucht", "beute": [["pistole", 1, 1], ["quittung", 1, 1], ["muenze", 3, 1]]},
 	"hisa": {"n": "Hisa Morita", "u": "Bademeisterin, vierzig Grad seit einunddreißig Jahren", "wer": true, "bild": "hisa_0", "por": "hisa", "grp": "tokio", "mut": 50, "hp": 36, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["tee", 2, 1]]},
-	"jun": {"n": "Jun", "u": "Siebzehnter der Bestenliste", "wer": true, "bild": "jun_0", "por": "jun", "grp": "tokio", "mut": 30, "hp": 28, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["muenze", 4, 1]]},
+	"jun": {"n": "Jun", "u": "Siebzehnter der Bestenliste", "wer": true, "kind": true, "bild": "jun_0", "por": "jun", "grp": "tokio", "mut": 30, "hp": 28, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["muenze", 4, 1]]},
 	"sato": {"n": "Dr. Sato", "u": "Arzt ohne Praxis", "wer": true, "bild": "sato_0", "por": "sato", "grp": "tokio", "mut": 20, "hp": 28, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["tang", 4, 1], ["tran", 2, 1]]},
-	"michiko": {"n": "Michiko Ando", "u": "Zugführerin des Ringzugs", "wer": true, "bild": "michiko_2", "por": "michiko", "grp": "tokio", "mut": 70, "hp": 40, "ap": 7, "waffe": "haken", "s": [6, 11], "wap": 3, "rw": 2, "fert": 58, "aus": 4, "rs": 1, "flink": 4, "xp": 30, "ton": "blitz", "beute": [["haken", 1, 1], ["muenze", 1, 1]]},
-	"rika": {"n": "Rika Tsukuda", "u": "Meisterin der Schrottritter", "wer": true, "bild": "rika_5", "por": "rika", "grp": "ritter", "feind": ["ritter_feind"], "mut": 999, "hp": 78, "ap": 9, "waffe": "axt", "s": [12, 20], "wap": 4, "rw": 1, "fert": 74, "aus": 14, "rs": 4, "flink": 7, "xp": 220, "ton": "blech", "beute": [["beil2", 1, 1], ["robo_akku", 1, 1], ["tran", 1, 1]]},
-	"kenta": {"n": "Kenta", "u": "Schrottritter in Ausbildung", "wer": true, "bild": "kenta_1", "por": "kenta", "grp": "kenta", "mut": 5, "hp": 34, "ap": 8, "waffe": "messer", "s": [4, 8], "wap": 3, "rw": 1, "fert": 48, "aus": 8, "rs": 1, "flink": 6, "xp": 15, "beute": [["schrott", 3, 1]]},
+	"michiko": {"n": "Michiko Ando", "u": "Zugführerin des Ringzugs", "wer": true, "bild": "michiko_0", "por": "michiko", "grp": "tokio", "mut": 70, "hp": 40, "ap": 7, "waffe": "haken", "s": [6, 11], "wap": 3, "rw": 2, "fert": 58, "aus": 4, "rs": 1, "flink": 4, "xp": 30, "ton": "blitz", "beute": [["haken", 1, 1], ["muenze", 1, 1]]},
+	"rika": {"n": "Rika Tsukuda", "u": "Meisterin der Schrottritter", "wer": true, "bild": "rika_0", "por": "rika", "grp": "ritter", "feind": ["ritter_feind"], "mut": 999, "hp": 78, "ap": 9, "waffe": "axt", "s": [12, 20], "wap": 4, "rw": 1, "fert": 74, "aus": 14, "rs": 4, "flink": 7, "xp": 220, "ton": "blech", "beute": [["beil2", 1, 1], ["robo_akku", 1, 1], ["tran", 1, 1]]},
+	"kenta": {"n": "Kenta", "u": "Schrottritter in Ausbildung, dreiundzwanzig", "wer": true, "bild": "kenta_0", "por": "kenta", "grp": "kenta", "mut": 5, "hp": 34, "ap": 8, "waffe": "messer", "s": [4, 8], "wap": 3, "rw": 1, "fert": 48, "aus": 8, "rs": 1, "flink": 6, "xp": 15, "beute": [["schrott", 3, 1]]},
 	"nozomi": {"n": "Nozomi", "u": "Singt, seit ihr Publikum ertrunken ist", "wer": true, "bild": "nozomi_0", "por": "nozomi", "grp": "tokio", "mut": 35, "hp": 28, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["muenze", 2, 1]]},
-	"ringleute": {"n": "Ringbewohner", "u": "Wagen vier", "bild": "arbeiter_0", "por": "arbeiter", "grp": "tokio", "bummelt": true, "mut": 45, "hp": 34, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 4, "rs": 0, "flink": 4, "xp": 15, "beute": [["wasser", 1, .5]]},
+	"ringleute": {"n": "Ringbewohner", "u": "Wagen vier", "bild": "ringbew_0", "por": "ringbew", "grp": "tokio", "bummelt": true, "mut": 45, "hp": 34, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 4, "rs": 0, "flink": 4, "xp": 15, "beute": [["wasser", 1, .5]]},
 	"nachtlaeufer": {"n": "Nachtläuferin", "u": "Tokio", "bild": "nachtlaeufer_0", "por": "nachtlaeufer", "grp": "tokio", "bummelt": true, "mut": 30, "hp": 32, "ap": 8, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 10, "rs": 0, "flink": 6, "xp": 15, "beute": [["muenze", 1, .5]]},
-	"ronin": {"n": "Schrottritter", "u": "Zerlegt alles, was summt", "bild": "ronin_1", "por": "ronin", "grp": "ritter", "feind": ["ritter_feind"], "mut": 68, "hp": 44, "ap": 9, "waffe": "messer", "s": [8, 13], "wap": 3, "rw": 1, "fert": 68, "aus": 12, "rs": 2, "flink": 7, "xp": 80, "ton": "treffer", "beute": [["muenze", 1, 1], ["tang", 1, .5]]},
+	"ronin": {"n": "Schrottritter", "u": "Zerlegt alles, was summt", "bild": "ronin_0", "por": "ronin", "grp": "ritter", "feind": ["ritter_feind"], "mut": 68, "hp": 44, "ap": 9, "waffe": "messer", "s": [8, 13], "wap": 3, "rw": 1, "fert": 68, "aus": 12, "rs": 2, "flink": 7, "xp": 80, "ton": "treffer", "beute": [["muenze", 1, 1], ["tang", 1, .5]]},
 }
-const BESETZUNG := {"p1": "haruto", "g3": "zehn", "p8": "emi", "p3": "nachtlaeufer", "p6": "nachtlaeufer", "p5": "nachtlaeufer", "p2": "nachtlaeufer", "g1": "nachtlaeufer", "p4": "ronin", "g2": "ronin"}
-const UMZUG := {"zehn": [["tokio_zugang", "!zehn_feind"], "p5"]}
-const VIERTEL := {
-	"tokio_markt": {"n": "Tokio, Nachtmarkt", "u": "Bad, Spielhalle, Bühne und ein Vermieter", "musik": "tokio", "sonne": Color(1.0, .97, 1.04), "schatten": Color(.80, .74, .94),
-		"BESETZUNG": {"p1": "goro", "p2": "hisa", "p3": "jun", "p4": "okabe", "p5": "nozomi", "g2": "ronin", "p6": "nachtlaeufer", "p7": "nachtlaeufer", "p8": "nachtlaeufer", "g1": "nachtlaeufer", "p9": "nachtlaeufer"},
-		"DINGE": {"kern": "Der schwarze Automat", "wanne": "Das letzte Bad von Tokio", "kessel": "Heizkessel", "buero": "Okabes Büro", "buehne": "Bühne", "zum_haupt": "Zum Kapselturm", "zum_ring": "Zum Ringzug"}},
-	"tokio_ring": {"n": "Tokio, Ringbahnhof", "u": "Ein Zug mit achtundvierzig Jahren Verspätung", "musik": "tokio", "sonne": Color(.96, .99, 1.05), "schatten": Color(.72, .77, .94),
-		"BESETZUNG": {"p1": "michiko", "p2": "sato", "p3": "rika", "p4": "kenta", "g1": "ronin", "g2": "ronin", "p5": "ringleute", "p6": "ringleute", "p7": "ringleute", "p9": "ringleute"},
-		"DINGE": {"zug": "Der Ringzug", "uhr": "Bahnhofsuhr", "weiche": "Weichenkasten", "liegen": "Krankenliegen", "grab": "Der Haufen, den keiner anrührt", "zum_haupt": "Zum Kapselturm", "zum_markt": "Zum Nachtmarkt"}}}
+const BESETZUNG := {"haruto": "haruto", "zehn": "zehn", "emi": "emi", "goro": "goro", "hisa": "hisa", "jun": "jun", "okabe": "okabe", "nozomi": "nozomi", "michiko": "michiko", "sato": "sato", "rika": "rika", "kenta": "kenta",
+	"nacht1": "nachtlaeufer", "nacht2": "nachtlaeufer", "nacht3": "nachtlaeufer", "nacht4": "nachtlaeufer", "platz4": "nachtlaeufer", "ring1": "ringleute", "ring2": "ringleute", "ring3": "ringleute", "ring4": "ringleute",
+	"ronin1": "ronin", "ronin2": "ronin", "ronin3": "ronin", "ronin4": "ronin", "ronin5": "ronin"}
+const UMZUG := {"zehn": [["tokio_zugang", "!zehn_feind"], "zehn5"]}
+## Der Nachtmarkt und der Ringbahnhof waren frueher eigene kleine Karten. Fuer alte Spielstaende: wo was hingekommen ist
+const ALT := {
+	"tokio": {"p1": "haruto", "g3": "zehn", "p8": "emi", "p2": "nacht1", "p3": "nacht2", "p5": "nacht3", "p6": "nacht4", "g1": "platz4", "p4": "ronin1", "g2": "ronin2"},
+	"tokio_markt": {"p1": "goro", "p2": "hisa", "p3": "jun", "p4": "okabe", "p5": "nozomi", "g2": "ronin3", "kiste_a": "kiste_d", "kiste_b": "kiste_e", "kiste_c": "kiste_f"},
+	"tokio_ring": {"p1": "michiko", "p2": "sato", "p3": "rika", "p4": "kenta", "g1": "ronin4", "g2": "ronin5", "p5": "ring1", "p6": "ring2", "p7": "ring3", "p9": "ring4", "kiste_a": "kiste_g", "kiste_b": "kiste_h", "kiste_c": "kiste_i"}}
 ## Wer unter welchen Bedingungen verschwunden ist, und wer dafuer woanders steht
-const FORT := {"tokio_ring/kenta": ["tk_kenta_frei"], "tokio_ring/sato": ["tk_sato_verraten"], "tokio_markt/okabe": ["tk_okabe_weg"], "tokio/zehn": ["zehn_wahr"]}
-const GAST := {"tokio": {"p7": ["kenta", ["tk_kenta_frei"]]}, "tokio_ring": {"grab": ["zehn", ["zehn_wahr"]]}}
-const DINGE := {"zum_markt": "Zum Nachtmarkt", "zum_ring": "Zum Ringbahnhof", "automat": "Der blaue Automat", "schrein": "Schrein mit Tonbandgerät", "roboter": "Roboterliegen"}
+const FORT := {"tokio/kenta": ["tk_kenta_frei"], "tokio/sato": ["tk_sato_verraten"], "tokio/okabe": ["tk_okabe_weg"], "tokio/zehn": ["zehn_wahr"]}
+const GAST := {"tokio": {"kenta2": ["kenta", ["tk_kenta_frei"]], "grab": ["zehn", ["zehn_wahr"]]}}
+const DINGE := {"automat": "Der blaue Automat", "schrein": "Schrein mit Tonbandgerät", "roboter": "Roboterliegen", "kern": "Der schwarze Automat", "wanne": "Das letzte Bad von Tokio", "kessel": "Heizkessel", "buero": "Okabes Büro", "buehne": "Bühne",
+	"zug": "Der Ringzug", "uhr": "Bahnhofsuhr", "weiche": "Weichenkasten", "liegen": "Krankenliegen", "grab": "Der Haufen, den keiner anrührt"}
 const DIALOGDINGE := {"automat": "tk_automat", "schrein": "tk_schrein", "kern": "tk_kern", "kessel": "tk_kessel", "wanne": "tk_wanne", "buero": "tk_buero", "weiche": "tk_weiche", "liegen": "tk_liegen", "grab": "tk_grab"}
 const WICHTIG := {"automat": ["quest:tokio:1", "!tonband_da"], "schrein": ["hat:tonband:1", "!tokio_zugang"], "kern": ["quest:tk_spiel:1"], "kessel": ["quest:tk_bad:1", "!tk_namen"], "buero": ["quest:tk_miete:1"], "weiche": ["quest:tk_ring:1", "!tk_weiche"], "grab": ["quest:tk_meister:1"], "liegen": ["sato_getroffen", "!tk_geheilt"]}
 const HINWEISE := {"roboter": "Drei Roboter unter Decken. Auf kleinen Schildern steht, was ihnen fehlt. Beim dritten steht: nichts, er ist nur müde.", "uhr": "Die Uhr steht auf 8:14. Jeden Morgen um 8:14 sagt jemand: Pünktlich.", "zug": "Drei Wagen, sechzig Klingelschilder. An der Tür hängt ein Zettel: Bitte die Schuhe erst innen ausziehen.", "buehne": "Ein Mikrofon, ein Hocker, ein Wasserglas mit Lippenstift. Auf der Setliste steht viermal dasselbe Lied."}
@@ -40,14 +41,14 @@ const SPRUECHE := {
 	"ronin": ["»Der Blechmann beim Tor. Weißt du, was da an Kupfer drinsteckt?«", "»Kein Meister, kein Chef, keine Quittung. Außer Rika. Rika ist Meister und Chef.«", [["tk_ritter_ruhig"], "»Rika sagt, wir reparieren jetzt. Ich habe zehn Jahre nur die andere Richtung geübt.«"]],
 	"ringleute": ["»Ich bin in Wagen vier geboren. Fensterplatz.«", "»Nächste Station: Kapselturm. Sagt sie seit achtundvierzig Jahren. Ich glaube ihr.«", "»Pssst. In Wagen zwei schlafen die Kranken.«", [["tk_zug_faehrt"], "»Wir sind angekommen. Und jetzt? Ich bin noch nie irgendwo angekommen.«"], [["tk_robo_opfer"], "»Der Motor läuft warm. Manchmal klingt er, als würde er zählen.«"]]}
 const KISTEN := {
-	"tokio_markt/kiste_a": {"n": "Koffer am Geländer", "drin": [["muenze", 1], ["brot", 1]]},
-	"tokio_markt/kiste_b": {"n": "Okabes Musterkoffer", "schloss": 60, "diebstahl": "ritter", "drin": [["mantel", 1], ["muenze", 2]], "geld": 80},
-	"tokio_markt/kiste_c": {"n": "Koffer am Südsteg", "drin": [["naegel", 20], ["tee", 1]]},
-	"tokio_ring/kiste_a": {"n": "Fundbüro, Kiste 1", "drin": [["muenze", 1], ["tang", 1]]},
-	"tokio_ring/kiste_b": {"n": "Rikas Werkzeugkiste", "schloss": 64, "diebstahl": "ritter", "drin": [["haken2", 1], ["schrott", 2]], "geld": 40},
-	"tokio_ring/kiste_c": {"n": "Vorräte der Ritter", "diebstahl": "ritter", "drin": [["tran", 2], ["bolzen", 6]]},
-	"tokio/kiste_a": {"n": "Koffer unter der Nudelbar", "drin": [["muenze", 1], ["tee", 1]]},
-	"tokio/kiste_b": {"n": "Koffer der Schrottritter", "schloss": 55, "diebstahl": "ritter", "drin": [["klinge2", 1], ["muenze", 2]], "geld": 60},
+	"tokio/kiste_d": {"n": "Koffer in der Marktgasse", "drin": [["muenze", 1], ["brot", 1]]},
+	"tokio/kiste_e": {"n": "Okabes Musterkoffer", "schloss": 60, "diebstahl": "ritter", "drin": [["mantel", 1], ["muenze", 2]], "geld": 80},
+	"tokio/kiste_f": {"n": "Koffer am Garten", "drin": [["naegel", 20], ["tee", 1]]},
+	"tokio/kiste_g": {"n": "Fundbüro, Kiste 1", "drin": [["muenze", 1], ["tang", 1]]},
+	"tokio/kiste_h": {"n": "Rikas Werkzeugkiste", "schloss": 64, "diebstahl": "ritter", "drin": [["haken2", 1], ["schrott", 2]], "geld": 40},
+	"tokio/kiste_i": {"n": "Vorräte der Ritter", "diebstahl": "ritter", "drin": [["tran", 2], ["bolzen", 6]]},
+	"tokio/kiste_a": {"n": "Koffer in der Nachtgasse", "drin": [["muenze", 1], ["tee", 1]]},
+	"tokio/kiste_b": {"n": "Koffer hinter den Automaten", "schloss": 55, "diebstahl": "ritter", "drin": [["klinge2", 1], ["muenze", 2]], "geld": 60},
 	"tokio/kiste_c": {"n": "Koffer am Anleger", "drin": [["bolzen", 8], ["tang", 2]]}}
 const LADEN := {"haruto": [["schrott", 5], ["tang", 6], ["tran", 4], ["naegel", 60], ["bolzen", 20], ["leucht", 12], ["klinge2", 1], ["nagler2", 1], ["tee", 4]],
 	"goro": [["brot", 4], ["tee", 6], ["fisch", 6], ["wasser", 4]], "sato": [["tang", 8], ["tran", 4]], "jun": [["muenze", 6], ["leucht", 16], ["naegel", 40], ["pistole2", 1]]}
@@ -58,7 +59,7 @@ const QUEST := ["Nummer zehn wartet", {
 	9: "Station 10 ist entschieden."}]
 const NEBEN := {
 	"tk_miete": ["Nächte im Kapselturm", {
-		1: "Im Kapselturm poltern nachts Schrottritter durchs Treppenhaus, und jedes Mal zieht danach jemand aus. Vermieter Okabe vermietet neu, nur teurer. Er führt Buch über alles, heißt es. Das Buch liegt in seinem Büro am Nachtmarkt.",
+		1: "Im Kapselturm poltern nachts Schrottritter durchs Treppenhaus, und jedes Mal zieht danach jemand aus. Vermieter Okabe vermietet neu, nur teurer. Er führt Buch über alles, heißt es. Das Buch liegt in seinem Büro, zwei Container neben dem Turm.",
 		2: "Okabes Kassenbuch: vierzehn Zahlungen an »R. T., Sicherheit«. Du kannst es ihm selbst zeigen, es Zugführerin Michiko im Ringbahnhof bringen oder Rika Tsukuda, für die das R. T. steht.",
 		9: "Der Kapselturm hat eine Antwort bekommen. Ob es die richtige war, merkt man an den Mieten."}],
 	"tk_filter": ["Jeden Morgen einer weniger", {
@@ -536,7 +537,7 @@ const D := {
 	"wieder": {"t": "(Er verbeugt sich.) SIE SIND ES. ALSO, NICHT SIE. ABER SIE.", "a": [
 		{"t": "Ich habe ihre Stimme. Hör mal.", "wenn": ["hat:tonband:1"], "zu": "band"},
 		{"t": "Ich habe sie gefunden. Es ist nicht leicht.", "wenn": ["hat:schild10:1"], "zu": "wahr"},
-		{"t": "Hör mal zum Nachtmarkt hinüber.", "wenn": ["tk_stimme"], "zu": "gesang"},
+		{"t": "Hör mal zur Nachtgasse hinüber.", "wenn": ["tk_stimme"], "zu": "gesang"},
 		{"t": "Schöne Grüße von Sieben. Es steht 4211 zu null.", "wenn": ["tk_sieben_bleibt", "!tk_gruss"], "zu": "sieben"},
 		{"t": "Ich muss an das Pult hinter dir.", "zu": "pult"},
 		{"t": "Wie lange wartest du schon?", "zu": "lange"},

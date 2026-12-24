@@ -79,6 +79,9 @@ func _kira_bricht() -> void:
 	k.ist_begleiter = false; karte.gefolge.erase(k); Spiel.team.erase("kira"); k.hp = maxi(k.hp, 20); karte.empoere(k, false); k.flieht = false
 	karte.schwebetext(k.position, "Dafür hab ich nicht geladen!", Stil.KORALLE, 26); karte.hinweis.emit("Kira stellt sich gegen dich.")
 
+## So weit hoert eine Bande ihre Leute rufen (in Feldern)
+const WEITE := 30
+
 func beginne(g: String, erst: Figur = null) -> void:
 	if aktiv: return
 	karte.ziele_an(false); karte._jagd = null; _erst = erst; _schreck = erst
@@ -91,7 +94,11 @@ func beginne(g: String, erst: Figur = null) -> void:
 	var feinde := karte.figuren.filter(func(f): return f.feindlich and not f.tot)
 	if g == "": # nur wer in der Naehe ist, kaempft mit
 		feinde = feinde.filter(func(f): return f == erst or Karte.abstand(f.zelle, karte.strippe.zelle) < 17)
-	elif Daten.FEINDGRUPPEN.has(g): feinde = feinde.filter(func(f): return karte.gruppe(f) == g or Karte.abstand(f.zelle, karte.strippe.zelle) < 14)
+	elif Daten.FEINDGRUPPEN.has(g):
+		feinde = feinde.filter(func(f): return karte.gruppe(f) == g or Karte.abstand(f.zelle, karte.strippe.zelle) < 14)
+		if karte.stadt: # in einer grossen Stadt kommt keiner von der anderen Seite gerannt
+			var nah := feinde.filter(func(f): return Karte.abstand(f.zelle, karte.strippe.zelle) < WEITE)
+			if not nah.is_empty(): feinde = nah
 	if feinde.is_empty(): return
 	aktiv = true; runde = 0; _still = 0
 	if erst == null: art = "normal"
@@ -396,9 +403,9 @@ func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 
 ## Im Ring stirbt keiner: Wer am Boden liegt, hat verloren und steht wieder auf
 func _ausgezaehlt() -> void:
-	Spiel.flaggen["ring_verloren"] = true; Spiel.flaggen.erase(gruppe + "_feind")
+	Spiel.flaggen["ring_verloren" if karte.heim == "alex" else "tk_ringer_verloren"] = true; Spiel.flaggen.erase(gruppe + "_feind")
 	for f in reihe: if f != karte.strippe and not f.tot: f.hp = f.hp_max; f.feindlich = false; f.weg.clear(); f.spiele(0)
-	karte.strippe.spiele(3); karte.hinweis.emit("Du gehst zu Boden. Jupp zählt bis zehn. Er zählt sehr schnell."); Spiel.geaendert.emit()
+	karte.strippe.spiele(3); karte.hinweis.emit("Du gehst zu Boden. Jupp zählt bis zehn. Er zählt sehr schnell." if karte.heim == "alex" else "Du gehst zu Boden. Der Rote Riese verbeugt sich und holt dir ein Kissen."); Spiel.geaendert.emit()
 
 func _stirb(z: Figur) -> void:
 	z.sterbe()
@@ -407,6 +414,7 @@ func _stirb(z: Figur) -> void:
 		karte.hinweis.emit("%s geht zu Boden." % z.anzeigename()); return
 	karte.hinweis.emit("%s ist besiegt." % z.anzeigename())
 	Spiel.gib_xp(int(z.daten.get("xp", 20)))
+	if gruppe.begins_with("ring"): return # steht nach dem Kampf wieder auf
 	if Spiel.wut.has(karte.heim) and karte.gruppe(z) == karte.heim: Spiel.wut[karte.heim].tote = int(Spiel.wut[karte.heim].tote) + 1; Spiel.aendere_ruf(karte.heim, -20); Spiel.tu(karte.heim + "_blut")
 	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"] or z.daten.get("wer", false): Spiel.person_tot(z.id)
 	for b in z.daten.get("beute", []):
@@ -442,6 +450,8 @@ func _pruefe_ende() -> bool:
 		if Spiel.f("bruecke_feind") and karte.ort == "oberbaum" and karte.figuren.all(func(f): return f.tot or f.angst or not f.id in Karte.HAIE):
 			Spiel.flaggen["haie_tot"] = true; Spiel.wirke(["set:juno_frei", "quest:juno:9"])
 		_banden_besiegt()
+		if gruppe.begins_with("ring"):
+			for f in reihe: if f.tot: f.tot = false; f.angst = false; f.feindlich = false; f.z_index = 0; f.hp = f.hp_max; f.spiele(0)
 		if karte.ort == "kuppel" and Spiel.quest("kuppel") == 1 and karte.figuren.all(func(f): return f.tot or f.id != "drohne"): Spiel.wirke(["quest:kuppel:9"])
 		Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
 	return false
@@ -450,7 +460,9 @@ func _pruefe_ende() -> bool:
 func _banden_besiegt() -> void:
 	for g: String in Daten.FEINDGRUPPEN:
 		if Daten.FEINDGRUPPEN[g] != karte.heim or Spiel.f(g + "_weg") or not karte.figuren.any(func(f): return karte.gruppe(f) == g and (f.tot or f.angst)): continue
-		if karte.figuren.all(func(f): return karte.gruppe(f) != g or f.tot or f.angst or f.aus) and not _anderswo(g): Spiel.flaggen[g + "_weg"] = true; Spiel.wirke(Daten.SIEG.get(g, []))
+		# Liegt der Anfuehrer, geben die auf, die weit weg sind
+		var kopf_weg: bool = karte.stadt != null and karte.figuren.any(func(f): return karte.gruppe(f) == g and f.daten.get("wer", false) and (f.tot or f.angst or f.aus))
+		if karte.figuren.all(func(f): return karte.gruppe(f) != g or f.tot or f.angst or f.aus or (kopf_weg and Karte.abstand(f.zelle, karte.strippe.zelle) >= WEITE)) and not _anderswo(g): Spiel.flaggen[g + "_weg"] = true; Spiel.wirke(Daten.SIEG.get(g, []))
 
 ## Steht im Nachbarviertel noch jemand aus der Gruppe?
 func _anderswo(g: String) -> bool:

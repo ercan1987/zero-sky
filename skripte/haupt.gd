@@ -154,6 +154,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	karte.kampf.beendet.connect(_kampfende)
 	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.strippe.zelle)
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
+	if karte.stadt and Spiel.kapitel == 2 and not Spiel.f(o + "_gross"): Spiel.flaggen[o + "_gross"] = true; hud.melde("%s ist groß. Der Plan oben rechts (Taste M) zeigt dir, was du schon kennst." % Daten.ORTE[o].n, Stil.SENF)
 	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
 	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Hatice wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
 	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
@@ -165,7 +166,7 @@ func _betreten(o: String, h: String) -> void:
 	if h == "" or not hud: return
 	var k := "war_%s_%s" % [o, h]
 	if Spiel.f(k): hud.melde(h, Stil.WASSER); return
-	Spiel.flaggen[k] = true; hud.ortsschild(h, Alexander.HAEUSER.get(h, "")); Spiel.gib_xp(10)
+	Spiel.flaggen[k] = true; hud.ortsschild(h, Daten.gross(o).HAEUSER.get(h, "")); Spiel.gib_xp(10)
 
 func rede(id: String, f: Figur) -> void:
 	if karte.kampf.aktiv: return

@@ -1,0 +1,1 @@
+cd /home/claude/stadt && gcc -O3 -march=native -ffast-math -w -o tokio tokio.c -lm -lpthread 2>&1 | head -20 && ./tokio 8 1 2>&1 | grep -v zeile && python3 sicht.py tokio .125 && python3 pruef.py tokio

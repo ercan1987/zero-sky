@@ -8,7 +8,7 @@ static var lager := {}
 static func neu(h: Node, w: String) -> Handel:
 	var f := Handel.new(); f.haupt = h; f.wer = w
 	if not lager.has(w): lager[w] = Daten.LADEN[w].duplicate(true)
-	f.baue("Handel mit %s" % Daten.FIGUREN[w].n, Vector2(1120, 640))
+	f.baue("Handel mit %s" % Daten.FIGUREN[w].n if Daten.FIGUREN.has(w) else "Einkaufen", Vector2(1120, 640))
 	f._g = Stil.text("", 24, Stil.SENF, Stil.eng_fett); f.inhalt.add_child(f._g)
 	var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 26); f.inhalt.add_child(hb)
 	for i in 2:

@@ -255,7 +255,7 @@ func _init() -> void:
 		var c := Umland.stadt(o); STAEDTE[o] = c; MEINUNG.merge(c.get("MEINUNG", {}))
 		ORTE[o] = c.STADT.duplicate(); ORTE[o].pos = karte_punkt(c.STADT.lage) + {"london": Vector2(-14, -12), "paris": Vector2(0, 6)}.get(o, Vector2.ZERO)
 		FIGUREN.merge(c.FIGUREN); KISTEN.merge(c.KISTEN); LADEN.merge(c.LADEN); SPRUECHE.merge(c.SPRUECHE); SIEG.merge(c.SIEG); START.merge(c.START)
-		QUESTS[o] = c.QUEST; GRUPPEN[o] = c.STADT.leute
+		QUESTS[o] = c.QUEST; GRUPPEN[o] = c.STADT.leute; GRUPPEN.merge(c.get("GRUPPEN", {})); GEGENSTAENDE.merge(c.get("GEGENSTAENDE", {}))
 		TATEN.merge(c.get("TATEN", {})); FORT.merge(c.get("FORT", {}))
 		for k in c.get("GAST", {}): GAST.get_or_add(k, {}).merge(c.GAST[k])
 		for v: String in c.get("VIERTEL", {}):
@@ -274,6 +274,13 @@ func _alex() -> void:
 	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
 	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"
+
+## Was eine grosse Stadt ueber ihre Haeuser und Plaetze weiss: Untertitel, Ziele fuer den Plan, Wegweiser, zusaetzliche Marken
+func gross(o: String) -> Dictionary:
+	if o == "alex": return {"HAEUSER": Alexander.HAEUSER, "MARKEN": Alexander.MARKEN, "WEGWEISER": Alexander.WEGWEISER, "ZIELE": Ortsplan.ZIELE, "PLAETZE": Ortsplan.PLAETZE, "KURZ": Ortsplan.KURZ, "FEHLT": {}}
+	var c := stadt(o); var r := {"WEGWEISER": c.get("WEGWEISER", [])}
+	for k in ["HAEUSER", "MARKEN", "ZIELE", "PLAETZE", "KURZ", "FEHLT"]: r[k] = c.get(k, {})
+	return r
 
 ## Folgen ueber Staedte hinweg (siehe folgen.gd)
 func _folgen() -> void:

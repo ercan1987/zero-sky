@@ -16,7 +16,7 @@ func _ready() -> void:
 	elif modus == "schau": await schau()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "tokioplatz", "altstand"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -36,7 +36,10 @@ func reden(id: String, wahl: Array) -> void:
 	var f: Figur = null
 	for g in H.karte.figuren:
 		if g.id == id or g.marke == id: f = g
-	if f: H.karte.strippe.weg.clear(); H.karte.sprich_an(f)
+	if f:
+		var L: Figur = H.karte.strippe; L.weg.clear()
+		if H.karte.stadt: L.zelle = H.karte.freie_zelle(f.zelle); L.position = H.karte.mitte(L.zelle); await get_tree().process_frame
+		H.karte.sprich_an(f)
 	else: H.karte._benutzt(id)
 	var t := 0.0
 	while not (H.fenster is Dialogfenster) and t < 40: await w(.2); t += .2
@@ -90,7 +93,7 @@ func bot_kampf() -> bool:
 		if r > 12000:
 			pruef(false, "Kampf haengt, am Zug %s, beschaeftigt %s, übrig %s" % [k.am_zug.id if k.am_zug else "-", k.beschaeftigt, k.reihe.filter(func(f): return f.feindlich and not f.tot).map(func(f): return [f.marke, f.hp, f.flieht, f.zelle, L.zelle])]); return false
 		await get_tree().process_frame
-	return not L.tot
+	return is_instance_valid(L) and not L.tot
 
 func kaempfe() -> void:
 	for fall in [["quadriga", "", 1, ["nagler"], "krabbe1"], ["kuppel", "", 2, ["nagler", "kette"], "drohne1"], ["oberbaum", "duell", 3, ["axt", "kette"], "vesna"], ["oberbaum", "haie", 4, ["harpune", "kette"], "vesna"], ["teufelsberg", "", 4, ["harpune", "kette"], "drohne3"], ["teufelsberg", "horcher", 5, ["harpune", "taucher"], "horcher"]]:
@@ -329,6 +332,7 @@ func _schritte(l: Array) -> void:
 		await w(.15)
 
 func geh(v: String) -> void:
+	if Stadtbild.da(Daten.heimat(H.karte.ort)): return
 	var h := Daten.heimat(H.karte.ort); H.karte._benutzt("zum_" + v); await w(1.2); var hin := h if v == "haupt" else h + "_" + v; var t := 0.0
 	while (H.karte == null or H.karte.ort != hin) and t < 40: await w(.4); t += .4
 	await w(.4)
@@ -403,19 +407,19 @@ func tokio() -> void:
 	await folgen()
 	# Alle Wege begehbar, alle Dinge erreichbar
 	welt_start(KOPF, ["reden", "hacken"], "feinmech"); H.reise_an("tokio"); await w(.5)
-	for v in ["", "markt", "ring", "haupt"]:
-		if v != "": await geh(v)
+	for v in [""]:
 		for m in Karte.BESETZUNG[H.karte.ort]: pruef(_figur(m) != null, "Figur da: %s/%s" % [H.karte.ort, m])
 		for g in H.karte.figuren: pruef(not g.feindlich, "friedlich " + g.id); pruef(g.id == "strippe" or not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(g.zelle)).is_empty(), "Person erreichbar " + g.id)
 		for m in H.karte.alle_dinge(): pruef(H.karte.dinge.has(m) and not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(H.karte.marken[m])).is_empty(), "Ding erreichbar: %s/%s" % [H.karte.ort, m])
 
 func tokiobilder() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 40}); Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]
-	for z in [["tokio", "p8"], ["tokio_markt", "p1"], ["tokio_markt", "p4"], ["tokio_ring", "p1"], ["tokio_ring", "p3"]]:
-		H.reise_an(z[0]); await w(.3); _setze(z[1], Vector2i(2, 2)); await w(2.6); H.karte.zeige_alles = z[1] == "p4"; await w(.3); await foto(z[0] + "_" + z[1])
+	H.reise_an("tokio"); await w(.6)
+	for z in ["exit", "platz2", "goro", "jun", "bad1", "sato", "ringer3", "cafe1", "kapsel9", "schrein1", "tee1", "station", "kai1"]:
+		if H.karte.marken.has(z): await _hin(z); await w(2.0); await foto("tokio_" + z)
 	await reden("rika", []); await w(2.5); await foto("rika"); H.schliesse()
-	H.reise_an("tokio"); await w(.4); _setze("g3", Vector2i(2, 2)); Spiel.wirke(["station:offen"]); await w(5.5); await foto("himmel_frei")
-	Spiel.flaggen.erase("tokio_offen"); Spiel.flaggen["tokio_zu"] = true; H.reise_an("tokio"); await w(.4); _setze("g3", Vector2i(2, 2)); await w(2); await foto("himmel_halten")
+	H.reise_an("tokio"); await w(.4); await _hin("station"); Spiel.wirke(["station:offen"]); await w(5.5); await foto("himmel_frei")
+	Spiel.flaggen.erase("tokio_offen"); Spiel.flaggen["tokio_zu"] = true; H.reise_an("tokio"); await w(.4); await _hin("station"); await w(2); await foto("himmel_halten")
 
 func taktik() -> void:
 	var fass := 0
@@ -628,13 +632,16 @@ func weltbilder() -> void:
 ## Rundgang durch die grosse Stadt: ein Bild je Marke
 func stadt() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); start(); Spiel.gib("nagler", 1, true)
-	var a := OS.get_cmdline_user_args(); var t0 := Time.get_ticks_msec(); H.reise_an("alex"); print("geladen in ", Time.get_ticks_msec() - t0, " ms"); await w(1.5)
+	var a := OS.get_cmdline_user_args(); var t0 := Time.get_ticks_msec(); var o: String = a[2] if a.size() > 2 else "alex"
+	if o != "alex": welt_start(KOPF, ["reden", "hacken"], "feinmech")
+	if a.size() > 3: for x in a[3].split(","): Spiel.flaggen[x] = true
+	H.reise_an(o); print("geladen in ", Time.get_ticks_msec() - t0, " ms"); await w(1.5)
 	for m in (a[1].split(",") if a.size() > 1 else H.karte.marken.keys()):
 		var L: Figur = H.karte.strippe; L.weg.clear(); L.zelle = H.karte.freie_zelle(H.karte.marken[m]); L.position = H.karte.mitte(L.zelle); L._aktualisiere(); H.karte.kamera.position = H.karte._begrenzt(L.position); H.karte.kamera.reset_smoothing()
 		await w(1.4); await foto(m)
-	H.plan(); await w(.6); await foto("plan"); H.springe("neptun"); await w(1.4); await foto("sprung")
+	H.plan(); await w(.6); await foto("plan"); H.springe("neptun" if o == "alex" else "schrein"); await w(1.4); await foto("sprung")
 	var ms := 0; var z := 0
-	H.karte.laufe_zu(H.karte.freie_zelle(H.karte.marken["nudel"]))
+	H.karte.laufe_zu(H.karte.freie_zelle(H.karte.marken["nudel" if o == "alex" else "goro"]))
 	while H.karte.strippe.laeuft() and z < 400: await get_tree().process_frame; ms = maxi(ms, int(H.karte.stadt.get_process_delta_time() * 1000)); z += 1
 	print("laengstes Bild beim Laufen ", ms, " ms")
 
@@ -680,3 +687,83 @@ func alexplatz() -> void:
 			pruef(H.karte.kampf.aktiv, "Kampf " + g[0]); if await bot_kampf(): siege += 1
 			await w(3.0); H._raeume(); await w(.5)
 		print("KAMPF ", g[0], ": ", siege, "/4")
+
+## Zufallsspieler: redet mit allem und jedem, bis alle Knoten einer Stadt einmal dran waren. Aufruf: -- zufall tokio 40
+func zufall() -> void:
+	var a := OS.get_cmdline_user_args(); var o: String = a[1] if a.size() > 1 else "tokio"; var laeufe := int(a[2]) if a.size() > 2 else 30
+	var c: Dictionary = Daten.STAEDTE[o]; var gesehen := {}; var fertig := {}; var taten := {}; var kampf := {}
+	for l in laeufe:
+		print("ZUFALL Lauf ", l); seed(l + 1); welt_start(KOPF if l % 3 != 2 else FAUST, ["reden", "hacken"], "feinmech", {"hacken": [10, 60][l % 2], "mechanik": [10, 60][l % 2], "reden": [10, 60][l / 2 % 2], "schleichen": 30, "heilen": 30, "handeln": 40, "schiessen": 60, "nahkampf": 60})
+		Spiel.geld = [40, 900][l % 2]; Spiel.ausruesten("nagler"); H.reise_an(o); await w(.2)
+		for zug in 150:
+			if H.karte == null or H.karte.ort != o or Spiel.f(o + "_offen") or Spiel.f(o + "_zu"): break
+			var ziele: Array = []
+			for f in H.karte.figuren: if f.id != "strippe" and not f.tot and Dialoge.D.has(f.id) and not f.feindlich: ziele.append(f)
+			for m in H.karte.dinge: if m != "exit" and not Daten.KISTEN.get(o + "/" + m, {}).has("diebstahl") and not (m == "station" and zug < 110): ziele.append(m)
+			var z = ziele.pick_random(); var L: Figur = H.karte.strippe; L.weg.clear(); Spiel.hp = Spiel.max_hp()
+			if z is Figur: L.zelle = H.karte.freie_zelle(z.zelle); L.position = H.karte.mitte(L.zelle); await get_tree().process_frame; if H.karte == null or not is_instance_valid(z): continue
+			if z is Figur: H.karte.sprich_an(z); await w(.25)
+			else: H.karte._benutzt(z); await w(.1)
+			var r := 0
+			while H.fenster is Dialogfenster and r < 40:
+				gesehen[H.fenster.id + "/" + H.fenster.knoten] = true
+				var k: Array = H.fenster._a.get_children(); if k.is_empty(): pruef(false, "keine Antwort " + H.fenster.id + "/" + H.fenster.knoten); break
+				var w_: Array = Dialoge.D[H.fenster.id][H.fenster.knoten].a.filter(func(x): return not x.has("wenn") or Spiel.pruefe(x.wenn)); var neu: Array = []; var i_: String = H.fenster.id
+				for q in w_.size():
+					var krach: bool = w_[q].get("do", []).any(func(e): return e.begins_with("kampf:") or e.begins_with("ende"))
+					if not krach and (not gesehen.has(i_ + "/" + w_[q].zu) and w_[q].zu != "" and w_[q].zu != "@"): neu.append(q)
+				var nr: int = neu.pick_random() if neu.size() > 0 and randf() < .85 else randi() % k.size()
+				if w_[nr].get("do", []).any(func(e): return e.begins_with("kampf:")) and randf() < .7: nr = randi() % k.size()
+				k[nr].pressed.emit(); r += 1; await get_tree().process_frame
+			if H.fenster is Beutefenster: H.fenster.alles(); await get_tree().process_frame
+			if H.karte and H.karte.kampf.aktiv:
+				var g: String = ",".join(H.karte.figuren.filter(func(f): return f.feindlich and not f.tot).map(func(f): return f.id)); H.karte.kampf.schnell = true
+				var gew := await bot_kampf(); kampf[g] = kampf.get(g, "") + ("+" if gew else "-"); await w(.4)
+				if Spiel.hp <= 0: H._raeume(); break
+			if H.fenster: H.schliesse()
+			if is_instance_valid(H.karte): for g in H.karte.figuren: if Daten.FEINDGRUPPEN.has(H.karte.gruppe(g)): g.feindlich = false
+		for q in Daten.NEBEN: if Daten.NEBEN[q] == o and Spiel.quest(q) == 9: fertig[q] = fertig.get(q, 0) + 1
+		for t in Spiel.taten: taten[t[0]] = taten.get(t[0], 0) + 1
+		H._raeume(); await w(.2); H._raeume()
+	print("ZUFALL fertig ", fertig); print("ZUFALL taten ", taten); print("ZUFALL kampf ", kampf)
+	var ids: Array = c.FIGUREN.keys() + c.DIALOGDINGE.values(); var offen: Array = []; var alle := 0
+	for i in ids:
+		if Dialoge.D.has(i): for k in Dialoge.D[i]: alle += 1; if not gesehen.has(i + "/" + k): offen.append(i + "/" + k)
+	print("ZUFALL gesehen ", alle - offen.size(), " von ", alle); print("ZUFALL nie: ", ", ".join(offen))
+
+## Alle neuen Auftraege im grossen Tokio, mehrere Wege. [Name, Schritte, Flagge am Ende]
+const WEGE_PLATZ := [
+	["hund", [["sockel", ["fragen"]], ["kaede", ["Wer hat den Hund", "Das Teehaus"]], ["fumiko", ["Wegen des Hundes", "ganze Stadt", "kümmere"]], ["daigo", ["starke Arme", "nicht fallen", "Sitz"]]], "tk_hund_da"],
+	["bild leute", [["shun", ["Warum zeigt", "frage im Kino"]], ["yuki", ["Bildband", "Danke"]], ["shun", ["Bildband", "überlege"]], ["bildpult", ["Namen", "Nächste"]]], "tk_bild_leute"],
+	["film", [["yuki", ["Rolle fünf", "klopfe"]], ["kapsel9", ["Im Kino", "achtundvierzig", "letzten Platz", "heute Abend"]], ["yuki", ["Hier ist Rolle", "Einlegen", "Leise"]]], "tk_film_zu"],
+	["ringer", [["riese", ["Möchtest du", "rede mit"]], ["daigo", ["Er verbeugt", "gefragt", "Mache"]], ["daigo", ["gießen", "hochheben", "Barfuß"]]], "tk_riese_garten"],
+	["kai", [["tanuma", ["Woher", "räume"]]], "quest:tk_kai:1"],
+	["bseite", [["ren", ["Lieblingsplatte", "Wer singt", "Auf die Platte", "Mache"]], ["nozomi", ["Die Platte", "Hand darauf", "Box um", "sage es"]], ["ren", ["Box umdrehen", "Tür"]]], "tk_bseite_gut"],
+	["post", [["ogata", ["Welche", "Man sagt", "Versprochen"]], ["daigo", ["Post für", "Renn"]], ["kaede", ["Ein Brief", "Lachst", "Nach dir"]], ["fumiko", ["Post für", "gewonnen", "Natürlich"]], ["michiko", ["Dienstpost"]], ["ogata", ["Alle Briefe", "Feierabend"]]], "tk_post_da"],
+	["kugel", [["kugeln", ["aufschrauben", "Pech"]], ["fukuhara", ["Magnet", "zurück", "klingelt"]]], "tk_kugel_zu"],
+]
+func tokioplatz() -> void:
+	var t0 := Time.get_ticks_msec(); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 60, "mechanik": 60, "reden": 60, "handeln": 60}); H.reise_an("tokio"); print("geladen in ", Time.get_ticks_msec() - t0, " ms, Leute ", H.karte.figuren.size()); await w(.8)
+	for f in H.karte.figuren: pruef(H.karte.erreichbar(H.karte.strippe.zelle, f.zelle), "nicht erreichbar: " + f.marke); pruef(not f.feindlich or f.id == "kaikrabbe", "feindlich am Anfang: " + f.id)
+	for m in Karte.DINGE.tokio: pruef(H.karte.dinge.has(m), "Ding fehlt: " + m)
+	for k in Daten.KISTEN: if k.begins_with("tokio/"): pruef(H.karte.dinge.has(k.get_slice("/", 1)), "Kiste fehlt: " + k)
+	for p in WEGE_PLATZ:
+		welt_start(KOPF, ["reden", "hacken"], "feinmech", {"hacken": 60, "mechanik": 60, "reden": 60, "handeln": 60}); H.reise_an("tokio"); await w(.4)
+		var fv := fehler; await _schritte(p[1]); pruef(Spiel.pruefe([p[2]]), "Ziel " + p[2]); print("PLATZ ", p[0], ": Fehler ", fehler - fv)
+	for g in ["ringtk", "kaikrabben", "ritter"]:
+		var siege := 0
+		for i in 4:
+			welt_start(FAUST, ["schiessen", "nahkampf"], "windleser", {"schiessen": 30 + 10 * i, "nahkampf": 20 + 10 * i}); H.reise_an("tokio"); await w(.4); await _hin({"ringtk": "ringer1", "kaikrabben": "kai2", "ritter": "ronin1"}[g]); H.karte.kampf.schnell = true; H.karte.kampf.beginne(g); await w(.3)
+			pruef(H.karte.kampf.aktiv, "Kampf " + g); var n0: int = H.karte.kampf.reihe.size(); if await bot_kampf(): siege += 1
+			await w(.5); print("KAMPF ", g, " Runde ", i, " Beteiligte ", n0, " Leben ", Spiel.hp, " Auftrag ", Spiel.quest("tk_ringer"), Spiel.quest("tk_kai"), " Tote ", Spiel.tote.get("tokio", []))
+			H._raeume(); await w(1); H._raeume()
+		print("KAMPF ", g, " Siege ", siege, "/4")
+
+## Spielstand aus der Zeit der drei kleinen Tokio-Karten laden
+func altstand() -> void:
+	for f in [["tokio_markt", 0], ["tokio", 0], ["berlin", 1]]:
+		welt_start(KOPF, ["reden"], "feinmech"); Spiel.ort = f[0] if f[1] == 0 else "alex"; Spiel.kapitel = 2 if f[1] == 0 else 1; Spiel.flaggen.erase("tokio_gross"); Spiel.flaggen.erase("tokio_umgezogen")
+		Spiel.tote = {"tokio_markt": ["g2"], "tokio": ["p4"], "tokio_ring": ["p3"]}; Spiel.kisten = {"tokio_markt/kiste_a": [], "tokio_ring/kiste_b": []}
+		Spiel.speichern(Vector2i(3, 3)); var z := Spiel.laden(); print("ALT ", f[0], " -> ", Spiel.ort, " ", z, " ", Spiel.tote, " ", Spiel.kisten); Spiel.speichern(Vector2i(-1, -1)); Spiel.laden(); Spiel.laden()
+		pruef(Spiel.tote.get("tokio", []).size() == 3, "Tote uebernommen"); pruef(Spiel.kisten.has("tokio/kiste_d") and Spiel.kisten.has("tokio/kiste_h"), "Kisten uebernommen")
+		if f[1] == 0: H.reise_an(Spiel.ort); await w(.5); pruef(H.karte.ort == "tokio" and _figur("rika") == null and _figur("haruto") != null, "in Tokio weiter")

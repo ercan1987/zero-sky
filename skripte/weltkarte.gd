@@ -19,7 +19,7 @@ func _ready() -> void:
 		var b := Button.new(); b.flat = true; b.focus_mode = FOCUS_NONE; b.position = Daten.ORTE[o].pos - Vector2(38, 38); b.size = Vector2(76, 84); b.mouse_default_cursor_shape = CURSOR_POINTING_HAND; b.tooltip_text = Daten.ORTE[o].n; b.pressed.connect(func(): _waehle(o)); _s.add_child(b)
 	var t := Stil.text("Die Welt", 54, Stil.SALZ, Stil.schwer); t.position = Vector2(60, 34); _s.add_child(t)
 	var u := Stil.text("Sechzig Meter mehr Meer. Elf Stationen. %d von 10 entschieden." % Spiel.entschieden(), 24, Stil.WASSER, Stil.schrift); u.position = Vector2(64, 104); _s.add_child(u)
-	var k := Schild.neu(22); k.position = Vector2(48, 560); k.custom_minimum_size = Vector2(390, 0); _s.add_child(k)
+	var k := Schild.neu(22); k.position = Vector2(48, 870); k.grow_vertical = GROW_DIRECTION_BEGIN; k.custom_minimum_size = Vector2(390, 0); _s.add_child(k)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); k.add_child(v)
 	_i = Stil.text("Wohin fliegen wir?", 24, Stil.SALZ, null, true); _i.custom_minimum_size = Vector2(340, 130); v.add_child(_i)
 	_b = Stil.knopf("Abheben", func(): haupt.reise(_wahl), 28); _b.disabled = true; v.add_child(_b)

@@ -10,7 +10,7 @@
 static float px_(float U,float Vv){return (U+Vv)*.5f;}static float py_(float U,float Vv){return (Vv-U)*.5f;}
 static float EX=1.30f;
 // ---------------- Boden
-enum{B_ASPHALT,B_PLATTEN,B_KLEIN,B_GEHWEG,B_SCHLAMM,B_GRAS,B_SCHOTTER,B_WASSER,B_HOLZ,B_FLIESE,B_BETON,B_TEPPICH,B_GROSS,B_SAND,B_MARMOR,B_STAHL,B_PARKETT,B_SCHIENE,B_KANAL};
+enum{B_ASPHALT,B_PLATTEN,B_KLEIN,B_GEHWEG,B_SCHLAMM,B_GRAS,B_SCHOTTER,B_WASSER,B_HOLZ,B_FLIESE,B_BETON,B_TEPPICH,B_GROSS,B_SAND,B_MARMOR,B_STAHL,B_PARKETT,B_SCHIENE,B_KANAL,B_WEISS,B_TATAMI};
 typedef struct{int art,form;float a,b,c,d,h,r;}Fl;static Fl fl_[4000];static int nf_=0;
 static void feld(int art,float x0,float y0,float x1,float y1,float h){Fl f={art,0,x0,y0,x1,y1,h,0};fl_[nf_++]=f;}
 static void rund(int art,float x,float y,float r,float h){Fl f={art,1,x,y,r,r,h,0};fl_[nf_++]=f;}
@@ -35,14 +35,16 @@ static float bodenbild(v3 p,int art,v3*c){float n1=fbm(V(p.x*.9f,p.y*.9f,3),4),n
  case B_BETON:{FUGE(2.6f,2.6f,0)a=mul(mix3(hex(0x3e4040),hex(0x5e5e5a),n1),.7f+.35f*n3);a=mul(a,mixf(.4f,1,sst(0,.03f,e)));bk=.14f;break;}
  case B_TEPPICH:{float qx=p.x*2.2f+800,qy=p.y*2.2f+800;float d=len(V(qx-floorf(qx)-.5f,qy-floorf(qy)-.5f,0));a=mul(mix3(hex(0x5a1e22),hex(0x8a5a2a),sst(.32f,.28f,d)*sst(.18f,.22f,d)),.65f+.4f*noise(V(p.x*40,p.y*40,1)));bk=.1f;break;}
  case B_STAHL:{FUGE(1.5f,1.5f,0)float dia=sst(.75f,.95f,sinf((p.x+p.y)*22)*sinf((p.x-p.y)*22)*.5f+.5f);a=mul(mix3(hex(0x3c444a),hex(0x5a4030),sst(.45f,.65f,n1)),.7f+.3f*dia);a=mul(a,mixf(.3f,1,sst(0,.03f,e)));bk=.1f;break;}
+ case B_WEISS:{a=mul(mix3(hex(0x26282a),hex(0x3c3d3c),n1),.72f+.5f*n3);float ab=sst(.38f,.56f,fbm(V(p.x*1.3f,p.y*1.3f,31),4)+.22f*n3);float r=fabsf(fbm(V(p.x*.55f,p.y*.55f,21),4)-.5f);a=mix3(a,mul(hex(0xb4b4a8),.7f+.3f*n3),ab*.86f);a=mul(a,mixf(.35f,1,sst(0,.010f,r)));bk=.16f;break;}
+ case B_TATAMI:{int gy=(int)floorf(p.y/.95f+800);float ox=(gy&1)?.95f:0;float qx=(p.x+ox)/1.9f+800,qy=p.y/.95f+800;int ix=(int)qx,iy=(int)qy;float fx=qx-ix,fy=qy-iy;float e=minf(fy,1-fy)*.95f,e2=minf(fx,1-fx)*1.9f;a=mul(mix3(hex(0x6e6a3e),hex(0x8c8454),h01(ix,iy,4)*.6f+n1*.4f),.72f+.36f*noise(V(p.x*3,p.y*70,2)));if(e<.05f)a=mul(hex(0x2a3a2c),.9f);if(e2<.015f)a=mul(a,.5f);bk=.04f;break;}
  }
- float dr=sst(.48f,.74f,fbm(V(p.x*.45f+40,p.y*.45f,6),4));if(art!=B_WASSER&&art!=B_GRAS){int in=art==B_HOLZ||art==B_PARKETT||art==B_FLIESE||art==B_MARMOR||art==B_TEPPICH;a=mix3(a,mul(hex(0x2e2c22),.5f+.6f*n2),dr*(in?.35f:.62f));if(!in&&n2>.62f&&dr>.35f)a=mix3(a,mul(hex(0x2f3e24),.7f),.6f*sst(.62f,.7f,n2));}
+ float dr=sst(.48f,.74f,fbm(V(p.x*.45f+40,p.y*.45f,6),4));if(art!=B_WASSER&&art!=B_GRAS){int in=art==B_HOLZ||art==B_PARKETT||art==B_FLIESE||art==B_MARMOR||art==B_TEPPICH||art==B_TATAMI;a=mix3(a,mul(hex(0x2e2c22),.5f+.6f*n2),dr*(in?.35f:.62f));if(!in&&n2>.62f&&dr>.35f)a=mix3(a,mul(hex(0x2f3e24),.7f),.6f*sst(.62f,.7f,n2));}
  *c=mix3(a,mulv(a,mul(*c,2)),.0f);return bk;}
 static void*gthr(void*A){long q=(long)A;for(int j=q;j<GN;j+=2){static __thread int akt[4000];int na=0;float yy=GMIN+(j+.5f)/GR;for(int k=0;k<nf_;k++){Fl*f=&fl_[k];float y0=f->form==1?f->b-f->c:minf(f->b,f->d)-f->r,y1=f->form==1?f->b+f->c:maxf(f->b,f->d)+f->r;if(yy>y0-1&&yy<y1+1)akt[na++]=k;}
  for(int i=0;i<GN;i++){float x=GMIN+(i+.5f)/GR,y=yy;GT*g=&gtex[j*GN+i];float n1=fbm(V(x*.3f,y*.3f,1),4),n2=fbm(V(x*2.1f,y*2.1f,4),3);float wx=x+(n1-.5f)*2.4f+(n2-.5f)*.9f,wy=y+(n2-.5f)*1.6f+(noise(V(x*.7f,y*.7f,9))-.5f)*1.2f;int art=B_ASPHALT;float h=0;
   for(int z=na-1;z>=0;z--){Fl*f=&fl_[akt[z]];float X=natur(f->art)?wx:x,Y=natur(f->art)?wy:y;int in;if(f->form==0)in=X>=f->a&&X<f->c&&Y>=f->b&&Y<f->d;else if(f->form==1)in=(X-f->a)*(X-f->a)+(Y-f->b)*(Y-f->b)<f->c*f->c;else{float dx=f->c-f->a,dy=f->d-f->b;float t=clampf(((X-f->a)*dx+(Y-f->b)*dy)/(dx*dx+dy*dy),0,1);float ex=X-f->a-dx*t,ey=Y-f->b-dy*t;in=ex*ex+ey*ey<f->r*f->r;}if(in){art=f->art;h=f->h;break;}}
   if(art==B_WASSER||art==B_KANAL){g->h=SEEH;g->pool=1;art=B_WASSER;}else{g->pool=0;int na_=natur(art);g->h=h+(na_?(n1-.5f)*.16f+(n2-.5f)*.10f:(n1-.5f)*.03f);}
-  int in=art>=B_HOLZ&&art!=B_BETON&&art!=B_GROSS&&art!=B_SAND&&art!=B_STAHL;g->wet=in?0:art==B_GRAS?.35f:.9f;g->c=V(.2f,.2f,.2f);gart[j*GN+i]=art;}}return 0;}
+  int in=art>=B_HOLZ&&art!=B_BETON&&art!=B_GROSS&&art!=B_SAND&&art!=B_STAHL&&art!=B_WEISS;g->wet=in?0:art==B_GRAS?.35f:.9f;g->c=V(.2f,.2f,.2f);gart[j*GN+i]=art;}}return 0;}
 static void ground(){gtex=malloc(sizeof(GT)*(size_t)GN*GN);gart=malloc((size_t)GN*GN);pthread_t t[2];for(long q=0;q<2;q++)pthread_create(&t[q],0,gthr,(void*)q);for(int q=0;q<2;q++)pthread_join(t[q],0);
  // Ufer glaetten: Hoehe am Rand der Teiche weich auslaufen lassen
  float*hh=malloc(sizeof(float)*(size_t)GN*GN);for(int it=0;it<3;it++){for(size_t k=0;k<(size_t)GN*GN;k++)hh[k]=gtex[k].h;for(int j=4;j<GN-4;j++)for(int i=4;i<GN-4;i++){size_t k=(size_t)j*GN+i;int a=gtex[k].pool>.5f;int rand_=0;for(int d=1;d<=4&&!rand_;d++)rand_=(gtex[k+d].pool>.5f)!=a||(gtex[k-d].pool>.5f)!=a||(gtex[k+(size_t)d*GN].pool>.5f)!=a||(gtex[k-(size_t)d*GN].pool>.5f)!=a;if(!rand_)continue;float su=0;for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++)su+=hh[k+y*GN+x];gtex[k].h=su/49;}}free(hh);GROUND=1;}
@@ -50,7 +52,7 @@ static void ground(){gtex=malloc(sizeof(GT)*(size_t)GN*GN);gart=malloc((size_t)G
 static void trumm(float x,float y,float r,int seed,int n);
 typedef struct{char name[48];float x0,y0,x1,y1;int innen;}Hs;static Hs hs[256];static int nhs=1;
 static int hausneu(const char*name,float x0,float y0,float x1,float y1,int innen){Hs*h=&hs[nhs];strncpy(h->name,name,47);h->x0=x0;h->y0=y0;h->x1=x1;h->y1=y1;h->innen=innen;return nhs++;}
-static int stilm[48];static int ns_=0;
+static float htop[256],tuerx[400],tuery[400];static int ntuer=0;static int stilm[48];static int ns_=0;
 static int stil(Stil s){stile[ns_]=s;stilm[ns_]=mat(M_FASS,s.c,s.c2,.12f,14,0,0,ns_);return ns_++;}
 static void fbox(float x0,float y0,float z0,float x1,float y1,float z1,int st){Prim*p=prim(P_FBOX,V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),0,0,0,stilm[st]);p->a=(x1-x0)/2;p->b=(y1-y0)/2;p->c=(z1-z0)/2;p->r=st;}
 static void q_(float x0,float y0,float z0,float x1,float y1,float z1,int m){box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,(x1-x0)/2,(y1-y0)/2,(z1-z0)/2,.02f,m);}
@@ -61,7 +63,7 @@ static int mAuto[5];static int iTap,iTap2,iTap3,iKach,iKach2,iZieg,iPutz,iPutz2,
 static void stadtmats(){iTap=mat(M_INNEN,0x7a5a3a,0x4a3a2c,.05f,8,0,0,1);iTap2=mat(M_INNEN,0x4c5a4a,0x7c8468,.05f,8,0,0,1);iTap3=mat(M_INNEN,0x6a3434,0x92604a,.05f,8,0,0,1);iKach=mat(M_INNEN,0x9aa49e,0x74786e,.3f,30,0,0,2);iKach2=mat(M_INNEN,0x3f6a5c,0x7a8074,.3f,30,0,0,2);iZieg=mat(M_INNEN,0x5e2f22,0x86503a,.05f,8,0,0,3);iPutz=mat(M_INNEN,0x8a8272,0x6a6254,.05f,8,0,0,0);iPutz2=mat(M_INNEN,0x59646a,0x40484c,.05f,8,0,0,0);iDunk=mat(M_INNEN,0x2c2a30,0x40343c,.05f,8,0,0,0);
  mHolzD=mat(M_WOOD,0x3a2618,0x5e4028,.2f,20,0,0,0);mStoffR=mat(M_CLOTH,0x6e2426,0,.05f,8,0,0,0);mStoffG=mat(M_CLOTH,0x3c4a30,0,.05f,8,0,0,0);mStoffB=mat(M_CLOTH,0x2c3f58,0,.05f,8,0,0,0);mPapier=mat(M_PLAIN,0xa89c80,0,.02f,6,0,0,0);mSchwarz=mBlack;mWeiss=mat(M_PLAIN,0xa8a89c,0,.3f,24,0,0,0);mChrom=mat(M_METAL,0x9aa4a8,0,.9f,50,0,0,-.4f);mBeton=mat(M_ROCK,0x4c4e4e,0x72706a,.08f,10,0,0,0);mZiegelD=mat(M_BRICK,0x6a2c20,0x8e4a34,.08f,10,0,.3f,0);mGruen=mat(M_PAINT,0x3f6a58,0,.2f,18,0,0,.3f);mLaub=mat(M_CLOTH,0x474c30,0,.1f,12,0,0,0);mLaub2=mat(M_CLOTH,0x5f5c38,0,.1f,12,0,0,0);mGlasH=mat(M_GLASS,0x24363a,0,.9f,60,0,0,0);mRostB=mat(M_METAL,0x4a3226,0,.3f,20,0,0,.8f);mGelbB=mat(M_PAINT,0xb8891a,0,.3f,24,0,0,.32f);mKupfer=mat(M_PAINT,0x356e5e,0,.3f,20,0,.2f,.10f);unsigned ac[5]={0x6e7a80,0x3c5a4c,0x8a8272,0x34465c,0x7a3026};for(int i=0;i<5;i++)mAuto[i]=mat(M_PAINT,ac[i],0,.45f,36,0,.35f,.22f);}
 typedef struct{int seite;float pos,br;}Tuer;// seite: 0 = +y (links unten), 1 = +x (rechts unten), 2 = -y, 3 = -x ; pos = Koordinate entlang der Wand
-static void wand(int seite,float a0,float a1,float fix,int id,int st,int inn,Tuer*t,int nt){float z1=WH_;
+static void wand(int seite,float a0,float a1,float fix,int id,int st,int inn,Tuer*t,int nt){float z1=WH_;for(int i=0;i<nt;i++)if(t[i].seite==seite&&ntuer<400){tuerx[ntuer]=(seite&1)?fix:t[i].pos;tuery[ntuer++]=(seite&1)?t[i].pos:fix;}
  // entlang der Wand in Stuecke zwischen den Tueren
  float cuts[20];int nc=0;cuts[nc++]=a0;float so[8][2];int ns=0;for(int i=0;i<nt;i++)if(t[i].seite==seite){so[ns][0]=t[i].pos-t[i].br/2;so[ns++][1]=t[i].pos+t[i].br/2;}
  for(int i=0;i<ns;i++)for(int j=i+1;j<ns;j++)if(so[j][0]<so[i][0]){float a=so[i][0],b=so[i][1];so[i][0]=so[j][0];so[i][1]=so[j][1];so[j][0]=a;so[j][1]=b;}
@@ -73,7 +75,7 @@ static void wand(int seite,float a0,float a1,float fix,int id,int st,int inn,Tue
 // Haus: Erdgeschoss begehbar, Stockwerke und Dach verschwinden beim Betreten
 static int haus(const char*name,float x0,float y0,float x1,float y1,int etagen,int st,int inn,int bodenart,int ruine,Tuer*t,int nt){int id=hausneu(name,x0,y0,x1,y1,1);feld(bodenart,x0,y0,x1,y1,.02f);float fh=stile[st].fh;float H=WH_;
  wand(2,x0,x1,y0,id,st,inn,t,nt);wand(3,y0,y1,x0,id,st,inn,t,nt);wand(0,x0,x1,y1,id,st,inn,t,nt);wand(1,y0,y1,x1,id,st,inn,t,nt);
- HAUS=id;setT(0,0,0,0,0,0);float top=etagen>1?etagen*fh:H;gbegin();fbox(x0,y0,H-.05f,x1,y1,top+.25f,st);SUBT=1;for(int e=1;e<etagen;e++)box((x0+x1)/2,(y0+y1)/2,e*fh+fh/2+.05f,(x1-x0)/2-WD,(y1-y0)/2-WD,fh/2-.17f,.02f,mBeton);
+ HAUS=id;setT(0,0,0,0,0,0);float top=etagen>1?etagen*fh:H;htop[id]=top;gbegin();fbox(x0,y0,H-.05f,x1,y1,top+.25f,st);SUBT=1;for(int e=1;e<etagen;e++)box((x0+x1)/2,(y0+y1)/2,e*fh+fh/2+.05f,(x1-x0)/2-WD,(y1-y0)/2-WD,fh/2-.17f,.02f,mBeton);
  if(ruine>0){DISP=.32f;DFREQ=1.5f;int s=id*7;int n=ruine*3;for(int i=0;i<n;i++){float a=R0(s+i,1),b=R0(s+i,2);float w=(1.6f+2.6f*R0(s+i,3))*(.6f+.25f*ruine);int k=i%4;float X=k<2?mixf(x0,x1,a):(k==2?x1:x0),Y=k<2?(k?y1:y0):mixf(y0,y1,b);ell(X,Y,top+.4f,w,w*(.7f+.5f*b),w*(.6f+.6f*a),mBeton);}ell(mixf(x0,x1,.35f+.4f*R0(s,8)),mixf(y0,y1,.3f+.4f*R0(s,9)),top+.6f,(x1-x0)*.22f,(y1-y0)*.25f,1.6f,mBeton);DISP=0;}SUBT=0;gend();
  if(ruine>0&&etagen>1){int s=id*19;for(int i=0;i<3;i++){float X=mixf(x0+2,x1-2,R0(s+i,1)),Y=mixf(y0+2,y1-2,R0(s+i,2));int g0=ng;trumm(X,Y,1.6f,s+i,9);for(int g=g0;g<ng;g++){float dz=(etagen-1)*fh+.2f;groups[g].lo.z+=dz;groups[g].hi.z+=dz;for(int k=groups[g].s;k<groups[g].s+groups[g].n;k++){prims[k].o.z+=dz;prims[k].pa.z+=dz;prims[k].pb.z+=dz;}}}}
  // Attika, Kram auf dem Dach

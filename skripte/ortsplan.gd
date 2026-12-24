@@ -3,10 +3,9 @@ class_name Ortsplan extends Fenster
 const BREIT := 1120.0
 
 ## Haus -> Marke, an der man ankommt
-const ZIELE := {
-	"alex": {"Fernsehturm, Foyer": "hatice", "Rotes Rathaus": "rat1", "Marienkirche": "kirche1", "Bahnhof Alexanderplatz": "nudel", "Zanges Werkstatt": "zange", "Kraftwerk Alex": "stulle", "Klinik Voss": "linh", "Berolinahaus": "bar1", "Alexanderhaus": "buch1", "Kaufhaus": "kauf1", "Hotel Panorama": "hotel1", "Haus des Lehrers": "schule1", "Kongresshalle": "ring_ansage", "Rathauspassage": "platte1", "Platte an der Alexanderstraße": "platte3", "Altbau, Rosenthaler Straße": "brot1", "Hinterhof": "alt2", "Altbau, Dircksenstraße": "alt3"}}
+const ZIELE := {"Fernsehturm, Foyer": "hatice", "Rotes Rathaus": "rat1", "Marienkirche": "kirche1", "Bahnhof Alexanderplatz": "nudel", "Zanges Werkstatt": "zange", "Kraftwerk Alex": "stulle", "Klinik Voss": "linh", "Berolinahaus": "bar1", "Alexanderhaus": "buch1", "Kaufhaus": "kauf1", "Hotel Panorama": "hotel1", "Haus des Lehrers": "schule1", "Kongresshalle": "ring_ansage", "Rathauspassage": "platte1", "Platte an der Alexanderstraße": "platte3", "Altbau, Rosenthaler Straße": "brot1", "Hinterhof": "alt2", "Altbau, Dircksenstraße": "alt3"}
 ## Offene Plaetze: Name, Marke
-const PLAETZE := {"alex": {"Weltuhr": "uhr", "Neptunbrunnen": "neptun", "Hafen": "start", "Containerdorf": "milo", "Der letzte Bus": "krause", "Markt": "markt2"}}
+const PLAETZE := {"Weltuhr": "uhr", "Neptunbrunnen": "neptun", "Hafen": "start", "Containerdorf": "milo", "Der letzte Bus": "krause", "Markt": "markt2"}
 ## Kurze Namen fuer den Plan
 const KURZ := {"Fernsehturm, Foyer": "Fernsehturm", "Bahnhof Alexanderplatz": "Bahnhof", "Berolinahaus": "Bar »Zum letzten Bus«", "Alexanderhaus": "Antiquariat & Herberge", "Haus des Lehrers": "Schule", "Kongresshalle": "Der Ring", "Platte an der Alexanderstraße": "Platte", "Altbau, Rosenthaler Straße": "Bäckerei", "Altbau, Dircksenstraße": "Altbau Dircksenstraße", "Zanges Werkstatt": "Zange", "Kraftwerk Alex": "Kraftwerk", "Klinik Voss": "Klinik", "Hotel Panorama": "Hotel"}
 
@@ -17,9 +16,10 @@ static func neu(h: Node) -> Ortsplan:
 	var m := BREIT / k.stadt.masse.x; var flaeche := Control.new(); flaeche.custom_minimum_size = k.stadt.masse * m; flaeche.clip_contents = true; f.inhalt.add_child(flaeche)
 	var b := TextureRect.new(); b.texture = k.stadt.vorschau; b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; b.size = k.stadt.masse * m; b.modulate = Color(.82, .88, .95); flaeche.add_child(b)
 	var auf: Array = [] # Orte mit offenen Auftraegen
-	if k.ort == "alex": for w in Alexander.WEGWEISER: if Spiel.pruefe(w[0]) and not w[1] in auf: auf.append(w[1])
+	var daten: Dictionary = Daten.gross(k.ort)
+	for w in daten.WEGWEISER: if Spiel.pruefe(w[0]) and not w[1] in auf: auf.append(w[1])
 	for e in _orte(k):
-		var da: bool = bekannt(k.ort, e[0]); var n: String = KURZ.get(e[0], e[0])
+		var da: bool = bekannt(k.ort, e[0]); var n: String = daten.KURZ.get(e[0], e[0])
 		var kn := Button.new(); kn.text = n; kn.disabled = not da; kn.focus_mode = FOCUS_NONE; kn.add_theme_font_override("font", Stil.eng_fett); kn.add_theme_font_size_override("font_size", 18)
 		var fa: Color = Stil.SENF if e[0] in auf else (Stil.SALZ if da else Color(Stil.GRAU, .95))
 		for s in [["normal", .86, 0.0], ["hover", 1.0, .16], ["pressed", 1.0, .05], ["disabled", .62, 0.0]]: kn.add_theme_stylebox_override(s[0], Stil.kasten(Color(Stil.TINTE.lightened(s[2]), s[1]), 4, 8, 3))
@@ -33,14 +33,14 @@ static func neu(h: Node) -> Ortsplan:
 		var p := k.strippe.position * m; var t := Time.get_ticks_msec() * .001
 		z.draw_circle(p, 7, Stil.KORALLE); z.draw_arc(p, 10 + 6 * fposmod(t, 1.0), 0, TAU, 32, Color(Stil.KORALLE, 1 - fposmod(t, 1.0)), 2.5, true))
 	var u := Timer.new(); u.wait_time = .04; u.autostart = true; u.timeout.connect(z.queue_redraw); f.add_child(u)
-	f.inhalt.add_child(Stil.text("Rot: hier bist du. Gelb: hier wartet ein Auftrag. Wo du schon warst, kommst du mit einem Klick wieder hin. In andere Viertel fährt dein Boot im Hafen.", 20, Stil.GRAU, Stil.schrift, true))
+	f.inhalt.add_child(Stil.text("Rot: hier bist du. Gelb: hier wartet ein Auftrag. Wo du schon warst, kommst du mit einem Klick wieder hin. " + ("In andere Viertel fährt dein Boot im Hafen." if Spiel.kapitel == 1 else "In andere Städte fliegt der Kormoran, unten am Steg."), 20, Stil.GRAU, Stil.schrift, true))
 	return f
 
 static func _orte(k: Karte) -> Array:
-	var r: Array = []; var zi: Dictionary = ZIELE.get(k.ort, {})
+	var r: Array = []; var zi: Dictionary = Daten.gross(k.ort).ZIELE
 	for i: String in k.stadt.kopf.haus:
 		var h: Array = k.stadt.kopf.haus[i]
 		if zi.has(h[0]): r.append([h[0], k.mitte(Vector2i(int((h[1] + h[3]) / 2) + k.OFF, int((h[2] + h[4]) / 2) + k.OFF)), zi[h[0]]])
-	var pl: Dictionary = PLAETZE.get(k.ort, {})
+	var pl: Dictionary = Daten.gross(k.ort).PLAETZE
 	for n in pl: r.append([n, k.mitte(k.marken[pl[n]]), pl[n]])
 	return r

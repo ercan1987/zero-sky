@@ -102,7 +102,8 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 		N = stadt.kopf.n; OFF = stadt.kopf.off; BREITE = stadt.masse.x; HOEHE = stadt.masse.y
 		raster = stadt.raster(); licht = stadt.licht(); dd = stadt.kopf.dinge; db = stadt.atlas(); dt = ImageTexture.create_from_image(db)
 		for k: String in stadt.kopf.marken: marken[k] = Vector2i(int(stadt.kopf.marken[k][0]), int(stadt.kopf.marken[k][1]))
-		if o == "alex": for k: String in Alexander.MARKEN: marken[k] = Vector2i(Alexander.MARKEN[k][0] + OFF, Alexander.MARKEN[k][1] + OFF)
+		var mehr: Dictionary = Daten.gross(o).MARKEN
+		for k: String in mehr: marken[k] = Vector2i(mehr[k][0] + OFF, mehr[k][1] + OFF)
 	else:
 		tiefe = load(Daten.bild("res://karten/%s_tiefe" % o))
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karten/%s.json" % o)); dd = d.dinge
@@ -129,6 +130,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 		elif v == 2: astar.set_point_weight_scale(Vector2i(i, j), 1.6)
 	for k: String in dd:
 		var g := Ding.new(); g.setup(k, dd[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
+	_raeume_dinge()
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
 	_asche = Asche.new(); add_child(_asche)
 	_truemmer = Truemmer.new(); _truemmer.menge = .5 if stand > 0 else 0.0; add_child(_truemmer); _setze_himmel(stand)
@@ -240,7 +242,7 @@ func _verberge(gleich := false) -> void:
 	for f in figuren:
 		f.verborgen = not haus_offen(haus_bei(f.zelle)) and f != strippe
 		if gleich and f.verborgen: f.modulate.a = 0.0
-	for m: String in dinge: dinge[m].verborgen = not haus_offen(dinge[m].haus)
+	for m: String in dinge: dinge[m].verborgen = not haus_offen(dinge[m].haus) or (dinge[m].versteckt and abstand(strippe.zelle, marken[m]) > 7)
 
 func sicht(a: Vector2i, b: Vector2i) -> bool:
 	for z in linie(a, b):
@@ -484,7 +486,7 @@ func _process(dt: float) -> void:
 	_dt -= dt
 	if _dt < 0 and strippe:
 		_dt = .12; _faerbe_dinge()
-		if stadt: _verberge(); _merke_platz()
+		if stadt: _verberge(); _merke_platz(); _raeume_dinge()
 	if kampf.aktiv or strippe == null: return
 	strippe.geschw = 2.6 if Spiel.schleicht else (5.8 if stadt else 4.6) # in der grossen Stadt geht es zuegiger
 	for b in gefolge:
@@ -569,8 +571,15 @@ func ding_name(m: String) -> String:
 	if Daten.KISTEN.has(k): return Daten.KISTEN[k].n + (" (leer)" if Spiel.kisten.get(k, false) else "")
 	return DINGE[ort].get(m, m)
 
+## Was es nach einer Entscheidung nicht mehr gibt
+func _raeume_dinge() -> void:
+	var weg: Dictionary = Daten.gross(ort).FEHLT
+	for m: String in weg:
+		if dinge.has(m) and weg[m].any(func(b): return Spiel.pruefe(b)): dinge[m].queue_free(); dinge.erase(m)
+
 func alle_dinge() -> Array:
-	var r: Array = DINGE[ort].keys()
+	var weg: Dictionary = Daten.gross(ort).FEHLT
+	var r: Array = DINGE[ort].keys().filter(func(m): return not weg.has(m) or dinge.has(m))
 	for k: String in Daten.KISTEN:
 		if k.begins_with(ort + "/"): r.append(k.get_slice("/", 1))
 	return r

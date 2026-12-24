@@ -54,3 +54,6 @@ Danach im Spielordner: `godot --headless --import`, `python3 werkzeuge/strippe3d
 - `shader/strippe3d.gdshaderinc`: Knochen, Regler, Haut, Haare, Licht. Das Licht entspricht `blitz.c`, sonst passt die Figur nicht zu den anderen.
 - Gesicht, gemessen ab Kopfgelenk nach oben: Nasenspitze -1 cm, Oberlippe -3 cm, Mundspalt -3,5 cm, Kinn -6,5 cm. Bärte richten sich danach.
 - Neues Teil: in `d3teile.py` einen Block `with teil('name')` anlegen, in `aussehen.gd` eintragen.
+
+## Tokio
+`tokioleute.py` enthält 29 Menschen und zwei Roboter. `anfang_()` formt das Gesicht überwiegend ostasiatisch, `kimono()`, `kegelhut()`, `maske()`, `visier()`, `dutt()` und `glatthaar()` sind die Bausteine. Roboter baut `_robo()` aus eigenen Teilen; der Körper darunter gibt nur die Haltung vor, jedes Teil hängt über `o['k']` fest an einem Knochen. Ablauf je Person: `puppen.py name`, `gross.py name` ansehen, `saetze.py name_0`, `einbauen.py name_0`. Ein Porträt entsteht nur, wenn es noch keines gibt; `puppen.py p_name` rechnet nur das Porträt.
