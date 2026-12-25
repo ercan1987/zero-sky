@@ -3,14 +3,13 @@ extends RefCounted
 const STADT := {"nr": 7, "n": "Mumbai", "u": "Bootsstadt unter der zerbrochenen Brücke", "lage": Vector2(72.8, 19.0), "musik": "mumbai", "sonne": Color(1.02, .98, 1.0), "schatten": Color(.80, .77, .90), "leute": "Mumbai"}
 const KIRA := "Fünftausend Boten, keine Adressen, keine Fehler. Und ich finde meinen zweiten Handschuh nicht."
 const FIGUREN := {
-	"anaya": {"n": "Anaya Deshpande", "u": "Vorarbeiterin der Dosenboten", "wer": true, "bild": "anaya_1", "por": "anaya", "grp": "mumbai", "mut": 65, "hp": 46, "ap": 9, "waffe": "messer", "s": [6, 11], "wap": 3, "rw": 1, "fert": 66, "aus": 12, "rs": 0, "flink": 8, "xp": 50, "ton": "treffer", "beute": [["messer", 1, 1], ["tee", 2, 1]]},
-	"rao": {"n": "Vikram Rao", "u": "Strombaron", "wer": true, "bild": "rao_4", "por": "rao", "grp": "kabelwoelfe", "feind": ["kabelwoelfe_feind"], "mut": 70, "hp": 72, "ap": 7, "waffe": "pistole", "s": [10, 16], "wap": 4, "rw": 8, "fert": 66, "aus": 4, "rs": 3, "flink": 3, "xp": 170, "ton": "leucht", "beute": [["dose_c", 1, 1], ["leucht", 10, 1], ["tran", 2, 1]]},
+	"anaya": {"n": "Anaya Deshpande", "u": "Vorarbeiterin der Dosenboten", "wer": true, "bild": "anaya_0", "por": "anaya", "grp": "mumbai", "mut": 65, "hp": 46, "ap": 9, "waffe": "messer", "s": [6, 11], "wap": 3, "rw": 1, "fert": 66, "aus": 12, "rs": 0, "flink": 8, "xp": 50, "ton": "treffer", "beute": [["messer", 1, 1], ["tee", 2, 1]]},
+	"rao": {"n": "Vikram Rao", "u": "Strombaron", "wer": true, "bild": "rao_0", "por": "rao", "grp": "kabelwoelfe", "feind": ["kabelwoelfe_feind"], "mut": 70, "hp": 72, "ap": 7, "waffe": "pistole", "s": [10, 16], "wap": 4, "rw": 8, "fert": 66, "aus": 4, "rs": 3, "flink": 3, "xp": 170, "ton": "leucht", "beute": [["dose_c", 1, 1], ["leucht", 10, 1], ["tran", 2, 1]]},
 	"meera": {"n": "Meera", "u": "Netzflickerin", "wer": true, "bild": "bootsfrau_0", "por": "bootsfrau", "grp": "mumbai", "mut": 35, "hp": 34, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["fisch", 2, 1]]},
 	"ismail": {"n": "Ismail", "u": "Brückenwärter", "wer": true, "bild": "ismail_0", "por": "ismail", "grp": "mumbai", "mut": 40, "hp": 38, "ap": 7, "s": [4, 8], "wap": 3, "rw": 1, "fert": 50, "aus": 4, "rs": 0, "flink": 3, "xp": 15, "beute": [["schrott", 1, 1]]},
 	"bootsfrau": {"n": "Bootsfrau", "u": "Mumbai", "bild": "bootsfrau_0", "por": "bootsfrau", "grp": "mumbai", "bummelt": true, "mut": 30, "hp": 32, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["fisch", 1, .6]]},
-	"kabelwolf": {"n": "Kabelwolf", "u": "Raos Leute", "bild": "kabelwolf_2", "por": "kabelwolf", "grp": "kabelwoelfe", "feind": ["kabelwoelfe_feind"], "mut": 66, "hp": 44, "ap": 7, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 65, "aus": 8, "rs": 2, "flink": 5, "xp": 75, "ton": "blitz", "beute": [["schrott", 1, .6], ["tang", 1, .4]]},
+	"kabelwolf": {"n": "Kabelwolf", "u": "Raos Leute", "bild": "kabelwolf_0", "por": "kabelwolf", "grp": "kabelwoelfe", "feind": ["kabelwoelfe_feind"], "mut": 66, "hp": 44, "ap": 7, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 65, "aus": 8, "rs": 2, "flink": 5, "xp": 75, "ton": "blitz", "beute": [["schrott", 1, .6], ["tang", 1, .4]]},
 }
-const BESETZUNG := {"p1": "anaya", "p2": "rao", "p3": "meera", "p7": "ismail", "p5": "bootsfrau", "p6": "bootsfrau", "g1": "kabelwolf", "g3": "kabelwolf", "g2": "kabelwolf"}
 const DINGE := {"dabba": "Verteilertisch", "kasten": "Raos Stromkasten"}
 const DIALOGDINGE := {"dabba": "mu_dabba", "kasten": "mu_kasten"}
 const WICHTIG := {"dabba": ["quest:mumbai:1", "!dosen_genommen"], "kasten": ["quest:mumbai:1", "!mumbai_zugang"]}
@@ -46,7 +45,7 @@ const D := {
 	"station": {"t": "Die unter der Brücke? Da fehlt die Sicherung. Mein Vorgänger hat sie versteckt, damit Rao nicht drankommt. Wo versteckt ein Dosenbote etwas? Eben. Sie wandert seit zwanzig Jahren jeden Tag durch die Stadt, in einer Dose. Heute in einer von diesen dreien.", "a": [
 		{"t": "Kann man sie nicht einfach aufmachen?", "zu": "aufmachen"}, {"t": "Ich stelle sie zu.", "zu": "auftrag"}]},
 	"aufmachen": {"t": "Das Mittagessen fremder Leute? Bist du … Nein. Man stellt zu, dann öffnet der Empfänger, dann darf man fragen. So geht das. So ging das immer, auch als das Wasser kam.", "a": [{"t": "Dann stelle ich sie zu.", "zu": "auftrag"}]},
-	"auftrag": {"t": "Du? Na gut. Meera sitzt bei den Hütten im Westen, Ismail am Anleger, und die dritte geht an Rao, so ungern ich das sage. Auch Rao isst. Nimm die Dosen vom Tisch, riech, heb, hör hin. Und wehe, eine ist falsch.", "a": [{"t": "Keine wird falsch.", "zu": ""}]},
+	"auftrag": {"t": "Du? Na gut. Meera flickt Netze in der Bootsstadt, Ismail steht am Brückenkopf, und die dritte geht an Rao im Umspannwerk, so ungern ich das sage. Auch Rao isst. Nimm die Dosen vom Tisch, riech, heb, hör hin. Und wehe, eine ist falsch.", "a": [{"t": "Keine wird falsch.", "zu": ""}]},
 	"wieder": {"t": "Es ist zwölf Uhr zwölf. Ich sage das ganz ohne Druck.", "a": [
 		{"t": "Alle drei sind zugestellt.", "wenn": ["meera_satt", "ismail_satt", "rao_satt"], "zu": "fertig"},
 		{"t": "Woran erkennst du, wem was gehört?", "wenn": ["!dosen_genommen"], "zu": "zeichen"},

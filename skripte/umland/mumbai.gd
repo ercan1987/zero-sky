@@ -1,10 +1,10 @@
 extends RefCounted
 ## Die Abwrackwerft: Im Rumpf des letzten Tankers klopft jemand
 const FIGUREN := {
-	"farhan": {"n": "Farhan Sheikh", "u": "Vorarbeiter der Abwracker", "wer": true, "bild": "farhan_5", "por": "farhan", "grp": "mumbai", "mut": 75, "hp": 60, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 62, "aus": 4, "rs": 2, "flink": 4, "xp": 45, "ton": "blech", "beute": [["axt", 1, 1]]},
+	"farhan": {"n": "Farhan Sheikh", "u": "Vorarbeiter der Abwracker", "wer": true, "bild": "farhan_0", "por": "farhan", "grp": "mumbai", "mut": 75, "hp": 60, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 62, "aus": 4, "rs": 2, "flink": 4, "xp": 45, "ton": "blech", "beute": [["axt", 1, 1]]},
 	"vasanti": {"n": "Vasanti", "u": "Köchin, zuletzt auf der Samudra", "wer": true, "bild": "vasanti_0", "por": "vasanti", "grp": "mumbai", "mut": 95, "hp": 30, "ap": 6, "s": [4, 9], "wap": 3, "rw": 1, "fert": 50, "aus": 3, "rs": 0, "flink": 3, "xp": 15, "beute": [["tee", 1, 1]]},
 	"abwracker": {"n": "Abwracker", "u": "Sechzig Mann, ein Schiff", "bild": "arbeiter_0", "por": "arbeiter", "grp": "mumbai", "bummelt": true, "mut": 45, "hp": 40, "ap": 7, "s": [4, 9], "wap": 3, "rw": 1, "fert": 52, "aus": 4, "rs": 1, "flink": 4, "xp": 15, "beute": [["schrott", 1, .7]]},
-	"aufseher": {"n": "Aufseher", "u": "Raos Leute, zählen Stunden", "bild": "kabelwolf_2", "por": "kabelwolf", "grp": "werftwache", "feind": ["werftwache_feind"], "mut": 60, "hp": 46, "ap": 7, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 64, "aus": 8, "rs": 2, "flink": 5, "xp": 80, "ton": "blitz", "beute": [["schrott", 1, .6], ["tang", 1, .5]]},
+	"aufseher": {"n": "Aufseher", "u": "Raos Leute, zählen Stunden", "bild": "kabelwolf_0", "por": "kabelwolf", "grp": "werftwache", "feind": ["werftwache_feind"], "mut": 60, "hp": 46, "ap": 7, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 64, "aus": 8, "rs": 2, "flink": 5, "xp": 80, "ton": "blitz", "beute": [["schrott", 1, .6], ["tang", 1, .5]]},
 }
 const DINGE := {"zum_werft": "Zur Abwrackwerft"}
 const VIERTEL := {"mumbai_werft": {"n": "Darukhana, Abwrackwerft", "u": "Hier gehen Schiffe zu Fuß an Land", "musik": "mumbai", "sonne": Color(1.03, .98, .97), "schatten": Color(.80, .75, .82),

@@ -21,6 +21,7 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 - **Istanbul:** Kuppel, Galataturm, Mädchenturm, Großer Basar, Hamam und versunkene Zisterne. 14 Häuser, acht neue Aufträge, 23 neue Figuren, Molche unter der Stadt (`skripte/gross/istanbul.gd`).
 - **Kairo:** Pyramiden mit Kammern, Sphinx, Nilturm, Koschari-Palast und Straße der Zeltmacher. 14 Häuser, acht neue Aufträge, 21 neue Figuren, leuchtende Grabskorpione (`skripte/gross/kairo.gd`).
 - **Dubai:** Segelhotel, Die Nadel, Mall mit Haifischbecken, Skihalle mit Pinguinen, Goldsouk und Palmeninsel. 14 Häuser, neun neue Aufträge, 20 neue Figuren, Goldfalken im Sand (`skripte/gross/dubai.gd`).
+- **Mumbai:** Tor am Wasser, Bahnhof der zehn Millionen, Filmstudio, Stufenbrunnen, Waschplatz und die Hängebrücke. 12 Häuser, sieben neue Aufträge, 23 neue Figuren, eine Affenbande mit Geschmack (`skripte/gross/mumbai.gd`).
 - **Umland der neun anderen Städte** (`skripte/umland/<stadt>.gd`): Coney Island, Sperrwerk in der Themse, Spiegelgarten von Versailles, Prinzeninsel, Leuchtturm und Bibliothek von Alexandria, Eisberg vor Dubai, Abwrackwerft in Mumbai, Garten von Suzhou, Tijuca-Wald. Jeder Ort stellt eine eigene Frage, die auf die Stadt zurückwirkt, mit drei bis vier Ausgängen. Der Weg führt durch das grüne Tor.
 - **Aufträge über Städte hinweg:** acht Bücher für Alexandria, eine Fernschachpartie, Saatgut, eine Orgelwalze, ein Eiskern, der als Beweis ganze Stadtkonflikte löst.
 - **Nebenwirkungen loswerden:** Dr. Lin in Suzhou stellt Implantate ein (`Spiel.neben()`).

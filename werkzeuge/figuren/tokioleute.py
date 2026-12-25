@@ -34,7 +34,7 @@ def glatthaar(c,farbe,lang,n=22000,grau=.05,vorn=False,tief=.02,buschel=0,weit=1
     def lenk(p,nn):
         x=p.x-k[0]; s=1 if x>0 else -1
         if p.y<k[1]-.015 and p.z>k[2]+.08: f=min(1,.16/lang) if not callable(lang) else 1; return Z(s*(.25+.55*f)+x*3*f,.25+.2*f,-.60-.25*(1-f))+nn*.08
-        f=min(1,.16/lang) if not callable(lang) else 1; return Z(x*2.6*weit*f,.25*f if p.z>k[2]+.10 else .04,-1.)+nn*.10*f
+        f=min(1,.16/lang) if not callable(lang) else 1; return Z(x*2.6*weit*f,.25*f if p.z>k[2]+.10 else .38,-1.)+nn*.10*f
     straehnen(c,farbe,lambda p:p[2]>k[2]+tief+.055*(p[1]<k[1]-.03) and (p[1]>k[1]-.030 or p[2]>k[2]+.118),n,lang,lenk,kraus=.02,fallen=.95,norm=.30,bueschel=buschel,grau=grau,dick=.0003)
     if vorn: straehnen(c,farbe,lambda p:p[2]>k[2]+.120 and p[1]<k[1]-.035 and abs(p[0]-k[0])<.062,5000,.044,lambda p,nn:Z((p.x-k[0])*1.2,-.55,-.85)+nn*.08,kraus=.01,fallen=1.,norm=.15,bueschel=0,grau=grau,dick=.0003)
 def zurueck(c,farbe,grau=.1,n=24000,lang=.042):
