@@ -2,7 +2,7 @@ extends RefCounted
 ## Tijuca: Der letzte Wald haelt den Hang, und der Bass schuettelt ihn
 const FIGUREN := {
 	"ivone": {"n": "Professora Ivone Prado", "u": "Hüterin des letzten Waldes", "wer": true, "bild": "ivone_0", "por": "ivone", "grp": "rio", "mut": 90, "hp": 38, "ap": 7, "s": [5, 10], "wap": 3, "rw": 1, "fert": 54, "aus": 4, "rs": 0, "flink": 4, "xp": 20, "beute": [["tran", 1, 1]]},
-	"caua": {"n": "Cauã Prado", "u": "Köhler, Lichttechniker, Enkel", "wer": true, "bild": "caua_5", "por": "caua", "grp": "rio", "mut": 65, "hp": 52, "ap": 8, "waffe": "axt", "s": [8, 14], "wap": 4, "rw": 1, "fert": 60, "aus": 8, "rs": 1, "flink": 6, "xp": 40, "ton": "blech", "beute": [["axt", 1, 1]]},
+	"caua": {"n": "Cauã Prado", "u": "Köhler, Lichttechniker, Enkel", "wer": true, "bild": "caua_0", "por": "caua", "grp": "rio", "mut": 65, "hp": 52, "ap": 8, "waffe": "axt", "s": [8, 14], "wap": 4, "rw": 1, "fert": 60, "aus": 8, "rs": 1, "flink": 6, "xp": 40, "ton": "blech", "beute": [["axt", 1, 1]]},
 	"waldleute": {"n": "Holzträgerin", "u": "Oben friert man zuerst", "bild": "taenzerin_0", "por": "taenzerin", "grp": "rio", "bummelt": true, "mut": 38, "hp": 34, "ap": 8, "s": [3, 7], "wap": 3, "rw": 1, "fert": 52, "aus": 10, "rs": 0, "flink": 7, "xp": 15, "beute": [["wasser", 1, .5]]},
 }
 const DINGE := {"zum_wald": "In den Wald von Tijuca"}

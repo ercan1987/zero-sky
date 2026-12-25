@@ -4,11 +4,10 @@ const STADT := {"nr": 11, "n": "Rio de Janeiro", "u": "Der Zuckerhut, eine Seilb
 const KIRA := "Ich tanze nicht. Das ist der Boden, der bewegt mich. Guck woandershin."
 const FIGUREN := {
 	"luana": {"n": "Luana Ferraz", "u": "Seilbahnmechanikerin", "wer": true, "bild": "luana_0", "por": "luana", "grp": "rio", "mut": 55, "hp": 44, "ap": 8, "s": [5, 10], "wap": 3, "rw": 1, "fert": 58, "aus": 8, "rs": 1, "flink": 6, "xp": 45, "beute": [["schrott", 3, 1], ["tran", 1, 1]]},
-	"onca": {"n": "Onça", "u": "Chefin der Pranken", "wer": true, "bild": "onca_4", "por": "onca", "grp": "pranken", "feind": ["pranken_feind"], "mut": 80, "hp": 66, "ap": 9, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 72, "aus": 14, "rs": 2, "flink": 8, "xp": 180, "ton": "leucht", "beute": [["riemen", 1, 1], ["pistole2", 1, 1], ["leucht", 10, 1]]},
+	"onca": {"n": "Onça", "u": "Chefin der Pranken", "wer": true, "bild": "onca_0", "por": "onca", "grp": "pranken", "feind": ["pranken_feind"], "mut": 80, "hp": 66, "ap": 9, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 72, "aus": 14, "rs": 2, "flink": 8, "xp": 180, "ton": "leucht", "beute": [["riemen", 1, 1], ["pistole2", 1, 1], ["leucht", 10, 1]]},
 	"taenzerin": {"n": "Tänzerin", "u": "Rio", "bild": "taenzerin_0", "por": "taenzerin", "grp": "rio", "bummelt": true, "mut": 32, "hp": 34, "ap": 9, "s": [3, 7], "wap": 3, "rw": 1, "fert": 52, "aus": 12, "rs": 0, "flink": 8, "xp": 15, "beute": [["wasser", 1, .6]]},
-	"pranke": {"n": "Pranke", "u": "Onças Leute", "bild": "pranke_5", "por": "pranke", "grp": "pranken", "feind": ["pranken_feind"], "mut": 72, "hp": 50, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 65, "aus": 8, "rs": 2, "flink": 5, "xp": 80, "ton": "blech", "beute": [["tang", 1, .6], ["schrott", 1, .5]]},
+	"pranke": {"n": "Pranke", "u": "Onças Leute", "bild": "pranke_0", "por": "pranke", "grp": "pranken", "feind": ["pranken_feind"], "mut": 72, "hp": 50, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 65, "aus": 8, "rs": 2, "flink": 5, "xp": 80, "ton": "blech", "beute": [["tang", 1, .6], ["schrott", 1, .5]]},
 }
-const BESETZUNG := {"p1": "luana", "p6": "onca", "p2": "taenzerin", "p5": "taenzerin", "g3": "taenzerin", "g1": "taenzerin", "g2": "pranke", "g4": "pranke", "p3": "pranke"}
 const DINGE := {"gondel": "Die letzte Gondel", "motor": "Seilbahnmotor", "boxen": "Boxenturm"}
 const DIALOGDINGE := {"gondel": "ri_gondel", "motor": "ri_motor", "boxen": "ri_boxen"}
 const WICHTIG := {"motor": ["quest:rio:1", "!motor_laeuft"], "boxen": ["boxen_auftrag", "!boxen_heil"], "gondel": ["motor_laeuft", "!rio_zugang"]}
