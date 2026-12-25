@@ -1,14 +1,13 @@
 extends RefCounted
 ## New York: Himmel im Angebot
-const STADT := {"nr": 1, "n": "New York", "u": "Freiheitsstatue, Oberkante Wasser", "lage": Vector2(-74.0, 40.7), "musik": "newyork", "sonne": Color(.98, 1.0, 1.05), "schatten": Color(.74, .80, .92), "leute": "New York"}
+const STADT := {"nr": 1, "n": "New York", "u": "Das Wasser fällt, die Preise steigen", "lage": Vector2(-74.0, 40.7), "musik": "newyork", "sonne": Color(.98, 1.0, 1.05), "schatten": Color(.74, .80, .92), "leute": "New York"}
 const KIRA := "Die verkaufen hier Luft nach Stockwerken. Ich halte seit zehn Minuten den Atem an, aus Protest."
 const FIGUREN := {
-	"sterling": {"n": "Sterling Vance", "u": "Obergeschoss AG, Vorstand", "wer": true, "bild": "sterling_4", "por": "sterling", "grp": "makler", "feind": ["makler_feind"], "mut": 60, "hp": 58, "ap": 8, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 68, "aus": 10, "rs": 2, "flink": 6, "xp": 160, "ton": "leucht", "beute": [["pistole2", 1, 1], ["leucht", 8, 1]]},
-	"maeve": {"n": "Maeve Okoro", "u": "Sprecherin der Taucher", "wer": true, "bild": "maeve_2", "por": "maeve", "grp": "newyork", "mut": 80, "hp": 60, "ap": 8, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 66, "aus": 8, "rs": 2, "flink": 5, "xp": 60, "ton": "blitz", "beute": [["haken", 1, 1], ["tran", 1, 1]]},
+	"sterling": {"n": "Sterling Vance", "u": "Obergeschoss AG, Vorstand", "wer": true, "bild": "sterling_0", "por": "sterling", "grp": "makler", "feind": ["makler_feind"], "mut": 60, "hp": 58, "ap": 8, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 68, "aus": 10, "rs": 2, "flink": 6, "xp": 160, "ton": "leucht", "beute": [["pistole2", 1, 1], ["leucht", 8, 1]]},
+	"maeve": {"n": "Maeve Okoro", "u": "Sprecherin der Taucher", "wer": true, "bild": "maeve_0", "por": "maeve", "grp": "newyork", "mut": 80, "hp": 60, "ap": 8, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 66, "aus": 8, "rs": 2, "flink": 5, "xp": 60, "ton": "blitz", "beute": [["haken", 1, 1], ["tran", 1, 1]]},
 	"bieter": {"n": "Bieter", "u": "Sucht ein Stockwerk", "bild": "bieter_0", "por": "bieter", "grp": "newyork", "bummelt": true, "mut": 30, "hp": 34, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 5, "rs": 0, "flink": 4, "xp": 15, "beute": [["fisch", 1, .5]]},
-	"eintreiber": {"n": "Eintreiber", "u": "Obergeschoss AG", "bild": "eintreiber_5", "por": "eintreiber", "grp": "makler", "feind": ["makler_feind"], "mut": 70, "hp": 46, "ap": 7, "waffe": "axt", "s": [8, 14], "wap": 4, "rw": 1, "fert": 65, "aus": 6, "rs": 3, "flink": 4, "xp": 75, "ton": "blech", "beute": [["tang", 1, .6], ["schrott", 1, .5]]},
+	"eintreiber": {"n": "Eintreiber", "u": "Obergeschoss AG", "bild": "eintreiber_0", "por": "eintreiber", "grp": "makler", "feind": ["makler_feind"], "mut": 70, "hp": 46, "ap": 7, "waffe": "axt", "s": [8, 14], "wap": 4, "rw": 1, "fert": 65, "aus": 6, "rs": 3, "flink": 4, "xp": 75, "ton": "blech", "beute": [["tang", 1, .6], ["schrott", 1, .5]]},
 }
-const BESETZUNG := {"p1": "sterling", "p4": "maeve", "p2": "bieter", "p3": "bieter", "p5": "bieter", "g1": "eintreiber", "g2": "eintreiber", "g3": "eintreiber"}
 const DINGE := {"tafel": "Kurstafel", "fackel": "Die Fackel"}
 const DIALOGDINGE := {"tafel": "ny_tafel"}
 const WICHTIG := {"tafel": ["quest:newyork:1", "!newyork_zugang"]}
@@ -16,14 +15,11 @@ const HINWEISE := {"fackel": "In der Fackel sitzt der Sender von Station 1. Daru
 const SPRUECHE := {
 	"bieter": ["»Ich biete auf einen Balkon. Ohne Haus dran, das kommt später.«", "»Der dritte Stock ist gestern gefallen. Im Preis, meine ich. Und dann auch so.«", "»Atmen ist die ersten zehn Minuten umsonst.«", "»Meine Oma hat hier in Queens gewohnt. Da drüben, wo die Möwe sitzt. Nur tiefer.«"],
 	"eintreiber": ["»Quittung?«", "»Sie stehen auf vermietetem Boden. Ich zähle mit.«"]}
-const KISTEN := {
-	"newyork/kiste_a": {"n": "Taucherkoffer", "drin": [["tran", 1], ["naegel", 20]]},
-	"newyork/kiste_b": {"n": "Aktenkoffer", "schloss": 55, "diebstahl": "makler", "drin": [["kassenbuch", 1]], "geld": 60},
-	"newyork/kiste_c": {"n": "Koffer am Anleger", "drin": [["bolzen", 6], ["wasser", 2]]}}
+const KISTEN := {}
 const LADEN := {"maeve": [["tang", 6], ["tran", 4], ["wasser", 4], ["naegel", 60], ["bolzen", 20], ["leucht", 12], ["klinge2", 1], ["mantel", 1]]}
 const STATION := {"zu": "Das Pult ist verplombt. Auf der Plombe steht: Obergeschoss AG. Darunter klein: Zuwiderhandlung wird verzinst.", "frei": [["newyork_zugang"], ["sterling_tot"]]}
 const QUEST := ["Himmel im Angebot", {
-	1: "In New York gehört alles über dem Wasser der Obergeschoss AG, auch Station 1 in der Fackel. Sterling Vance versteigert sie an der Kurstafel. Mitbieten, den Kurs hacken oder etwas finden, womit Taucherin Maeve Okoro ihn packen kann. Sein Aktenkoffer steht beim Maklercontainer.",
+	1: "In New York gehört alles über dem Wasser der Obergeschoss AG, auch Station 1 in der Fackel. Sterling Vance versteigert sie an der Kurstafel. Mitbieten, den Kurs hacken oder etwas finden, womit Taucherin Maeve Okoro ihn packen kann. Sein Aktenkoffer steht im Turm der Obergeschoss AG, gleich hinter der Börse.",
 	2: "Die Plombe ist ab. Am Pult der Station entscheidest du über den Himmel von New York.",
 	9: "Station 1 ist entschieden."}]
 const SIEG := {"makler": ["set:newyork_zugang", "quest:newyork:2", "xp:120"]}
@@ -33,7 +29,7 @@ const START := {
 	"ny_tafel": [[["newyork_zugang"], "leer"]]}
 const D := {
 "maeve": {
-	"erst": {"t": "Halt mal das Kabel. Danke. Okoro, ich tauche nach Fundamenten, damit oben nichts umfällt. Du bist mit diesem Flugboot gekommen, also bist du entweder reich oder verrückt. Reiche stehen da drüben an der Tafel.", "do": ["set:maeve_getroffen"], "a": [
+	"erst": {"t": "Halt mal das Kabel. Danke. Okoro, ich tauche nach Fundamenten, damit oben nichts umfällt. Du bist mit diesem Flugboot gekommen, also bist du entweder reich oder verrückt. Reiche stehen drüben in der Börse an der Tafel.", "do": ["set:maeve_getroffen"], "a": [
 		{"t": "Verrückt. Ich suche Station 1.", "zu": "station"},
 		{"t": "Was wird da versteigert?", "zu": "tafel"},
 		{"t": "Ich sehe mich um.", "zu": ""}]},
@@ -41,7 +37,7 @@ const D := {
 	"station": {"t": "In der Fackel. Das Ding summt, seit ich denken kann. Vance bietet es heute an, dreihundert Watt Startpreis. Wer es kauft, darf bestimmen, ob über uns je wieder Licht ist. Und ich darf dann Miete dafür zahlen.", "do": ["quest:newyork:1"], "a": [
 		{"t": "Woher weiß er, dass ihm das alles gehört?", "zu": "buch"},
 		{"t": "Dann biete ich eben mit.", "zu": ""}]},
-	"buch": {"t": "Gute Frage. Er hat ein Kassenbuch, ein echtes, aus Papier. Er lässt es nie aus den Augen, höchstens aus der Hand. Liegt in einem Koffer beim Maklercontainer. Bring es mir, und morgen taucht in dieser Stadt keiner mehr für ihn.", "a": [{"t": "Ich halte die Augen offen.", "zu": ""}]},
+	"buch": {"t": "Gute Frage. Er hat ein Kassenbuch, ein echtes, aus Papier. Er lässt es nie aus den Augen, höchstens aus der Hand. Liegt in einem Koffer im Turm der Obergeschoss AG, gleich hinter der Börse. Bring es mir, und morgen taucht in dieser Stadt keiner mehr für ihn.", "a": [{"t": "Ich halte die Augen offen.", "zu": ""}]},
 	"wieder": {"t": "Na? Schon ein Stück Himmel im Sack?", "a": [
 		{"t": "Ich suche Station 1.", "wenn": ["quest:newyork:0"], "zu": "station"},
 		{"t": "Hier ist das Kassenbuch.", "wenn": ["hat:kassenbuch:1", "!newyork_zugang"], "zu": "streik"},

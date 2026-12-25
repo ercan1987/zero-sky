@@ -47,3 +47,10 @@ Weltstädte: Geschichte in `skripte/staedte/<stadt>.gd`, alles für die große K
 3. Häuser mit Türen nach vorn (unten rechts oder unten links im Bild), damit man sie sieht.
 4. Hohe Häuser nach hinten, niedrige nach vorn: Ein Haus verdeckt rund das 1,2-Fache seiner Höhe dahinter. Gassen mit Leben nie hinter einen Turm legen.
 5. `pruef.py` muss alle Häuser und Marken als erreichbar melden, bevor voll gerechnet wird.
+
+## Neue Stadt anlegen
+1. `<name>.c` + `<name>2.h` nach dem Muster von `kairo.c`: Koordinaten x nach rechts unten, y nach links unten; sichtbar |x-y| <= 101 und -108 <= x+y <= 118; Spitzen muessen (x+y) - 2.45*Hoehe > -128 erfuellen und unter 43 m bleiben.
+2. `sh stadt.sh <name>` rechnet die Uebersicht (`out/<name>_vA.jpg`) und meldet unerreichbare Marken; `sh stadt.sh <name> aus U V B H NR` einen Ausschnitt mit offenen Haeusern; `python3 sichtbar.py <name>` verdeckte Gegenstaende.
+3. Sichtbare Veraenderungen: `VAR("name")` im Code, Ausschnitt in `<name>.var`, Bedingung in `<name>_varianten.json`.
+4. `sh stadt.sh <name> voll` rechnet alles (rund 80 Minuten) und packt `karten/<name>.stadt`. Kleine Korrekturen danach: `sh nachpack.sh <name> <variante>` mit Variantennamen, die mit `basis` anfangen.
+5. Inhalt in `skripte/gross/<name>.gd`, Figuren in `werkzeuge/figuren/*leute.py` (Verzeichnis `weltstadt.py`), Einbau mit `werkzeuge/stadt_einbau.py`.

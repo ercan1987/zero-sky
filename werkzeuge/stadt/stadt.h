@@ -10,12 +10,12 @@
 static float px_(float U,float Vv){return (U+Vv)*.5f;}static float py_(float U,float Vv){return (Vv-U)*.5f;}
 static float EX=1.30f;
 // ---------------- Boden
-enum{B_ASPHALT,B_PLATTEN,B_KLEIN,B_GEHWEG,B_SCHLAMM,B_GRAS,B_SCHOTTER,B_WASSER,B_HOLZ,B_FLIESE,B_BETON,B_TEPPICH,B_GROSS,B_SAND,B_MARMOR,B_STAHL,B_PARKETT,B_SCHIENE,B_KANAL,B_WEISS,B_TATAMI};
+enum{B_ASPHALT,B_PLATTEN,B_KLEIN,B_GEHWEG,B_SCHLAMM,B_GRAS,B_SCHOTTER,B_WASSER,B_HOLZ,B_FLIESE,B_BETON,B_TEPPICH,B_GROSS,B_SAND,B_MARMOR,B_STAHL,B_PARKETT,B_SCHIENE,B_KANAL,B_WEISS,B_TATAMI,B_WATT};//B_WATT: knoecheltiefes Wasser ueber Pflaster, begehbar
 typedef struct{int art,form;float a,b,c,d,h,r;}Fl;static Fl fl_[4000];static int nf_=0;
 static void feld(int art,float x0,float y0,float x1,float y1,float h){Fl f={art,0,x0,y0,x1,y1,h,0};fl_[nf_++]=f;}
 static void rund(int art,float x,float y,float r,float h){Fl f={art,1,x,y,r,r,h,0};fl_[nf_++]=f;}
 static void streif(int art,float x0,float y0,float x1,float y1,float w,float h){Fl f={art,2,x0,y0,x1,y1,h,w};fl_[nf_++]=f;}
-static int natur(int a){return a==B_SCHLAMM||a==B_GRAS||a==B_WASSER||a==B_SAND||a==B_SCHOTTER;}
+static int natur(int a){return a==B_SCHLAMM||a==B_GRAS||a==B_WASSER||a==B_SAND||a==B_SCHOTTER||a==B_WATT;}
 static float bodenbild(v3 p,int art,v3*c){float n1=fbm(V(p.x*.9f,p.y*.9f,3),4),n2=fbm(V(p.x*3.3f,p.y*3.3f,8),3),n3=noise(V(p.x*31,p.y*31,2));v3 a=*c;float bk=.10f;
  #define FUGE(W,H,ox) float qx=(p.x+(ox))/(W)+800,qy=p.y/(H)+800;int ix=(int)qx,iy=(int)qy;float fx=qx-ix,fy=qy-iy;float e=minf(minf(fx,1-fx)*(W),minf(fy,1-fy)*(H));
  switch(art){
@@ -43,8 +43,8 @@ static float bodenbild(v3 p,int art,v3*c){float n1=fbm(V(p.x*.9f,p.y*.9f,3),4),n
 static void*gthr(void*A){long q=(long)A;for(int j=q;j<GN;j+=2){static __thread int akt[4000];int na=0;float yy=GMIN+(j+.5f)/GR;for(int k=0;k<nf_;k++){Fl*f=&fl_[k];float y0=f->form==1?f->b-f->c:minf(f->b,f->d)-f->r,y1=f->form==1?f->b+f->c:maxf(f->b,f->d)+f->r;if(yy>y0-1&&yy<y1+1)akt[na++]=k;}
  for(int i=0;i<GN;i++){float x=GMIN+(i+.5f)/GR,y=yy;GT*g=&gtex[j*GN+i];float n1=fbm(V(x*.3f,y*.3f,1),4),n2=fbm(V(x*2.1f,y*2.1f,4),3);float wx=x+(n1-.5f)*2.4f+(n2-.5f)*.9f,wy=y+(n2-.5f)*1.6f+(noise(V(x*.7f,y*.7f,9))-.5f)*1.2f;int art=B_ASPHALT;float h=0;
   for(int z=na-1;z>=0;z--){Fl*f=&fl_[akt[z]];float X=natur(f->art)?wx:x,Y=natur(f->art)?wy:y;int in;if(f->form==0)in=X>=f->a&&X<f->c&&Y>=f->b&&Y<f->d;else if(f->form==1)in=(X-f->a)*(X-f->a)+(Y-f->b)*(Y-f->b)<f->c*f->c;else{float dx=f->c-f->a,dy=f->d-f->b;float t=clampf(((X-f->a)*dx+(Y-f->b)*dy)/(dx*dx+dy*dy),0,1);float ex=X-f->a-dx*t,ey=Y-f->b-dy*t;in=ex*ex+ey*ey<f->r*f->r;}if(in){art=f->art;h=f->h;break;}}
-  if(art==B_WASSER||art==B_KANAL){g->h=SEEH;g->pool=1;art=B_WASSER;}else{g->pool=0;int na_=natur(art);g->h=h+(na_?(n1-.5f)*.16f+(n2-.5f)*.10f:(n1-.5f)*.03f);}
-  int in=art>=B_HOLZ&&art!=B_BETON&&art!=B_GROSS&&art!=B_SAND&&art!=B_STAHL&&art!=B_WEISS;g->wet=in?0:art==B_GRAS?.35f:.9f;g->c=V(.2f,.2f,.2f);gart[j*GN+i]=art;}}return 0;}
+  if(art==B_WASSER||art==B_KANAL){g->h=SEEH;g->pool=1;art=B_WASSER;}else if(art==B_WATT){g->h=-.05f;g->pool=1;}else{g->pool=0;int na_=natur(art);g->h=h+(na_?(n1-.5f)*.16f+(n2-.5f)*.10f:(n1-.5f)*.03f);}
+  int in=art!=B_WATT&&art>=B_HOLZ&&art!=B_BETON&&art!=B_GROSS&&art!=B_SAND&&art!=B_STAHL&&art!=B_WEISS;g->wet=in?0:art==B_GRAS?.35f:.9f;g->c=V(.2f,.2f,.2f);gart[j*GN+i]=art;}}return 0;}
 static void ground(){gtex=malloc(sizeof(GT)*(size_t)GN*GN);gart=malloc((size_t)GN*GN);pthread_t t[2];for(long q=0;q<2;q++)pthread_create(&t[q],0,gthr,(void*)q);for(int q=0;q<2;q++)pthread_join(t[q],0);
  // Ufer glaetten: Hoehe am Rand der Teiche weich auslaufen lassen
  float*hh=malloc(sizeof(float)*(size_t)GN*GN);for(int it=0;it<3;it++){for(size_t k=0;k<(size_t)GN*GN;k++)hh[k]=gtex[k].h;for(int j=4;j<GN-4;j++)for(int i=4;i<GN-4;i++){size_t k=(size_t)j*GN+i;int a=gtex[k].pool>.5f;int rand_=0;for(int d=1;d<=4&&!rand_;d++)rand_=(gtex[k+d].pool>.5f)!=a||(gtex[k-d].pool>.5f)!=a||(gtex[k+(size_t)d*GN].pool>.5f)!=a||(gtex[k-(size_t)d*GN].pool>.5f)!=a;if(!rand_)continue;float su=0;for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++)su+=hh[k+y*GN+x];gtex[k].h=su/49;}}free(hh);GROUND=1;}

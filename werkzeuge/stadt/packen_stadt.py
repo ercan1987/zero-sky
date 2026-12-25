@@ -117,7 +117,7 @@ for k,name in enumerate(d['dinge']):
         if mi.sum()<60<=ma.sum():haus=0 # steht vor dem Haus, nicht darin
         else:ma=mi
     versteckt=not haus and ma.sum()<60 # Strasse hinter einem Haus: im Spiel erst zu sehen, wenn man danebensteht
-    if versteckt:ma=mb;print('hinter Haus',name)
+    if versteckt:ma=mb|mc;print('hinter Haus',name)
     if ma.sum()<60:print('UNSICHTBAR',name,int(ma.sum()));continue
     ys,xs=np.where(ma);x0,x1,y0,y1=max(xs.min()-P,0),min(xs.max()+P+1,w),max(ys.min()-P,0),min(ys.max()+P+1,h);t=cv2.morphologyEx(ma[y0:y1,x0:x1].astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))
     c,l,st,_=cv2.connectedComponentsWithStats(t)

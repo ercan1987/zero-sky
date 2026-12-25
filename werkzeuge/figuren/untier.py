@@ -6,15 +6,16 @@ def ax(a,w): a=E_(np.array(a,float)); w=math.radians(w); K_=np.array([[0,-a[2],a
 def rahm(a,n): a=E_(a); n=E_(n-(n@a)*a); return np.stack([a,n,np.cross(a,n)],1)
 class Untier:
     def __init__(s,n):
-        z=np.load(f'/home/claude/figur/puppen/{n}.npz'); s.z=z; j=json.load(open(f'/home/claude/figur/puppen/{n}.json')); s.gl=j['glieder']; s.G={k:np.array(v) for k,v in j['G'].items()}; s.bein={k:{a:np.array(b) for a,b in v.items()} for k,v in j['bein'].items()}; s.P,s.T,s.F,s.HP,s.HF=[z[k] for k in('P','T','F','HP','HF')]; s.W=z['W'].argmax(1); s.HW=z['HW'].argmax(1) if len(z['HW']) else np.zeros(0,int); s.boden=float(z['boden']); s.n=n
+        z=np.load(f'/home/claude/figur/puppen/{n}.npz'); s.z=z; j=json.load(open(f'/home/claude/figur/puppen/{n}.json')); s.kette=j.get('kette',[]); s.gl=j['glieder']; s.G={k:np.array(v) for k,v in j['G'].items()}; s.bein={k:{a:np.array(b) for a,b in v.items()} for k,v in j['bein'].items()}; s.P,s.T,s.F,s.HP,s.HF=[z[k] for k in('P','T','F','HP','HF')]; s.W=z['W'].argmax(1); s.HW=z['HW'].argmax(1) if len(z['HW']) else np.zeros(0,int); s.boden=float(z['boden']); s.n=n
     def stelle(s,leib,fuss,arm={},knie=1.):
         """leib: 4x4; fuss: Bein->Zielpunkt; arm: Glied->3x3 um sein Gelenk"""
         M={'leib':leib}
         for b,v in s.bein.items():
-            h,k,f=v['h'],v['k'],v['f']; H=(leib@np.append(h,1))[:3]; F=np.array(fuss.get(b,f),float); a,c=np.linalg.norm(k-h),np.linalg.norm(f-k); D=F-H; L=np.clip(np.linalg.norm(D),abs(a-c)+.01,a+c-.004); d=E_(D); F=H+d*L; ca=(a*a+L*L-c*c)/(2*a*L); au=F-H; au[2]=0; auf=np.array([0,0,1.])*knie+E_(au)*.12; auf=E_(auf-(auf@d)*d); K_=H+d*a*ca+auf*a*math.sqrt(max(0,1-ca*ca)); n0=np.cross(k-h,f-k); n1=np.cross(K_-H,F-K_)
+            h,k,f=v['h'],v['k'],v['f']; H=(leib@np.append(h,1))[:3]; F=np.array(fuss.get(b,f),float); a,c=np.linalg.norm(k-h),np.linalg.norm(f-k); D=F-H; L=np.clip(np.linalg.norm(D),abs(a-c)+.01,a+c-.004); d=E_(D); F=H+d*L; ca=(a*a+L*L-c*c)/(2*a*L); au=F-H; au[2]=0; auf=np.array(v['pol'],float) if 'pol' in v else np.array([0,0,1.])*knie+E_(au)*.12; auf=E_(auf-(auf@d)*d); K_=H+d*a*ca+auf*a*math.sqrt(max(0,1-ca*ca)); n0=np.cross(k-h,f-k); n1=np.cross(K_-H,F-K_)
             R=rahm(K_-H,n1)@rahm(k-h,n0).T; m=np.eye(4); m[:3,:3]=R; m[:3,3]=H-R@h; M[b+'m']=m; R=rahm(F-K_,n1)@rahm(f-k,n0).T; m=np.eye(4); m[:3,:3]=R; m[:3,3]=K_-R@k; M[b+'p']=m
         for g in('SL','SR'):
             if g+'a' in s.gl: M[g+'a']=leib@dreh(arm.get(g+'a',np.eye(3)),s.G[g+'a']); M[g+'h']=M[g+'a']@dreh(arm.get(g+'h',np.eye(3)),s.G[g+'h']); M[g+'d']=M[g+'h']@dreh(arm.get(g+'d',np.eye(3)),s.G[g+'d'])
+        for g,eltern in s.kette: M[g]=M[eltern]@dreh(arm.get(g,np.eye(3)),s.G[g])
         T=np.stack([M[g] for g in s.gl]); f=lambda P,w: np.einsum('nij,nj->ni',T[w][:,:3,:3],P)+T[w][:,:3,3]
         P=f(s.P,s.W).astype(np.float32); P[:,2]=np.maximum(P[:,2],.001); HP=s.HP
         if len(HP): HP=(np.einsum('nij,nkj->nki',T[s.HW][:,:3,:3],HP)+T[s.HW][:,None,:3,3]).astype(np.float32); HP[...,2]=np.maximum(HP[...,2],.001)

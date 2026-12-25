@@ -175,9 +175,12 @@ def monster_puppe(n):
     bpy.ops.wm.open_mainfile(filepath=f'/home/claude/figur/aus/{n}2.blend'); sc=bpy.context.scene; Hu={k:np.array(v) for k,v in sc['hueft'].items()}; Fu={k:np.array(v) for k,v in sc['fuss'].items()}; G={'leib':[0,0,.44 if n=='krabbe' else 1.52]}; bein={}
     for k,F in Fu.items():
         H=Hu[k]; d=F-H; d[2]=0; l=np.linalg.norm(d); d/=l
-        if n=='krabbe': K_=H+d*(l/.8*.40)+[0,0,.235-.02*(int(k[1])%2)]+d*.055; F=F.copy(); F[2]=0
+        if 'knie' in sc: K_=np.array(sc['knie'][k]); F=F.copy(); F[2]=0
+        elif n=='krabbe': K_=H+d*(l/.8*.40)+[0,0,.235-.02*(int(k[1])%2)]+d*.055; F=F.copy(); F[2]=0
         else: d=F.copy(); d[2]=0; d/=np.linalg.norm(d); K_=np.array([0,0,1.52])+d*.86+[0,0,.13]
-        G[k+'m']=H; G[k+'p']=K_; bein[k]=dict(h=H.tolist(),k=K_.tolist(),f=F.tolist())
+        G[k+'m']=H; G[k+'p']=K_; bein[k]=dict(h=H.tolist(),k=K_.tolist(),f=F.tolist(),**({'pol':[float(x) for x in sc['pol'][k]]} if 'pol' in sc else {}))
     if n=='krabbe':
         for s_,g,gr in((1,'SL',1.22),(-1,'SR',.96)): W_=np.array([s_*.30,-.57,.44]); d=np.array([-s_*.36,-1,-.16]); d/=np.linalg.norm(d); G[g+'a']=Hu[g]; G[g+'h']=W_; G[g+'d']=W_+d*.185*gr+[0,0,.02]
-    p=MPuppe(f'/home/claude/figur/aus/{n}2.blend',G); d=f'/home/claude/figur/puppen/{n}.npz'; p.sichern(d); json.dump(dict(glieder=B0,G={k:[float(x) for x in v] for k,v in G.items()},bein=bein),open(d[:-4]+'.json','w')); print('PUPPE',n)
+    if 'gelenk' in sc: G={**{k:[float(x) for x in v] for k,v in sc['gelenk'].items()},**{k:G[k] for k in G if k!='leib'}}
+    ke=[list(x.split('>')) for x in sc.get('kette','').split()]
+    p=MPuppe(f'/home/claude/figur/aus/{n}2.blend',G); d=f'/home/claude/figur/puppen/{n}.npz'; p.sichern(d); json.dump(dict(kette=ke,glieder=B0,G={k:[float(x) for x in v] for k,v in G.items()},bein=bein),open(d[:-4]+'.json','w')); print('PUPPE',n)

@@ -1,0 +1,29 @@
+// Dubai 2097: hinten Einkaufszentrum und Skihalle, Mitte die Nadel, links der goldene Rahmen, davor die Strasse mit zwoelf Spuren im Sand, die Marina (y 22..33), vorn die alte Stadt mit Windtuermen, rechts Segelhotel und Palmeninsel im Meer.
+#include "stadt.h"
+#include "lauf.h"
+#include "welt.h"
+#include "welt2.h"
+#include "welt3.h"
+enum{D_GLAS,D_LEHM,D_WEISS,D_BETON,D_GOLD,D_MALL,D_TUERK,D_ROSA};
+static int mBlei,mKalkh,mLehm,mFayence,mRosaS,iFay,iKalkw,iLehm,mFellO,mFellG,mKamel,mSegel,mSand_,mSpiegel,mSchnee,mGoldG,iWeissG,mAcryl;
+static void stile_du(){
+ stil((Stil){0x4e6a74,0x6a8890,0xa8b0b0,1.5f,3.0f,.62f,.25f,2.8f,0,2,.10f,.44f,0});
+ stil((Stil){0x9a7e56,0xb4966a,0x5a4028,2.6f,3.3f,.30f,1.1f,2.3f,1,1,.24f,.36f,0});
+ stil((Stil){0xb4aea0,0xc8c2b4,0x6a7074,2.0f,3.1f,.62f,.5f,2.7f,0,1,.20f,.40f,0});
+ stil((Stil){0x7a766c,0x928e82,0x4a4a48,2.4f,3.1f,.60f,.5f,2.6f,0,2,.22f,.36f,0});
+ stil((Stil){0x9a7828,0xc89a3a,0x6a5018,1.8f,3.2f,.40f,.5f,2.8f,2,2,.12f,.50f,0});
+ stil((Stil){0xa89c86,0xbcb09a,0x5a6468,3.4f,4.2f,.80f,.4f,3.4f,0,2,.20f,.34f,0});
+ stil((Stil){0x2a6a70,0x3c8488,0xc8c0a8,1.8f,3.1f,.56f,.5f,2.7f,0,2,.14f,.46f,0});
+ stil((Stil){0xa07a6a,0xb89080,0x7a5a4a,2.2f,3.1f,.50f,.6f,2.6f,1,1,.22f,.40f,0});
+ mBlei=mat(M_ROCK,0x5a5a50,0x747264,.20f,16,0,0,0);mKalkh=mat(M_ROCK,0x9c8c68,0xb8a884,.10f,12,0,0,0);mLehm=mat(M_ROCK,0x8a6c46,0xa8885e,.03f,6,0,0,0);mFayence=mat(M_PAINT,0x1c7a84,0,.5f,34,0,.06f,.06f);mRosaS=mat(M_ROCK,0x8c5444,0xa86c58,.08f,10,0,0,0);iFay=mat(M_INNEN,0x1f6a78,0xb8b09a,.35f,30,0,0,2);iKalkw=mat(M_INNEN,0xa89470,0x8a7650,.05f,8,0,0,0);iLehm=mat(M_INNEN,0x9a7c52,0x80623e,.03f,6,0,0,0);iWeissG=mat(M_INNEN,0xb8b8b0,0x8a8c88,.25f,26,0,0,0);mFellO=mat(M_CLOTH,0xb06a2a,0,.1f,8,0,0,0);mFellG=mat(M_CLOTH,0x6a6a6a,0,.1f,8,0,0,0);mKamel=mat(M_CLOTH,0xa88454,0,.08f,7,0,0,0);mSegel=mat(M_CLOTH,0xc8c0a8,0,.06f,6,0,0,0);mSand_=mat(M_ROCK,0x8a7048,0xac8e5e,.03f,6,0,0,0);mSpiegel=mat(M_METAL,0x8aa0a8,0,.9f,50,0,.1f,-.3f);mSchnee=mat(M_ROCK,0xb8c4cc,0xd8e0e4,.10f,16,0,0,0);mGoldG=mat(M_METAL,0xd8a43a,0,.8f,40,0,.12f,-.2f);mAcryl=mat(M_PAINT,0x2a8aa0,0,.9f,60,.25f,0,0);}
+static float ZKAP=0;
+#include "orient.h"
+static void windturm(int id,float x,float y,float z,float h,float r){HAUS=id;setT(x,y,z,0,0,0);gbegin();box(0,0,h/2,r,r,h/2,.05f,mLehm);SUBT=1;for(int s=0;s<2;s++)for(int i=-1;i<2;i++)boxr(0,i*r*.55f,h*.70f,r+.2f,r*.17f,h*.18f,.02f,0,0,s*90,mBlack);SUBT=0;gend();gbegin();box(0,0,h+.1f,r+.18f,r+.18f,.14f,.04f,mLehm);for(int i=0;i<4;i++)box(i&1?r-.1f:-r+.1f,i&2?r-.1f:-r+.1f,h+.4f,.16f,.16f,.3f,.04f,mLehm);for(int k=0;k<4;k++)for(int s=0;s<2;s++)cap(V(s?-r-.6f:-r+.4f+k*r*.5f,s?-r+.4f+k*r*.5f:-r-.6f,h*.42f),V(s?r+.6f:-r+.4f+k*r*.5f,s?-r+.4f+k*r*.5f:r+.6f,h*.42f),.06f,.06f,mWoodD);gend();HAUS=0;}
+static void yacht(float x,float y,float rz,float s,int m,int nm){setT(x,y,-.8f,rz,0,0);gbegin();hull(0,0,0,6.5f*s,1.9f*s,1.9f*s,m);gend();setT(x,y,-.8f+1.9f*s,rz,0,0);gbegin();K=.15f;box(-.8f*s,0,.45f*s,3.6f*s,1.35f*s,.5f*s,.25f*s,mWeiss2);box(-1.6f*s,0,1.25f*s,2.2f*s,1.1f*s,.4f*s,.2f*s,mWeiss2);K=0;SUBT=1;box(-.4f*s,0,.6f*s,3.5f*s,1.6f*s,.18f*s,.05f*s,mBlack);box(-1.2f*s,0,1.32f*s,2.2f*s,1.4f*s,.15f*s,.05f*s,mBlack);SUBT=0;box(-1.8f*s,0,1.75f*s,1.6f*s,1.0f*s,.05f,.03f,mWeiss2);cap(V(-2.4f*s,0,1.7f*s),V(-2.8f*s,0,3.0f*s),.06f,.04f,mChrom);gend();gbegin();box(-.4f*s,0,.6f*s,3.4f*s,1.28f*s,.17f*s,.03f,mGlasH);for(int q=-1;q<2;q+=2)nline(V(-5.6f*s,q*1.55f*s,-.2f),V(3.4f*s,q*1.5f*s,-.2f),.05f,nm);gend();light(-1,2.8f*s,.3f,ncol(nm),4,7,0);light(-1,-2.8f*s,.3f,ncol(nm),3,6,0);}
+static void sportwagen(float x,float y,float rz,int m,int sand,int an){setT(x,y,.02f,rz,0,0);gbegin();K=.12f;box(0,0,.42f,2.2f,.92f,.20f,.12f,m);boxr(1.2f,0,.52f,1.0f,.86f,.12f,.08f,0,8,0,m);K=.06f;box(-.35f,0,.78f,.95f,.72f,.20f,.14f,m);box(-2.0f,0,.86f,.16f,.95f,.03f,.02f,m);K=0;SUBT=1;for(int i=-1;i<2;i+=2)for(int j=-1;j<2;j+=2)cylr(i*1.35f,j*.92f,.32f,.25f,.38f,.38f,90,0,0,mBlack);SUBT=0;gend();gbegin();for(int i=-1;i<2;i+=2)for(int j=-1;j<2;j+=2){cylr(i*1.35f,j*.80f,.33f,.13f,.33f,.33f,90,0,0,mGum);cylr(i*1.35f,j*.93f,.33f,.02f,.20f,.20f,90,0,0,mGoldG);}box(.42f,0,.80f,.30f,.62f,.13f,.05f,mGlasH);for(int j=-1;j<2;j+=2){box(2.16f,j*.6f,.50f,.03f,.16f,.04f,.01f,an?mNw:mGlasH);box(-2.2f,j*.6f,.55f,.02f,.2f,.03f,.01f,an?mNm:mRotl);}gend();if(an)light(3.4f,0,.7f,0xe0e8ff,3,5,0);if(sand){gbegin();K=.3f;DISP=.08f;DFREQ=1.4f;ell(-1.0f,.5f,.0f,2.4f,1.7f,.55f+.2f*(sand%3),mSand_);ell(.8f,-.9f,0,1.6f,1.0f,.4f,mSand_);DISP=0;K=0;gend();}}
+static void duene(float x,float y,float rx,float ry,float h,int s){setT(x,y,0,R0(s,3)*60-30,0,0);gbegin();K=1.2f;DISP=.28f;DFREQ=.55f;ell(0,0,-.3f,rx,ry*.8f,h*.62f,mSand_);ell(rx*.45f,ry*.35f,-.3f,rx*.7f,ry*.5f,h*.45f,mSand_);ell(-rx*.5f,-ry*.3f,-.3f,rx*.7f,ry*.45f,h*.38f,mSand_);DISP=0;K=0;gend();}
+static void pinguin(float x,float y,float z,float rz,float s){setT(x,y,z,rz,0,0);gbegin();K=.03f;ell(0,0,.34f*s,.16f*s,.15f*s,.32f*s,mBlack);ell(0,.045f*s,.31f*s,.125f*s,.13f*s,.27f*s,mWeiss);ell(0,.01f*s,.70f*s,.10f*s,.105f*s,.10f*s,mBlack);K=0;for(int i=-1;i<2;i+=2){ellr(i*.17f*s,0,.38f*s,.035f*s,.08f*s,.21f*s,0,i*14,0,mBlack);ell(i*.07f*s,.07f*s,.03f*s,.055f*s,.10f*s,.025f*s,mOran);ell(i*.045f*s,.085f*s,.725f*s,.018f*s,.015f*s,.018f*s,mWeiss);ell(i*.075f*s,.03f*s,.69f*s,.035f*s,.04f*s,.045f*s,mGold);}cap(V(0,.09f*s,.69f*s),V(0,.19f*s,.675f*s),.028f*s,.010f*s,mOran);gend();}
+#include "dubai2.h"
+int main(int c,char**v){weltanfang();stile_du();welt2mats();welt3mats();SUNC=V(.74f,.66f,.54f);SKY=V(.40f,.42f,.44f);BOUNCE=V(.20f,.17f,.12f);FOGC=V(.27f,.26f,.24f);WDEEP=V(.010f,.048f,.054f);WET=.35f;
+ KYMAX=80;frei(38,-26,47,-14);kramart=kram_du;kramarten=6;
+ plan();hinten();nadel();strassen();hotel();palme_insel();altstadt();mDachsand=mSand_;ohnesand="Die Nadel Skihalle Nordwand Turm Aussicht Segelhotel Villa Wedel Sieben Der Rahmen Autohaus Null Kilometer Goldsouk";sanddach_();strasse();weltende("dubai",c,v,0);return 0;}

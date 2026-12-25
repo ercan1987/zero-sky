@@ -1,0 +1,5 @@
+static void kormoran(float x,float y,float rz){setT(x,y,-.45f,rz,0,0);gbegin();K=.25f;ell(0,0,.35f,4.3f,.72f,.62f,mWeiss2);cap(V(-2.6f,0,.6f),V(-4.2f,0,1.3f),.4f,.2f,mWeiss2);K=0;box(.2f,0,-.1f,3.0f,.5f,.25f,.1f,mRotl);SUBT=1;box(2.2f,0,1.05f,.75f,.5f,.3f,.05f,mWeiss2);SUBT=0;gend();
+ gbegin();ell(2.2f,0,.75f,.8f,.46f,.3f,mGlasH);gend();gbegin();for(int i=-1;i<2;i+=2){boxr(.3f,i*2.0f,.42f,1.05f,1.55f,.09f,.05f,i*-6,0,0,mWeiss2);box(.3f,i*3.4f,.1f,1.2f,.09f,.38f,.04f,mRotl);}gend();
+ gbegin();boxr(-3.9f,0,1.35f,.6f,.09f,.75f,.04f,0,18,0,mWeiss2);box(-4.1f,0,1.95f,.48f,1.25f,.06f,.03f,mWeiss2);for(int i=-1;i<2;i+=2)box(-4.1f,i*1.2f,1.95f,.5f,.12f,.1f,.03f,mRotl);gend();gbegin();for(int i=-1;i<2;i+=2){cylr(1.0f,i*1.0f,1.05f,.65f,.3f,.24f,0,90,0,mDark);cap(V(1.0f,i*.55f,.7f),V(1.0f,i*1.0f,1.0f),.08f,.08f,mDark);}gend();
+ gbegin();for(int i=-1;i<2;i+=2){tor(1.68f,i*1.0f,1.05f,.26f,.035f,0,90,0,mNc);nline(V(-2.4f,i*.66f,.42f),V(2.6f,i*.6f,.42f),.035f,mNc);}ell(-4.1f,0,2.1f,.08f,.08f,.08f,mLampR);gend();light(1.5f,0,1.6f,0x25e2ff,3,6,0);light(0,2.2f,-.1f,0x25e2ff,2,5,0);tag("exit",x,y,2.6f);}
+

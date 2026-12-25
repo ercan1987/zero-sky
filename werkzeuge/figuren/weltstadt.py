@@ -1,0 +1,20 @@
+"""Verzeichnis der Figuren aller grossen Staedte nach Tokio: wer aus welcher Datei kommt, wo sein Portraet spielt, wie er sich bewegt"""
+import importlib
+DATEI={'newyork':'nyleute','london':'ldleute','paris':'psleute','istanbul':'isleute','kairo':'kaleute'}
+LEUTE={'newyork':('sterling','maeve','bieter','eintreiber','lou','opal','benny','gus','ruth','halima','florence','earl','priya','stavros','dez','brueckler','dachlaeufer','mieterin','dot','ezra'),
+ 'london':('imogen','pip','lotse','ratte','marsh','fenn','winnie','cyril','mabel','amara','barnaby','rashid','kit','constance','reginald','enid','gardist','schlicker','schirmdame','abgeordneter'),
+ 'paris':('odile','bastien','pariserin','lichtgarde','zizi','mathis','yvette','kellner','celeste','hortense','gaspard','berthe','ossian','anatole','lucien','agnes','theo','colette','minou','ada','tanzpaar','gruftler'),
+ 'istanbul':('cemal','defne','teemann','kaper','nesrin','ferhat','zeynep','halil','mihrimah','ilyas','asli','barbaros','safiye','emre','ece','hayri','angler','drehende','badegast','haendlerin'),
+ 'kairo':('samira','yunus','fellache','graeber','farouk','hagedorn','reisender','nura','hamdi','mariam','zaid','tarek','hassan','salma','sayed','ziko','basari','kairenerin','koch')}
+WER={n:o for o,l in LEUTE.items() for n in l}; ORTE=dict(WER)
+_F=[(700,1000),(1500,700),(1900,1250),(2150,800),(1200,1200),(900,600)]
+BILDER={'kairo':('kairo',_F),'istanbul':('istanbul',_F),'paris':('paris',_F),'london':('london',[(700,1000),(1500,700),(1900,1250),(2150,800),(1200,1200),(900,600)]),'newyork':('newyork',[(700,1000),(1500,700),(1900,1250),(2150,800),(1200,1200),(900,600)])}
+def bau(n): return getattr(importlib.import_module(DATEI[WER[n]]),n)()
+WAFFE={'sterling':'pistole','maeve':'stange','eintreiber':'axt','imogen':'stange','pip':'pistole','ratte':'messer','marsh':'stange','winnie':'stange','gardist':'stange','odile':'pistole','bastien':'axt','lichtgarde':'nadler','cemal':'axt','defne':'messer','kaper':'pistole','ilyas':'stange','samira':'stange','yunus':'pistole','graeber':'messer'}
+SCHRITT=dict(bieter=.8,lou=.65,opal=.9,benny=.65,gus=.6,ruth=.45,halima=.85,florence=.7,earl=.7,priya=.9,stavros=.75,dez=.85,brueckler=.9,dachlaeufer=1.,mieterin=.65,dot=.6,ezra=.9,lotse=.85,fenn=.85,cyril=.55,mabel=.75,amara=.85,barnaby=.65,rashid=.8,kit=.85,constance=.85,reginald=.6,enid=.85,schlicker=.8,schirmdame=.65,abgeordneter=.6,bastien=.65,pariserin=.85,zizi=.7,mathis=.8,yvette=.8,kellner=.9,celeste=.8,hortense=.65,gaspard=.5,berthe=.85,ossian=.75,anatole=.42,lucien=.7,agnes=.6,theo=.75,colette=.95,minou=.85,ada=.85,tanzpaar=.9,gruftler=.85,teemann=.65,nesrin=.8,ferhat=.75,zeynep=.85,halil=.5,mihrimah=.9,asli=.9,barbaros=.6,safiye=.42,emre=.9,ece=.85,hayri=.75,angler=.8,drehende=.8,badegast=.7,haendlerin=.75,samira=.8,yunus=.75,fellache=.75,farouk=.55,hagedorn=.8,reisender=.65,nura=.85,hamdi=.65,mariam=.85,zaid=.45,tarek=.85,hassan=.85,salma=.65,sayed=.6,ziko=.95,basari=.75,kairenerin=.8,koch=.75)
+def saetze(KALT,GLUT):
+    r={}
+    for n in WER:
+        w=WAFFE.get(n); r[n+'_0']=(n,dict(art='schuss',pistole=1,dreh=0,blitzfarbe=GLUT,schritt=.9) if w=='pistole' else dict(art='stoss') if w=='stange' else dict(art='hieb') if w in('axt','messer') else dict(art='schuss',beid=1,blitzfarbe=KALT if w=='harpune' else GLUT) if w in('nadler','harpune') else dict(art='schlag',schritt=SCHRITT.get(n,.85)))
+    return r
+FEST2={'head':'Peruecke Perrolle Hutblume Baerenm Ohr_ Turban Turbanw Helm Helmr Rand Kinnriemen Hutb Muetze_ Muetzs Bommel_ Schiff Schiffb Schirmb Schirmg Bleistift Lupe_ Lupeg Lupeb Krone_ Kronez Kronep Schirmchen Schirmst Wickler Wicklh Knopf Haube_ Kokarde Hutkissen Hutbrett Hutsimit Muschel Polster Buegel Mikro Mikrok Kopfl Kopfll','spine02':'Korb Muschel_ Schirmgr_ Klappst Klappstb Uhr_ Zeiger Nummer Nummerz Jabot Rosette Rosband Rolle_ Kamera Kameral Kamerag Kamerab Lenkrad Lenkradn Lenkrads Wasserfl Wasserk Gestell Matratze Matrs Kragen_ Kragenl Tornister Kescher Keschn Spule_ Gestell Buch_ Gurtb Rucks Seil Linie Sechs Mano Manoz Uhrg Marke_ Ausweis Massb Kette_ Pfeifb Pfeife_'}

@@ -4,7 +4,7 @@ class_name Folgen extends RefCounted
 ## Sobald die Flaggen aus "f" gelten, ist die Tat geschehen. "t" Meldung bei der Ankunft anderswo, "s" was die Leute sagen, "w" Wirkung auf dein Ansehen in fremden Staedten
 const TATEN := {
 	"ny_streik": {"o": "newyork", "f": ["newyork_bereit"], "t": "In New York haben vierhundert Taucher die Arbeit niedergelegt, und du hast ihnen das Kassenbuch gegeben.", "s": "»In New York wohnen jetzt die Taucher oben. Meine Schwägerin hat ein Fenster! Sie schickt mir Zeichnungen davon.«", "w": 5},
-	"ny_kauf": {"o": "newyork", "f": ["newyork_zugang", "!newyork_bereit"], "t": "Du hast in New York mit der Obergeschoss AG Geschäfte gemacht.", "s": "»Du bist doch die Strippe, die sich in New York ein Stück Himmel gekauft hat. Und, gibt es Rabatt?«", "w": -3},
+	"ny_kauf": {"o": "newyork", "f": ["newyork_zugang", "!newyork_bereit", "!ny_grundbuch"], "t": "Du hast in New York mit der Obergeschoss AG Geschäfte gemacht.", "s": "»Du bist doch die Strippe, die sich in New York ein Stück Himmel gekauft hat. Und, gibt es Rabatt?«", "w": -3},
 	"ld_glocke": {"o": "london", "f": ["london_zugang"], "t": "In London sind dreihundert Leute im Trockenen, und die Glocke hat dafür geläutet.", "s": "»Mein Onkel sitzt in der Londoner Tube. Er schreibt, die Pumpe klingt jetzt wie ein Cello. Er wusste vorher nicht, was ein Cello ist.«", "w": 5},
 	"ps_brot": {"o": "paris", "f": ["paris_zugang", "paris_bereit", "!bastien_verraten"], "t": "In Paris backt jemand mit offener Tür, und du bist schuld.", "s": "»Stimmt es, dass es in Paris Brot gibt? Mit Kruste? Kannst du das Wort Kruste noch mal sagen?«", "w": 5},
 	"ps_verrat": {"o": "paris", "f": ["bastien_verraten"], "t": "In Paris hast du einen Bäcker ausgeliefert, für einen Aufzug.", "s": "»Du hast den Bäcker verraten. Sechzig Geburtstage. Ich hatte im Mai.«", "w": -12},
@@ -44,7 +44,7 @@ const GAST := {
 	"dubai": {"p6": ["sterling", ["newyork_bereit", "ab:newyork:9"]]},
 	"istanbul": {"g3": ["bastien", ["bastien_verraten", "ab:paris:9"]]},
 	"tokio": {"g4": ["wei", ["wei_verraten", "ab:shanghai:9"]]},
-	"newyork": {"p6": ["yunus", ["yunus_getroffen", "ab:kairo:9"]]},
+	"newyork": {"kai3": ["yunus", ["yunus_getroffen", "ab:kairo:9"]]},
 	"london": {"g4": ["bootsfrau_gast", ["mumbai_bereit", "ab:mumbai:9"]]},
 	"paris": {"g4": ["onca", ["onca_freund", "ab:rio:9"]]},
 	"shanghai": {"g3": ["kenta", ["tk_kenta_frei", "ab:tokio:9"]]},

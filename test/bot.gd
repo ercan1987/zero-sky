@@ -16,7 +16,7 @@ func _ready() -> void:
 	elif modus == "schau": await schau()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "tokioplatz", "altstand"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -285,7 +285,7 @@ func welt_start(attr: Dictionary, spez: Array, tal: String, extra := {}) -> void
 
 ## [Stadt, Art, Schritte]. Schritt: [Person oder Ding, Antworten] oder "kiste:x" oder "geld:n"
 const WEGE_WELT := [
-	["newyork", "streik", [["maeve", ["Verrückt", "Woher weiß", "Ich halte"]], "kiste:kiste_b", ["maeve", ["Kassenbuch", "Wenn ich", "Bis später"]]], true],
+	["newyork", "streik", [["maeve", ["Verrückt", "Woher weiß", "Ich halte"]], "kiste:kiste_akte", ["maeve", ["Kassenbuch", "Wenn ich", "Bis später"]]], true],
 	["newyork", "hack", [["tafel", ["Den Kurs", "Gern"]], ["maeve", ["Falls es", "Danke"]]], true],
 	["newyork", "kauf", ["geld:400", ["sterling", ["Dreihundert Watt", "Besten"]]], false],
 	["newyork", "rede", [["sterling", ["Niemandem", "Wenn ich", "Viel"]]], false],
@@ -332,7 +332,7 @@ func _schritte(l: Array) -> void:
 		await w(.15)
 
 func geh(v: String) -> void:
-	if Stadtbild.da(Daten.heimat(H.karte.ort)): return
+	if Stadtbild.da(Daten.heimat(H.karte.ort)) and not H.karte.marken.has("zum_" + v): return
 	var h := Daten.heimat(H.karte.ort); H.karte._benutzt("zum_" + v); await w(1.2); var hin := h if v == "haupt" else h + "_" + v; var t := 0.0
 	while (H.karte == null or H.karte.ort != hin) and t < 40: await w(.4); t += .4
 	await w(.4)
@@ -384,7 +384,7 @@ func umland() -> void:
 	for p in [["newyork_coney", "raeumer"], ["istanbul_insel", "kaperer"], ["mumbai_werft", "werftwache"], ["shanghai_garten", "gartenpfaender"]]:
 		welt_start(FAUST, ["schiessen", "nahkampf"], "windleser", {"schiessen": 30, "nahkampf": 20}); H.reise_an(p[0]); await w(.4); H.karte.kampf.schnell = true; H.karte.kampf.beginne(p[1]); await w(.2)
 		pruef(H.karte.kampf.aktiv, "Kampf " + p[1]); var g := await bot_kampf(); print("KAMPF ", p[1], " gewonnen: ", g, " Leben ", Spiel.hp); await w(.3)
-	for o: String in Daten.REIHE: for v: String in [o] + Daten.STAEDTE[o].VIERTEL.keys():
+	for o: String in Daten.REIHE: for v: String in [o] + Daten.STAEDTE[o].get("VIERTEL", {}).keys():
 		welt_start(KOPF, ["reden", "hacken"], "feinmech"); H.reise_an(v); await w(.25)
 		for m in Karte.BESETZUNG[v]: pruef(_figur(m) != null, "Figur da: %s/%s" % [v, m])
 		for g in H.karte.figuren: pruef(not g.feindlich, "friedlich " + g.id); pruef(g.id == "strippe" or not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.freie_zelle(g.zelle)).is_empty(), "Person erreichbar %s/%s" % [v, g.id])
@@ -767,3 +767,57 @@ func altstand() -> void:
 		Spiel.speichern(Vector2i(3, 3)); var z := Spiel.laden(); print("ALT ", f[0], " -> ", Spiel.ort, " ", z, " ", Spiel.tote, " ", Spiel.kisten); Spiel.speichern(Vector2i(-1, -1)); Spiel.laden(); Spiel.laden()
 		pruef(Spiel.tote.get("tokio", []).size() == 3, "Tote uebernommen"); pruef(Spiel.kisten.has("tokio/kiste_d") and Spiel.kisten.has("tokio/kiste_h"), "Kisten uebernommen")
 		if f[1] == 0: H.reise_an(Spiel.ort); await w(.5); pruef(H.karte.ort == "tokio" and _figur("rika") == null and _figur("haruto") != null, "in Tokio weiter")
+
+# --- Grosse Staedte nach Tokio: platz <stadt> spielt alle Auftraege, prueft Marken, Wege, Kaempfe; umzug <stadt> laedt einen alten Spielstand -------------------------
+const WEGE_STADT := {
+	"newyork": [
+		["zweit wahr", [["florence", ["ist sie verh", "Ich finde"]], ["priya", ["Wagen 88", "Darf ich", "Ich schaue"]], ["werkbank", ["Ecke"]], ["fahrgast", ["Die Karte", "(Die Tür"]], ["florence", ["Miss Lark gefunden", "Es ist Ihre", "Vorhang", "(Auf"]], ["priya", ["den Fahrgast", "gefreut"]]], "ny_zweit_wahr"],
+		["zweit luege", [["florence", ["ist sie verh", "Ich finde"]], ["werkbank", ["Ecke"]], ["fahrgast", ["Die Karte", "(Die Tür"]], ["florence", ["Schnupfen", "Ich richte", "(Auf"]]], "theater_an"],
+		["extra vance", [["opal", ["Und warum", "Ich hole"]], ["ofen", ["Kamin", "Nur Gutes"]], ["opal", ["Hier ist", "Ich?", "Mir f"]], "gib:kassenbuch", ["presse", ["VANCE VERKAUFT", "Das ärg"]], ["dez", ["So ist"]]], "ny_extra_vance"],
+		["extra himmel", [["opal", ["Und warum", "Ich hole"]], ["ofen", ["Kamin", "Nur"]], ["opal", ["Hier ist", "Ich?", "Mir f"]], ["presse", ["ZEHN", "Jetzt"]]], "ny_extra_himmel"],
+		["linie6 wurst", [["gus", ["Was geh", "Und Sie", "Ich kümm"]], "gib:wurst", "gib:wurst", "gib:wurst", "gib:wurst", "gib:wurst", ["stavros", ["Kaimane Wurst", "fünf W", "Das hat", "Nie"]], ["gus", ["Kaimane sind", "Ich gehe"]], ["tunnel", ["Weiter", "Den letzten"]], ["gus", ["Ich war", "Sie haben", "Halimas", "Dann fahren", "Zurück"]], ["wagen6", ["Eine Runde", "Aus"]]], "ny_linie6_faehrt"],
+		["leih gnade grundbuch", [["ruth", ["echte Grund", "Was fehlt", "Ich hole"]], ["lou", ["Ich schaue"]], ["lou", ["vermisst", "Ruth nimmt", "Das sieht"]], ["benny", ["vermisst", "Nichts", "Die bleiben"]], ["halima", ["vermisst", "Ruth würde", "Ich passe"]], ["ruth", ["Alle drei", "erlassen", "(Sehr"]], ["sterling", ["Grundbuch dabei", "»… und"]]], "ny_grundbuch"],
+		["leih luege", [["ruth", ["echte Grund", "Was fehlt", "Ich hole"]], ["lou", ["Ich schaue"]], ["lou", ["vermisst", "Behalten", "Abge"]], ["benny", ["vermisst", "Behalten", "Abge"]], ["halima", ["vermisst", "Lassen", "Ich prob"]], ["ruth", ["leid", "verdient", "Das ist"]]], "ny_leih_halb"],
+		["wasser alle", [["halima", ["Wer bek", "stärkeren", "Ich sehe"]], "gib:schrott", "gib:schrott", ["ventile", ["alte Pumpe", "(Dem"]]], "ny_wasser_alle"],
+		["wasser vance", [["halima", ["Wer bek", "Ich sehe"]], ["ventile", ["Vance auf", "Bez"]]], "ny_wasser_vance"],
+		["blau reden", [["earl", ["Warum", "Ich rede"]], ["benny", ["Die Tromp", "Sie haben Angst", "Weil er", "Die gute"]], ["earl", ["Hier. Sie", "Er kommt", "(Die"]], ["earl", ["Spielen", "(Sitz"]]], "ny_blau_gut"],
+		["blau klau", [["trompete", ["Durch das", "(Gehen"]], ["earl", ["Warum", "Ich rede"]], ["earl", ["Hier. Sie", "Nicht direkt", "Das wollte"]]], "quest:ny_blau:9"],
+		["kleinkram", [["trommel", ["Einmal", "Verb"]], ["becken", ["Den"]], ["eisblock", ["Genauer", "Guten"]], ["modell", ["In die", "Den Hund"]], ["tresor", ["Die Namen", "Noch"]], ["kaffee", ["Nichts"]], ["katze", ["Unter dem", "Danke"]], "gib:muenze", ["musikbox", ["Eine M", "(Leise"]], "gib:muenze", ["fernrohr", ["Eine M", "Klack"]], ["thron", ["Drauf", "Abd"]], ["souffleur", ["»R"]], ["loewe", ["Die Pfote", "Moment"]], ["kartei", ["Unter »H", "Unter »V", "Zu"]], ["ball", ["Aus der"]], ["bett", ["Eine Nacht", "Die Decke"]], ["wal", ["Unter", "Den"]]], "quest:newyork:0"]]}
+const KAEMPFE_STADT := {"newyork": {"kaimane": "ratte2", "makler": "wache1"}}
+
+func _stadt_arg() -> String: var a := OS.get_cmdline_user_args(); return a[1] if a.size() > 1 else "newyork"
+func platz() -> void:
+	var o := _stadt_arg(); var alles := {"hacken": 60, "mechanik": 60, "reden": 60, "handeln": 60, "schleichen": 60, "heilen": 40}
+	var t0 := Time.get_ticks_msec(); welt_start(KOPF, ["reden", "hacken"], "feinmech", alles); H.reise_an(o); print("PLATZ geladen in ", Time.get_ticks_msec() - t0, " ms, Leute ", H.karte.figuren.size()); await w(.8)
+	for f in H.karte.figuren: pruef(H.karte.erreichbar(H.karte.strippe.zelle, f.zelle), "nicht erreichbar: " + f.marke); pruef(not f.feindlich or f.daten.has("feind"), "feindlich am Anfang: " + f.id)
+	var c := Daten.stadt(o)
+	for m in Karte.DINGE[o]: pruef(H.karte.dinge.has(m), "Ding fehlt: " + m)
+	for m in c.BESETZUNG: pruef(H.karte.marken.has(m), "Marke fehlt: " + m)
+	for m in Daten.GAST.get(o, {}): pruef(H.karte.marken.has(m), "Gastmarke fehlt: " + m)
+	for h in c.get("ZIELE", {}): pruef(H.karte.marken.has(c.ZIELE[h]), "Ziel fehlt: " + h)
+	for h in c.get("PLAETZE", {}): pruef(H.karte.marken.has(c.PLAETZE[h]), "Platz fehlt: " + h)
+	for x in c.get("WEGWEISER", []): pruef(c.ZIELE.has(x[1]) or c.PLAETZE.has(x[1]), "Wegweiser ins Leere: " + x[1])
+	for i in H.karte.stadt.kopf.haus: var hn: String = H.karte.stadt.hausname(int(i)); if hn != "": pruef(c.HAEUSER.has(hn) and c.ZIELE.has(hn), "Haus ohne Untertitel: " + hn)
+	for k in Daten.KISTEN: if k.begins_with(o + "/"): pruef(H.karte.dinge.has(k.get_slice("/", 1)), "Kiste fehlt: " + k)
+	for m in H.karte.dinge: if m.begins_with("kiste"): pruef(Daten.KISTEN.has(o + "/" + m), "Kiste ohne Inhalt: " + m)
+	for p in WEGE_STADT.get(o, []):
+		welt_start(KOPF, ["reden", "hacken"], "feinmech", alles); Spiel.geld = 400; H.reise_an(o); await w(.4)
+		var fv := fehler; await _schritte(p[1]); pruef(Spiel.pruefe([p[2]]), "Ziel " + p[2]); print("PLATZ ", p[0], ": Fehler ", fehler - fv, " Ruf ", Spiel.ruf)
+	for g: String in KAEMPFE_STADT.get(o, {}):
+		var siege := 0
+		for i in 4:
+			welt_start(FAUST, ["schiessen", "nahkampf"], "windleser", {"schiessen": 30 + 10 * i, "nahkampf": 20 + 10 * i}); H.reise_an(o); await w(.4); await _hin(KAEMPFE_STADT[o][g]); H.karte.kampf.schnell = true; H.karte.kampf.beginne(g); await w(.3)
+			pruef(H.karte.kampf.aktiv, "Kampf " + g); var n0: int = H.karte.kampf.reihe.size(); if await bot_kampf(): siege += 1
+			await w(.5); print("KAMPF ", g, " Runde ", i, " Beteiligte ", n0, " Leben ", Spiel.hp); H._raeume(); await w(3.5 if Spiel.hp <= 0 else 1.0); H._raeume()
+		print("KAMPF ", g, " Siege ", siege, "/4")
+
+func umzug() -> void:
+	var o := _stadt_arg(); var alt: Dictionary = Daten.STAEDTE[o].ALT
+	welt_start(KOPF, ["reden"], "feinmech"); Spiel.ort = o; Spiel.kapitel = 2; Spiel.flaggen.erase(o + "_gross"); Spiel.flaggen.erase(o + "_umgezogen"); Spiel.tote = {}; Spiel.kisten = {}; var t: Array = []
+	for v in alt:
+		for m in alt[v]:
+			if m.begins_with("kiste"): Spiel.kisten[v + "/" + m] = []
+			elif t.size() < 2: t.append(m); Spiel.tote.get_or_add(v, []).append(m)
+	Spiel.speichern(Vector2i(3, 3)); var z := Spiel.laden(); Spiel.speichern(Vector2i(-1, -1)); Spiel.laden(); Spiel.laden(); print("TOKIO umzug ", z, " ", Spiel.tote, " ", Spiel.kisten)
+	pruef(Spiel.tote.get(o, []).size() == t.size(), "Tote uebernommen"); H.reise_an(Spiel.ort); await w(.6); pruef(H.karte.ort == o and H.karte.stadt != null, "in der grossen Stadt weiter")
+	for m in Spiel.tote[o]: pruef(_figur(Daten.STAEDTE[o].BESETZUNG[m]) == null or not Daten.FIGUREN[Daten.STAEDTE[o].BESETZUNG[m]].get("wer", false), "tot bleibt tot " + m)

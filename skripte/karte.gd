@@ -279,11 +279,14 @@ func _bevoelkere(start: Vector2i) -> void:
 		var id: String = leute[m]
 		if m in tote and not (gaeste.has(m) and gaeste[m][0] == id): continue
 		if Daten.FORT.has(ort + "/" + id) and Spiel.pruefe(Daten.FORT[ort + "/" + id]): continue
+		if Daten.FORT.has(ort + "/" + m) and Spiel.pruefe(Daten.FORT[ort + "/" + m]) and not gaeste.get(m, [""])[0] == id: continue
 		if id in Spiel.team: continue
 		if id == "juno" and Spiel.f("juno_heim"): continue
 		if Spiel.f(id + "_tot"): continue
 		var zu: Array = Daten.stadt(ort).get("UMZUG", {}).get(id, [])
-		var platz: Vector2i = marken[zu[1] if not zu.is_empty() and Spiel.pruefe(zu[0]) else m]
+		var wo: String = zu[1] if not zu.is_empty() and Spiel.pruefe(zu[0]) else m
+		if not marken.has(wo): push_warning("Marke %s fehlt in %s fuer %s" % [wo, ort, id]); continue
+		var platz: Vector2i = marken[wo]
 		var f := _neu(id, freie_zelle(platz) if id == "juno" else freie_zelle(platz, strippe.zelle), m)
 		f.richtung = randi() % 8 if id in ["krabbe", "frau", "mann"] or f.daten.get("bummelt", false) else 1
 	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
