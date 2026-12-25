@@ -54,3 +54,8 @@ Weltstädte: Geschichte in `skripte/staedte/<stadt>.gd`, alles für die große K
 3. Sichtbare Veraenderungen: `VAR("name")` im Code, Ausschnitt in `<name>.var`, Bedingung in `<name>_varianten.json`.
 4. `sh stadt.sh <name> voll` rechnet alles (rund 80 Minuten) und packt `karten/<name>.stadt`. Kleine Korrekturen danach: `sh nachpack.sh <name> <variante>` mit Variantennamen, die mit `basis` anfangen.
 5. Inhalt in `skripte/gross/<name>.gd`, Figuren in `werkzeuge/figuren/*leute.py` (Verzeichnis `weltstadt.py`), Einbau mit `werkzeuge/stadt_einbau.py`.
+
+## Hilfen seit den zehn Weltstädten
+- `unsicht.py <stadt>` nennt Gegenstände, die hinter Wänden verschwinden, `frei_.py <stadt> x y` die nächsten sichtbaren freien Stellen, `erreich.py <stadt>` unerreichbare Marken. Alle drei lesen die grobe Karte aus `stadt.sh <stadt>`.
+- `basisfix.sh <stadt> "basis_name u v b h"` rechnet kleine Ausbesserungen nach und packt neu.
+- `../einbau.sh <stadt> <monster> <figuren…>` legt Figuren und Porträts ins Spiel, `../pruefen.sh <stadt>` spielt die Stadt durch, `../stand.sh weg|her <stadt>` parkt halbfertige Städte.
