@@ -4,11 +4,10 @@ const STADT := {"nr": 6, "n": "Dubai", "u": "Hotel mit Meerblick, in alle Richtu
 const KIRA := "Ein Pool. Die haben das ganze Meer und bauen einen Pool. Halt mal meine Harpune."
 const FIGUREN := {
 	"karim": {"n": "Karim-7", "u": "Concierge, seit 48 Jahren im Dienst", "wer": true, "bild": "karim_0", "por": "karim", "grp": "hotel", "feind": ["hotel_feind"], "mut": 999, "hp": 60, "ap": 7, "s": [5, 10], "wap": 3, "rw": 1, "fert": 60, "aus": 4, "rs": 4, "flink": 4, "xp": 130, "blech": true, "hack": 1, "ton": "blech", "beute": [["schrott", 3, 1], ["rechnung", 1, 1]]},
-	"noura": {"n": "Noura Al Mansoori", "u": "Spricht für die Leute draußen", "wer": true, "bild": "noura_2", "por": "noura", "grp": "dubai", "mut": 75, "hp": 50, "ap": 8, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 64, "aus": 8, "rs": 1, "flink": 6, "xp": 55, "ton": "blitz", "beute": [["haken", 1, 1], ["wasser", 1, 1]]},
+	"noura": {"n": "Noura Al Mansoori", "u": "Spricht für die Leute draußen", "wer": true, "bild": "noura_0", "por": "noura", "grp": "dubai", "mut": 75, "hp": 50, "ap": 8, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 64, "aus": 8, "rs": 1, "flink": 6, "xp": 55, "ton": "blitz", "beute": [["haken", 1, 1], ["wasser", 1, 1]]},
 	"durst": {"n": "Wartender", "u": "Dubai, vor der Tür", "bild": "durst_0", "por": "durst", "grp": "dubai", "bummelt": true, "mut": 40, "hp": 32, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 4, "rs": 0, "flink": 4, "xp": 15, "beute": [["fisch", 1, .5]]},
-	"pagenbot": {"n": "Pagenbot", "u": "Hotelsicherheit", "bild": "pagenbot_2", "por": "pagenbot", "grp": "hotel", "feind": ["hotel_feind"], "still": ["bots_aus"], "mut": 999, "hp": 48, "ap": 7, "waffe": "haken", "s": [8, 13], "wap": 3, "rw": 2, "fert": 62, "aus": 2, "rs": 4, "flink": 4, "xp": 90, "ton": "blitz", "blech": true, "hack": 2, "beute": [["schrott", 2, .8]]},
+	"pagenbot": {"n": "Pagenbot", "u": "Hotelsicherheit", "bild": "pagenbot_0", "por": "pagenbot", "grp": "hotel", "feind": ["hotel_feind"], "still": ["bots_aus"], "mut": 999, "hp": 48, "ap": 7, "waffe": "haken", "s": [8, 13], "wap": 3, "rw": 2, "fert": 62, "aus": 2, "rs": 4, "flink": 4, "xp": 90, "ton": "blitz", "blech": true, "hack": 2, "beute": [["schrott", 2, .8]]},
 }
-const BESETZUNG := {"p1": "karim", "p2": "noura", "g1": "durst", "p3": "durst", "p4": "durst", "g2": "pagenbot", "g3": "pagenbot", "p5": "pagenbot"}
 const DINGE := {"kapseln": "Schlafkapseln", "ventil": "Hauptventil", "pool": "Der Pool"}
 const DIALOGDINGE := {"kapseln": "du_kapseln", "ventil": "du_ventil"}
 const WICHTIG := {"kapseln": ["quest:dubai:1", "!kapseln_gelesen", "!dubai_zugang"], "ventil": ["quest:dubai:1", "!dubai_zugang"]}

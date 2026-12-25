@@ -17,8 +17,8 @@ html,body{margin:0;height:100%;background:#080b11;overflow:hidden;touch-action:n
 <script>
 // Die Engine liegt gepackt neben der Seite und wird im Browser entpackt.
 {const alt=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u&&u.url||u);
-if(/\.wasm(\?|$)/.test(s)){const r=await alt(s.replace(/\.wasm(\?.*)?$/,'.wasm.bin?v=156a77133a'),o);return r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'content-type':'application/wasm'}}):r}
-if(/\.pck(\?|$)/.test(s)){const t=await Promise.all([1,2].map(i=>alt(s.replace(/\.pck(\?.*)?$/,'.daten'+i+'.bin?v=156a77133a'),o)));const f=t.find(r=>!r.ok);if(f)return f;
+if(/\.wasm(\?|$)/.test(s)){const r=await alt(s.replace(/\.wasm(\?.*)?$/,'.wasm.bin?v=c123d3cb39'),o);return r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'content-type':'application/wasm'}}):r}
+if(/\.pck(\?|$)/.test(s)){const t=await Promise.all([1,2].map(i=>alt(s.replace(/\.pck(\?.*)?$/,'.daten'+i+'.bin?v=c123d3cb39'),o)));const f=t.find(r=>!r.ok);if(f)return f;
 return new Response(new ReadableStream({async start(c){for(const r of t){const l=r.body.getReader();for(;;){const x=await l.read();if(x.done)break;c.enqueue(x.value)}}c.close()}}),{status:200})}
 // GitHub Pages schickt Stadtpakete gepackt; der Browser hat sie hier schon entpackt, also die alten Angaben weglassen.
 if(/\.stadt(\?|$)/.test(s)){window.zsLade=0;const r=await alt(u,o);if(!r.ok)return r;const l=r.body.getReader(),t=[];let n=0;for(;;){const x=await l.read();if(x.done)break;t.push(x.value);n+=x.value.length;window.zsLade=n/1048576}
@@ -27,9 +27,9 @@ const g=new Uint8Array(n);let q=0;for(const x of t){g.set(x,q);q+=x.length}
 return new Response(new ReadableStream({start(c){c.enqueue(g);c.close()}}),{status:200,headers:{'content-type':'application/octet-stream'}})}
 return alt(u,o)}}
 </script>
-<script src="index.js?v=156a77133a"></script>
+<script src="index.js?v=c123d3cb39"></script>
 <script>
-{const C={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":80859572,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};const e=new Engine(C);const was=document.getElementById('was'),b=document.getElementById('balken'),l=document.getElementById('lade');
+{const C={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":80957052,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};const e=new Engine(C);const was=document.getElementById('was'),b=document.getElementById('balken'),l=document.getElementById('lade');
 e.startGame({onProgress:(a,g)=>{if(g>0)b.style.width=Math.min(100,a/g*100)+'%'}}).then(()=>{l.remove();document.getElementById('canvas').focus()},x=>{was.textContent='Das Spiel konnte nicht starten: '+(x&&x.message||x)})}
 </script></body></html>
 

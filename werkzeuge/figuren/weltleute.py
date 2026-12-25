@@ -10,8 +10,8 @@ def hb(volk,alter,ge):
     """Hautbild"""
     v={'w':'caucasian','s':'african','o':'asian','b':'caucasian','i':'caucasian','m':'african'}[volk]; return f"skin_{'young' if alter<34 else 'middleage' if alter<58 else 'old'}_{v}_{'male' if ge else 'female'}.jpg"
 def nah_(c): c.bv=baum(stoffe(c.L),c.L); return c.bv
-def kraus_(c,farbe,lang=.05,n=26000,grau=.1,tief=.03,dick=.00026): # krauses Haar, dicht am Kopf
-    k=c.k; straehnen(c,farbe,lambda p:p[2]>k[2]+tief+.055*(p[1]<k[1]-.03) and (p[1]>k[1]-.030 or p[2]>k[2]+.112),n,lang,lambda p,nn:nn*1.+Z(0,.05,.1),kraus=.95,fallen=.05,norm=.95,bueschel=0,grau=grau,dick=dick)
+def kraus_(c,farbe,lang=.05,n=26000,grau=.1,tief=.03,dick=.00026,rand=-.030): # krauses Haar, dicht am Kopf
+    k=c.k; straehnen(c,farbe,lambda p:p[2]>k[2]+tief+.055*(p[1]<k[1]-.03) and (p[1]>k[1]+rand or p[2]>k[2]+.112+.5*max(0,rand+.030)),n,lang,lambda p,nn:nn*1.+Z(0,.05,.1),kraus=.95,fallen=.05,norm=.95,bueschel=0,grau=grau,dick=dick)
 def wickel(c,farbe,ton,lagen=6,r=.017,hoch=.088,weit=1.,menge=.95): # Tuch um den Kopf, Stirn frei
     tu=K.verfall(K.textil('Tuch'+farbe,farbe=farbe,ton=ton,menge=menge,rau=.95,web=150),.3); o=koerperform('Turban','kugel',tu,(.190*weit,.226*weit,.150),c.kf(0,.016,.132),c.R@Matrix.Rotation(-.15,3,'X'),seg=36); rauh(o,.012,.05)
     for i in range(lagen): rohr('Turbanw',ring(c.kf(0,.006,hoch+.020*i),(.091+.004*(i%2))*weit*(1-.03*max(0,i-2)),(.111-.003*max(0,i-2))*weit,c.R@Matrix.Rotation(-.14-.08*i,3,'X'),40,.006,i*2.),r,tu,True)

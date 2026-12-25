@@ -1,7 +1,7 @@
 extends RefCounted
 ## Der Eisberg: Wasser fuer zehn Jahre, und 180 Leute wohnen darauf
 const FIGUREN := {
-	"solberg": {"n": "Ingrid Solberg", "u": "Glaziologin und Schlepperkapitänin", "wer": true, "bild": "solberg_2", "por": "solberg", "grp": "dubai", "mut": 80, "hp": 54, "ap": 7, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 62, "aus": 5, "rs": 3, "flink": 4, "xp": 45, "ton": "blitz", "beute": [["haken2", 1, .5]]},
+	"solberg": {"n": "Ingrid Solberg", "u": "Glaziologin und Schlepperkapitänin", "wer": true, "bild": "solberg_0", "por": "solberg", "grp": "dubai", "mut": 80, "hp": 54, "ap": 7, "waffe": "haken", "s": [8, 14], "wap": 3, "rw": 2, "fert": 62, "aus": 5, "rs": 3, "flink": 4, "xp": 45, "ton": "blitz", "beute": [["haken2", 1, .5]]},
 	"faisal": {"n": "Faisal der Eismann", "u": "Hat den Berg gekauft, mit Quittung", "wer": true, "bild": "faisal_0", "por": "faisal", "grp": "dubai", "mut": 40, "hp": 40, "ap": 7, "s": [4, 8], "wap": 3, "rw": 1, "fert": 52, "aus": 6, "rs": 1, "flink": 5, "xp": 20, "beute": [["muenze", 2, 1]]},
 	"eisleute": {"n": "Eisbewohnerin", "u": "Seit zwei Jahren unterwegs", "bild": "eisleute_0", "por": "eisleute", "grp": "dubai", "bummelt": true, "mut": 45, "hp": 38, "ap": 7, "s": [4, 8], "wap": 3, "rw": 1, "fert": 52, "aus": 4, "rs": 1, "flink": 4, "xp": 15, "beute": [["fisch", 2, .6]]},
 }

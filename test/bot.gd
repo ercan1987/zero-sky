@@ -382,7 +382,8 @@ func umland() -> void:
 		print("UMLAND ", p[0], " ", p[1], ": Fehler ", fehler - fv, " Stufe ", Spiel.stufe, " Ruf ", Spiel.ruf.get(p[0], 0), " Watt ", Spiel.geld)
 	# Kaempfe im Umland
 	for p in [["newyork_coney", "raeumer"], ["istanbul_insel", "kaperer"], ["mumbai_werft", "werftwache"], ["shanghai_garten", "gartenpfaender"]]:
-		welt_start(FAUST, ["schiessen", "nahkampf"], "windleser", {"schiessen": 30, "nahkampf": 20}); H.reise_an(p[0]); await w(.4); H.karte.kampf.schnell = true; H.karte.kampf.beginne(p[1]); await w(.2)
+		welt_start(FAUST, ["schiessen", "nahkampf"], "windleser", {"schiessen": 30, "nahkampf": 20}); H.reise_an(p[0]); await w(.4); while H.karte == null: await w(.2)
+		H.karte.kampf.schnell = true; H.karte.kampf.beginne(p[1]); await w(.2)
 		pruef(H.karte.kampf.aktiv, "Kampf " + p[1]); var g := await bot_kampf(); print("KAMPF ", p[1], " gewonnen: ", g, " Leben ", Spiel.hp); await w(.3)
 	for o: String in Daten.REIHE: for v: String in [o] + Daten.STAEDTE[o].get("VIERTEL", {}).keys():
 		welt_start(KOPF, ["reden", "hacken"], "feinmech"); H.reise_an(v); await w(.25)

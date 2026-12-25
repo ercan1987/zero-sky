@@ -110,7 +110,9 @@ for k,name in enumerate(d['dinge']):
     ma=np.asarray(oA)==k+1;mb=(np.asarray(oB)==k+1)&(HA>0);mc=(np.asarray(oC)==k+1)&(HB>0);mu=ma|mb|mc;haus=0
     if mu.sum()<60:print('UNSICHTBAR',name,int(mu.sum()));continue
     # steht es in einem Haus? Fusspunkt im Raster nachsehen
-    kk=np.where(mc&~mb,kC,np.where(mb,kB,kA));yy,xx=np.where(mu&(kk>0));V=np.median(kk[yy,xx])/200.-140;U=(np.median(xx)-w/2)/48;ci,cj=int((V+U)/2+OFF),int((V-U)/2+OFF)
+    kk=np.where(mc&~mb,kC,np.where(mb,kB,kA));yy,xx=np.where(mu&(kk>0))
+    if len(yy)<5:ci,cj=map(int,marks.get(name,(OFF,OFF)));print('ohne Tiefe',name)
+    else:V=np.median(kk[yy,xx])/200.-140;U=(np.median(xx)-w/2)/48;ci,cj=int((V+U)/2+OFF),int((V-U)/2+OFF)
     u=hz[max(cj-1,0):cj+2,max(ci-1,0):ci+2];u=u[u>0];haus=int(hz[cj,ci]) or (int(np.bincount(u).argmax()) if len(u)>=5 else 0)
     if haus:
         mi=(mb&(HA==haus))|(mc&(HB==haus))
