@@ -3,13 +3,11 @@ extends RefCounted
 const STADT := {"nr": 4, "n": "Istanbul", "u": "Zwischen zwei Ufern, von denen keins mehr da ist", "lage": Vector2(28.97, 41.0), "musik": "istanbul", "sonne": Color(1.0, 1.0, 1.02), "schatten": Color(.74, .80, .88), "leute": "Istanbul"}
 const KIRA := "Zwei Fähren, ein Streit, vierzig Jahre. Juno und ich schaffen das in einer Woche."
 const FIGUREN := {
-	"cemal": {"n": "Cemal Karadağ", "u": "Rote Linie, Kapitän", "wer": true, "bild": "cemal_5", "por": "cemal", "grp": "istanbul", "mut": 80, "hp": 62, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 64, "aus": 4, "rs": 2, "flink": 4, "xp": 70, "ton": "blech", "beute": [["schl_rot", 1, 1], ["axt", 1, 1]]},
-	"defne": {"n": "Defne Aksoy", "u": "Blaue Linie, Kapitänin", "wer": true, "bild": "defne_1", "por": "defne", "grp": "istanbul", "mut": 80, "hp": 52, "ap": 9, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 72, "aus": 14, "rs": 1, "flink": 8, "xp": 70, "ton": "treffer", "beute": [["schl_blau", 1, 1], ["klinge2", 1, .5]]},
+	"cemal": {"n": "Cemal Karadağ", "u": "Rote Linie, Kapitän", "wer": true, "bild": "cemal_0", "por": "cemal", "grp": "istanbul", "mut": 80, "hp": 62, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 64, "aus": 4, "rs": 2, "flink": 4, "xp": 70, "ton": "blech", "beute": [["schl_rot", 1, 1], ["axt", 1, 1]]},
+	"defne": {"n": "Defne Aksoy", "u": "Blaue Linie, Kapitänin", "wer": true, "bild": "defne_0", "por": "defne", "grp": "istanbul", "mut": 80, "hp": 52, "ap": 9, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 72, "aus": 14, "rs": 1, "flink": 8, "xp": 70, "ton": "treffer", "beute": [["schl_blau", 1, 1], ["klinge2", 1, .5]]},
 	"teemann": {"n": "Orhan", "u": "Teewirt", "wer": true, "bild": "teemann_0", "por": "teemann", "grp": "istanbul", "mut": 30, "hp": 36, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 4, "rs": 0, "flink": 3, "xp": 15, "beute": [["brief", 1, 1], ["wasser", 2, 1]]},
-	"kaper": {"n": "Kaperer", "u": "Fährt für keinen", "bild": "kaper_4", "por": "kaper", "grp": "kaperer", "feind": ["kaperer_feind", "!kaperer_weg"], "mut": 64, "hp": 44, "ap": 7, "waffe": "pistole", "s": [7, 13], "wap": 4, "rw": 8, "fert": 64, "aus": 8, "rs": 2, "flink": 5, "xp": 75, "ton": "leucht", "beute": [["leucht", 4, .7], ["tang", 1, .4]]},
+	"kaper": {"n": "Kaperer", "u": "Fährt für keinen", "bild": "kaper_0", "por": "kaper", "grp": "kaperer", "feind": ["kaperer_feind", "!kaperer_weg"], "mut": 64, "hp": 44, "ap": 7, "waffe": "pistole", "s": [7, 13], "wap": 4, "rw": 8, "fert": 64, "aus": 8, "rs": 2, "flink": 5, "xp": 75, "ton": "leucht", "beute": [["leucht", 4, .7], ["tang", 1, .4]]},
 }
-const BESETZUNG := {"p1": "cemal", "p2": "defne", "p6": "teemann", "g2": "kaper", "p4": "kaper", "p5": "kaper"}
-const UMZUG := {"cemal": [["versoehnt"], "p2"]}
 const DINGE := {"schloss": "Doppelschloss", "faehre_w": "Rote Fähre", "faehre_o": "Blaue Fähre"}
 const DIALOGDINGE := {"schloss": "is_schloss"}
 const WICHTIG := {"schloss": ["quest:istanbul:1", "hat:schl_rot:1", "hat:schl_blau:1"]}

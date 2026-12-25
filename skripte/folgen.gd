@@ -42,7 +42,7 @@ const NACH := {
 ## Leute, die woanders wieder auftauchen: {karte: {marke: [id, bedingungen]}} und dafuer daheim fehlen
 const GAST := {
 	"dubai": {"p6": ["sterling", ["newyork_bereit", "ab:newyork:9"]]},
-	"istanbul": {"g3": ["bastien", ["bastien_verraten", "ab:paris:9"]]},
+	"istanbul": {"weg7": ["bastien", ["bastien_verraten", "ab:paris:9"]]},
 	"tokio": {"g4": ["wei", ["wei_verraten", "ab:shanghai:9"]]},
 	"newyork": {"kai3": ["yunus", ["yunus_getroffen", "ab:kairo:9"]]},
 	"london": {"weg7": ["bootsfrau_gast", ["mumbai_bereit", "ab:mumbai:9"]]},

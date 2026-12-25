@@ -1,7 +1,7 @@
 extends RefCounted
 ## Prinzeninsel: Ein Schiff mit 214 Leuten wartet seit neun Tagen
 const FIGUREN := {
-	"oksana": {"n": "Oksana Hryhorenko", "u": "Kapitänin der Umut", "wer": true, "bild": "oksana_4", "por": "oksana", "grp": "istanbul", "mut": 85, "hp": 52, "ap": 8, "waffe": "pistole", "s": [8, 13], "wap": 4, "rw": 8, "fert": 66, "aus": 8, "rs": 2, "flink": 6, "xp": 50, "ton": "leucht", "beute": [["leucht", 8, 1]]},
+	"oksana": {"n": "Oksana Hryhorenko", "u": "Kapitänin der Umut", "wer": true, "bild": "oksana_0", "por": "oksana", "grp": "istanbul", "mut": 85, "hp": 52, "ap": 8, "waffe": "pistole", "s": [8, 13], "wap": 4, "rw": 8, "fert": 66, "aus": 8, "rs": 2, "flink": 6, "xp": 50, "ton": "leucht", "beute": [["leucht", 8, 1]]},
 	"selim": {"n": "Dr. Selim Arslan", "u": "Hafenarzt, seit neun Tagen wach", "wer": true, "bild": "selim_0", "por": "selim", "grp": "istanbul", "mut": 40, "hp": 38, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 6, "rs": 0, "flink": 5, "xp": 20, "beute": [["tran", 2, 1]]},
 	"perihan": {"n": "Perihan Teyze", "u": "Zweihundert Katzen, ein Haus", "wer": true, "bild": "perihan_0", "por": "perihan", "grp": "istanbul", "mut": 90, "hp": 34, "ap": 6, "s": [3, 7], "wap": 3, "rw": 1, "fert": 48, "aus": 2, "rs": 0, "flink": 3, "xp": 15, "beute": [["fisch", 2, 1]]},
 	"passagier": {"n": "Passagier der Umut", "u": "Tag neun", "bild": "durst_0", "por": "durst", "grp": "istanbul", "mut": 35, "hp": 30, "ap": 7, "s": [3, 6], "wap": 3, "rw": 1, "fert": 48, "aus": 4, "rs": 0, "flink": 4, "xp": 10, "beute": [["wasser", 1, .3]]},
