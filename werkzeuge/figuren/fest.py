@@ -6,6 +6,8 @@ FEST={'krause':{R:'Stock Griff Muffe x'},'bolle':{R:'Stange Huelse Haken Spitze 
  'kira':{R:'Lauf Kolben Kappe Kasten Abzug Muendung Speer Spitze Haken Zug Schelle','pelvis.L':'Scheibe Bo Halter Wickel+x Nabe Kurbel Griff Lampe'},'edda':{'head':'Hut Hutband Schleier'},'milo':{'head':'Helm Rand Lampe Birne Kinnriemen'},'mann':{'spine01':'Kabel'},'juno':{'head':'Muschel Polster Kn Buegel Ant',S2:'Brett Taste'}}
 TOK={'head':'Hut Kinnband Maske Filter Filterk Maskband Maskl Visier Visierl Knoten Nadel Tuch Muschel Muschell Buegel Schlafm Schlafb Traene Taucherb Taucherg Schnorchel Maskb Kopfl Kopfll Haarreif Bluete Kabelz Stecker Hoer Hoerl Kopfk Anzeige_ Aug_ Ohrk Mund_ Ant Antk Schlitz_ Dutt_ Kinn_ Linse Stirnband Knotenb Kopftuch Band Teller Schirm Abz Kette_',S2:'Rumpf Kragenr_ Hals_ Fuge Niet Schalende Brustl_ Kreis Kreisl Arm Gelenk Armhand Finger Platte_ Etik Rille Tank Ventil_ Kabelr'}
 FEST.update({n:TOK for n in('haruto','goro','emi','okabe','hisa','jun','sato','michiko','rika','kenta','nozomi','ringbew','nachtlaeufer','ronin','fumiko','shun','yuki','sumi','daigo','fukuhara','kaede','ren','tanuma','ogata','chiyo','masa','pendler','taucher','bastler','zehn','riese')})
+import weltstadt
+TOK2={k:v+' '+weltstadt.FEST2.get(k,'') for k,v in TOK.items()}; FEST.update({n:TOK2 for n in weltstadt.WER})
 def festmachen(n,waffe):
     sc=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get()
     def pkt(o):

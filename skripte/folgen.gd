@@ -46,7 +46,7 @@ const GAST := {
 	"tokio": {"g4": ["wei", ["wei_verraten", "ab:shanghai:9"]]},
 	"newyork": {"kai3": ["yunus", ["yunus_getroffen", "ab:kairo:9"]]},
 	"london": {"weg7": ["bootsfrau_gast", ["mumbai_bereit", "ab:mumbai:9"]]},
-	"paris": {"g4": ["onca", ["onca_freund", "ab:rio:9"]]},
+	"paris": {"weg7": ["onca", ["onca_freund", "ab:rio:9"]]},
 	"shanghai": {"g3": ["kenta", ["tk_kenta_frei", "ab:tokio:9"]]},
 	"kairo": {"g4": ["noura", ["dubai_offen", "!dubai_bereit"]]}}
 const FORT := {"newyork/sterling": ["newyork_bereit", "ab:newyork:9"], "paris/bastien": ["bastien_verraten", "ab:paris:9"], "shanghai/wei": ["wei_verraten", "ab:shanghai:9"], "kairo/yunus": ["yunus_getroffen", "ab:kairo:9"], "rio/onca": ["onca_freund", "ab:rio:9"], "tokio/kenta": ["ab:tokio:9"], "dubai/noura": ["dubai_offen", "!dubai_bereit"]}

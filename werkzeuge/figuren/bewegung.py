@@ -91,7 +91,7 @@ class Puppe:
             bi=np.where(WW.max(0)>1e-4)[0]; s.netze.append((o,V,WW[:,bi],bi))
     def brennen(s,_b):
         """Farbe, Rauheit, Metall und Loecher einmal je Punkt festhalten, danach reicht ein einfaches Material"""
-        sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=6; sc.render.threads_mode='FIXED'; sc.render.threads=2; sc.render.bake.target='VERTEX_COLORS'; sc.cycles.use_denoising=False; t=time.time(); fertig=[]
+        sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=2; sc.render.threads_mode='FIXED'; sc.render.threads=2; sc.render.bake.target='VERTEX_COLORS'; sc.cycles.use_denoising=False; t=time.time(); fertig=[]
         for q in s.haar: q[0].hide_render=True
         for o,V,W,bi in s.netze:
             m=o.data.materials[0] if len(o.data.materials) else None; b=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None) if m else None

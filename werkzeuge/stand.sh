@@ -3,7 +3,7 @@
 cd /home/claude/nach-der-ebbe; w=$1; shift; mkdir -p /home/claude/warte
 for o in "$@"; do W=/home/claude/warte/$o; mkdir -p $W
  for f in skripte/gross/$o.gd skripte/gross/$o.gd.uid skripte/staedte/$o.gd karten/$o.stadt karten/$o.webp karten/${o}_tiefe.webp; do b=$(echo $f | tr / +)
-  if [ $w = weg ]; then if [ -f $f ]; then mv $f "$W/$b"; git checkout -q HEAD -- $f 2>/dev/null; fi
+  if [ $w = weg ]; then if [ -f $f ] && ! git diff --quiet HEAD -- $f 2>/dev/null || { [ -f $f ] && ! git ls-files --error-unmatch $f >/dev/null 2>&1; }; then mv $f "$W/$b"; git checkout -q HEAD -- $f 2>/dev/null; fi
   else [ -f "$W/$b" ] && mv "$W/$b" $f; fi; done
  # Gastmarken in folgen.gd
  case $o in istanbul) a=g3;; london|paris) a=g4;; kairo) a=g4;; dubai) a=p6;; shanghai) a=g3;; *) a=nixnix;; esac

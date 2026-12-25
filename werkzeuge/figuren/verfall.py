@@ -28,7 +28,7 @@ def fransen(L,o,n,laenge,mat,name='Fransen',nur=None):
     for p in me.polygons:
         for e in p.edge_keys: zahl[e]=zahl.get(e,0)+1
     R=[(me.vertices[a].co.copy(),me.vertices[b].co.copy()) for (a,b),z in zahl.items() if z==1]; R=[r for r in R if nur is None or nur(r[0])]
-    if not R: return
+    if not R or n<=0: return
     seg=6; w=rng.integers(0,len(R),n); P=np.zeros((n,seg,3)); 
     for i,k in enumerate(w):
         a,b=R[k]; p=a.lerp(b,rng.random()); l=laenge*rng.gamma(2,.5); d=Vector(rng.normal(0,.35,3))+Vector((0,0,-1)); P[i,0]=p

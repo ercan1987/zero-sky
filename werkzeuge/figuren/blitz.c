@@ -10,25 +10,34 @@ static inline v3 sub(v3 a,v3 b){return V(a.x-b.x,a.y-b.y,a.z-b.z);} static inlin
 static inline float dot(v3 a,v3 b){return a.x*b.x+a.y*b.y+a.z*b.z;} static inline v3 cross(v3 a,v3 b){return V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
 static inline v3 norm(v3 a){float l=sqrtf(dot(a,a))+1e-12f;return mul(a,1/l);}
 static void achsen(v3 d,v3*u,v3*w){v3 h=fabsf(d.z)<.95f?V(0,0,1):V(1,0,0);*u=norm(cross(h,d));*w=cross(d,*u);}
+static int NV_=0;
 // Tiefenkarte in Richtung d (zum Licht); groesserer Wert = naeher am Licht
+static __thread float*KX=0;static __thread int KN=0;
 static void karte(const v3*P,const int*T,int nt,const float*al,v3 c,float r,v3 d,float*Z){
   v3 u,w;achsen(d,&u,&w);for(int i=0;i<SM*SM;i++)Z[i]=-1e9f;float s=SM*.5f/r;
-  for(int t=0;t<nt;t++){int a=T[3*t],b=T[3*t+1],e=T[3*t+2];if(al[a]+al[b]+al[e]<1.5f)continue;v3 A=sub(P[a],c),B=sub(P[b],c),E=sub(P[e],c);
-    float ax=dot(A,u)*s+SM*.5f,ay=dot(A,w)*s+SM*.5f,bx=dot(B,u)*s+SM*.5f,by=dot(B,w)*s+SM*.5f,ex=dot(E,u)*s+SM*.5f,ey=dot(E,w)*s+SM*.5f,az=dot(A,d),bz=dot(B,d),ez=dot(E,d);
-    float D=(bx-ax)*(ey-ay)-(by-ay)*(ex-ax);int x0=floorf(fminf(ax,fminf(bx,ex))),x1=ceilf(fmaxf(ax,fmaxf(bx,ex))),y0=floorf(fminf(ay,fminf(by,ey))),y1=ceilf(fmaxf(ay,fmaxf(by,ey)));
-    if(x0<0)x0=0;if(y0<0)y0=0;if(x1>SM-1)x1=SM-1;if(y1>SM-1)y1=SM-1;float iD=fabsf(D)<1e-9f?0:1/D;
-    for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){float px=x+.5f-ax,py=y+.5f-ay;float q=(px*(ey-ay)-py*(ex-ax))*iD,o=((bx-ax)*py-(by-ay)*px)*iD;if(q<-.02f||o<-.02f||q+o>1.02f||iD==0)continue;float z=az+q*(bz-az)+o*(ez-az);float*k=Z+y*SM+x;if(z>*k)*k=z;}}}
+  int nv=NV_;if(KN<nv){free(KX);KX=malloc((size_t)nv*12);KN=nv;}float*X=KX,*Y=KX+nv,*W=KX+2*nv;
+  const float ux=u.x*s,uy=u.y*s,uz=u.z*s,wx=w.x*s,wy=w.y*s,wz=w.z*s;
+  for(int i=0;i<nv;i++){float x=P[i].x-c.x,y=P[i].y-c.y,z=P[i].z-c.z;X[i]=x*ux+y*uy+z*uz+SM*.5f;Y[i]=x*wx+y*wy+z*wz+SM*.5f;W[i]=x*d.x+y*d.y+z*d.z;}
+  for(int t=0;t<nt;t++){int a=T[3*t],b=T[3*t+1],e=T[3*t+2];if(al[a]+al[b]+al[e]<1.5f)continue;
+    float ax=X[a],ay=Y[a],bx=X[b],by=Y[b],ex=X[e],ey=Y[e],az=W[a],bz=W[b],ez=W[e];
+    float D=(bx-ax)*(ey-ay)-(by-ay)*(ex-ax);if(fabsf(D)<1e-9f)continue;float iD=1/D;
+    int x0=(int)fminf(ax,fminf(bx,ex)),x1=(int)fmaxf(ax,fmaxf(bx,ex))+1,y0=(int)fminf(ay,fminf(by,ey)),y1=(int)fmaxf(ay,fmaxf(by,ey))+1;
+    if(x0<0)x0=0;if(y0<0)y0=0;if(x1>SM-1)x1=SM-1;if(y1>SM-1)y1=SM-1;
+    const float qx=(ey-ay)*iD,qy=-(ex-ax)*iD,ox=-(by-ay)*iD,oy=(bx-ax)*iD,zb=bz-az,ze=ez-az;
+    for(int y=y0;y<=y1;y++){float py=y+.5f-ay,q0=py*qy,o0=py*oy;float*K=Z+y*SM;
+      for(int x=x0;x<=x1;x++){float px=x+.5f-ax,q=px*qx+q0,o=px*ox+o0;if((q<-.02f)|(o<-.02f)|(q+o>1.02f))continue;float z=az+q*zb+o*ze;if(z>K[x])K[x]=z;}}}}
 static inline float sicht(const float*Z,v3 p,v3 c,float r,v3 d,v3 u,v3 w,float bias){v3 a=sub(p,c);float s=SM*.5f/r,x=dot(a,u)*s+SM*.5f-.5f,y=dot(a,w)*s+SM*.5f-.5f,z=dot(a,d)+bias;int i=floorf(x),j=floorf(y);if(i<0||j<0||i>=SM-1||j>=SM-1)return 1;float f=x-i,g=y-j;const float*k=Z+j*SM+i;return (1-g)*((1-f)*(k[0]<=z)+f*(k[1]<=z))+g*((1-f)*(k[SM]<=z)+f*(k[SM+1]<=z));}
 static inline float zuf(unsigned*s){*s=*s*1664525u+1013904223u;return (*s>>8)*(1.f/16777216.f);}
 // P Punkte, T Dreiecke, F je Punkt r,g,b,rauh,metall,alpha,glut; H Haare: ns Straehnen je k Punkte, hf je Straehne r,g,b,dicke
 void blitz(const v3*P,int nv,const int*T,int nt,const float*F,const v3*H,int ns,int k,const float*HF,float boden,int B,int Ho,int ax,int ay,float mass,int ss,int nr,const int*richt,float*aus){
+  NV_=nv;
   v3 lo=V(1e9,1e9,1e9),hi=V(-1e9,-1e9,-1e9);for(int i=0;i<nv;i++){lo.x=fminf(lo.x,P[i].x);lo.y=fminf(lo.y,P[i].y);lo.z=fminf(lo.z,P[i].z);hi.x=fmaxf(hi.x,P[i].x);hi.y=fmaxf(hi.y,P[i].y);hi.z=fmaxf(hi.z,P[i].z);}
   v3 c=mul(add(lo,hi),.5f);float r=.5f*sqrtf(dot(sub(hi,lo),sub(hi,lo)))+.02f;
   v3*N=calloc(nv,sizeof(v3));float*al=malloc(nv*4);for(int i=0;i<nv;i++)al[i]=F[7*i+5];
   for(int t=0;t<nt;t++){int a=T[3*t],b=T[3*t+1],e=T[3*t+2];v3 n=cross(sub(P[b],P[a]),sub(P[e],P[a]));N[a]=add(N[a],n);N[b]=add(N[b],n);N[e]=add(N[e],n);}
   for(int i=0;i<nv;i++)N[i]=norm(N[i]);
   int nh=ns*k;float*U=calloc((nv+nh)*3,4);int GB=B,GH=Ho;float*bo=calloc(GB*GH,4);v3*gp=malloc(GB*GH*sizeof(v3));
-  const int KS=56;const float ce=.8660254f,se=.5f;
+  const int KS=40;const float ce=.8660254f,se=.5f;
   // Himmel: gleichmaessig verteilte Richtungen, von unten schwaches Rueckstrahlen vom Boden
   float*himmelb=calloc((size_t)nr*GB*GH,4);
   #pragma omp parallel
@@ -43,7 +52,7 @@ void blitz(const v3*P,int nv,const int*T,int nt,const float*F,const v3*H,int ns,
    {for(int i=0;i<(nv+nh)*3;i++)U[i]+=u_[i];for(size_t i=0;i<(size_t)nr*GB*GH;i++)himmelb[i]+=hb[i];}
    free(Z);free(u_);free(hb);}
   // je Blickrichtung: Fuehrungslicht, Gegenlicht, Randlicht (drehen sich mit der Kamera)
-  const float LO[3][3]={{-2.4f,-2.2f,3.4f},{2.6f,1.2f,1.6f},{-1.6f,2.6f,1.4f}},LF[3][3]={{3.05f,2.45f,1.80f},{.45f,1.25f,1.42f},{1.25f,.62f,.80f}},LG[3]={.20f,.22f,.16f};const int LN[3]={9,3,3};
+  const float LO[3][3]={{-2.4f,-2.2f,3.4f},{2.6f,1.2f,1.6f},{-1.6f,2.6f,1.4f}},LF[3][3]={{3.05f,2.45f,1.80f},{.45f,1.25f,1.42f},{1.25f,.62f,.80f}},LG[3]={.20f,.22f,.16f};const int LN[3]={6,2,2};
   #pragma omp parallel for schedule(dynamic)
   for(int ri=0;ri<nr;ri++){float a=-(1-richt[ri])*.78539816f,ca=cosf(a),sa=sinf(a);unsigned sd=77;float*Z=malloc(SM*SM*4);float*vis=calloc((size_t)(nv+nh)*3,4);float*gs=calloc(GB*GH,4);
     #define DREH(q) V(ca*(q).x-sa*(q).y,sa*(q).x+ca*(q).y,(q).z)

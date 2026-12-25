@@ -3,12 +3,11 @@ extends RefCounted
 const STADT := {"nr": 3, "n": "Paris", "u": "Der Eiffelturm auf drei Beinen", "lage": Vector2(2.35, 48.85), "musik": "paris", "sonne": Color(1.02, .99, 1.02), "schatten": Color(.80, .76, .90), "leute": "Paris"}
 const KIRA := "Es riecht nach Brot. Richtigem Brot. Wenn du jetzt eine Rede hältst, verpasse ich das."
 const FIGUREN := {
-	"odile": {"n": "Odile Garance", "u": "Präfektin des Lichts", "wer": true, "bild": "odile_4", "por": "odile", "grp": "lichtgarde", "feind": ["lichtgarde_feind"], "mut": 70, "hp": 56, "ap": 8, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 70, "aus": 12, "rs": 2, "flink": 7, "xp": 160, "ton": "leucht", "beute": [["leucht", 10, 1], ["tran", 2, 1]]},
-	"bastien": {"n": "Bastien Moreau", "u": "Bäcker, angeblich im Ruhestand", "wer": true, "bild": "bastien_5", "por": "bastien", "grp": "paris", "mut": 60, "hp": 62, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 58, "aus": 3, "rs": 1, "flink": 3, "xp": 45, "ton": "blech", "beute": [["brot", 2, 1]]},
+	"odile": {"n": "Odile Garance", "u": "Präfektin des Lichts", "wer": true, "bild": "odile_0", "por": "odile", "grp": "lichtgarde", "feind": ["lichtgarde_feind"], "mut": 70, "hp": 56, "ap": 8, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 70, "aus": 12, "rs": 2, "flink": 7, "xp": 160, "ton": "leucht", "beute": [["leucht", 10, 1], ["tran", 2, 1]]},
+	"bastien": {"n": "Bastien Moreau", "u": "Bäcker, angeblich im Ruhestand", "wer": true, "bild": "bastien_0", "por": "bastien", "grp": "paris", "mut": 60, "hp": 62, "ap": 7, "waffe": "axt", "s": [9, 15], "wap": 4, "rw": 1, "fert": 58, "aus": 3, "rs": 1, "flink": 3, "xp": 45, "ton": "blech", "beute": [["brot", 2, 1]]},
 	"pariserin": {"n": "Pariserin", "u": "Steht für Licht an", "bild": "pariserin_0", "por": "pariserin", "grp": "paris", "bummelt": true, "mut": 28, "hp": 32, "ap": 8, "s": [3, 6], "wap": 3, "rw": 1, "fert": 50, "aus": 8, "rs": 0, "flink": 5, "xp": 15, "beute": [["fisch", 1, .4]]},
-	"lichtgardist": {"n": "Lichtgardist", "u": "Präfektur", "bild": "lichtgarde_7", "por": "lichtgarde", "grp": "lichtgarde", "feind": ["lichtgarde_feind"], "mut": 62, "hp": 40, "ap": 7, "waffe": "nagler", "s": [6, 11], "wap": 3, "rw": 9, "fert": 65, "aus": 8, "rs": 2, "flink": 5, "xp": 70, "ton": "nagler", "beute": [["naegel", 15, 1], ["tang", 1, .5]]},
+	"lichtgardist": {"n": "Lichtgardist", "u": "Präfektur", "bild": "lichtgarde_0", "por": "lichtgarde", "grp": "lichtgarde", "feind": ["lichtgarde_feind"], "mut": 62, "hp": 40, "ap": 7, "waffe": "nagler", "s": [6, 11], "wap": 3, "rw": 9, "fert": 65, "aus": 8, "rs": 2, "flink": 5, "xp": 70, "ton": "nagler", "beute": [["naegel", 15, 1], ["tang", 1, .5]]},
 }
-const BESETZUNG := {"p1": "odile", "p2": "bastien", "p3": "pariserin", "p5": "pariserin", "p6": "pariserin", "g1": "lichtgardist", "g2": "lichtgardist", "g3": "pariserin", "p4": "lichtgardist"}
 const DINGE := {"aufzug": "Aufzug im Turm", "ofen": "Steinofen"}
 const DIALOGDINGE := {"aufzug": "ps_aufzug", "ofen": "ps_ofen"}
 const WICHTIG := {"aufzug": ["quest:paris:1", "!paris_zugang"], "ofen": ["bastien_ofen", "!ofen_heiss"]}

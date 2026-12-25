@@ -11,7 +11,7 @@ def portraet(L,n):
     welt('#6f8794',.40); flaeche((-1.6,-3,2.2),(0,0,.4),1.4,230,'#ffe6c8'); flaeche((2.2,1.2,1.5),(0,0,.5),1.0,170,'#3fd8e6'); flaeche((-1.9,1.6,1.3),(0,0,.5),.9,110,'#ff5f9a')
     f=L.dreh('head')@Vector((0,-1,0)); sx=.22 if f.x<0 else -.22; m=k+Vector((0,-.01,-.055 if n!='horcher' else -.03)); w=1.75 if n not in('horcher','edda') else 2.05
     if n=='milo': m=k+Vector((0,0,-.02)); w=1.75
-    kamera(m+Vector((sx*.9+f.x*.5,-w,.10)),m,85); male(Z+n+'_roh.png',540,540,56,True,.25)
+    kamera(m+Vector((sx*.9+f.x*.5,-w,.10)),m,85); male(Z+n+'_roh.png',540,540,34,True,.25)
     for o in list(sc.objects):
         if o.name not in vor: bpy.data.objects.remove(o)
     sc.render.film_transparent=False; sc.view_settings.exposure=0; mischen(n)
