@@ -9,7 +9,7 @@ func _init() -> void:
 		var c: Dictionary = Umland.stadt(o)
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
-	summe += _stimmen("berlin"); summe += _alex()
+	summe += _stimmen("berlin"); summe += _alex(); summe += _sterben()
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	for b in ["pip_0", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
@@ -57,6 +57,16 @@ func _alex() -> int:
 		_pack(k, "res://" + f + ".import"); for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
 	_pack(k, "res://karten/alex.stadt") # zuletzt: seine Anwesenheit heisst, dass alles da ist
 	k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print("alex ", gr / 1024, " KB, ", bilder.size(), " Bilder"); return gr
+
+## Alle Sterbebilder (figuren/*_t) in einem Paket, das im Hintergrund kommt
+func _sterben() -> int:
+	var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/sterben.stadt"); k.pck_start(ziel); var n := 0
+	for f in DirAccess.get_files_at("res://figuren"):
+		if not f.ends_with("_t.webp"): continue
+		var cf := ConfigFile.new(); if cf.load("res://figuren/" + f + ".import") != OK: printerr("FEHLT ", f); continue
+		_pack(k, "res://figuren/" + f.replace(".webp", ".json")); _pack(k, "res://figuren/" + f + ".import"); n += 1
+		for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
+	k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print("Sterben ", gr / 1024, " KB, ", n, " Figuren"); return gr
 
 ## Alle Aufnahmen einer Stadt in einem Paket
 func _stimmen(o: String) -> int:

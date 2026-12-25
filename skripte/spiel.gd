@@ -28,6 +28,8 @@ var flaggen := {}
 var quests := {}
 var kisten := {}
 var tote := {}
+## Wer wo liegt: {Ort: [{i Figur, m Marke, z Feld, a Bewegung, r Richtung, b Beute, t Stunde}]}
+var leichen := {}
 var ort := "alex"
 var stunden := START_STUNDEN
 ## Wer mitreist (hoechstens zwei), wie es ihnen geht und was sie von dir halten
@@ -51,7 +53,7 @@ var taten: Array = []
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
 	geld = 40; inv = {"messer": 1, "tang": 2, "fisch": 1}; waffe = "messer"; ruestung = ""
-	flaggen = {}; quests = {}; kisten = {}; tote = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
+	flaggen = {}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
 	hp = max_hp()
 
@@ -140,7 +142,7 @@ func gib(ding: String, n := 1, still := false) -> void:
 	inv[ding] = int(inv.get(ding, 0)) + n
 	if not still:
 		meldung.emit("Erhalten: %s%s" % [Daten.GEGENSTAENDE[ding].n, " ×%d" % n if n > 1 else ""], Stil.SALZ)
-		Ton.fx("nehmen")
+		Ton.fx("munition" if Daten.GEGENSTAENDE[ding].get("art", "") == "munition" else "nehmen")
 	geaendert.emit()
 
 func nimm(ding: String, n := 1) -> void:
@@ -155,7 +157,7 @@ func ausruesten(ding: String) -> void:
 	var g: Dictionary = Daten.GEGENSTAENDE[ding]
 	if g.art == "waffe": waffe = "faust" if waffe == ding else ding
 	elif g.art == "ruestung": ruestung = "" if ruestung == ding else ding
-	Ton.fx("klick"); geaendert.emit()
+	Ton.fx("nachladen" if g.has("mun") and waffe == ding else "nehmen"); geaendert.emit()
 
 func heile(ding: String) -> int:
 	var g: Dictionary = Daten.GEGENSTAENDE[ding]
@@ -222,7 +224,7 @@ func wirke(liste: Array) -> void:
 			"gib": gib(t[1], int(t[2]))
 			"nimm": nimm(t[1], int(t[2]))
 			"geld":
-				geld += int(t[1]); meldung.emit("%+d Watt" % int(t[1]), Stil.SENF)
+				geld += int(t[1]); Ton.fx("geld", -7); meldung.emit("%+d Watt" % int(t[1]), Stil.SENF)
 			"xp": gib_xp(int(t[1]))
 			"fert": bonus[t[1]] = int(bonus.get(t[1], 0)) + int(t[2]); meldung.emit("%s +%s" % [Daten.FERTIGKEITEN[t[1]][0], t[2]], Stil.WASSER)
 			"quest": setze_quest(t[1], int(t[2]))
@@ -376,7 +378,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 # --- Speichern ----------------------------------------------------------------
 ## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
 var aussehen := {}
-const FELDER := ["aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
+const FELDER := ["aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -399,7 +401,7 @@ func _hole_alten_stand() -> void:
 	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
 func laden() -> Vector2i:
-	wut = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}
+	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:

@@ -118,7 +118,8 @@ func beginne(g: String, erst: Figur = null) -> void:
 	for f in reihe: ini[f] = (99.0 if "wache" in Spiel.talente else Spiel.attr.flink + randf() * 4) if f == karte.strippe else float(f.daten.get("flink", 4)) + randf() * 4
 	if erst: ini[karte.strippe] = 999.0
 	reihe.sort_custom(func(a, b): return ini[a] > ini[b])
-	Ton.musik("kampf"); gestartet.emit()
+	Ton.musik("kampf"); Ton.fx("kampf_an", -3); gestartet.emit()
+	if not schnell and not feinde.is_empty(): var laut: Figur = feinde[0]; get_tree().create_timer(.45).timeout.connect(func(): if is_instance_valid(laut) and not laut.tot: Ton.stimme(laut, "an"))
 	_laufe()
 
 func _laufe() -> void:
@@ -150,7 +151,7 @@ func _zug(f: Figur) -> void:
 	if f == karte.strippe:
 		beschaeftigt = false; _berechne(); zug_gewechselt.emit()
 		karte._folge = true; karte.kamera.position = karte._begrenzt(f.position)
-		Ton.fx("zug", -8)
+		Ton.fx("zug", -6)
 		if _erst:
 			var z := _erst; _erst = null
 			if not z.tot: greife_an(z)
@@ -302,7 +303,7 @@ func greife_an(z: Figur) -> void:
 	if z.daten.get("kind", false): karte.hinweis.emit("Nein. Nicht auf ein Kind."); return
 	var g := warum_nicht(z)
 	if g != "":
-		karte.hinweis.emit(g); Ton.fx("fehler", -10); return
+		karte.hinweis.emit(g); Ton.fx("leer" if g.begins_with("Keine Mun") else "fehler", -10); return
 	if art == "gezielt" and zone == "":
 		if schnell or z.daten.has("fass") or z.daten.is_empty(): zone = "rumpf"
 		else: zonenwahl.emit(z); return
@@ -330,16 +331,18 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 	v.blicke(z.zelle); v.spiele(2)
 	await _warte(.22 if not fern else .24)
 	if fern:
-		Ton.fx(ton)
+		Ton.fx(SCHUSS.get(ton, "schuss_nagler"), -3, 1.0, v.position)
 		if not schnell: await karte.geschoss(v.position + Vector2(0, -78), z.position + Vector2(randf_range(-6, 6), -60), ton)
-	else: Ton.fx("hieb")
+	else:
+		if Wesen.art(v.id) != "mensch" or randi() % 4 == 0: Ton.stimme(v, "an", -5)
+		Ton.fx("schwung_schwer" if ton == "blech" else "schwung", -6, 1.0, v.position)
 	if z == karte.strippe and fern and "spiegelhaut" in Spiel.talente and randi() % 5 == 0:
-		Ton.fx("blech"); karte.schwebetext(z.position, "Abgeprallt", Stil.WASSER, 26); await _warte(.4)
+		Ton.fx("daneben", -4, 1.0, z.position); karte.schwebetext(z.position, "Abgeprallt", Stil.WASSER, 26); await _warte(.4)
 		if v.anim == 2: v.spiele(0)
 		return
 	if z.daten.has("fass"):
 		if randi() % 100 < c: explodiere(z)
-		else: Ton.fx("daneben"); karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
+		else: Ton.fx("daneben", -4, 1.0, z.position); karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
 		await _warte(.5)
 		if v.anim == 2: v.spiele(0)
 		return
@@ -349,9 +352,10 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		var rs := Spiel.schutz() if z == karte.strippe else int(z.daten.get("rs", 0))
 		if fern and ton == "harpune": rs = rs / 2
 		s = maxi(1, s - rs)
-		if not fern: Ton.fx(ton)
-		elif z.daten.get("blech", false): Ton.fx("blech")
-		else: Ton.fx("treffer")
+		if not fern: Ton.fx(_nahklang(v, ton), -3, 1.0, z.position)
+		var stoff := Wesen.art(z.id)
+		Ton.fx("treffer_blech" if stoff in ["maschine", "falke"] else ("treffer_kaefer" if stoff in ["krabbe", "kaefer"] else "treffer_fleisch"), -4 if fern or k else -8, 1.0, z.position)
+		if k and stoff != "maschine": Ton.fx("platsch", -6, 1.0, z.position)
 		if lahm: z.gelaehmt = 3; karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −3 AP", Stil.WASSER, 22)
 		if brand > 0: z.brennt = brand
 		if v == karte.strippe and not fern and "kielholer" in Spiel.talente: z.gelaehmt += 1
@@ -363,10 +367,22 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		_schade(z, s, v, k)
 		if nass: _strom(stelle, maxi(3, s / 2), z)
 	else:
-		Ton.fx("daneben"); karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
+		if fern: Ton.fx("daneben", -4, 1.0, z.position)
+		karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
 	await _warte(.42)
 	if v.anim == 2: v.spiele(0)
 	if z.anim == 3: z.spiele(0)
+
+const SCHUSS := {"nagler": "schuss_nagler", "harpune": "schuss_harpune", "leucht": "schuss_pistole", "boje": "schuss_drohne", "blitz": "schuss_blitz", "blech": "schuss_drohne"}
+## Womit jemand zuschlaegt, hoert man
+func _nahklang(v: Figur, ton: String) -> String:
+	var a := Wesen.art(v.id)
+	if a in ["krabbe", "kaefer"]: return "schere"
+	if a in ["hund", "katze", "affe", "molch", "kaiman", "falke"]: return "biss"
+	if ton == "blitz": return "hieb_schock"
+	if ton == "blech": return "hieb_axt"
+	var w: String = Spiel.waffe if v == karte.strippe else str(v.daten.get("waffe", "faust"))
+	return "hieb_klinge" if w in ["messer", "klinge2"] else "hieb_faust"
 
 ## Hacken: Drohnen brennen durch, Implantate setzen aus
 func _hacke(z: Figur) -> void:
@@ -389,6 +405,7 @@ func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 	if z.daten.get("kind", false): return
 	if z == karte.strippe and was != "" and "eisenlunge" in Spiel.talente: s = maxi(1, s / 2)
 	z.hp -= s
+	if not schnell and was == "" and (not gruppe.begins_with("ring") or krit): karte.blut.treffer(z, v.position if v else z.position, clampf(float(s) / z.hp_max * 1.6 + (.35 if krit else 0.0), .1, 1.4))
 	if z == karte.strippe and z.hp <= 0 and _totmann: _totmann = false; z.hp = 1; karte.schwebetext(z.position + Vector2(0, -40), "Totmannschalter!", Stil.SENF, 30)
 	if z == karte.strippe and z.hp <= 0 and gruppe.begins_with("ring"): z.hp = 1; Spiel.hp = 1; _ausgezaehlt(); return
 	if z == karte.strippe and krit and randf() < .5: Spiel.verwunde(["arm", "bein", "kopf"].pick_random())
@@ -398,8 +415,8 @@ func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 	if krit and v: karte.hinweis.emit("Kritischer Treffer: %s nimmt %d Schaden." % [z.anzeigename(), s])
 	elif was != "": karte.hinweis.emit("%s verliert %d durch %s." % [z.anzeigename(), s, was])
 	if duell and z.id == "vesna" and z.hp <= 14: z.hp = 14; z.feindlich = false; return
-	if z.hp <= 0: _stirb(z)
-	else: z.spiele(3)
+	if z.hp <= 0: _stirb(z, v, krit or s >= z.hp_max * .5, was)
+	else: z.spiele(3); Ton.stimme(z, "weh")
 
 ## Im Ring stirbt keiner: Wer am Boden liegt, hat verloren und steht wieder auf
 func _ausgezaehlt() -> void:
@@ -407,8 +424,8 @@ func _ausgezaehlt() -> void:
 	for f in reihe: if f != karte.strippe and not f.tot: f.hp = f.hp_max; f.feindlich = false; f.weg.clear(); f.spiele(0)
 	karte.strippe.spiele(3); karte.hinweis.emit("Du gehst zu Boden. Jupp zählt bis zehn. Er zählt sehr schnell." if karte.heim == "alex" else "Du gehst zu Boden. Der Rote Riese verbeugt sich und holt dir ein Kissen."); Spiel.geaendert.emit()
 
-func _stirb(z: Figur) -> void:
-	z.sterbe()
+func _stirb(z: Figur, von: Figur = null, hart := false, was := "") -> void:
+	z.sterbe(von, hart, was in ["Feuer", "Brand", "Flammen"] or z.brennt > 0 and was != "")
 	if z == karte.strippe: return
 	if z.ist_begleiter:
 		karte.hinweis.emit("%s geht zu Boden." % z.anzeigename()); return
@@ -441,17 +458,17 @@ func _pruefe_ende() -> bool:
 	if karte.strippe.tot:
 		aktiv = false; am_zug = null; beendet.emit(false); return true
 	if not _feinde_da():
-		aktiv = false; am_zug = null; reichweite = {}; wegvorschau = []; beschaeftigt = false
+		aktiv = false; am_zug = null; reichweite = {}; wegvorschau = []; beschaeftigt = false; Ton.spaeter(1.1, "kampf_aus", null, -6)
 		feuer.clear()
 		for b in karte.gefolge:
-			if b.tot: b.tot = false; b.z_index = 0; b.hp = 8; Spiel.team_hp[b.id] = 8; b.spiele(0); karte.hinweis.emit("%s rappelt sich wieder auf." % b.anzeigename())
+			if b.tot: b.steh_auf(); b.hp = 8; Spiel.team_hp[b.id] = 8; karte.hinweis.emit("%s rappelt sich wieder auf." % b.anzeigename())
 		if duell:
 			Spiel.wirke(["set:juno_frei", "set:bruecke_frei", "quest:juno:9", "xp:200"]); karte.hinweis.emit("Vesna senkt die Axt: »Genug. Nimm die Codeleserin. Du hast sie dir verdient.«")
 		if Spiel.f("bruecke_feind") and karte.ort == "oberbaum" and karte.figuren.all(func(f): return f.tot or f.angst or not f.id in Karte.HAIE):
 			Spiel.flaggen["haie_tot"] = true; Spiel.wirke(["set:juno_frei", "quest:juno:9"])
 		_banden_besiegt()
 		if gruppe.begins_with("ring"):
-			for f in reihe: if f.tot: f.tot = false; f.angst = false; f.feindlich = false; f.z_index = 0; f.hp = f.hp_max; f.spiele(0)
+			for f in reihe: if f.tot: f.steh_auf(); f.angst = false; f.feindlich = false; f.hp = f.hp_max
 		if karte.ort == "kuppel" and Spiel.quest("kuppel") == 1 and karte.figuren.all(func(f): return f.tot or f.id != "drohne"): Spiel.wirke(["quest:kuppel:9"])
 		Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
 	return false
@@ -483,7 +500,7 @@ func _entkommt(f: Figur, melden := true) -> void:
 	f.feindlich = false; f.flieht = false; f.angst = true; f.weg.clear(); f.spiele(0); f.saum(Color(0, 0, 0, 0))
 	if melden: karte.hinweis.emit("%s ist dir entkommen." % f.anzeigename())
 	if karte.gruppe(f) == "haie" or Daten.FEINDGRUPPEN.has(karte.gruppe(f)): # die Bande kommt nicht zurueck
-		Spiel.gib_xp(int(f.daten.get("xp", 20)) / 2); f.visible = false
+		Spiel.gib_xp(int(f.daten.get("xp", 20)) / 2); karte.lass_verschwinden(f)
 		if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
 		Spiel.tote[karte.ort].append(f.marke)
 
@@ -617,7 +634,7 @@ func schiesse_fass(z: Figur) -> void:
 ## Ein Oelfass geht hoch: Schaden im Umkreis, brennender Boden, Nachbarfaesser gehen mit
 func explodiere(fa: Figur) -> void:
 	if fa.tot: return
-	fa.tot = true; fa.visible = false; _still = 0; karte.raeume_fass(fa); Ton.fx("leucht", 2); Ton.fx("blech", 0, .6); karte.knall(fa.position)
+	fa.tot = true; fa.visible = false; _still = 0; karte.raeume_fass(fa); Ton.fx("knall", 0, 1.0, fa.position); karte.knall(fa.position); karte.blut.brandfleck(fa.position)
 	var opfer: Array = []
 	for f in karte.figuren.duplicate():
 		if f.tot or f.phantom or not f.visible or f.daten.get("kind", false): continue

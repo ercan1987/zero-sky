@@ -11,6 +11,7 @@ uniform float durchblick = 0.0;
 uniform float hell = 0.0; // neue Figuren: Schatten aufhellen, kalte Lichtkante von oben, damit sie sich vom Boden loesen
 uniform float fein = 1.0;   // Aufloesung des Bildes gegenueber der Karte
 uniform float vormal = 0.0; // Farbe ist schon mit der Deckung malgenommen (3D-Figur)
+uniform float tot = 0.0;      // Leichen verlieren Farbe
 varying vec2 welt;
 void vertex(){ welt = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
 void fragment(){
@@ -31,6 +32,7 @@ void fragment(){
 		h += (vec3(0.08, 0.13, 0.15) * (1.0 - o) + vec3(0.09, 0.05, 0.07) * (1.0 - r)) * step(0.9, c.a);
 		c.rgb = mix(c.rgb, h, hell * step(0.03, g));
 	}
+	if (tot > 0.0) { float g = dot(c.rgb, vec3(0.3, 0.59, 0.11)); c.rgb = mix(c.rgb, mix(vec3(g), c.rgb, 0.45) * vec3(0.80, 0.84, 0.86), tot); }
 	c.rgb *= licht.rgb;
 	if (saum.a > 0.0) {
 		float a = c.a; vec2 p = tp * 1.5; float m = 0.0;

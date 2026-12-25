@@ -33,11 +33,13 @@ var ist_strippe := false
 var ist_begleiter := false
 var flieht := false    # laeuft im Kampf davon
 var phantom := false
+var schwindet := false  # hat sich davongemacht
 var verborgen := false # steht in einem geschlossenen Haus
 var angst := false     # ist entkommen oder eingeschuechtert, redet nicht mehr
 var beute: Array = []
 var _bild := ""
 var _tex: Texture2D
+var _tex2: Texture2D
 var _fr: Array
 var _an: Dictionary
 var _n: Array = BILDER        # Bilder je Bewegung, die neuen Figuren haben mehr
@@ -53,8 +55,24 @@ static func atlas(n: String) -> Dictionary:
 		if not FileAccess.file_exists("res://figuren/%s.json" % n): push_warning("Bild fehlt: " + n); return atlas("strippe_1")
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://figuren/%s.json" % n))
 		d["tex"] = load(Daten.bild("res://figuren/" + n))
+		if FileAccess.file_exists("res://figuren/%s_t.json" % n): _sterbebogen(d, n + "_t")
 		_atlas[n] = d
 	return _atlas[n]
+
+## Ein zweiter Bogen mit dem Sterben: 4 ersetzt das alte Umfallen, 5 ist ein zweites, nach hinten
+static func _sterbebogen(d: Dictionary, n: String) -> void:
+	var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://figuren/%s.json" % n)); var ab: int = d.f.size()
+	d["tex2"] = load("res://figuren/%s.webp" % n)
+	for r in e.f: r.append(1); d.f.append(r)
+	d.n = d.get("n", BILDER).duplicate(); d.t = d.get("t", TEMPO).duplicate()
+	for a: String in e.an:
+		while d.n.size() <= int(a): d.n.append(1); d.t.append(8.0)
+		d.an[a] = ab + int(e.an[a]); d.n[int(a)] = int(e.n[0]); d.t[int(a)] = float(e.t[0])
+
+## Das Paket mit den Sterbebildern ist eben angekommen
+static func sterben_da() -> void:
+	for n: String in _atlas:
+		if not _atlas[n].has("tex2") and FileAccess.file_exists("res://figuren/%s_t.json" % n): _sterbebogen(_atlas[n], n + "_t")
 
 ## Beim Ortswechsel in der Welt alles vergessen, was nicht mitreist
 static func vergiss() -> void:
@@ -99,7 +117,7 @@ func setze_bild(n: String) -> void:
 	if n == _bild: return
 	_bild = n
 	var a := atlas(n)
-	_tex = a.tex; _fr = a.f; _an = a.an; _n = a.get("n", BILDER); _t = a.get("t", TEMPO)
+	_tex = a.tex; _tex2 = a.get("tex2"); _fr = a.f; _an = a.an; _n = a.get("n", BILDER); _t = a.get("t", TEMPO)
 	_mat.set_shader_parameter("hell", 1.0 if a.has("t") else 0.0)
 	queue_redraw()
 
@@ -118,7 +136,7 @@ func dauer(a: int) -> float: return float(_n[a]) / float(_t[a])
 func spiele_warte(a: int) -> void:
 	spiele(a)
 	await get_tree().create_timer(dauer(a)).timeout
-	if anim == a and a != 4: spiele(0)
+	if anim == a and a < 4: spiele(0)
 
 func blicke(z: Vector2i) -> void:
 	var d := z - zelle
@@ -138,7 +156,7 @@ func laeuft() -> bool:
 	return not weg.is_empty()
 
 func _process(dt: float) -> void:
-	if karte.stadt and not phantom: modulate.a = move_toward(modulate.a, 0.0 if verborgen else 1.0, dt * 4)
+	if karte.stadt and not phantom and not schwindet: modulate.a = move_toward(modulate.a, 0.0 if verborgen else 1.0, dt * 4)
 	if not weg.is_empty():
 		var ziel: Vector2 = karte.mitte(weg[0])
 		var dz := weg[0] - zelle
@@ -154,15 +172,19 @@ func _process(dt: float) -> void:
 				angekommen.emit()
 		else: position += v * (s / welt)
 		_aktualisiere()
+	if _verkohlt: _licht = _licht.lerp(karte.lichtfarbe(zelle) * Color(.30, .26, .24), minf(1, dt * 2)); _mat.set_shader_parameter("licht", _licht); zeit += dt; _bildwechsel(); return
 	if aus: _mat.set_shader_parameter("licht", Color(.42, .45, .5)); return
 	zeit += dt
-	var b := _index()
-	if b != _letztes:
-		_letztes = b; queue_redraw()
-		if anim == 1 and ist_strippe and b % (int(_n[1]) / 2) == 0: Ton.fx("schritt%d" % (randi() % 4), -13 if not Spiel.schleicht else -24)
+	_bildwechsel()
 	var l: Color = karte.lichtfarbe(zelle)
 	if not l.is_equal_approx(_licht):
 		_licht = _licht.lerp(l, minf(1, dt * 7)); _mat.set_shader_parameter("licht", _licht)
+
+func _bildwechsel() -> void:
+	var b := _index()
+	if b == _letztes: return
+	_letztes = b; queue_redraw()
+	if anim == 1 and b % maxi(1, int(_n[1]) / 2) == 0 and not phantom: karte.schrittlaut(self)
 
 func _aktualisiere() -> void:
 	_mat.set_shader_parameter("schluessel", (position.y - karte.HOEHE / 2) / 24.0)
@@ -202,8 +224,32 @@ func _draw() -> void:
 	if _drei: _drei.stelle(anim, _index(), richtung); draw_texture_rect(_drei.get_texture(), Strippenbild.FELD, false); return
 	if _tex == null: return
 	var f := _rahmen()
-	draw_texture_rect_region(_tex, Rect2(f[4], f[5], f[2], f[3]), Rect2(f[0], f[1], f[2], f[3]))
+	draw_texture_rect_region(_tex2 if f.size() > 6 else _tex, Rect2(f[4], f[5], f[2], f[3]), Rect2(f[0], f[1], f[2], f[3]))
 
-func sterbe() -> void:
-	tot = true; hp = 0; weg.clear(); saum(Color(0, 0, 0, 0)); spiele(4); z_index = -1
-	Ton.fx("tod")
+var _verkohlt := false
+## Wo der Rumpf aufliegt, wenn jemand am Boden liegt
+func mitte_am_boden() -> Vector2:
+	if _drei: return position + Vector2(0, -6)
+	var a := anim if _an.has(str(anim)) else 0; var f: Array = _fr[int(_an[str(a)]) + richtung * int(_n[a]) + int(_n[a]) - 1]
+	return position + Vector2(f[4] + f[2] * .47, f[5] + f[3] * .56)
+
+## von: woher es kam. hart: mit Wucht. feuer: verbrannt
+func sterbe(von: Figur = null, hart := false, feuer := false) -> void:
+	var lebte := not tot
+	tot = true; hp = 0; weg.clear(); saum(Color(0, 0, 0, 0)); _verkohlt = feuer
+	if not ist_strippe and _tex2 == null: var b := _bild; _bild = ""; setze_bild(b)
+	var a := 4
+	if _an.has("5"):
+		var vorn := true
+		if von and von != self: var d := posmod(int(round(atan2(von.zelle.y - zelle.y, von.zelle.x - zelle.x) / (PI / 4))) - richtung, 8); vorn = d in [0, 1, 7] or (d in [2, 6] and randi() % 2 == 0)
+		a = 5 if vorn and not feuer else 4
+	spiele(a)
+	if karte == null or not lebte: return
+	if von and von != self and not karte.kampf.schnell: # der Treffer reisst ihn ein Stueck mit
+		var w := (position - von.position).normalized() * (26.0 if hart else 11.0) * Vector2(1, .6)
+		if karte.begehbar(karte.zelle_bei(position + w * 1.6)): create_tween().tween_property(self, "position", position + w, .42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	karte.lass_liegen(self, dauer(a), hart)
+
+## Er steht wieder auf (Ring, Begleiter)
+func steh_auf() -> void:
+	tot = false; _verkohlt = false; karte.heb_auf(self); position = karte.mitte(zelle); spiele(0)

@@ -27,10 +27,13 @@ func _zu(d := .35) -> void:
 
 func oeffne(c: Control) -> void:
 	schliesse(); fenster = c; ui.add_child(c)
+	if karte and not c is Niederlage: Ton.fx("fenster_auf", -9)
 	if karte: karte.ziele_an(false); karte.gesperrt = true
 
 func schliesse() -> void:
-	if is_instance_valid(fenster): fenster.queue_free()
+	if is_instance_valid(fenster):
+		if karte: Ton.fx("fenster_zu", -10)
+		fenster.queue_free()
 	fenster = null
 	if karte: karte.gesperrt = false
 
@@ -156,6 +159,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
 	if karte.stadt and Spiel.kapitel == 2 and not Spiel.f(o + "_gross"): Spiel.flaggen[o + "_gross"] = true; hud.melde("%s ist groß. Der Plan oben rechts (Taste M) zeigt dir, was du schon kennst." % Daten.ORTE[o].n, Stil.SENF)
 	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
+	Pakete.hole_sterben(Ton)
 	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Hatice wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
 	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
 	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o)
@@ -237,7 +241,7 @@ func _begegnung(e: String, ziel: String) -> String:
 				while offen(): await get_tree().process_frame
 			"see":
 				if wrack:
-					Spiel.see = a[1]; Spiel.flugziel = ziel; hin = "see"; Spiel.tote.erase("see"); Spiel.flaggen.erase("beute_weg"); Spiel.flaggen.erase("beute_feind")
+					Spiel.see = a[1]; Spiel.flugziel = ziel; hin = "see"; Spiel.tote.erase("see"); Spiel.leichen.erase("see"); Spiel.flaggen.erase("beute_weg"); Spiel.flaggen.erase("beute_feind")
 					for k in Reise.TRUHE: Spiel.kisten.erase("see/" + k)
 					if a[1] != "tanker": Spiel.flaggen["beute_feind"] = true
 			"sagt": Spiel.meldung.emit("%s: »%s«" % [Daten.FIGUREN[a[1].get_slice("|", 0)].n, a[1].get_slice("|", 1)], Stil.SALZ)
@@ -251,8 +255,8 @@ func _kampfende(sieg: bool) -> void:
 		if Spiel.wut.has(karte.heim):
 			hud.melde("%s vergisst das nicht. %s" % [Daten.GRUPPEN[karte.heim], "Es gab Tote. Hier redet niemand mehr mit dir." if int(Spiel.wut[karte.heim].tote) > 0 else "Bleib eine Weile weg, bis sich alle beruhigt haben."], Stil.SENF)
 		return
-	await get_tree().create_timer(1.4).timeout
-	await _zu(.8)
+	await get_tree().create_timer(3.4).timeout # man sieht sich fallen und liegen
+	await _zu(1.4)
 	_raeume(); var n := Niederlage.neu(self); oeffne(n); _auf()
 
 func schluss(art: String) -> void:

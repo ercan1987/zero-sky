@@ -7,13 +7,15 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "stadt"]: Engine.time_scale = 8.0; Strippenbild.blind = true
+	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
+	elif modus == "tod": await tod()
+	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
 	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
@@ -174,7 +176,7 @@ func angriffe() -> void:
 						for q in tot:
 							if Daten.QUEST_PERSON.values().has(q): pruef(Spiel.f(q + "_tot"), "Person vermerkt " + q)
 					H.karte._faerbe_dinge(); H.reise_an(o); await w(.3)
-					for q in tot: pruef(_figur(q) == null, "bleibt tot: " + q)
+					for q in tot: pruef(_figur(q) == null or _figur(q).tot, "bleibt tot: " + q)
 				await w(1.6)
 	# Beruhigung nach einem Tag ohne Tote
 	start(); Spiel.wut = {"alex": {"seit": 100, "tote": 0}}; Spiel.stunden = 80; H.reise_an("alex"); await w(.4)
@@ -456,7 +458,7 @@ func taktik() -> void:
 	pruef(K.strippe.gelaehmt > 0, "Störer raubt AP")
 	# Strom im Wasser
 	var nass := Vector2i(-1, -1)
-	for j in 87: for i in 87: if K.wert(Vector2i(i, j)) == 2 and K.wert(Vector2i(i + 1, j)) == 2: nass = Vector2i(i, j)
+	for j in K.N: for i in K.N: if K.wert(Vector2i(i, j)) == 2 and K.wert(Vector2i(i + 1, j)) == 2: nass = Vector2i(i, j)
 	pruef(nass.x > 0, "nasse Felder in New York")
 	if nass.x > 0:
 		q.zelle = nass; a.zelle = nass + Vector2i(1, 0); a.hp = 50; k._strom(nass, 8, q); pruef(a.hp == 42, "Strom läuft weiter: %d" % a.hp)
@@ -896,4 +898,47 @@ func umzug() -> void:
 			elif t.size() < 2: t.append(m); Spiel.tote.get_or_add(v, []).append(m)
 	Spiel.speichern(Vector2i(3, 3)); var z := Spiel.laden(); Spiel.speichern(Vector2i(-1, -1)); Spiel.laden(); Spiel.laden(); print("TOKIO umzug ", z, " ", Spiel.tote, " ", Spiel.kisten)
 	pruef(Spiel.tote.get(o, []).size() == t.size(), "Tote uebernommen"); H.reise_an(Spiel.ort); await w(.6); pruef(H.karte.ort == o and H.karte.stadt != null, "in der grossen Stadt weiter")
-	for m in Spiel.tote[o]: pruef(_figur(Daten.STAEDTE[o].BESETZUNG[m]) == null or not Daten.FIGUREN[Daten.STAEDTE[o].BESETZUNG[m]].get("wer", false), "tot bleibt tot " + m)
+	for m in Spiel.tote[o]: pruef(_figur(Daten.STAEDTE[o].BESETZUNG[m]) == null or _figur(Daten.STAEDTE[o].BESETZUNG[m]).tot or not Daten.FIGUREN[Daten.STAEDTE[o].BESETZUNG[m]].get("wer", false), "tot bleibt tot " + m)
+
+## Sterben ansehen: tod <stadt> <marke> <wer,wer,...>
+func tod() -> void:
+	var a := OS.get_cmdline_user_args(); var o: String = a[1]; start()
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder")
+	if o != "alex": Spiel.kapitel = 2
+	H.reise_an(o); await w(3.0)
+	var K: Karte = H.karte; var L: Figur = K.strippe
+	if a[2] != "-": K.setze_ab(a[2]); await w(3.0)
+	var leute: Array = []; var i := 0
+	for id: String in a[3].split(","):
+		var z := K.freie_zelle(L.zelle + [Vector2i(3, 0), Vector2i(0, 3), Vector2i(-3, 1), Vector2i(2, -3), Vector2i(-2, -2), Vector2i(4, 4), Vector2i(-1, 5), Vector2i(5, -2)][i], L.zelle); i += 1
+		var f: Figur = K._neu(id, z, "probe%d" % i); f.blicke(L.zelle); leute.append(f)
+	await w(.6); await foto("vorher")
+	for f: Figur in leute: K.kampf._schade(f, 9, L, false)
+	await w(.12); await foto("treffer")
+	await w(.5)
+	for f: Figur in leute: K.kampf._schade(f, 999, L, true)
+	for t in [.12, .25, .3, .5, 3.0, 9.0]: await w(t); await foto("tod")
+	Spiel.speichern(L.zelle); var vor := K.figuren.filter(func(f): return f.tot and not f.daten.has("fass")).size(); var bz := L.zelle
+	Spiel.neu(); Spiel.laden(); H.reise_an(o, bz); await w(2.5); K = H.karte
+	var tote := K.figuren.filter(func(f): return f.tot and not f.daten.has("fass")); pruef(tote.size() == vor, "nach dem Laden liegen %d statt %d" % [tote.size(), vor])
+	pruef(tote.all(func(f): return f.get_parent() == K._liegend), "Tote nicht auf der Bodenebene"); await foto("wieder_da"); Spiel.stunden += 60; H.reise_an(o, bz); await w(2.5); await foto("spaeter")
+
+## Echter Kampf in echter Zeit, fuer Aufnahmen mit --write-movie: film <stadt> <waffe> <wer,wer>
+func film() -> void:
+	var a := OS.get_cmdline_user_args(); start(); if a[1] != "alex": Spiel.kapitel = 2
+	Spiel.stufe = 8; Spiel.hp = Spiel.max_hp(); Spiel.bonus.schiessen = 60; Spiel.bonus.nahkampf = 60; Spiel.gib(a[2], 1, true); Spiel.ausruesten(a[2])
+	for m in ["naegel", "bolzen", "leucht"]: Spiel.gib(m, 60, true)
+	H.reise_an(a[1]); await w(1.0); var K: Karte = H.karte; var L: Figur = K.strippe; var i := 0; var erst: Figur
+	K.laufe_zu(K.freie_zelle(L.zelle + Vector2i(5, 1))); await w(2.5)
+	for id: String in a[3].split(","):
+		var f: Figur = K._neu(id, K.freie_zelle(L.zelle + [Vector2i(4, 1), Vector2i(1, 5), Vector2i(-4, 2)][i], L.zelle), "probe%d" % i); i += 1; f.feindlich = true; f.hp = int(f.hp * .7); erst = f
+	await w(1.0); K.kampf.beginne("", erst); var t := 0.0
+	while K.kampf.aktiv and t < 60:
+		await w(.25); t += .25; var k := K.kampf
+		if k.am_zug == L and not k.beschaeftigt:
+			var z: Figur = null
+			for f in K.figuren: if f.feindlich and not f.tot and (z == null or Karte.abstand(f.zelle, L.zelle) < Karte.abstand(z.zelle, L.zelle)): z = f
+			if z and k.warum_nicht(z) == "" and L.ap >= Kampf.waffe_ap(): k.greife_an(z); await w(.9)
+			elif z and L.ap > 3 and randi() % 3 > 0: k.klick(K.freie_zelle(z.zelle, L.zelle), null); await w(1.0); L.ap = mini(L.ap, 3)
+			else: k.beende_zug()
+	await w(4.0)

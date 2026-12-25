@@ -66,6 +66,8 @@ var kamera := Camera2D.new()
 var kampf: Kampf
 var gesperrt := false
 var _ebene := Node2D.new()
+var _liegend := Node2D.new()   # Tote: ueber dem Boden, unter allen, die stehen
+var blut := Blut.new()
 var _unten: Bodenzeichner
 var _oben := Node2D.new()
 var _ziel: Callable
@@ -131,6 +133,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	for k: String in dd:
 		var g := Ding.new(); g.setup(k, dd[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
 	_raeume_dinge()
+	add_child(blut); blut.bereite(self); _liegend.y_sort_enabled = true; add_child(_liegend)
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
 	_asche = Asche.new(); add_child(_asche)
 	_truemmer = Truemmer.new(); _truemmer.menge = .5 if stand > 0 else 0.0; add_child(_truemmer); _setze_himmel(stand)
@@ -142,7 +145,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	_bevoelkere(marken[tor] if marken.has(tor) else start)
 	kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
 	if stadt: _haus_wechsel(); stadt.sofort(kamera.position); _verberge(true)
-	Ton.musik(info.musik); Ton.klang(heim)
+	Ton.musik(info.musik); Ton.klang(heim); Ton.drinnen(_drin > 0)
 
 ## -1 = Schirm haelt (dunkler, dichter), 0 = unentschieden, 1 = losgelassen (heller, Truemmer fallen, aber keine Sonne)
 func _setze_himmel(s: float) -> void:
@@ -235,7 +238,7 @@ var _drin := 0
 func _haus_wechsel() -> void:
 	var h := haus_bei(strippe.zelle)
 	if h == _drin: return
-	_drin = h; stadt.betrete(h); betreten.emit(stadt.hausname(h))
+	_drin = h; stadt.betrete(h); betreten.emit(stadt.hausname(h)); Ton.drinnen(h > 0)
 
 ## Leute und Dinge in geschlossenen Haeusern sieht man nicht
 func _verberge(gleich := false) -> void:
@@ -292,13 +295,66 @@ func _bevoelkere(start: Vector2i) -> void:
 	if ort == "alex" and Spiel.f("juno_heim"): _neu("juno", freie_zelle(marken["kira"] + Vector2i(2, 1)), "juno")
 	for b in Spiel.team: hole_begleiter(b)
 	if not "kira" in Spiel.team and Spiel.kapitel == 2 and not Spiel.f("kira_tot") and not Spiel.f("kira_feind") and marken.has("exit"): _neu("kira", freie_zelle(marken["exit"]), "kira")
-	_verteile_rollen(); _stelle_faesser()
+	_verteile_rollen(); _stelle_faesser(); _lege_tote_hin()
 	if Spiel.neben("traumauge"): _phantome()
 	aktualisiere_feinde()
 
+## Wer hier gestorben ist, liegt noch da, wenn man wiederkommt
+const LIEGEN := 24
+func _lege_tote_hin() -> void:
+	for t: Dictionary in Spiel.leichen.get(ort, []):
+		if not Daten.FIGUREN.has(t.i): continue
+		var f := Figur.new(); f.setup(self, t.i, Vector2i(int(t.z[0]), int(t.z[1])), t.m); f.tot = true; f.hp = 0
+		f.daten = f.daten.duplicate(); f.daten.n = t.n; f.beute = t.b; f.position += Vector2(t.v[0], t.v[1]); f.richtung = int(t.r); f._verkohlt = t.get("f", false)
+		for b in f.beute: b[1] = int(b[1])
+		f.anim = int(t.a) if f._an.has(str(int(t.a))) else 4; f.zeit = 99; f._aktualisiere(); _liegend.add_child(f); figuren.append(f)
+		var alt: float = (Spiel.stunden - float(t.t)) / 30.0; f._mat.set_shader_parameter("tot", clampf(.25 + alt, 0, 1)); blut.lache(f, float(t.g), clampf(.2 + alt, .2, 1))
+
+## Jemand ist gefallen: hinlegen, Lache, merken
+func lass_liegen(f: Figur, dauer: float, hart: bool) -> void:
+	var gross := randf_range(1.05, 1.25) if hart else randf_range(.8, 1.0)
+	if f.daten.has("fass") or f.daten.get("kind", false): return
+	var a := Wesen.art(f.id); Ton.stimme(f, "tod"); Ton.spaeter(dauer * .52, "sturz_blech" if a in ["maschine", "falke"] else "sturz", f.position)
+	if a == "mensch" and int(f.daten.get("wap", 0)) > 0 and f.daten.get("waffe", "faust") != "faust": Ton.spaeter(dauer * .62, "waffe_faellt", f.position)
+	if a in ["maschine", "falke"]: blut.funken(f.position, 22)
+	elif hart: Ton.spaeter(.06, "platsch", f.position)
+	if f.ist_strippe or f.ist_begleiter or kampf.gruppe.begins_with("ring"): _leg_um(f, dauer, gross, null); return
+	var e := {"i": f.id, "m": f.marke, "n": f.anzeigename(), "z": [f.zelle.x, f.zelle.y], "v": [0, 0], "r": f.richtung, "a": f.anim, "b": f.beute, "t": Spiel.stunden, "g": gross, "f": f._verkohlt}
+	if not Spiel.leichen.has(ort): Spiel.leichen[ort] = []
+	Spiel.leichen[ort].append(e); if Spiel.leichen[ort].size() > LIEGEN: Spiel.leichen[ort].pop_front()
+	_leg_um(f, dauer, gross, e)
+
+func _leg_um(f: Figur, dauer: float, gross: float, e: Variant) -> void:
+	if not kampf.schnell: await get_tree().create_timer(dauer + .05).timeout
+	if not is_instance_valid(f) or not f.tot or not f.is_inside_tree(): return
+	if not f.ist_strippe: f.get_parent().remove_child(f); _liegend.add_child(f)
+	if e is Dictionary: var v := f.position - mitte(f.zelle); e.v = [v.x, v.y]
+	if not kampf.gruppe.begins_with("ring"): blut.lache(f, gross)
+	var m := f._mat; create_tween().tween_method(func(w: float): m.set_shader_parameter("tot", w), 0.0, .22, 9.0)
+
+func heb_auf(f: Figur) -> void:
+	f._mat.set_shader_parameter("tot", 0.0)
+	if f.get_parent() == _liegend: _liegend.remove_child(f); _ebene.add_child(f)
+
+## Wer entwischt ist, verschwindet nicht einfach, sondern macht sich davon
+func lass_verschwinden(f: Figur) -> void:
+	if kampf.schnell: f.visible = false; return
+	f.schwindet = true; var t := f.create_tween(); t.tween_property(f, "modulate:a", 0.0, .8); t.tween_callback(func(): f.visible = false; f.schwindet = false)
+
+## Schritte: eigene deutlich, fremde nur in der Naehe
+func schrittlaut(f: Figur) -> void:
+	if f.verborgen or f.anim != 1: return
+	var a := Wesen.art(f.id); var w := wert(f.zelle); var n := "schritt_" + ("wasser" if w == 2 else ("innen" if stadt and haus_bei(f.zelle) > 0 else "schutt"))
+	if a in ["krabbe", "kaefer"]: n = "krabbeln"
+	elif a == "maschine": n = "schritt_blech"
+	elif a != "mensch": n = "pfoten" if w != 2 else n
+	if f.ist_strippe: Ton.fx(n, -15.0 if not Spiel.schleicht else -27.0)
+	elif abstand(f.zelle, strippe.zelle) < 13: Ton.fx(n, -20.0 if a != "maschine" else -14.0, 1.0, f.position)
+	if f.hp < f.hp_max * .4 and not f.daten.get("kind", false) and randf() < .55: blut.tropfen(f.position, f.id)
+
 ## Traumauge: zwei Leute, die es nicht gibt. Kommt man naeher, sind sie weg
 func _phantome() -> void:
-	var l := figuren.filter(func(f): return f != strippe and f.daten.has("bild") and f.id != "krabbe" and f.id != "drohne")
+	var l := figuren.filter(func(f): return f != strippe and not f.tot and f.daten.has("bild") and f.id != "krabbe" and f.id != "drohne")
 	for i in 2:
 		if l.is_empty(): return
 		var z := strippe.zelle + Vector2i(randi_range(-16, 16), randi_range(-16, 16)); z = freie_zelle(z, strippe.zelle)
@@ -458,7 +514,7 @@ func greife_person_an(f: Figur) -> void:
 		return
 	strippe.ap = Spiel.max_ap(); var g := kampf.warum_nicht(f)
 	if g == "": _jagd = null; kampf.provoziere(f)
-	elif g.begins_with("Keine Mun") or g.begins_with("Zu wenig"): hinweis.emit(g); Ton.fx("fehler", -10)
+	elif g.begins_with("Keine Mun") or g.begins_with("Zu wenig"): hinweis.emit(g); Ton.fx("leer" if g.begins_with("Keine Mun") else "fehler", -10)
 	else:
 		laufe_zu(nahe(f.zelle), _jagd_ende.bind(f))
 		_jagd = f
@@ -474,7 +530,7 @@ func kleide_an() -> void:
 
 func entferne(marke: String) -> void:
 	for f in figuren:
-		if f.marke == marke or f.id == marke:
+		if not f.tot and (f.marke == marke or f.id == marke):
 			figuren.erase(f); f.queue_free(); return
 
 # --- Erkundung ---------------------------------------------------------------------
@@ -747,7 +803,7 @@ func _benutzt(m: String) -> void:
 		"beet": hinweis.emit("Tomaten, Bohnen, Radieschen, Sonnenblumen. Es riecht nach etwas, wofür du kein Wort hast.")
 		"kaefig":
 			for f in figuren:
-				if f.id == "juno": rede.emit("juno", f); return
+				if f.id == "juno" and not f.tot: rede.emit("juno", f); return
 			hinweis.emit("Der Käfig ist leer. Am Boden liegt eine verbogene Gabel.")
 		"pult": rede.emit("pult", null)
 		"regler":
@@ -772,7 +828,7 @@ func _kiste(k: String) -> void:
 	var d: Dictionary = Daten.KISTEN[k]
 	if Spiel.kisten.get(k, false): hinweis.emit("Leer."); return
 	if d.has("schloss") and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < Spiel.schloss(int(d.schloss)):
-		Ton.fx("fehler"); hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [Spiel.schloss(int(d.schloss)), maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
+		Ton.fx("schloss_zu"); hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [Spiel.schloss(int(d.schloss)), maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
 	var flink := "klettfinger" in Spiel.talente
 	if not flink and d.get("diebstahl", false) and ort == "oberbaum" and not Spiel.f("vesna_freund") and not Spiel.f("bruecke_feind"):
 		for f in figuren:
@@ -782,8 +838,8 @@ func _kiste(k: String) -> void:
 		for f in figuren:
 			if gruppe(f) == d.diebstahl and not f.tot and not f.angst and not f.aus and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
 				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne(d.diebstahl); return
-	if d.has("schloss"): Spiel.gib_xp(35)
-	Ton.fx("kiste")
+	if d.has("schloss"): Spiel.gib_xp(35); Ton.fx("schloss_auf"); Ton.spaeter(.55, "kiste")
+	else: Ton.fx("kiste")
 	pluendern.emit(d.n, d.drin.duplicate(true), int(d.get("geld", 0)), k)
 
 func schwebetext(p: Vector2, t: String, c: Color, gr := 30) -> void:

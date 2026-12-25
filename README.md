@@ -32,6 +32,8 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 - **Kampf:** Körperzonen, Sanitäter, Störer und Schützen, Deckungsanzeige, Ölfässer, Feuer, Strom im Wasser, Verletzungen.
 - **Unterwegs:** 21 Begegnungen, ein begehbares Wrack, bis zu zwei Begleiter (Kira, Nummer zehn, Pip) mit eigener Meinung (`skripte/reise.gd`).
 - **Klang:** je Stadt ein Musikstück und ein Umgebungsklang (`werkzeuge/renderer/ton3.py`).
+- **Geräusche:** 99 Effekte in 305 Fassungen aus freien Aufnahmen und gerechneten Schichten (`werkzeuge/ton/klang.py`, Herkunft und Lizenzen in `audio/QUELLEN.md`). `werkzeuge/ton/hoeren.py` lässt YAMNet raten, was zu hören ist. Wer wie klingt und blutet, steht in `skripte/wesen.gd`.
+- **Sterben:** Wer fällt, bleibt liegen, auch nach dem Wiederkommen (`Spiel.leichen`). Blut in `skripte/blut.gd`, Bilder dazu aus `werkzeuge/blut/blut.py`. Eigene Sterbebilder (`figuren/*_t.webp`) rechnet `werkzeuge/figuren/tod.py`, sie laden als Paket `sterben.stadt` im Hintergrund.
 - **Sprachausgabe:** Berlin ist komplett vertont, 27 Rollen und eine Erzählerin. Die Stimmen sind KI-erzeugt (Supertonic 3), siehe `stimmen/HINWEIS.md`. Sie laden im Hintergrund als ein Paket und lassen sich im Titel und im Pausenmenü abschalten.
 
 ## Starten
@@ -68,7 +70,7 @@ Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte de
 
 ## Tests
 - `godot --headless res://test/pruefe_dialoge.tscn` prüft alle Dialogziele und Bedingungen.
-- `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an.
+- `godot --headless res://test/bot.tscn -- enden` spielt alle Enden durch, `-- kampf` misst die Kampfbalance, `-- angriff` greift jede Person einmal grundlos an, `-- tod alex - hai,krabbe` zeigt das Sterben, `-- film alex pistole hai,krabbe` spielt einen Kampf in Echtzeit (mit `--write-movie` samt Ton).
 - `-- alexplatz` spielt alle Aufträge am großen Alexanderplatz durch, `-- stadt [marke,…]` macht dort Bilder.
 - `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.
 - `-- tokioplatz` spielt die neuen Tokioter Aufträge und drei Kämpfe, `-- zufall tokio 40` klickt sich zufällig durch jeden Dialog und nennt nie erreichte Knoten, `-- altstand` lädt Spielstände aus der Zeit der kleinen Tokio-Karten. Alle drei laufen mit `--headless` in Minuten.
