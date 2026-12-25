@@ -3,13 +3,12 @@ extends RefCounted
 const STADT := {"nr": 5, "n": "Kairo", "u": "Die Pyramiden, neuerdings mit Strand", "lage": Vector2(31.2, 30.0), "musik": "kairo", "sonne": Color(1.06, 1.0, .92), "schatten": Color(.84, .78, .72), "leute": "Kairo"}
 const KIRA := "Viereinhalbtausend Jahre alt und dichter als unser Boot. Ich will den Namen von dem Handwerker."
 const FIGUREN := {
-	"samira": {"n": "Dr. Samira Nabil", "u": "Archäologin", "wer": true, "bild": "samira_2", "por": "samira", "grp": "kairo", "mut": 60, "hp": 44, "ap": 8, "waffe": "haken", "s": [6, 12], "wap": 3, "rw": 2, "fert": 58, "aus": 8, "rs": 0, "flink": 6, "xp": 45, "ton": "treffer", "beute": [["stele", 1, 1], ["tran", 1, 1]]},
-	"yunus": {"n": "Yunus", "u": "Unternehmer, Fachgebiet Löcher", "wer": true, "bild": "yunus_4", "por": "yunus", "grp": "graeber", "feind": ["graeber_feind"], "mut": 62, "hp": 58, "ap": 8, "waffe": "pistole", "s": [9, 14], "wap": 4, "rw": 8, "fert": 66, "aus": 8, "rs": 2, "flink": 5, "xp": 150, "ton": "leucht", "beute": [["sprengsatz", 1, 1], ["leucht", 8, 1]]},
+	"samira": {"n": "Dr. Samira Nabil", "u": "Archäologin", "wer": true, "bild": "samira_0", "por": "samira", "grp": "kairo", "mut": 60, "hp": 44, "ap": 8, "waffe": "haken", "s": [6, 12], "wap": 3, "rw": 2, "fert": 58, "aus": 8, "rs": 0, "flink": 6, "xp": 45, "ton": "treffer", "beute": [["stele", 1, 1], ["tran", 1, 1]]},
+	"yunus": {"n": "Yunus", "u": "Unternehmer, Fachgebiet Löcher", "wer": true, "bild": "yunus_0", "por": "yunus", "grp": "graeber", "feind": ["graeber_feind"], "mut": 62, "hp": 58, "ap": 8, "waffe": "pistole", "s": [9, 14], "wap": 4, "rw": 8, "fert": 66, "aus": 8, "rs": 2, "flink": 5, "xp": 150, "ton": "leucht", "beute": [["sprengsatz", 1, 1], ["leucht", 8, 1]]},
 	"fellache": {"n": "Uferbauer", "u": "Kairo", "bild": "fellache_0", "por": "fellache", "grp": "kairo", "bummelt": true, "mut": 35, "hp": 36, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 4, "rs": 0, "flink": 4, "xp": 15, "beute": [["wasser", 1, .7]]},
-	"graeber": {"n": "Grabräuber", "u": "Yunus' Leute", "bild": "graeber_1", "por": "graeber", "grp": "graeber", "feind": ["graeber_feind"], "mut": 58, "hp": 40, "ap": 8, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 66, "aus": 10, "rs": 1, "flink": 6, "xp": 65, "ton": "treffer", "beute": [["schrott", 1, .6], ["tang", 1, .4]]},
+	"graeber": {"n": "Grabräuber", "u": "Yunus' Leute", "bild": "graeber_0", "por": "graeber", "grp": "graeber", "feind": ["graeber_feind"], "mut": 58, "hp": 40, "ap": 8, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 66, "aus": 10, "rs": 1, "flink": 6, "xp": 65, "ton": "treffer", "beute": [["schrott", 1, .6], ["tang", 1, .4]]},
 	"tempeldrohne": {"n": "Wachdrohne", "u": "Station 5", "bild": "drohne_0", "grp": "tempel", "feind": ["tempel_feind"], "mut": 999, "hp": 50, "ap": 7, "s": [7, 12], "wap": 3, "rw": 9, "fert": 62, "aus": 0, "rs": 4, "flink": 3, "xp": 100, "ton": "boje", "blech": true, "hack": 2, "beute": [["schrott", 2, 1], ["leucht", 4, .5]]},
 }
-const BESETZUNG := {"p1": "samira", "p2": "yunus", "p6": "fellache", "p3": "fellache", "p4": "graeber", "p5": "fellache", "g2": "graeber", "g1": "tempeldrohne", "g3": "tempeldrohne"}
 const DINGE := {"sphinx": "Die Sphinx", "eingang": "Eingang der Pyramide", "grube": "Grabung"}
 const DIALOGDINGE := {"sphinx": "sphinx", "eingang": "ka_eingang", "grube": "ka_grube"}
 const WICHTIG := {"sphinx": ["quest:kairo:1", "!kairo_zugang"], "grube": ["samira_getroffen", "!stele_gefunden"]}
@@ -20,7 +19,7 @@ const SPRUECHE := {
 	"tempeldrohne": ["Die Drohne mustert dich. Auf ihrem Sockel steht: BITTE ERST FRAGEN."]}
 const KISTEN := {
 	"kairo/kiste_a": {"n": "Expeditionskoffer", "drin": [["tran", 1], ["wasser", 2]]},
-	"kairo/kiste_b": {"n": "Koffer hinter der Sphinx", "schloss": 60, "drin": [["panzer3", 1]], "geld": 40},
+	"kairo/kiste_b": {"n": "Koffer neben der Station", "schloss": 60, "drin": [["panzer3", 1]], "geld": 40},
 	"kairo/kiste_c": {"n": "Yunus' Koffer", "schloss": 45, "diebstahl": "graeber", "drin": [["sprengsatz", 1], ["leucht", 6]], "geld": 70}}
 const LADEN := {"samira": [["tang", 6], ["tran", 4], ["wasser", 8], ["naegel", 50], ["bolzen", 16], ["leucht", 10], ["pistole2", 1]]}
 const STATION := {"zu": "Das Pult ist dunkel. Eine Zeile läuft darüber: ZUERST DIE FRAGEN. Ein dickes Kabel führt zur Sphinx.", "frei": [["kairo_zugang"]]}

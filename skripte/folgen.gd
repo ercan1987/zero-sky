@@ -48,7 +48,7 @@ const GAST := {
 	"london": {"weg7": ["bootsfrau_gast", ["mumbai_bereit", "ab:mumbai:9"]]},
 	"paris": {"weg7": ["onca", ["onca_freund", "ab:rio:9"]]},
 	"shanghai": {"g3": ["kenta", ["tk_kenta_frei", "ab:tokio:9"]]},
-	"kairo": {"g4": ["noura", ["dubai_offen", "!dubai_bereit"]]}}
+	"kairo": {"weg7": ["noura", ["dubai_offen", "!dubai_bereit"]]}}
 const FORT := {"newyork/sterling": ["newyork_bereit", "ab:newyork:9"], "paris/bastien": ["bastien_verraten", "ab:paris:9"], "shanghai/wei": ["wei_verraten", "ab:shanghai:9"], "kairo/yunus": ["yunus_getroffen", "ab:kairo:9"], "rio/onca": ["onca_freund", "ab:rio:9"], "tokio/kenta": ["ab:tokio:9"], "dubai/noura": ["dubai_offen", "!dubai_bereit"]}
 const FIGUREN := {"bootsfrau_gast": {"n": "Botin mit Mütze", "u": "Weit weg von Mumbai", "bild": "bootsfrau_0", "por": "bootsfrau", "wer": true, "grp": "gast", "mut": 20, "hp": 30, "ap": 7, "s": [3, 6], "wap": 3, "rw": 1, "fert": 45, "aus": 8, "rs": 0, "flink": 6, "xp": 10, "beute": [["tee", 1, 1]]}}
 

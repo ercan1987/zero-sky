@@ -3,7 +3,7 @@ from weltleute import *
 from ldleute import zylinder,melone
 def barett(c,farbe,ton,schief=.35):
     wo=K.verfall(K.textil('Bar'+farbe,farbe=farbe,ton=ton,menge=.8,rau=1,web=220),.2); R=c.R@Matrix.Rotation(-.16,3,'X')@Matrix.Rotation(schief,3,'Y'); q=c.kf(.012,.018,.128); o=koerperform('Muetze_','kugel',wo,(.255,.275,.085),q,R,seg=40); rauh(o,.006,.03); rohr('Muetze_',ring(c.kf(0,.004,.104),.093,.114,c.R@Matrix.Rotation(-.14,3,'X'),44),.012,wo,True); rohr('Muetze_',[q+R@Z(0,0,.040),q+R@Z(0,0,.068)],.006,wo)
-def dienstkappe(c,farbe,ton,gold='#c8982c'):
+def dienstkappe(c,farbe,ton='#14161c',gold='#c8982c'):
     fi=K.verfall(K.textil('Kep'+farbe,farbe=farbe,ton=ton,menge=.7,rau=.9,web=220),.2); R=c.R@Matrix.Rotation(-.12,3,'X'); q=c.kf(0,.006,.100); drehkoerper('Hut',[(.100,-.004),(.101,.055),(.096,.066),(.004,.068)],fi,q,R); rohr('Hutb',ring(q+R@Z(0,0,.012),.102,.114,R,44),.010,K.textil('Kgb',farbe=gold,ton='#6a4c10',menge=.4,rau=.5),True); o=koerperform('Schirmb','kugel',K.oelzeug('Ksch','#141416','#08080a',.4,.3),(.170,.120,.016),q+R@Z(0,-.105,.000),R@Matrix.Rotation(.25,3,'X'),seg=26); koerperform('Kokarde','kugel',K.licht('Kk','#ffc860',2.5),(.026,.014,.026),q+R@Z(0,-.115,.036),seg=12)
 def papier(c,h,n=3,gr=(.19,.004,.25),ab=(-.02,-.036,.077)):
     for i in range(n): koerperform('Blatt_','wuerfel',K.textil('Pap',farbe='#d0cab0',ton='#9a927a',menge=.5,web=30),gr,h+Z(*ab)+Z(.004*i,-.003*i,.003*i),(.5,0,.05*i),.001)
