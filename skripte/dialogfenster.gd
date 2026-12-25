@@ -31,7 +31,7 @@ func _ready() -> void:
 	if figur == null and Alexander.DIALOGDINGE.values().has(id): n = Alexander.DINGE[Alexander.DIALOGDINGE.find_key(id)]; u = "Alexanderplatz"
 	if figur == null and Daten.in_welt(Spiel.ort):
 		var c: Dictionary = Daten.stadt(Spiel.ort); u = c.STADT.n
-		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(c.DIALOGDINGE.find_key(id), ""))
+		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(str(c.DIALOGDINGE.find_key(id)).get_slice("/", str(c.DIALOGDINGE.find_key(id)).count("/")), ""))
 	if Reise.EREIGNIS.has(id): n = Reise.EREIGNIS[id].n; u = Reise.EREIGNIS[id].u
 	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
 	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))

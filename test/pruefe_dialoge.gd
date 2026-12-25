@@ -55,7 +55,7 @@ func _ready() -> void:
 			if m.begins_with("zum_"): continue
 			if not c.DIALOGDINGE.has(m) and not c.HINWEISE.has(m): print("Ding ohne Text ", o, "/", m); fehler += 1
 		for m in c.DIALOGDINGE:
-			if not Dialoge.D.has(c.DIALOGDINGE[m]) or not dinge.has(m): print("Dingdialog? ", m); fehler += 1
+			if not Dialoge.D.has(c.DIALOGDINGE[m]) or not dinge.has(m.get_slice("/", m.count("/"))): print("Dingdialog? ", m); fehler += 1
 		for i in c.START:
 			for r in c.START[i]:
 				if not Dialoge.D[i].has(r[1]): print("Start? ", i, " ", r[1]); fehler += 1

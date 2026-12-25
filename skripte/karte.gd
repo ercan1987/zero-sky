@@ -635,7 +635,7 @@ func wichtig(m: String) -> bool:
 		if m.begins_with("zum_"): return true
 		if m == "station": return not fertig and Spiel.station_frei(heim)
 		if m == "exit": return fertig
-		return Daten.stadt(ort).WICHTIG.has(m) and Spiel.pruefe(Daten.stadt(ort).WICHTIG[m])
+		return not Daten.stadt(ort).DIALOGDINGE.has(ort + "/" + m) and Daten.stadt(ort).WICHTIG.has(m) and Spiel.pruefe(Daten.stadt(ort).WICHTIG[m])
 	match m:
 		"leck": return Spiel.quest("stromdieb") == 1
 		"regler": return Spiel.quest("kuppel") == 1
@@ -764,6 +764,7 @@ func _stadtding(m: String) -> void:
 		elif Spiel.station_frei(heim): rede.emit("station", null)
 		else:
 			Ton.fx("fehler", -12); hinweis.emit(c.STATION.zu); Spiel.setze_quest(heim, 1)
+	elif c.DIALOGDINGE.has(ort + "/" + m): rede.emit(c.DIALOGDINGE[ort + "/" + m], null)
 	elif c.DIALOGDINGE.has(m): rede.emit(c.DIALOGDINGE[m], null)
 	else: hinweis.emit(c.HINWEISE.get(m, ding_name(m)))
 

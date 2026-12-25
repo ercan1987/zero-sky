@@ -725,7 +725,7 @@ func gruendlich() -> void:
 				if f.id != "strippe" and not f.tot and Dialoge.D.has(f.id) and not f.feindlich: (ziele if not _nah(f.id, gesehen).is_empty() or not _nah(f.id, lauf).is_empty() and randf() < .5 else rest).append(f)
 			for m in H.karte.dinge:
 				if m == "exit" or m == "station" and leer < 8 or not Karte.DINGE[o].has(m): continue
-				var d: String = "station" if m == "station" else str(c.DIALOGDINGE.get(m, "")); if d == "" or not Dialoge.D.has(d): continue
+				var d: String = "station" if m == "station" else str(c.DIALOGDINGE.get(o + "/" + m, c.DIALOGDINGE.get(m, ""))); if d == "" or not Dialoge.D.has(d): continue
 				(ziele if not _nah(d, gesehen).is_empty() or not _nah(d, lauf).is_empty() and randf() < .5 else rest).append(m)
 			if ziele.is_empty(): leer += 1; if rest.is_empty(): break
 			var z = (ziele if not ziele.is_empty() else rest).pick_random(); var L: Figur = H.karte.strippe; L.weg.clear(); Spiel.hp = Spiel.max_hp()

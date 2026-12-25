@@ -3,12 +3,11 @@ extends RefCounted
 const STADT := {"nr": 8, "n": "Shanghai", "u": "Perlenturm und Fabrikboote", "lage": Vector2(121.5, 31.2), "musik": "shanghai", "sonne": Color(1.02, .98, 1.02), "schatten": Color(.80, .76, .88), "leute": "Shanghai"}
 const KIRA := "Mein linker Arm ist bezahlt. Ich habe die Quittung sogar tätowiert. Auf dem rechten."
 const FIGUREN := {
-	"shen": {"n": "Direktorin Shen Yulan", "u": "Neun-Hände-Gesellschaft", "wer": true, "bild": "shen_4", "por": "shen", "grp": "pfaender", "feind": ["pfaender_feind"], "mut": 75, "hp": 62, "ap": 9, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 72, "aus": 12, "rs": 3, "flink": 7, "xp": 180, "ton": "leucht", "beute": [["leucht", 10, 1], ["tran", 2, 1]]},
-	"wei": {"n": "Wei", "u": "Schicht vier, zwei geliehene Arme", "wer": true, "bild": "wei_5", "por": "wei", "grp": "shanghai", "mut": 75, "hp": 56, "ap": 7, "waffe": "axt", "s": [9, 16], "wap": 4, "rw": 1, "fert": 64, "aus": 4, "rs": 2, "flink": 4, "xp": 55, "ton": "blech", "beute": [["axt", 1, 1], ["schrott", 2, 1]]},
+	"shen": {"n": "Direktorin Shen Yulan", "u": "Neun-Hände-Gesellschaft", "wer": true, "bild": "shen_0", "por": "shen", "grp": "pfaender", "feind": ["pfaender_feind"], "mut": 75, "hp": 62, "ap": 9, "waffe": "pistole", "s": [9, 15], "wap": 4, "rw": 8, "fert": 72, "aus": 12, "rs": 3, "flink": 7, "xp": 180, "ton": "leucht", "beute": [["leucht", 10, 1], ["tran", 2, 1]]},
+	"wei": {"n": "Wei", "u": "Schicht vier, zwei geliehene Arme", "wer": true, "bild": "wei_0", "por": "wei", "grp": "shanghai", "mut": 75, "hp": 56, "ap": 7, "waffe": "axt", "s": [9, 16], "wap": 4, "rw": 1, "fert": 64, "aus": 4, "rs": 2, "flink": 4, "xp": 55, "ton": "blech", "beute": [["axt", 1, 1], ["schrott", 2, 1]]},
 	"arbeiter": {"n": "Schichtarbeiter", "u": "Shanghai", "bild": "arbeiter_0", "por": "arbeiter", "grp": "shanghai", "bummelt": true, "mut": 45, "hp": 36, "ap": 7, "s": [4, 8], "wap": 3, "rw": 1, "fert": 52, "aus": 4, "rs": 1, "flink": 4, "xp": 15, "beute": [["schrott", 1, .6]]},
-	"pfaender": {"n": "Pfänder", "u": "Holt Glieder zurück", "bild": "pfaender_2", "por": "pfaender", "grp": "pfaender", "feind": ["pfaender_feind"], "mut": 80, "hp": 50, "ap": 7, "waffe": "haken", "s": [9, 14], "wap": 3, "rw": 2, "fert": 66, "aus": 6, "rs": 3, "flink": 5, "xp": 85, "ton": "blitz", "hack": 1, "beute": [["schrott", 2, .7], ["tang", 1, .5]]},
+	"pfaender": {"n": "Pfänder", "u": "Holt Glieder zurück", "bild": "pfaender_0", "por": "pfaender", "grp": "pfaender", "feind": ["pfaender_feind"], "mut": 80, "hp": 50, "ap": 7, "waffe": "haken", "s": [9, 14], "wap": 3, "rw": 2, "fert": 66, "aus": 6, "rs": 3, "flink": 5, "xp": 85, "ton": "blitz", "hack": 1, "beute": [["schrott", 2, .7], ["tang", 1, .5]]},
 }
-const BESETZUNG := {"p1": "shen", "p2": "wei", "p4": "arbeiter", "p5": "arbeiter", "g4": "arbeiter", "p3": "arbeiter", "g1": "pfaender", "g2": "pfaender", "p6": "pfaender"}
 const DINGE := {"server": "Schuldenserver", "werkbank": "Werkbank für Glieder"}
 const DIALOGDINGE := {"server": "sh_server", "werkbank": "sh_werkbank"}
 const WICHTIG := {"server": ["quest:shanghai:1", "!shanghai_zugang"]}
