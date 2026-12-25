@@ -11,7 +11,7 @@ func _init() -> void:
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
 	summe += _stimmen("berlin"); summe += _alex()
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
-	for b in ["pip_4", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
+	for b in ["pip_0", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
 
 ## Ein Paket je Karte: Bild, Tiefe, alle, die dort stehen oder zu Gast sein koennen, und die Bilder der Dinge

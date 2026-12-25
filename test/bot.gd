@@ -16,7 +16,7 @@ func _ready() -> void:
 	elif modus == "schau": await schau()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -689,6 +689,81 @@ func alexplatz() -> void:
 		print("KAMPF ", g[0], ": ", siege, "/4")
 
 ## Zufallsspieler: redet mit allem und jedem, bis alle Knoten einer Stadt einmal dran waren. Aufruf: -- zufall tokio 40
+## gruendlich <stadt> <laeufe>: sucht gezielt noch nie gesehene Dialogknoten, nennt fertige Auftraege und nie erreichte Stellen
+func _nah(id: String, gesehen: Dictionary) -> Dictionary:
+	var st := Dialoge.start_knoten(id); var weg := {st: ""}; var reihe: Array = [st]
+	while not reihe.is_empty():
+		var k: String = reihe.pop_front()
+		if not Dialoge.D[id].has(k): pruef(false, "Knoten fehlt " + id + "/" + k); return {}
+		if not gesehen.has(id + "/" + k): return {"k": k}
+		for a in Dialoge.D[id][k].a:
+			if a.has("wenn") and not Spiel.pruefe(a.wenn): continue
+			if not gesehen.has(id + "/" + k + ">" + a.t): return {"k": k}
+			for z in [a.zu, a.get("nein", "")]: if z != "" and z != "@" and not weg.has(z): weg[z] = k; reihe.append(z)
+	return {}
+func _abstand(id: String, k: String, gesehen: Dictionary, tief := 0) -> int:
+	if k == "" or k == "@" or tief > 7: return 99
+	if not gesehen.has(id + "/" + k): return 0
+	var best := 99
+	for a in Dialoge.D[id][k].a:
+		if a.has("wenn") and not Spiel.pruefe(a.wenn): continue
+		if not gesehen.has(id + "/" + k + ">" + a.t): return 1
+		best = mini(best, 1 + _abstand(id, a.zu, gesehen, tief + 1))
+	return best
+func gruendlich() -> void:
+	var a := OS.get_cmdline_user_args(); var o: String = a[1]; var laeufe := int(a[2]) if a.size() > 2 else 6
+	var c: Dictionary = Daten.STAEDTE[o]; var gesehen := {}; var fertig := {}; var taten := {}; var kampf := {}
+	for l in laeufe:
+		seed(l + 7); welt_start(FAUST if l % 3 == 2 else KOPF, ["reden", "hacken"], "feinmech", {"hacken": [70, 10][l / 2 % 2], "mechanik": [70, 10][l / 2 % 2], "reden": [70, 10][l / 2 % 2], "schleichen": [60, 10][l / 2 % 2], "heilen": 60, "handeln": 60, "schiessen": 90, "nahkampf": 90})
+		Spiel.geld = 900; Spiel.ausruesten("nagler"); H.reise_an(o); await w(.2); var leer := 0; var lauf := {}; var anders := {}
+		for m in H.karte.dinge: if Daten.KISTEN.has(o + "/" + m): for x in Daten.KISTEN[o + "/" + m].get("drin", []): if Daten.GEGENSTAENDE[x[0]].art == "quest" or randf() < .3: Spiel.gib(x[0], x[1])
+		for zug in 260:
+			if H.karte == null or H.karte.ort != o or Spiel.f(o + "_offen") or Spiel.f(o + "_zu") or leer > 14: break
+			var ziele: Array = []; var rest: Array = []
+			for f in H.karte.figuren:
+				if f.id != "strippe" and not f.tot and Dialoge.D.has(f.id) and not f.feindlich: (ziele if not _nah(f.id, gesehen).is_empty() or not _nah(f.id, lauf).is_empty() and randf() < .5 else rest).append(f)
+			for m in H.karte.dinge:
+				if m == "exit" or m == "station" and leer < 8 or not Karte.DINGE[o].has(m): continue
+				var d: String = "station" if m == "station" else str(c.DIALOGDINGE.get(m, "")); if d == "" or not Dialoge.D.has(d): continue
+				(ziele if not _nah(d, gesehen).is_empty() or not _nah(d, lauf).is_empty() and randf() < .5 else rest).append(m)
+			if ziele.is_empty(): leer += 1; if rest.is_empty(): break
+			var z = (ziele if not ziele.is_empty() else rest).pick_random(); var L: Figur = H.karte.strippe; L.weg.clear(); Spiel.hp = Spiel.max_hp()
+			if z is Figur: L.zelle = H.karte.freie_zelle(z.zelle); L.position = H.karte.mitte(L.zelle); await get_tree().process_frame; if H.karte == null or not is_instance_valid(z): continue
+			if z is Figur: H.karte.sprich_an(z); await w(.06)
+			else: H.karte._benutzt(z); await w(.06)
+			var r := 0
+			while H.fenster is Dialogfenster and r < 30:
+				var i_: String = H.fenster.id; var kn: String = H.fenster.knoten; gesehen[i_ + "/" + kn] = true; lauf[i_ + "/" + kn] = true
+				var k: Array = H.fenster._a.get_children(); if k.is_empty(): pruef(false, "keine Antwort " + i_ + "/" + kn); break
+				var w_: Array = Dialoge.D[i_][kn].a.filter(func(x): return not x.has("wenn") or Spiel.pruefe(x.wenn)); var best := 999.0; var nr := 0
+				for q in w_.size():
+					var krach: bool = w_[q].get("do", []).any(func(e): return e.begins_with("kampf:") or e.begins_with("ende")); var was: String = i_ + "/" + kn + ">" + w_[q].t
+					var wert := float(_abstand(i_, w_[q].zu, gesehen)) + randf() * .9
+					if not gesehen.has(was): wert = minf(wert, 1.5 + randf())
+					elif not lauf.has(was): wert = minf(wert, 20 + randf() * 10)
+					if krach and (l % 2 == 0 or gesehen.has(was)): wert = 200
+					if wert < best: best = wert; nr = q
+				gesehen[i_ + "/" + kn + ">" + w_[nr].t] = true; lauf[i_ + "/" + kn + ">" + w_[nr].t] = true
+				k[nr].pressed.emit(); r += 1; await get_tree().process_frame
+			if H.fenster is Beutefenster: H.fenster.alles(); await get_tree().process_frame
+			if H.karte and H.karte.kampf.aktiv:
+				var g: String = ",".join(H.karte.figuren.filter(func(f): return f.feindlich and not f.tot).map(func(f): return f.id)); H.karte.kampf.schnell = true
+				var gew := await bot_kampf(); kampf[g] = kampf.get(g, "") + ("+" if gew else "-"); await w(.4)
+				if Spiel.hp <= 0: H._raeume(); break
+			if H.fenster: H.schliesse()
+			if is_instance_valid(H.karte): for g in H.karte.figuren: if Daten.FEINDGRUPPEN.has(H.karte.gruppe(g)): g.feindlich = false
+		var fe: Array = []
+		for q in Daten.NEBEN: if Daten.NEBEN[q] == o and Spiel.quest(q) == 9: fertig[q] = fertig.get(q, 0) + 1; fe.append(q)
+		for t in Spiel.taten: taten[t[0]] = taten.get(t[0], 0) + 1
+		print("ZUFALL Lauf %d: %d Auftraege %s" % [l, fe.size(), " ".join(fe)]); H._raeume(); await w(.2); H._raeume()
+	print("ZUFALL fertig ", fertig); print("ZUFALL taten ", taten); print("ZUFALL kampf ", kampf)
+	var offen_q: Array = []; for q in Daten.NEBEN: if Daten.NEBEN[q] == o and not fertig.has(q): offen_q.append(q)
+	print("ZUFALL Auftrag nie fertig: ", " ".join(offen_q))
+	var ids: Array = c.FIGUREN.keys() + c.DIALOGDINGE.values(); var offen: Array = []; var alle := 0
+	for i in ids:
+		if Dialoge.D.has(i): for k in Dialoge.D[i]: alle += 1; if not gesehen.has(i + "/" + k): offen.append(i + "/" + k)
+	print("ZUFALL gesehen ", alle - offen.size(), " von ", alle); print("ZUFALL nie: ", ", ".join(offen))
+
 func zufall() -> void:
 	var a := OS.get_cmdline_user_args(); var o: String = a[1] if a.size() > 1 else "tokio"; var laeufe := int(a[2]) if a.size() > 2 else 30
 	var c: Dictionary = Daten.STAEDTE[o]; var gesehen := {}; var fertig := {}; var taten := {}; var kampf := {}
@@ -783,7 +858,7 @@ const WEGE_STADT := {
 		["blau reden", [["earl", ["Warum", "Ich rede"]], ["benny", ["Die Tromp", "Sie haben Angst", "Weil er", "Die gute"]], ["earl", ["Hier. Sie", "Er kommt", "(Die"]], ["earl", ["Spielen", "(Sitz"]]], "ny_blau_gut"],
 		["blau klau", [["trompete", ["Durch das", "(Gehen"]], ["earl", ["Warum", "Ich rede"]], ["earl", ["Hier. Sie", "Nicht direkt", "Das wollte"]]], "quest:ny_blau:9"],
 		["kleinkram", [["trommel", ["Einmal", "Verb"]], ["becken", ["Den"]], ["eisblock", ["Genauer", "Guten"]], ["modell", ["In die", "Den Hund"]], ["tresor", ["Die Namen", "Noch"]], ["kaffee", ["Nichts"]], ["katze", ["Unter dem", "Danke"]], "gib:muenze", ["musikbox", ["Eine M", "(Leise"]], "gib:muenze", ["fernrohr", ["Eine M", "Klack"]], ["thron", ["Drauf", "Abd"]], ["souffleur", ["»R"]], ["loewe", ["Die Pfote", "Moment"]], ["kartei", ["Unter »H", "Unter »V", "Zu"]], ["ball", ["Aus der"]], ["bett", ["Eine Nacht", "Die Decke"]], ["wal", ["Unter", "Den"]]], "quest:newyork:0"]]}
-const KAEMPFE_STADT := {"newyork": {"kaimane": "ratte2", "makler": "wache1"}}
+const KAEMPFE_STADT := {"newyork": {"kaimane": "ratte2", "makler": "wache1"}, "london": {"nebelhunde": "nebel2"}, "paris": {"asseln": "assel2"}, "istanbul": {"molche": "molch2"}, "kairo": {"skorpione": "skorp2"}, "dubai": {"falken": "falke2"}, "mumbai": {"affen": "affe2"}, "shanghai": {"grillen": "grille2"}, "rio": {"jaguare": "jag2"}}
 
 func _stadt_arg() -> String: var a := OS.get_cmdline_user_args(); return a[1] if a.size() > 1 else "newyork"
 func platz() -> void:

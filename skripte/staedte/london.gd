@@ -3,12 +3,11 @@ extends RefCounted
 const STADT := {"nr": 2, "n": "London", "u": "Uhrturm, dahinter das Riesenrad im Nebel", "lage": Vector2(-0.1, 51.5), "musik": "london", "sonne": Color(.97, 1.02, .99), "schatten": Color(.72, .82, .82), "leute": "London"}
 const KIRA := "Eine ganze Stadt unter dem Wasser, und die stellen sich trotzdem ordentlich an. Ich bin fast gerührt."
 const FIGUREN := {
-	"imogen": {"n": "Imogen Thorne", "u": "Glockenmeisterin", "wer": true, "bild": "imogen_2", "por": "imogen", "grp": "london", "mut": 70, "hp": 50, "ap": 7, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 62, "aus": 6, "rs": 1, "flink": 4, "xp": 50, "ton": "blitz", "beute": [["haken2", 1, .4], ["wasser", 2, 1]]},
-	"pip": {"n": "Pip Marlow", "u": "König der Tube", "wer": true, "bild": "pip_4", "por": "pip", "grp": "ratten", "feind": ["ratten_feind"], "mut": 65, "hp": 60, "ap": 8, "waffe": "pistole", "s": [8, 14], "wap": 4, "rw": 8, "fert": 66, "aus": 10, "rs": 2, "flink": 6, "xp": 150, "ton": "leucht", "beute": [["dichtung", 1, 1], ["leucht", 8, 1], ["tran", 1, 1]]},
+	"imogen": {"n": "Imogen Thorne", "u": "Glockenmeisterin", "wer": true, "bild": "imogen_0", "por": "imogen", "grp": "london", "mut": 70, "hp": 50, "ap": 7, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 62, "aus": 6, "rs": 1, "flink": 4, "xp": 50, "ton": "blitz", "beute": [["haken2", 1, .4], ["wasser", 2, 1]]},
+	"pip": {"n": "Pip Marlow", "u": "König der Tube", "wer": true, "bild": "pip_0", "por": "pip", "grp": "ratten", "feind": ["ratten_feind"], "mut": 65, "hp": 60, "ap": 8, "waffe": "pistole", "s": [8, 14], "wap": 4, "rw": 8, "fert": 66, "aus": 10, "rs": 2, "flink": 6, "xp": 150, "ton": "leucht", "beute": [["dichtung", 1, 1], ["leucht", 8, 1], ["tran", 1, 1]]},
 	"lotse": {"n": "Tunnellotse", "u": "London", "bild": "lotse_0", "por": "lotse", "grp": "london", "bummelt": true, "mut": 35, "hp": 34, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["wasser", 1, .5]]},
-	"ratte": {"n": "Tunnelratte", "u": "Pips Leute", "bild": "ratte_1", "por": "ratte", "grp": "ratten", "feind": ["ratten_feind"], "mut": 58, "hp": 40, "ap": 9, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 68, "aus": 12, "rs": 1, "flink": 7, "xp": 65, "ton": "treffer", "beute": [["naegel", 10, .6], ["tang", 1, .4]]},
+	"ratte": {"n": "Tunnelratte", "u": "Pips Leute", "bild": "ratte_0", "por": "ratte", "grp": "ratten", "feind": ["ratten_feind"], "mut": 58, "hp": 40, "ap": 9, "waffe": "messer", "s": [7, 12], "wap": 3, "rw": 1, "fert": 68, "aus": 12, "rs": 1, "flink": 7, "xp": 65, "ton": "treffer", "beute": [["naegel", 10, .6], ["tang", 1, .4]]},
 }
-const BESETZUNG := {"p1": "imogen", "p2": "pip", "p6": "lotse", "p4": "lotse", "p3": "lotse", "p5": "ratte", "g1": "ratte", "g3": "ratte"}
 const DINGE := {"tube": "Eingang zur Tube", "pumpe": "Hauptpumpe"}
 const DIALOGDINGE := {"pumpe": "ld_pumpe"}
 const WICHTIG := {"pumpe": ["quest:london:1", "!london_zugang"]}

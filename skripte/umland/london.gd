@@ -1,7 +1,7 @@
 extends RefCounted
 ## Das Sperrwerk: Wer das Tor schliesst, macht London trocken und ein Dorf nass
 const FIGUREN := {
-	"marsh": {"n": "Edwina Marsh", "u": "Torwartin am Sperrwerk", "wer": true, "bild": "marsh_2", "por": "marsh", "grp": "london", "mut": 80, "hp": 50, "ap": 7, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 60, "aus": 4, "rs": 2, "flink": 4, "xp": 40, "ton": "blitz", "beute": [["haken", 1, 1], ["wasser", 1, 1]]},
+	"marsh": {"n": "Edwina Marsh", "u": "Torwartin am Sperrwerk", "wer": true, "bild": "marsh_0", "por": "marsh", "grp": "london", "mut": 80, "hp": 50, "ap": 7, "waffe": "haken", "s": [7, 13], "wap": 3, "rw": 2, "fert": 60, "aus": 4, "rs": 2, "flink": 4, "xp": 40, "ton": "blitz", "beute": [["haken", 1, 1], ["wasser", 1, 1]]},
 	"fenn": {"n": "Tobias Fenn", "u": "Muschelbauer, spricht für die Marsch", "wer": true, "bild": "fenn_0", "por": "fenn", "grp": "london", "mut": 55, "hp": 44, "ap": 7, "s": [4, 9], "wap": 3, "rw": 1, "fert": 54, "aus": 5, "rs": 1, "flink": 4, "xp": 20, "beute": [["fisch", 3, 1]]},
 	"marschleute": {"n": "Marschbauer", "u": "Wohnt flussabwärts", "bild": "lotse_0", "por": "lotse", "grp": "london", "bummelt": true, "mut": 35, "hp": 34, "ap": 7, "s": [3, 7], "wap": 3, "rw": 1, "fert": 50, "aus": 6, "rs": 0, "flink": 4, "xp": 15, "beute": [["fisch", 1, .7]]},
 }

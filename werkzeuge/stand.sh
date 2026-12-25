@@ -6,6 +6,6 @@ for o in "$@"; do W=/home/claude/warte/$o; mkdir -p $W
   if [ $w = weg ]; then if [ -f $f ]; then mv $f "$W/$b"; git checkout -q HEAD -- $f 2>/dev/null; fi
   else [ -f "$W/$b" ] && mv "$W/$b" $f; fi; done
  # Gastmarken in folgen.gd
- case $o in istanbul) a=g3;; london|paris) a=g4;; kairo) a=g4;; dubai) a=p6;; shanghai) a=g3;; esac
+ case $o in istanbul) a=g3;; london|paris) a=g4;; kairo) a=g4;; dubai) a=p6;; shanghai) a=g3;; *) a=nixnix;; esac
  if [ $w = weg ]; then sed -i "s/^\(\t\"$o\": {\"\)weg7\"/\1$a\"/" skripte/folgen.gd; else sed -i "s/^\(\t\"$o\": {\"\)$a\"/\1weg7\"/" skripte/folgen.gd; fi
 done; git status --short | grep -v figuren | grep -v portraits; true

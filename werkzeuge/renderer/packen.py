@@ -107,7 +107,7 @@ def weltfiguren():
     alt=R
     for p in sorted(glob.glob(R+'sprw/*.raw')):
         n=os.path.basename(p)[:-4]
-        if n in ('pip_4','zehn_0'):continue # Begleiter bleiben png im Hauptpaket
+        if n in ('pip_0','zehn_0'):continue # Begleiter bleiben png im Hauptpaket
         if os.path.exists(S+f'figuren/{n}.webp') and os.path.getmtime(S+f'figuren/{n}.webp')>os.path.getmtime(p):continue
         os.makedirs(R+'einz/spr',exist_ok=True)
         for q in glob.glob(R+'einz/spr/*'):os.remove(q)

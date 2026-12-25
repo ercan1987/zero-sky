@@ -15,6 +15,8 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 
 ## Was die Reise trägt
 - **Tokio:** eine große Stadt rund um die Alle-gehen-Kreuzung mit 26 begehbaren Häusern, 25 Gesprächspartnern und 16 Aufträgen (`skripte/staedte/tokio.gd` und `skripte/umland/tokio.gd`). Entscheidungen verändern das Kartenbild: der Bronzehund sitzt wieder auf dem Sockel, die große Leinwand zeigt, was du gewählt hast.
+- **New York:** Brücke, Downtown, Dächer und U-Bahn in echter Größe, alle Häuser begehbar, eigene Bewohner im neuen Look, Kanalkaimane in der Tiefe (`skripte/gross/newyork.gd`).
+- **London:** der geflutete Platz am Uhrturm mit Unterhaus, Weißem Turm, Museum, Tube, Pub und Klappbrücke. Sieben neue Aufträge, zwanzig neue Figuren, Nebelhunde hinter dem Turm. Ebbe und Klappbrücke verändern das Kartenbild (`skripte/gross/london.gd`).
 - **Umland der neun anderen Städte** (`skripte/umland/<stadt>.gd`): Coney Island, Sperrwerk in der Themse, Spiegelgarten von Versailles, Prinzeninsel, Leuchtturm und Bibliothek von Alexandria, Eisberg vor Dubai, Abwrackwerft in Mumbai, Garten von Suzhou, Tijuca-Wald. Jeder Ort stellt eine eigene Frage, die auf die Stadt zurückwirkt, mit drei bis vier Ausgängen. Der Weg führt durch das grüne Tor.
 - **Aufträge über Städte hinweg:** acht Bücher für Alexandria, eine Fernschachpartie, Saatgut, eine Orgelwalze, ein Eiskern, der als Beweis ganze Stadtkonflikte löst.
 - **Nebenwirkungen loswerden:** Dr. Lin in Suzhou stellt Implantate ein (`Spiel.neben()`).
@@ -63,6 +65,7 @@ Die Hintergründe sind vorgerendert. Berlin entsteht in `maps.c`, die Städte de
 - `-- alexplatz` spielt alle Aufträge am großen Alexanderplatz durch, `-- stadt [marke,…]` macht dort Bilder.
 - `-- welt` spielt 24 Lösungswege in allen zehn Städten und beide Weltenden, `-- weltkampf` misst die Kämpfe gegen alle Banden, `-- weltbilder` macht Bildschirmfotos.
 - `-- tokioplatz` spielt die neuen Tokioter Aufträge und drei Kämpfe, `-- zufall tokio 40` klickt sich zufällig durch jeden Dialog und nennt nie erreichte Knoten, `-- altstand` lädt Spielstände aus der Zeit der kleinen Tokio-Karten. Alle drei laufen mit `--headless` in Minuten.
+- `-- gruendlich london 8` sucht in einer Stadt gezielt nach nie gesehenen Dialogstellen und nennt Aufträge, die niemand abschließen konnte, `-- platz london` prüft Erreichbarkeit und Kämpfe.
 - `-- stadt marke,marke tokio [flagge,…]` macht Bilder in Tokio, wahlweise mit gesetzten Flaggen.
 - `-- tokio` spielt drei Wege durch Tokio samt allen Folgen, `-- taktik` prüft Fässer, Zonen, Rollen und Implantate, `-- reisen` jede Begegnung mit jedem Zweig.
 - `-- umland` spielt 27 Lösungswege durch das Umland aller Städte, vier Bandenkämpfe und prüft, ob jede Person und jedes Ding erreichbar ist, `-- umlandbilder` macht Bildschirmfotos.

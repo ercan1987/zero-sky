@@ -99,6 +99,90 @@ def hund_bau(name,farbe,dunkel,bauch,auge,gross=1.,laenge=.045,schnauze=1.,ohr='
     G={'leib':[0,0,zm],'K':list(S(0,-.37,.66)),'U':list(S(0,-.60,.815)),'T1':list(S(0,.38,.64)),'T2':list(S(0,.60,.63))}
     MO.marke('leib',set()); sc=bpy.context.scene; sc['hueft']={k:list(v) for k,v in hu.items()}; sc['fuss']={k:list(v) for k,v in fu.items()}; sc['knie']={k:list(v) for k,v in kn.items()}; sc['pol']=po; sc['gelenk']=G; sc['kette']='K>leib U>K T1>leib T2>T1'
     ende(name+'2',0.,(0,-.6*q_,.8*q_),(0,-.05,.45*q_),3.6*q_,(-.7,-1,.50),(Z(0,-.62*q_,.80*q_),(-.55,-1,.22),1.5*q_))
+def jaguar_bau(name='jaguar',farbe='#c8842a',dunkel='#5a3408',bauch='#d8c8a0',auge='#ffd030',gross=1.30,laenge=.020,schnauze=.62,ohr='rund',kragen='#c83a8a',kraft=5,teile=1,ohrf=None):
+    """Jaguar: schwerer Schaedel, kurze Schnauze, Rosetten im Fell, dicker Schwanz, ein Hinterbein aus Blech, Halsband mit Lampe"""
+    rnd=np.random.RandomState(7); GR=rnd.rand(4000,3)*np.array([.9,2.6,1.6])+np.array([-.45,-1.3,-.1])
+    def ros(c,r0=.016,r1=.042,dichte=.105):
+        k=(round(c[0]/dichte),round(c[1]/dichte),round(c[2]/dichte)); bst=9.
+        for i in(-1,0,1):
+            for j in(-1,0,1):
+                for l in(-1,0,1):
+                    q=(k[0]+i,k[1]+j,k[2]+l); s=abs(hash(q))%9973/9973.; t=abs(hash((q[1],q[2],q[0],5)))%9973/9973.; d=math.sqrt((c[0]-dichte*(q[0]+.5*(s-.5)))**2+(c[1]-dichte*(q[1]+.5*(t-.5)))**2+(c[2]-dichte*(q[2]+.4*(s-t)))**2); bst=min(bst,d)
+        return r0<bst<r1
+    from monster import wurst,stand,fell,chitin,altblech,ende,neu,lauf,rauh; import monster as MO
+    from monster import K,bpy,Vector,Matrix,koerperform,rohr,ring,noise,basis; Z=lambda *a:Vector(a); q_=gross
+    neu(); hf=K.textil('Haut',farbe=farbe,ton=dunkel,menge=.7,rau=.95); hb=K.textil('Bauchh',farbe=bauch,ton=dunkel,menge=.6,rau=.95); fe=K.strang('Fell',farbe,.95,grau=.08,streu=.5); fb=K.strang('Fellb',bauch,.95,grau=.05,streu=.4); fs=K.strang('Fells','#1a1008',.95,grau=.0,streu=.2); gs=K.gummi('Gs','#121213',.45); st=altblech('Stahl','#7a7f7c',.45,.35); ms=altblech('Messing','#a88a3c',.25,.3); zn=K.textil('Zahn',farbe='#d0c6a8',ton='#8a7a54',menge=.5,rau=.5); ma=K.gummi('Maul','#6a2a2e',.4)
+    S=lambda *p: tuple(x*q_ for x in p); R=lambda l:[(a*q_,b*q_) for a,b in l]; zm=.60*q_
+    leib=wurst('Leib',[S(0,-.40,.63),S(0,-.24,.60),S(0,.02,.60),S(0,.24,.625),S(0,.40,.62)],R([(.105,.125),(.145,.180),(.135,.160),(.125,.140),(.090,.100)]),hf,(0,0,1),26,22,.05,16); leib['k']='leib'
+    hals=wurst('Hals',[S(0,-.36,.66),S(0,-.46,.74),S(0,-.55,.82)],R([(.118,.130),(.108,.115),(.098,.100)]),hf,(0,0,1),14,18,.04,18); hals['k']='K'
+    kopf=wurst('Kopf',[S(0,-.50,.845),S(0,-.58,.865),S(0,-.66,.845),S(0,-.66-.10*schnauze,.815),S(0,-.66-.19*schnauze,.800),S(0,-.66-.215*schnauze,.795)],R([(.070,.070),(.112,.096),(.092,.078),(.070,.056),(.058,.046),(.026,.022)]),hf,(0,0,1),24,20,.03,22); kopf['k']='K'
+    na=koerperform('Nase','kugel',gs,(.052*q_,.034*q_,.036*q_),Z(*S(0,-.66-.215*schnauze,.808)),None,seg=12); na['k']='K'
+    uk=wurst('Unterk',[S(0,-.60,.800),S(0,-.66-.08*schnauze,.782),S(0,-.66-.18*schnauze,.775)],R([(.062,.030),(.052,.026),(.030,.016)]),hf,(0,0,1),12,14); uk['k']='U'; zu=wurst('Zunge',[S(0,-.63,.802),S(0,-.66-.09*schnauze,.796),S(0,-.66-.17*schnauze,.790)],R([(.022,.006),(.020,.005),(.010,.004)]),ma,(0,0,1),10,12); zu['k']='U'
+    for s in(-1,1):
+        for i in range(5): t=i/4; o=koerperform('Zahn','kegel',zn,(.014*q_,.014*q_,(.050 if i==3 else .016)*q_),Z(*S(s*(.052-.020*t),-.68-.16*t*schnauze,.792)),(math.pi,0,0),.0004,7); o['k']='K'
+        o=koerperform('Auge','kugel',K.licht('Au',auge,kraft) if kraft else K.glas('Au',auge,.05),(.040*q_,.030*q_,.040*q_),Z(*S(s*.060,-.672,.900)),None,seg=12); o['k']='K'
+        if ohr=='steh': o=wurst('Ohr',[S(s*.045,-.555,.915),S(s*.060,-.545,.965),S(s*.066,-.540,1.015)],R([(.030,.012),(.024,.009),(.004,.003)]),hf,(0,1,0),10,12)
+        elif ohr=='rund': o=koerperform('Ohr','kugel',hf,(.075*q_,.030*q_,.075*q_),Z(*S(s*.082,-.555,.950)),(0,s*.3,0),seg=16)
+        else: o=wurst('Ohr',[S(s*.055,-.555,.915),S(s*.092,-.560,.900),S(s*.105,-.570,.835)],R([(.016,.030),(.012,.036),(.005,.016)]),hf,(0,1,0),10,12)
+        o['k']='K'
+    P=[S(0,.38,.64),S(0,.54,.60),S(0,.68,.48),S(0,.84,.38),S(0,1.00,.42)]; r_=R([(.046,.046),(.042,.042),(.038,.038),(.034,.034),(.022,.022)])
+    s1=wurst('Schwanz',P[:3],r_[:3],hf,(0,0,1),10,12); s1['k']='T1'; s2=wurst('Schwanz',P[2:],r_[2:],hf,(0,0,1),10,12); s2['k']='T2'
+    hu={};fu={};kn={};po={}
+    for g,s,y,v in(('L0',1,-.30,1),('R0',-1,-.30,1),('L1',1,.30,-1),('R1',-1,.30,-1)):
+        H=Z(*S(s*.085,y,.55)); N=Z(*S(s*.095,y+v*(.055 if v>0 else .085),.30)); F=Z(*S(s*.095,y+(0 if v>0 else .05),0)); hu[g]=H; kn[g]=N; fu[g]=F; po[g]=[0,float(v),0]; mech=teile and g=='R1'
+        if mech:
+            o=rohr('Mech',[H,N],.020*q_,st); o['k']=g+'m'; o=koerperform('Gelenk','zyl',ms,(.060*q_,.060*q_,.050*q_),N,(0,math.pi/2,0),.004,18); o['k']=g+'m'; o=rohr('Mech',[N,F+Z(0,0,.03)],.015*q_,st); o['k']=g+'p'; o=koerperform('Pfote','kugel',gs,(.075*q_,.095*q_,.045*q_),F+Z(0,-.015,.022),None,seg=16); o['k']=g+'p'; continue
+        a=wurst('Bein',[tuple(H+Z(0,0,.06*q_)),tuple(H.lerp(N,.5)+Z(0,-.01*v,0)),tuple(N)],R([(.080,.108),(.064,.078),(.046,.048)]),hf,(0,1,0),12,14,.04,22); a['k']=g+'m'; b=wurst('Bein',[tuple(N+Z(0,0,.012)),tuple(N.lerp(F,.5)),tuple(F+Z(0,0,.035))],R([(.044,.046),(.036,.038),(.038,.040)]),hf,(0,1,0),10,12,.03,24); b['k']=g+'p'; o=koerperform('Pfote','kugel',hf,(.092*q_,.120*q_,.056*q_),F+Z(0,-.018*q_,.022*q_),None,seg=16); o['k']=g+'p'
+        fell(a,4500,laenge*.8*q_,fe,lambda c,n:not ros(c,.0,.030,.085),(0,.1,-.8),.0008,.35,6); fell(a,3500,laenge*.8*q_,fs,lambda c,n:ros(c,.0,.028,.085),(0,.1,-.8),.0009,.35,6); fell(b,2500,laenge*.6*q_,fe,lambda c,n:not ros(c,.0,.018,.070),(0,.1,-.8),.0007,.35,6); fell(b,1500,laenge*.6*q_,fs,lambda c,n:ros(c,.0,.018,.070),(0,.1,-.8),.0008,.35,6)
+        for i in(-1,0,1): o=koerperform('Kralle','kegel',gs,(.010,.010,.022),F+Z(i*.018*q_,-.062*q_,.012),(math.pi/2,0,0),.0004,7); o['k']=g+'p'
+    fell(leib,26000,laenge*q_,fe,lambda c,n:n[2]>-.35 and not ros(c),(0,.5,-.5),.0008,.35,5); fell(leib,22000,laenge*1.05*q_,fs,lambda c,n:n[2]>-.35 and ros(c),(0,.5,-.5),.0009,.35,5); fell(leib,5000,laenge*q_,fb,lambda c,n:n[2]<=-.35,(0,.4,-.5),.0007,.35,6)
+    for o,n1,n2 in((hals,9000,7000),(s1,3500,3000),(s2,3500,3000)): fell(o,n1,laenge*1.0*q_,fe,lambda c,n:not ros(c),(0,.4,-.6),.0008,.35,5); fell(o,n2,laenge*1.0*q_,fs,lambda c,n:ros(c),(0,.4,-.6),.0009,.35,5)
+    fell(kopf,9000,laenge*.6*q_,fe,lambda c,n:c[1]>-.80*q_ and not ros(c,.0,.016,.050),(0,.6,-.2),.0006,.3,5); fell(kopf,5000,laenge*.6*q_,fs,lambda c,n:c[1]>-.74*q_ and ros(c,.0,.014,.050),(0,.6,-.2),.0007,.3,5)
+    if kragen:
+        m=Z(*S(0,-.455,.735)); R_=Matrix.Rotation(-.85,3,'X'); o=rohr('Halsband',ring(m,.098*q_,.112*q_,R_,36),.014*q_,K.oelzeug('Kr',kragen,'#2a0c08',.6,.4),True); o['k']='K'; o=koerperform('Marke','zyl',ms,(.050*q_,.050*q_,.008),m+Z(0,-.09*q_,-.085*q_),(math.pi/2,0,0),.001,18); o['k']='K'
+        if teile: o=koerperform('Lampe','zyl',st,(.050*q_,.050*q_,.050*q_),m+Z(.05*q_,-.10*q_,-.03*q_),(math.pi/2,0,0),.004,18); o['k']='K'; o=koerperform('Lampel','kugel',K.licht('Lp',auge,6),(.040*q_,.016*q_,.040*q_),m+Z(.05*q_,-.128*q_,-.03*q_),None,seg=14); o['k']='K'
+    G={'leib':[0,0,zm],'K':list(S(0,-.37,.66)),'U':list(S(0,-.60,.815)),'T1':list(S(0,.38,.64)),'T2':list(S(0,.68,.48))}
+    MO.marke('leib',set()); sc=bpy.context.scene; sc['hueft']={k:list(v) for k,v in hu.items()}; sc['fuss']={k:list(v) for k,v in fu.items()}; sc['knie']={k:list(v) for k,v in kn.items()}; sc['pol']=po; sc['gelenk']=G; sc['kette']='K>leib U>K T1>leib T2>T1'
+    ende(name+'2',0.,(0,-.6*q_,.8*q_),(0,-.05,.45*q_),3.6*q_,(-.7,-1,.50),(Z(0,-.62*q_,.80*q_),(-.55,-1,.22),1.5*q_))
+def affe_bau(name='affe',farbe='#8a6a42',dunkel='#3e2c18',bauch='#b8a07a',auge='#60ffb0',gross=.92,laenge=.040,schnauze=.42,ohr='rund',kragen='#d83a5a',kraft=5,teile=1,ohrf=None):
+    """Diebesaffe: runder Schaedel, nacktes Gesicht, langer Schwanz, Haende statt Pfoten, eine Stirnlampe und ein Rucksack voll Beute"""
+    from monster import wurst,stand,fell,chitin,altblech,ende,neu,lauf,rauh; import monster as MO
+    from monster import K,bpy,Vector,Matrix,koerperform,rohr,ring,noise,basis; Z=lambda *a:Vector(a); q_=gross
+    neu(); hf=K.textil('Haut',farbe=farbe,ton=dunkel,menge=.7,rau=.95); hb=K.textil('Bauchh',farbe=bauch,ton=dunkel,menge=.6,rau=.95); fe=K.strang('Fell',farbe,.95,grau=.08,streu=.5); fb=K.strang('Fellb',bauch,.95,grau=.05,streu=.4); gs=K.gummi('Gs','#121213',.45); st=altblech('Stahl','#7a7f7c',.45,.35); ms=altblech('Messing','#a88a3c',.25,.3); zn=K.textil('Zahn',farbe='#d0c6a8',ton='#8a7a54',menge=.5,rau=.5); ma=K.gummi('Maul','#6a2a2e',.4)
+    S=lambda *p: tuple(x*q_ for x in p); R=lambda l:[(a*q_,b*q_) for a,b in l]; zm=.60*q_
+    leib=wurst('Leib',[S(0,-.40,.63),S(0,-.24,.60),S(0,.02,.60),S(0,.24,.625),S(0,.40,.62)],R([(.085,.105),(.120,.165),(.112,.140),(.095,.115),(.070,.080)]),hf,(0,0,1),26,22,.05,16); leib['k']='leib'
+    hals=wurst('Hals',[S(0,-.36,.66),S(0,-.46,.74),S(0,-.55,.82)],R([(.090,.105),(.075,.088),(.068,.076)]),hf,(0,0,1),14,18,.04,18); hals['k']='K'
+    kopf=wurst('Kopf',[S(0,-.50,.845),S(0,-.58,.865),S(0,-.66,.845),S(0,-.66-.10*schnauze,.815),S(0,-.66-.19*schnauze,.800),S(0,-.66-.215*schnauze,.795)],R([(.050,.050),(.078,.072),(.060,.055),(.040,.034),(.032,.026),(.014,.012)]),hf,(0,0,1),24,20,.03,22); kopf['k']='K'
+    ge0=K.textil('Gesicht0',farbe='#8a5040',ton='#4a241c',menge=.4,rau=.6); na=koerperform('Nase','kugel',ge0,(.034*q_,.022*q_,.024*q_),Z(*S(0,-.742,.846)),None,seg=12); na['k']='K'; [koerperform('Nasl','kugel',gs,(.008*q_,.008*q_,.009*q_),Z(*S(s_*.008,-.752,.840)),None,seg=8).__setitem__('k','K') for s_ in(-1,1)]
+    uk=wurst('Unterk',[S(0,-.60,.800),S(0,-.66-.08*schnauze,.782),S(0,-.66-.18*schnauze,.775)],R([(.040,.018),(.030,.014),(.016,.008)]),hf,(0,0,1),12,14); uk['k']='U'; zu=wurst('Zunge',[S(0,-.63,.802),S(0,-.66-.09*schnauze,.796),S(0,-.66-.17*schnauze,.790)],R([(.022,.006),(.020,.005),(.010,.004)]),ma,(0,0,1),10,12); zu['k']='U'
+    for s in(-1,1):
+        for i in range(5): t=i/4; o=koerperform('Zahn','kegel',zn,(.010*q_,.010*q_,(.026 if i==3 else .015)*q_),Z(*S(s*(.034-.014*t),-.68-.16*t*schnauze,.792)),(math.pi,0,0),.0004,7); o['k']='K'
+        o=koerperform('Auge','kugel',K.licht('Au',auge,kraft) if kraft else K.glas('Au',auge,.05),(.034*q_,.022*q_,.036*q_),Z(*S(s*.036,-.716,.884)),None,seg=12); o['k']='K'
+        if ohr=='steh': o=wurst('Ohr',[S(s*.045,-.555,.915),S(s*.060,-.545,.965),S(s*.066,-.540,1.015)],R([(.030,.012),(.024,.009),(.004,.003)]),hf,(0,1,0),10,12)
+        else: o=wurst('Ohr',[S(s*.055,-.555,.915),S(s*.092,-.560,.900),S(s*.105,-.570,.835)],R([(.016,.030),(.012,.036),(.005,.016)]),hf,(0,1,0),10,12)
+        o['k']='K'
+    P=[S(0,.38,.64),S(0,.52,.72),S(0,.62,.86),S(0,.66,1.04),S(0,.56,1.18)]; r_=R([(.030,.030),(.026,.026),(.023,.023),(.020,.020),(.014,.014)])
+    s1=wurst('Schwanz',P[:3],r_[:3],hf,(0,0,1),10,12); s1['k']='T1'; s2=wurst('Schwanz',P[2:],r_[2:],hf,(0,0,1),10,12); s2['k']='T2'
+    hu={};fu={};kn={};po={}
+    for g,s,y,v in(('L0',1,-.30,1),('R0',-1,-.30,1),('L1',1,.30,-1),('R1',-1,.30,-1)):
+        H=Z(*S(s*.085,y,.55)); N=Z(*S(s*.095,y+v*(.055 if v>0 else .085),.30)); F=Z(*S(s*.095,y+(0 if v>0 else .05),0)); hu[g]=H; kn[g]=N; fu[g]=F; po[g]=[0,float(v),0]; mech=teile and g=='R1'
+        if mech:
+            o=rohr('Mech',[H,N],.020*q_,st); o['k']=g+'m'; o=koerperform('Gelenk','zyl',ms,(.060*q_,.060*q_,.050*q_),N,(0,math.pi/2,0),.004,18); o['k']=g+'m'; o=rohr('Mech',[N,F+Z(0,0,.03)],.015*q_,st); o['k']=g+'p'; o=koerperform('Pfote','kugel',gs,(.075*q_,.095*q_,.045*q_),F+Z(0,-.015,.022),None,seg=16); o['k']=g+'p'; continue
+        a=wurst('Bein',[tuple(H+Z(0,0,.06*q_)),tuple(H.lerp(N,.5)+Z(0,-.01*v,0)),tuple(N)],R([(.062,.085),(.046,.058),(.032,.034)]),hf,(0,1,0),12,14,.04,22); a['k']=g+'m'; b=wurst('Bein',[tuple(N+Z(0,0,.012)),tuple(N.lerp(F,.5)),tuple(F+Z(0,0,.035))],R([(.030,.032),(.022,.024),(.024,.026)]),hf,(0,1,0),10,12,.03,24); b['k']=g+'p'; o=koerperform('Pfote','kugel',hf,(.066*q_,.095*q_,.048*q_),F+Z(0,-.018*q_,.022*q_),None,seg=16); o['k']=g+'p'
+        fell(a,2200,laenge*.6*q_,fe,None,(0,.1,-.8),.0007,.35,6); fell(b,1200,laenge*.4*q_,fe,None,(0,.1,-.8),.0006,.35,6)
+        for i in(-1,0,1): o=koerperform('Kralle','kegel',gs,(.010,.010,.022),F+Z(i*.018*q_,-.062*q_,.012),(math.pi/2,0,0),.0004,7); o['k']=g+'p'
+    fell(leib,16000,laenge*q_,fe,lambda c,n:n[2]>-.35,(0,.5,-.5),.0007,.35,6); fell(leib,4000,laenge*.8*q_,fb,lambda c,n:n[2]<=-.35,(0,.4,-.5),.0007,.35,6); fell(hals,6000,laenge*1.1*q_,fe,None,(0,.4,-.6),.0007,.35,6); fell(kopf,3000,laenge*.32*q_,fe,lambda c,n:c[1]>-.62*q_,(0,.6,-.2),.0005,.3,5); fell(s1,2500,laenge*1.3*q_,fe,None,(0,.5,-.7),.0007,.35,6); fell(s2,2500,laenge*1.3*q_,fe,None,(0,.5,-.7),.0007,.35,6)
+    ge=K.textil('Gesicht',farbe='#b0705a',ton='#6a3428',menge=.5,rau=.6)
+    for o,k in((wurst('Schaedel',[S(0,-.475,.880),S(0,-.505,.890),S(0,-.575,.897),S(0,-.645,.893),S(0,-.690,.885)],R([(.030,.030),(.085,.080),(.112,.104),(.092,.086),(.030,.030)]),hf,(0,0,1),24,22,.03,20),'K'),(koerperform('Gesicht','kugel',ge,(.150*q_,.110*q_,.150*q_),Z(*S(0,-.665,.865)),None,seg=22),'K'),(koerperform('Schnute','kugel',ge,(.110*q_,.110*q_,.075*q_),Z(*S(0,-.700,.818)),None,seg=22),'K'),(koerperform('Braue','kugel',hf,(.170*q_,.060*q_,.040*q_),Z(*S(0,-.690,.925)),None,seg=18),'K')): o['k']=k
+    fell(bpy.data.objects['Schaedel'],7000,.05*q_,fe,lambda c,n:c[1]>-.66*q_,(0,.6,.1),.0006,.4,6)
+    for s in(-1,1): o=koerperform('Ohr','kugel',ge,(.030*q_,.050*q_,.070*q_),Z(*S(s*.108,-.560,.885)),None,seg=14); o['k']='K'
+    m=Z(*S(0,-.60,.965)); R_=Matrix.Rotation(-.35,3,'X'); o=rohr('Stirnb',ring(m-Z(0,0,.03),.108*q_,.112*q_,R_,36),.010*q_,K.gummi('Sb','#1a1a1e',.5),True); o['k']='K'; o=koerperform('Lampe','zyl',st,(.055*q_,.055*q_,.045*q_),m+Z(0,-.115*q_,-.005),(math.pi/2,0,0),.004,18); o['k']='K'; o=koerperform('Lampel','kugel',K.licht('Lp','#fff0c0',7),(.044*q_,.016*q_,.044*q_),m+Z(0,-.140*q_,-.005),None,seg=14); o['k']='K'
+    m=Z(*S(0,-.455,.735)); o=rohr('Halsband',ring(m,.105*q_,.118*q_,Matrix.Rotation(-.85,3,'X'),36),.018*q_,K.verfall(K.textil('Kr',farbe=kragen,ton='#4a0a18',menge=.6,web=90),.2),True); o['k']='K'
+    rs=K.verfall(K.textil('Ruck',farbe='#2a6a8a',ton='#0e2a3a',menge=.9,web=90),.3); o=koerperform('Rucks','wuerfel',rs,(.22*q_,.30*q_,.20*q_),Z(*S(0,-.02,.815)),None,.05*q_); o['k']='leib'; rauh(o,.010,.06)
+    for i,(p_,g_,mm,ar) in enumerate((((.04,-.10,.95),(.075,.075,.10),altblech('Do','#a8b0ac',.2,.25),'zyl'),((-.05,.02,.95),(.12,.02,.12),ms,'zyl'),((.05,.10,.93),(.05,.12,.05),K.oelzeug('Dg','#c83a2a','#4a0c08',.3,.4),'wuerfel'),((-.04,-.12,.93),(.06,.05,.09),K.gummi('Dh','#101014',.2),'wuerfel'))): o=koerperform('Beute',ar,mm,tuple(x*q_ for x in g_),Z(*S(*p_)),(.3*i,.4-.3*i,.5*i),.004); o['k']='leib'
+    G={'leib':[0,0,zm],'K':list(S(0,-.37,.66)),'U':list(S(0,-.60,.815)),'T1':list(S(0,.38,.64)),'T2':list(S(0,.62,.86))}
+    MO.marke('leib',set()); sc=bpy.context.scene; sc['hueft']={k:list(v) for k,v in hu.items()}; sc['fuss']={k:list(v) for k,v in fu.items()}; sc['knie']={k:list(v) for k,v in kn.items()}; sc['pol']=po; sc['gelenk']=G; sc['kette']='K>leib U>K T1>leib T2>T1'
+    ende(name+'2',0.,(0,-.6*q_,.8*q_),(0,-.05,.45*q_),3.6*q_,(-.7,-1,.50),(Z(0,-.62*q_,.80*q_),(-.55,-1,.22),1.5*q_))
 def nebelhund_bau(): hund_bau('nebelhund','#1c1c22','#0c0c10','#2a2a30','#ffd040',1.18,.060,1.1,'steh','#8a2418',6)
 def hund_(u,a,f):
     from untier import dreh,ax
@@ -303,7 +387,65 @@ def falke_(u,a,f):
         k=z(.12,.35,.62,.85,1,.97,1,1); L=dreh(ax(Y,62*k)@ax(X,10*k),c,(.16*k,.04*k,-.50*k)); arm={'K':ax(W,30*k)@ax(X,20*k),'U':ax(X,22*k),'T1':ax(X,-8*k),'FL1':ax(Y,-10*k),'FL2':ax(Y,24*k),'FR1':ax(Y,-46*k)@ax(X,10*k),'FR2':ax(Y,-30*k)}
         for b in F: F[b]=F[b]+np.array([(-.30 if b[0]=='R' else -.18)*k,-.10*k,(.26 if b[0]=='L' else .06)*k])
     return L,F,arm,[]
-TIERE=dict(goldfalke='falke_',skorpion='skorp',molch='kaiman',assel='kaiman',kaiman='kaiman',nebelhund='hund_')
+def grille_bau():
+    """Kampfgrille: Sattel, runder Kopf mit Glutaugen, lange Fuehler, gefaltete Singfluegel mit Adern, Sprungbeine hoeher als der Ruecken, eines aus Blech; auf dem Ruecken eine alte Arenanummer und ein Akku"""
+    from monster import wurst,stand,fell,chitin,altblech,ende,neu,lauf,rauh; import monster as MO
+    from monster import K,bpy,Vector,Matrix,koerperform,rohr,ring,noise,basis; Z=lambda *a:Vector(a)
+    neu(); ha=chitin('Haut','#3a2416','#120a06','#a8743a',.18,.12); hb=chitin('Rand','#8a5a2a','#3a2410','#d8a860',.22,.1); fl=chitin('Fluegel','#6a4a20','#2a1a0a','#d0a050',.16,.1); un=K.textil('Unten',farbe='#7a5a34',ton='#3a2814',menge=.6,rau=.6); gu=K.gummi('Gs','#0c0c10',.15); au=K.licht('Au','#60ff90',4); st=altblech('Stahl','#7a7f7c',.45,.35); ms=altblech('Messing','#c8982c',.2,.25); ro=K.oelzeug('Lack','#a81c18','#3a0808',.4,.3); zm=.36
+    b=wurst('Leib',[(0,-.46,zm+.02),(0,-.28,zm+.03),(0,.0,zm+.01),(0,.30,zm-.01),(0,.56,zm-.04)],[(.17,.17),(.215,.20),(.205,.185),(.190,.165),(.14,.12)],un,(0,0,1),30,26,.03,16); b['k']='leib'
+    o=koerperform('Sattel','kugel',ha,(.52,.42,.46),Z(0,-.30,zm+.035),(.10,0,0),seg=40); rauh(o,.008,.05); o['k']='leib'
+    for y,r in((-.46,.205),(-.14,.232)): o=rohr('Sattelr',[Z(r*1.06*math.cos(t),y,zm+.03+r*1.02*math.sin(t)) for t in np.linspace(-.3,math.pi+.3,34)],.016,hb); o['k']='leib'
+    for s in(-1,1):
+        o=koerperform('Decke','kugel',fl,(.27,.92,.14),Z(s*.10,.24,zm+.155+.012*(s>0)),(-.10,s*.42,s*.04),seg=36); rauh(o,.006,.03); o['k']='leib'
+        for i in range(5): y=-.06+.13*i; o=rohr('Ader',[Z(s*(.02+.040*j),y+.05*math.sin(j*.8)+.018*j,zm+.222-.0040*j*j*1.4-.05*(y-.1)) for j in range(6)],.006,hb); o['k']='leib'
+        o=rohr('Ader',[Z(s*.19,-.10+.10*j,zm+.150-.010*j) for j in range(8)],.008,hb); o['k']='leib'
+    for i,(y,w,h) in enumerate(((.42,.175,.15),(.53,.155,.13),(.63,.125,.11))): o=koerperform('Ring','kugel',ha,(w*2,.17,h*2),Z(0,y,zm-.035-.012*i),None,seg=30); o['k']='leib'
+    G={'leib':[0,0,zm],'K':[0,-.50,zm+.04],'U':[0,-.66,zm-.06],'T1':[0,.64,zm-.04],'T2':[0,.78,zm-.05],'T3':[0,.90,zm-.05]}
+    o=koerperform('Hinter','kugel',ha,(.22,.20,.18),Z(0,.70,zm-.055),None,seg=26); o['k']='T1'; o=rohr('Legest',[Z(0,.76,zm-.05),Z(0,.90,zm-.04),Z(0,1.10,zm-.01)],.016,hb); o['k']='T2'
+    for s in(-1,1): q=[Z(*x) for x in lauf([(s*.07,.74,zm-.03),(s*.16,.92,zm+.03),(s*.24,1.12,zm+.02)],14)]; o=rohr('Cercus',q,.014,hb); o['k']='T1'
+    o=koerperform('Kopf','kugel',ha,(.40,.30,.40),Z(0,-.60,zm+.025),(.12,0,0),seg=36); rauh(o,.006,.05); o['k']='K'
+    for i in range(3): o=rohr('Stirnl',[Z(.17*math.cos(t),-.60-.145*math.sin(t)*(1-.12*i),zm+.14-.055*i+.01*math.sin(t)) for t in np.linspace(.5,math.pi-.5,16)],.007,hb); o['k']='K'
+    for s in(-1,1):
+        o=koerperform('Auge','kugel',gu,(.105,.115,.135),Z(s*.150,-.665,zm+.085),None,seg=20); o['k']='K'
+        for i in range(4): o=koerperform('Auge','kugel',au,(.024,.020,.024),Z(s*(.168+.018*math.cos(i*1.571)),-.716,zm+.090+.030*math.sin(i*1.571)),None,seg=8); o['k']='K'
+        q=[Z(*x) for x in lauf([(s*.06,-.72,zm+.13),(s*.18,-.92,zm+.42),(s*.42,-1.02,zm+.50),(s*.74,-.80,zm+.40)],30)]; o=rohr('Fuehler',q,.010,hb); o['k']='K'; o=koerperform('Fuehlg','kugel',ha,(.05,.05,.05),q[0],None,seg=12); o['k']='K'
+        o=wurst('Klaue',[(s*.10,-.68,zm-.08),(s*.12,-.78,zm-.12),(s*.05,-.84,zm-.14),(s*.01,-.845,zm-.14)],[(.045,.040),(.042,.032),(.026,.020),(.008,.008)],hb,(0,0,1),12,12); o['k']='U'
+        o=rohr('Taster',[Z(s*.07,-.70,zm-.12),Z(s*.11,-.79,zm-.20),Z(s*.08,-.84,zm-.27)],.012,hb); o['k']='U'
+    # Arenazeug: Akku mit Klemmen und Startnummer
+    o=koerperform('Akku','wuerfel',ro,(.16,.13,.09),Z(0,-.30,zm+.275),(.06,0,0),.012); o['k']='leib'; o=koerperform('Lampel','kugel',K.licht('Lp','#60ff90',7),(.04,.04,.03),Z(.04,-.30,zm+.325),None,seg=12); o['k']='leib'
+    for s in(-1,1): o=rohr('Kabel',[Z(s*.06,-.30,zm+.31),Z(s*.15,-.22,zm+.30),Z(s*.17,-.08,zm+.21)],.010,gu); o['k']='leib'
+    o=koerperform('Nummer','zyl',K.textil('Nr',farbe='#d8cfae',ton='#a09468',menge=.5,web=30),(.13,.13,.012),Z(-.17,-.33,zm+.19),(0,-.85,0),.002,24); o['k']='leib'
+    hu={};fu={};kn={}
+    for g_,s,y,v in(('L0',1,-.36,-.16),('R0',-1,-.36,-.16)):
+        H=Z(s*.17,y,zm-.06); N=Z(s*.36,y+v*.5,zm+.06); F=Z(s*.44,y+v,0); hu[g_]=H; kn[g_]=N; fu[g_]=F
+        a=wurst('Bein',[tuple(H),tuple(H.lerp(N,.5)+Z(0,0,.02)),tuple(N)],[(.050,.055),(.044,.048),(.030,.030)],ha,(0,1,0),12,14); a['k']=g_+'m'; b=wurst('Bein',[tuple(N),tuple(N.lerp(F,.5)+Z(s*.02,0,0)),tuple(F+Z(0,-.05,.012))],[(.030,.030),(.020,.020),(.010,.010)],hb,(0,1,0),10,14); b['k']=g_+'p'
+    for g_,s in(('L1',1),('R1',-1)):
+        H=Z(s*.18,.14,zm-.02); N=Z(s*.40,.62,zm+.42); F=Z(s*.46,.86,0); hu[g_]=H; kn[g_]=N; fu[g_]=F; mech=g_=='R1'
+        if mech:
+            for q in(-.03,.03): o=rohr('Mech',[H+Z(q,0,0),N+Z(q,0,0)],.022,st); o['k']=g_+'m'
+            o=koerperform('Kolben','zyl',ms,(.075,.075,.30),H.lerp(N,.42),(N-H).to_track_quat('Z','Y').to_matrix(),.006,20); o['k']=g_+'m'; o=koerperform('Gelenk','zyl',ms,(.11,.11,.09),N,(0,math.pi/2,0),.005,20); o['k']=g_+'m'; o=rohr('Mech',[N,F+Z(0,0,.03)],.020,st); o['k']=g_+'p'
+            for i in range(5): p=N.lerp(F,.25+.14*i); o=koerperform('Dorn','kegel',st,(.022,.022,.07),p+Z(0,.03,0),(-1.3,0,0),.001,8); o['k']=g_+'p'
+        else:
+            a=wurst('Bein',[tuple(H),tuple(H.lerp(N,.30)),tuple(H.lerp(N,.65)),tuple(N)],[(.075,.080),(.098,.115),(.060,.066),(.036,.036)],ha,(0,1,0),16,18,.03,20); a['k']=g_+'m'
+            for i in range(6): p=H.lerp(N,.14+.12*i); o=rohr('Fisch',[p+Z(s*.075*(1-.12*i),-.05,.05),p+Z(s*.098*(1-.12*i),.0,.0),p+Z(s*.075*(1-.12*i),.05,-.05)],.006,hb); o['k']=g_+'m'
+            b=wurst('Bein',[tuple(N),tuple(N.lerp(F,.5)),tuple(F+Z(0,0,.012))],[(.036,.036),(.026,.026),(.012,.012)],hb,(0,1,0),10,16); b['k']=g_+'p'
+            for i in range(6): p=N.lerp(F,.22+.12*i); o=koerperform('Dorn','kegel',hb,(.020,.020,.075),p+Z(0,.032,0),(-1.3,0,0),.001,8); o['k']=g_+'p'
+        o=rohr('Fuss',[F+Z(0,.02,.012),F+Z(s*.02,-.10,.010)],.013,hb); o['k']=g_+'p'
+    for s in(-1,1): o=wurst('Beinf',[(s*.18,-.10,zm-.08),(s*.38,-.02,zm+.04),(s*.50,.06,zm-.14),(s*.54,.08,.012)],[(.044,.044),(.034,.034),(.022,.022),(.008,.008)],ha,(0,1,0),16,12); o['k']='leib'
+    MO.marke('leib',set()); sc=bpy.context.scene; sc['hueft']={k:list(v) for k,v in hu.items()}; sc['fuss']={k:list(v) for k,v in fu.items()}; sc['knie']={k:list(v) for k,v in kn.items()}; sc['gelenk']=G; sc['kette']='K>leib U>K T1>leib T2>T1 T3>T2'
+    ende('grille2',0.,(0,-.5,.45),(0,.05,.36),3.4,(-.7,-1,.60),(Z(0,-.62,.46),(-.55,-1,.40),1.5))
+def grille_(u,a,f):
+    from untier import dreh,ax
+    L,F,arm,x=kaiman(u,a,f); X=(1,0,0); W=(0,0,1); z=lambda *q:q[f]; c=u.G['leib']
+    if a==0: t=2*math.pi*f/6; arm.update({'K':ax(W,5*math.sin(t))@ax(X,2*math.cos(2*t)),'U':ax(X,4+4*math.sin(3*t)),'T1':ax(X,3*math.sin(t))})
+    elif a==1: s=math.sin(2*math.pi*f/10); L=dreh(ax(W,3*s),c,(.01*s,0,.02+.03*abs(s))); arm.update({'K':ax(W,-4*s),'T1':ax(W,-4*s)})
+    elif a==2:
+        v=z(.05,.12,.10,-.30,-.46,-.32,-.14,-.02); h=z(-.03,-.10,-.12,.26,.20,.02,-.03,0); L=dreh(ax(X,z(4,9,12,-16,-6,4,2,0)),c,(0,v,h)); arm.update({'K':ax(X,z(4,8,10,-14,10,6,2,0)),'U':ax(X,z(6,16,24,34,2,6,4,4)),'T1':ax(X,z(0,-4,-6,10,6,0,0,0))}); F={b:u.bein[b]['f']+np.array([0,v*(.0 if f<3 else .9),max(0,h)*(.9 if b[1]=='0' else .55)]) for b in F}
+    for b in('T2','T3'): arm[b]=ax(X,0)
+    if a>2: arm['T1']=ax(X,6)
+    return L,F,arm,x
+
+TIERE=dict(jaguar='hund_',grille='grille_',affe='hund_',goldfalke='falke_',skorpion='skorp',molch='kaiman',assel='kaiman',kaiman='kaiman',nebelhund='hund_')
 if __name__=='__main__':
     was,n=sys.argv[1:3]
     if was=='bau': globals()[n+'_bau']()

@@ -30,7 +30,7 @@ def lotse(waffe=None):
 def ratte(waffe='messer'):
     c=an('w',1,24,.45,.12,.46,.48,{'cheek/l-cheek-volume-decr':.6,'cheek/r-cheek-volume-decr':.6,'nose/nose-scale-vert-incr':.4},{'spine02':(8,0,0),'neck01':(8,0,0),'head':(-14,0,0),'upperleg01.L':(-8,5,4)},waffe='messer'); br,hu,g=c.br,c.hu,c.g; L=c.L
     anzug(c,'male_casualsuit04','#4a4e48',.7); hose(c,['#33363a','#24272a','#40403a','#1c1e20'],loch=.9); ma=mantel(c,'Hoodie',['#5a5e58','#474b46','#6a5a4a','#363a36'],saum=.42,fall=.05,dick=.030,aermel=1.0,offen=.02,rest=.15,zack=.03,voxel=.0105,risse=((60,.08),(240,.10)),loch=.7,rau=.95); grund(L,'shoes03',c.gu); maske(c,'#4a5450','#ff6a3a'); st=K.verfall(K.textil('Kap',farbe='#565a54',ton='#30332f',menge=.9,rau=.97,web=160),.4); ka=c.ko&np.isin(c.r,[0,1])&((L.A[:,1]>c.k[1]-.030)|(L.A[:,2]>c.k[2]+.112))&(L.A[:,2]>c.k[2]-.13); o=L.schale('Haube_',ka,.030,st,.005,rauh=.008); rauh(o,.010,.06)
-    for s in(-1,1): o=koerperform('Ohr_','kugel',st,(.075,.022,.085),c.kf(s*.078,.01,.215),c.R@Matrix.Rotation(-s*.35,3,'Y'),.0,18)
+    for s in(-1,1): o=koerperform('Ohr_','kugel',st,(.080,.030,.088),c.kf(s*.070,.012,.178),c.R@Matrix.Rotation(-s*.35,3,'Y'),.0,18)
     p=guertel(c); rohr('Schwanzk',[Z(*x) for x in lauf([hu+Z(0,.17,.06),hu+Z(.05,.30,-.20),hu+Z(-.05,.34,-.55),hu+Z(.10,.42,-.80)],24)],.014,K.gummi('Skb','#8a4a4a',.6)); [amguertel(c,p,8+6*i,('Dietrich','zyl'),(c.st,c.ms)[i%2],(.010,.010,.10),.05,Matrix.Identity(3)) for i in range(6)]
     return ende_(c,hb('w',24,1),'#d8bca8','eyes_grey.png',7,'#2a1e16',[],.4,True,.34,(),[(*arm(c,'L',.55,.98),8,'vb'),(*arm(c,'R',.80,.98),4,'vb')],[],300,lambda a,b_: schopf(c,'#2a1e16',.08,5000,.08))
 def marsh(waffe='stange'):
