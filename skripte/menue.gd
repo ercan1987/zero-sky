@@ -21,7 +21,7 @@ static func neu(h: Node) -> Menue:
 
 static func stimmknopf(gr: int) -> Button:
 	var k := Stil.knopf("", func(): pass, gr); var zeige := func(): k.text = "Sprachausgabe: " + ("an" if Ton.stimmen_an else "aus")
-	k.tooltip_text = "Berlin ist vertont. Die Stimmen sind von einer KI gesprochen (Supertonic 3)."
+	k.tooltip_text = "Berlin ist vertont. Die Stimmen sind von einer KI gesprochen (Qwen3-TTS)."
 	k.pressed.connect(func(): Ton.schalte_stimmen(); zeige.call()); zeige.call(); return k
 
 static func _regler(b: String) -> Control:

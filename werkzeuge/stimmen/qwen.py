@@ -10,10 +10,13 @@ fehler=ns['fehler']
 def rolle(w): return w if w in regie['rollen'] else 'erz'
 # Berlinerisch in einer Schreibweise, die das Modell sicher ausspricht. Im Spiel steht weiter der volle Dialekt
 DIALEKT=[('Ick weeß','Ick weeß'),('jesacht','jesagt'),('jejloobt','jeglaubt'),('gloob','glaub'),('denn kam','dann kam'),('denn','dann'),(' ma ',' mal '),('meene','meine'),('meen ','mein '),('keene','keine'),('Keene','Keine'),('keener','keiner'),('Se hätt','Sie hätt'),('jelacht','jelacht'),('nüscht','nichts'),('nich ','nicht '),('nich.','nicht.'),('nich,','nicht,'),('Dit ','Das '),('dit ','das '),('wennde','wenn du'),('triffste','triffst du'),("uff'n",'auf den'),("uff 'nem",'auf nem'),('uffm','aufm'),('uff ','auf '),('wat.','was.'),('haste','hast du'),('Haste','Hast du'),('ooch','auch'),('Kiekste','Kiekst du'),('loofen','laufen'),('Kleener','Kleiner'),('Kleene','Kleine'),('Beenen','Beinen'),('Oge','Auge'),('eenen','einen'),('Allet','Alles'),('hätt et','hätt es'),('Et wurde','Es wurde')]
-def sprechtext(t,wer=''): # Regiebemerkungen in Klammern sieht man, man hoert sie nicht
+ZAHLEN=[(r'\b27b\b','siebenundzwanzig b'),(r'\bS 7\b','S sieben'),(r'\bB 7\b','B sieben'),(r'\b2047\b','zweitausendsiebenundvierzig'),(r'\bca\.','circa'),(r'\b25\b','fünfundzwanzig'),(r'\b2049\b','zweitausendneunundvierzig'),(r'\b2048\b','zweitausendachtundvierzig'),(r'Station 9\b','Station neun'),(r'\bAUS\b','aus')]+[(rf'\b{i} Tote\b',w+' Tote') for i,w in zip(range(2,9),'zwei drei vier fünf sechs sieben acht'.split())]
+def sprechtext(t,wer='',ziffern=False): # Regiebemerkungen in Klammern sieht man, man hoert sie nicht
     t=re.sub(r'\s*\([^)]*\)\s*',' … ',t); t=ns['sprechtext'](t).replace('»','').replace('«','').replace(' — ','. ')
     if wer in('bolle','krause'):
         for a,b in DIALEKT: t=t.replace(a,b)
+    if not ziffern:
+        for a,b in ZAHLEN: t=re.sub(a,b,t)
     return re.sub(r'\s+',' ',re.sub(r'^[ .…]+','',t)).strip()
 def rechne(auftraege,modell,kante=600): # (ziel, zufallszahl, vorbild oder None, vorbildtext, anweisung, text)
     n='Base' if modell=='nachbau' else 'VoiceDesign'; m='VoiceDesign' if modell=='entwurf' else 'Base'; # gespielt: Sprechermodell mit Regie, Stimmkodierer vom Nachbau-Modell

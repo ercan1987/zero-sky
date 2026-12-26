@@ -32,7 +32,7 @@ func weiter() -> void:
 			_t.text = KAPITELENDE; Ton.sprich("erz", KAPITELENDE)
 			_k.text = "Weiter: Die zehn anderen"; weiter_gehts = true
 			_k.get_parent().add_child(Stil.knopf("Zum Titel", func(): weiter_gehts = false; weiter(), 22)); return
-		_t.text = "ZERO SKY\n%s, Strippe der Stufe %d. Danke fürs Spielen. Es gibt noch andere Wege, den Himmel zu fragen.\nDie Stimmen in Berlin sind von einer KI gesprochen (Supertonic 3)." % [Spiel.rufname, Spiel.stufe]
+		_t.text = "ZERO SKY\n%s, Strippe der Stufe %d. Danke fürs Spielen. Es gibt noch andere Wege, den Himmel zu fragen.\nDie Stimmen in Berlin sind von einer KI gesprochen (Qwen3-TTS)." % [Spiel.rufname, Spiel.stufe]
 		_k.text = "Zum Titel"; return
 	var b: Array = bilder[_i]
 	if _p.ort != b[0] and ResourceLoader.exists(Daten.bild("res://karten/" + b[0])): _p.zeige(b[0], 0.0 if b[1] > 0 and abspann else b[1])

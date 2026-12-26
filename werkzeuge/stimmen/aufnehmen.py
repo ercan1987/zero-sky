@@ -13,19 +13,22 @@ def fertig(roh,ziel): # Stille weg, gleiche Lautheit, weiche Raender
     n=int(.01*r); x[:n]*=np.linspace(0,1,n); x[-4*n:]*=np.linspace(1,0,4*n); sf.write(TMP+'/f.wav',x,r)
     sp.run(['ffmpeg','-v','error','-y','-i',TMP+'/f.wav','-af','loudnorm=I=-18:TP=-1.5:LRA=14','-ar','24000','-ac','1','-c:a','libvorbis','-q:a','4',ziel],check=True); return len(x)/r
 def guete(x,f): # klein ist gut: Verstaendlichkeit, Stimmgleichheit, Tempo
-    t=q.sprechtext(x['text'],x['wer']); h=q.hoer(f); e=q.fehler(t.replace('Hatidsché','Hatice'),h); a=float(q.stimme(f)@q.stimme(vorbild(x)[0])); d=sf.info(f).duration; z=len(t)/d
+    t=q.sprechtext(x['text'],x['wer']); h=q.hoer(f); e=min(q.fehler(v.replace('Hatidsché','Hatice'),h) for v in(t,q.sprechtext(x['text'],x['wer'],True))); a=float(q.stimme(f)@q.stimme(vorbild(x)[0])); d=sf.info(f).duration; z=len(t)/d
     kurz=len(t)<40; return e+max(0,(.35 if kurz else .55)-a)+(.2 if z<(3 if kurz else 6) or z>22 else 0),e,a,d,h
-offen=[x for x in q.texte if q.rolle(x['wer']) in sys.argv[1:] and not os.path.exists(f"{ZIEL}/{x['datei']}.ogg")]
-best={}
-for runde in range(3):
-    if not offen: break
-    q.rechne([(f"{TMP}/{x['datei']}_{runde}.wav",101+runde,*vorbild(x),None,q.sprechtext(x['text'],x['wer'])) for x in offen],'nachbau',500); rest=[]
-    for x in offen:
-        f=f"{TMP}/{x['datei']}_{runde}.wav"
-        if not os.path.exists(f): rest.append(x); continue
-        g=guete(x,f); k=x['datei']
-        if k not in best or g[0]<best[k][0][0]: best[k]=(g,f)
-        if best[k][0][0]>.1 and runde<2: rest.append(x); continue
-        g,f=best[k]; s=fertig(f,f'{ZIEL}/{k}.ogg'); prot[k]=dict(wer=x['wer'],guete=round(g[0],3),fehler=round(g[1],3),stimme=round(g[2],2),sek=round(s,1),gehoert=g[4]); json.dump(prot,open(P,'w'),ensure_ascii=False,indent=0)
-        print(x['wer'],k,'Runde',runde,'Fehler',round(g[1],3),'Stimme',round(g[2],2),round(s,1),'s',flush=True)
-    offen=rest
+REIHE=sys.argv[1:] or list(q.regie['rollen']); GRUPPE=8
+alle=[x for w in REIHE for x in q.texte if q.rolle(x['wer'])==w and not os.path.exists(f"{ZIEL}/{x['datei']}.ogg")]
+print(len(alle),'Saetze offen',flush=True)
+for a in range(0,len(alle),GRUPPE): # kleine Gruppen, damit nach einem Abbruch wenig verloren ist
+    offen=alle[a:a+GRUPPE]; best={}
+    for runde in range(3):
+        if not offen: break
+        q.rechne([(f"{TMP}/{x['datei']}_{runde}.wav",101+runde,*vorbild(x),None,q.sprechtext(x['text'],x['wer'])) for x in offen],'nachbau',900); rest=[]
+        for x in offen:
+            f=f"{TMP}/{x['datei']}_{runde}.wav"; k=x['datei']
+            if os.path.exists(f):
+                g=guete(x,f)
+                if k not in best or g[0]<best[k][0][0]: best[k]=(g,f)
+            if k not in best or (best[k][0][0]>.1 and runde<2): rest.append(x); continue
+            g,f=best[k]; s=fertig(f,f'{ZIEL}/{k}.ogg'); prot[k]=dict(wer=x['wer'],guete=round(g[0],3),fehler=round(g[1],3),stimme=round(g[2],2),sek=round(s,1),versuche=runde+1,gehoert=g[4]); json.dump(prot,open(P,'w'),ensure_ascii=False,indent=0)
+            print(x['wer'],k,'Versuch',runde+1,'Fehler',round(g[1],3),'Stimme',round(g[2],2),round(s,1),'s',flush=True)
+        offen=rest

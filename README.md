@@ -36,7 +36,7 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 - **Klang:** je Stadt ein Musikstück und ein Umgebungsklang (`werkzeuge/renderer/ton3.py`).
 - **Geräusche:** 98 Effekte in 305 Fassungen aus freien Aufnahmen und gerechneten Schichten (`werkzeuge/ton/klang.py`, Herkunft und Lizenzen in `audio/QUELLEN.md`). `werkzeuge/ton/hoeren.py` lässt YAMNet raten, was zu hören ist. Wer wie klingt und blutet, steht in `skripte/wesen.gd`.
 - **Sterben:** Wer fällt, bleibt liegen, auch nach dem Wiederkommen (`Spiel.leichen`). Blut in `skripte/blut.gd`, Bilder dazu aus `werkzeuge/blut/blut.py`. Eigene Sterbebilder (`figuren/*_t.webp`) rechnet `werkzeuge/figuren/tod.py`, sie laden als Paket `sterben.stadt` im Hintergrund.
-- **Sprachausgabe:** Berlin ist komplett vertont, 27 Rollen und eine Erzählerin. Die Stimmen sind KI-erzeugt (Supertonic 3), siehe `stimmen/HINWEIS.md`. Sie laden im Hintergrund als ein Paket und lassen sich im Titel und im Pausenmenü abschalten.
+- **Sprachausgabe:** Berlin ist komplett vertont, 29 Rollen und ein Erzähler. Die Stimmen sind KI-erzeugt (Qwen3-TTS), mit Besetzung und Mustersatz je Rolle, siehe `stimmen/HINWEIS.md`. Sie laden im Hintergrund als ein Paket und lassen sich im Titel und im Pausenmenü abschalten.
 
 ## Starten
 - Projektordner in Godot 4.5 oder neuer öffnen, F5.

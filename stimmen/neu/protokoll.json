@@ -1,0 +1,146 @@
+{
+"ec7aaa58e828": {
+"wer": "regler",
+"guete": 0.014,
+"fehler": 0.014,
+"stimme": 0.82,
+"sek": 5.5,
+"versuche": 1,
+"gehoert": "Der Ladeegler der Kuppel. Drei Verbraucher hängen dran, die hier nichts verloren haben."
+},
+"178a42bd9f13": {
+"wer": "regler",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 5.4,
+"versuche": 1,
+"gehoert": "Du schickst ihnen ein Update, das keines ist. Drei Ringe flackern, dann sind sie dunkel."
+},
+"63aa4122c7d6": {
+"wer": "regler",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 4.4,
+"versuche": 1,
+"gehoert": "Zugriff verweigert. Eine der Drohnen dreht den Kopf in deine Richtung."
+},
+"5b29cab34026": {
+"wer": "pult",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.9,
+"sek": 5.9,
+"versuche": 1,
+"gehoert": "Das Steuerpult des Schirms. Drei Monitore. Einer zeigt den Himmel von oben. Er ist weiß."
+},
+"b73794a7abd5": {
+"wer": "pult",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 3.1,
+"versuche": 1,
+"gehoert": "Ein Klacken, dann gehen draußen drei Ringe aus."
+},
+"6a388ce2eba3": {
+"wer": "pult",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 4.2,
+"versuche": 1,
+"gehoert": "Das Pult brummt dich an. Du verstehst zu wenig davon."
+},
+"644274dd21b3": {
+"wer": "pult",
+"guete": 0.019,
+"fehler": 0.019,
+"stimme": 0.84,
+"sek": 4.5,
+"versuche": 1,
+"gehoert": "Junus Stimme knackt aus dem Lautsprecher. Bereit, wenn du es bist."
+},
+"701def916036": {
+"wer": "pult",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 4.7,
+"versuche": 1,
+"gehoert": "Die Spule rastet ein. Irgendwo über dir startet summend die nächste Drohne."
+},
+"e2473c592d79": {
+"wer": "a_kapsel",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 13.8,
+"versuche": 1,
+"gehoert": "Deine Kapsel, 3 Meter hoch, halb im Schlamm und schon hat jemand mit Kreide daran geschrieben, Vorsicht, frisch gefallen. Die rote Lampe blinkt noch, drinnen läuft der Bordrechner auf dem letzten Reststrom."
+},
+"2e53f251d11a": {
+"wer": "a_kapsel",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 11.3,
+"versuche": 1,
+"gehoert": "Deine Kapsel. Die Kreideschrift ist verlaufen, die Lampe blinkt noch. Auf dem Sitz liegt ein Blatt. Du brauchst einen Moment, bis dir einfällt, dass so etwas von Bäumen kommt."
+},
+"d163b8095e34": {
+"wer": "a_kapsel",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 14.0,
+"versuche": 1,
+"gehoert": "Danach kommen nur noch Kennungen, elf Kapseln, elf Töne. Einer bleibt über Berlin stehen, das bist du. Die zehn anderen werden leiser, jeder in eine andere Richtung. Abgebrochen ist keiner."
+},
+"aa5cf5b3a93c": {
+"wer": "a_kapsel",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 14.3,
+"versuche": 1,
+"gehoert": "Der Erdkasten an deinem Gürtel, versiegelt mit einem kleinen Fenster aus Glas. Dahinter ist Platz für eine Handvoll Erde. Du siehst hinunter auf den Schlamm. Er glitzert Silbern und riecht nach Salz. Der ist es nicht."
+},
+"877cd2bf9df6": {
+"wer": "a_kapsel",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 14.6,
+"versuche": 1,
+"gehoert": "Am Brunnen sitzt niemand, es regnet Asche ins Becken und wer Schuhe hat, zieht sie nicht aus. Du ziehst sie trotzdem aus, eine halbe Minute lang. Es ist kalt, es ist widerlich und es ist der erste Boden deines Lebens, der nachgibt."
+},
+"f2eb9d12f50a": {
+"wer": "a_kapsel",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.87,
+"sek": 11.4,
+"versuche": 1,
+"gehoert": "Zwei Flaschen Filterwasser, zwei Verbände und ein Zettel in der Handschrift deiner Schwester. Ist was, Mira. Zu essen liegt nichts dabei. Sie hat es wohl voraus gesehen."
+},
+"f5824fa97542": {
+"wer": "a_uhr",
+"guete": 0.029,
+"fehler": 0.029,
+"stimme": 0.83,
+"sek": 10.5,
+"versuche": 1,
+"gehoert": "Die Weltur. Zehn Städte stehen noch lesbar darauf. New York, Cairo, Tokyo und in allen ist es zehn nach drei. Der Einschlag war um zehn nach drei."
+},
+"27458dad40da": {
+"wer": "a_uhr",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Klebeband, Filzstift, eine müde Handschrift, für alle die es wieder vergessen, Zeit ist ORT, Gruß, die Haustechnik im Haus des Lehrers."
+}
+}
