@@ -2,7 +2,7 @@
 import sys,json,os,time; from d3teile import *; import waffen; from scipy.spatial import cKDTree
 GG=np.array([[.1,0,0,0],[0,0,-.1,0],[0,.1,0,0],[0,0,0,1.]]); GI=np.linalg.inv(GG); NAMEN=[b['name'] for b in BM['bones']]; I_=NAMEN.index
 KOPF=('frisur','bart','kurz','brille','muetze','kapitaen','kopftuch','verbandkopf','augenklappe','impl_windleser','impl_feinmech','impl_taktgefuehl','impl_wache','impl_salzhaut'); ATLAS={'hose','mantel','schuhe','handschuh','schal','flicken','muetze','kapitaen','kopftuch'}; TASCHEN=('Tasche','Taschek')
-GRUNDTEILE={'hose','mantel','schuhe','handschuh','haut','zeug','flicken'}
+GRUNDTEILE={'mars','hose','mantel','schuhe','handschuh','haut','zeug','flicken'}
 def MB(M): return np.stack([GG@x@GI for x in M])
 def lbs(V,ix,w,T): M=np.einsum('nk,nkij->nij',w,T[ix]); return np.einsum('nij,nj->ni',M[:,:3,:3],V)+M[:,:3,3]
 def zurueck(V,ix,w,T): M=np.linalg.inv(np.einsum('nk,nkij->nij',w,T[ix])); return np.einsum('nij,nj->ni',M[:,:3,:3],V)+M[:,:3,3],M[:,:3,:3]
@@ -111,7 +111,7 @@ def netze(L,gew):
         st=o.name.split('.')[0]; v=np.zeros(n*3,np.float32); me.vertices.foreach_get('co',v); mw=np.array(o.matrix_world); w=v.reshape(-1,3)@mw[:3,:3].T+mw[:3,3]; nl=len(me.loops); fv=np.zeros(nl,np.int32); me.loops.foreach_get('vertex_index',fv); fs=np.zeros(len(me.polygons),np.int32); me.polygons.foreach_get('loop_total',fs); uv=np.zeros((nl,2),np.float32); cn=np.zeros(nl*3,np.float32); me.corner_normals.foreach_get('vector',cn); cn=cn.reshape(-1,3)@np.linalg.inv(mw[:3,:3]); cn/=np.linalg.norm(cn,axis=1,keepdims=True)+1e-9
         if me.uv_layers: me.uv_layers[0].data.foreach_get('uv',uv.ravel()) if False else None; 
         if me.uv_layers: q=np.zeros(nl*2,np.float32); me.uv_layers[0].data.foreach_get('uv',q); uv=q.reshape(-1,2)
-        t=o['teil']; art='a' if (t in ATLAS and o.type=='MESH' and st not in('Wickel','Band','Schirm','Abz')) or st in TASCHEN else 'v'; mt=o.data.materials[0]; W=gew.von(o,w)
+        t=o['teil']; art='a' if (t in ATLAS and o.type=='MESH' and st not in('Wickel','Band','Schirm','Abz')) or st in TASCHEN or (t=='mars' and o.type=='MESH' and st not in('MLampe','MSchirm','MArmS')) else 'v'; mt=o.data.materials[0]; W=gew.von(o,w)
         if t.startswith(KOPF): c=w.mean(0); an,aw=anker(L,w if np.linalg.norm(np.ptp(w,axis=0))>.09 else np.tile(c,(n,1)))
         else: an=np.zeros((n,3),int); aw=np.zeros((n,2))
         G.setdefault((t,art),[]).append((w,W,an,aw,fv,fs,uv,cn,mt,t.startswith(KOPF))); e.to_mesh_clear()
@@ -204,14 +204,15 @@ def regler(P,frau):
     def kopf(q): d=q-g0; h=d[BM['joints']['head____head']].mean(0); return (d-h)*k_
     r['alter-']=kopf(f(alter=22)); r['alter+']=kopf(f(alter=74)); r['afrika+']=kopf(f(volk={'african':1.})); r['asien+']=kopf(f(volk={'asian':1.}))
     d=f(gew=.60)-g0; r['statur+']=d; return r
+MARS=__name__=='__main__' and len(sys.argv)>2 and sys.argv[2]=='mars'   # python3 d3aus.py m mars: nur der Anzug, eigener Atlas
 if __name__=='__main__':
-    g=sys.argv[1]; t0=time.time(); L=laden(g,f'/home/claude/figur/d3/{g}2.blend'); L.T=MB(L.M); gew=Gewichte(L); aus=f'/home/claude/figur/d3/aus_{g}'; os.makedirs(aus,exist_ok=True)
+    g=sys.argv[1]; t0=time.time(); L=laden(g,f'/home/claude/figur/d3/{g}{3 if MARS else 2}.blend'); L.T=MB(L.M); gew=Gewichte(L); aus=f'/home/claude/figur/d3/aus_{g}'+('_mars' if MARS else ''); os.makedirs(aus,exist_ok=True)
     haut=hautnetz(L)
     for o in list(bpy.context.scene.objects):
         if o.name.startswith('Koerper'): bpy.data.objects.remove(o)
     # Waffen: je Waffe eigene Handhaltung
     P=L.P; posen_={'haken':L.pose}; H_={}
-    for w in('stange','axt','nadler','harpune','pistole'):
+    for w in() if MARS else('stange','axt','nadler','harpune','pistole'):
         po=dict(STAND); hw=waffen.halten(P,po,w); Lw=Leib(P,po); vor={o.name for o in bpy.context.scene.objects}; waffen.bauen(Lw,w,hw); H_[w]=[float(x) for x in Lw.mund]; posen_[w]=po; Tw=MB(Lw.M)[I_('wrist.R')]; U=Matrix((L.T[I_('wrist.R')]@np.linalg.inv(Tw)).tolist())
         bpy.context.view_layer.update()
         for o in bpy.context.scene.objects:
@@ -219,6 +220,9 @@ if __name__=='__main__':
         bpy.context.view_layer.update()
     for o in bpy.context.scene.objects:
         if o.get('teil')=='haken': o['teil']='waffe_haken'; o['k']='wrist.R'
+    if MARS:
+        for o in list(bpy.context.scene.objects):
+            if o.get('teil') not in('mars','haut') and o.type in('MESH','CURVE','CURVES') and not o.name.startswith('Haut3D'): bpy.data.objects.remove(o)
     R=netze(L,gew); print('Netze',{f'{a}/{b}':len(r['V']) for (a,b),r in R.items()},'%.0fs'%(time.time()-t0),flush=True)
     B_=brand(R,haut,g); print('gebrannt %.0fs'%(time.time()-t0),flush=True)
     import cv2; al=(B_['alpha'][...,0]>.5); f=(np.clip(B_['farbe'][...,:3],0,1)*255+.5).astype(np.uint8); cv2.imwrite(aus+'/atlas.png',np.dstack([f[...,::-1],al.astype(np.uint8)*255])); cv2.imwrite(aus+'/normal.png',(np.clip(B_['normal'][...,:3],0,1)*255+.5).astype(np.uint8)[...,::-1])
@@ -232,6 +236,7 @@ if __name__=='__main__':
     for (t,art),r in R.items():
         i,n,uv,T=ecken(r,'Bake' if art=='a' else 'UV'); v0,Mi=zurueck(r['V'][i],r['ix'][i],r['w'][i],L.T); n0=np.einsum('nij,nj->ni',Mi,n); n0/=np.linalg.norm(n0,axis=1,keepdims=True)+1e-9
         ablegen(f'{t}_{art}',dict(P=v0,N=n0,UV=uv if art=='a' else np.zeros((len(i),2)),T=T,ix=r['ix'][i],w=r['w'][i],an=r['an'][i] if r['kopf'] else np.full((len(i),3),-1),aw=r['aw'][i],C=lin(r['farbe'][i]) if art=='v' else np.ones((len(i),3)),ao=r['ao'][i],rm=r['rm'][i],D=np.zeros((len(i),3)) if t.startswith(KOPF+('waffe',)) else zunahme(r['V'][i],r['ix'][i])))
+    if MARS: json.dump(inh,open(aus+'/inhalt.json','w')); print(inh,'FERTIG %.0fs'%(time.time()-t0)); sys.exit()
     for j,r in enumerate(haut):
         i,n,uv,T=ecken(r); M=np.linalg.inv(np.einsum('nk,nkij->nij',r['w'][i],L.T[r['ix'][i]]))[:,:3,:3]; n0=np.einsum('nij,nj->ni',M,n); n0/=np.linalg.norm(n0,axis=1,keepdims=True); an,aw=r['an'][i],r['aw'][i]; D=dick[an[:,0]]*(1-aw.sum(1))[:,None]+dick[an[:,1]]*aw[:,:1]+dick[an[:,2]]*aw[:,1:]
         ablegen(f'haut_{j}',dict(P=r['P'][i],N=n0,UV=uv,T=T,ix=r['ix'][i],w=r['w'][i],an=an,aw=aw,C=np.ones((len(i),3)),ao=r['ao'][i],rm=np.tile([.5,0,1],(len(i),1)),D=D))

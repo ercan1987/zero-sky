@@ -6,7 +6,7 @@ func _init() -> void:
 		if not FileAccess.file_exists(pf + ".json"): continue
 		var K: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pf + ".json")); var B := FileAccess.get_file_as_bytes(pf + ".bin")
 		var h := func(r: Array) -> PackedByteArray: return B.slice(int(r[0]), int(r[0]) + int(r[1]))
-		var D := Strippendaten.new(); D.kopf = Vector3(K.kopf[0], K.kopf[1], K.kopf[2]); D.boden = K.boden; D.knochen = K.knochen; D.kopfknochen = K.kopfknochen
+		var D := Strippendaten.new(); D.kopf = Vector3(K.kopf[0], K.kopf[1], K.kopf[2]); D.boden = K.boden; D.knochen = K.knochen; D.kopfknochen = K.kopfknochen; D.namen = PackedStringArray(K.namen); D.eltern = PackedInt32Array(K.eltern); D.gelenke = PackedVector3Array(K.gelenke.map(func(x): return Vector3(x[0], x[1], x[2])))
 		for t: String in K.teile:
 			var x: Dictionary = K.teile[t]; var a := []; a.resize(Mesh.ARRAY_MAX)
 			a[Mesh.ARRAY_VERTEX] = _v3(h.call(x.P)); a[Mesh.ARRAY_NORMAL] = _v3(h.call(x.N)); a[Mesh.ARRAY_TEX_UV] = _v2(h.call(x.U)); a[Mesh.ARRAY_TEX_UV2] = _v2(h.call(x.V))

@@ -76,7 +76,7 @@ func _lade(g: String) -> void:
 	for c in _drehung.get_children(): c.queue_free()
 	for k in ["kopf", "kopfknochen"]: _stand[k] = D.get(k)
 	_form.resize(19200); _formn.resize(19200); _form.fill(Vector3.ZERO); _formn.fill(Vector3.ZERO); _alt = {}
-	_stand["knochen"] = bildtex(D.bewegung[waffe].m)
+	_hbild = {}; _stand["knochen"] = _knochen(waffe)
 	_fd = ImageTexture.create_from_image(Image.create_empty(160, 120, false, Image.FORMAT_RGBF)); _fn = ImageTexture.create_from_image(Image.create_empty(160, 120, false, Image.FORMAT_RGBF)); _stand["form_d"] = _fd; _stand["form_n"] = _fn
 	_stand["schatten"] = _sv.get_texture(); _stand["schatten_an"] = 1.0
 	for n: String in D.netze:
@@ -84,7 +84,7 @@ func _lade(g: String) -> void:
 		var r := _teil(n, D.netze[n], art); var ak: bool = D.netze[n].surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM1 != 0
 		for i in r:
 			var m: ShaderMaterial = i.material_override; m.set_shader_parameter("am_kopf", ak)
-			if art == 0: m.set_shader_parameter("bild", tex(g + "_atlas")); m.set_shader_parameter("relief", tex(g + "_normal"))
+			if art == 0: var at := g + ("_mars" if n.begins_with("mars") else ""); m.set_shader_parameter("bild", tex(at + "_atlas")); m.set_shader_parameter("relief", tex(at + "_normal"))
 			elif art == 2: for e in [1, 2, 3]: m.set_shader_parameter("ebene%d" % e, tex("%s_ebene%d" % [g, e]))
 			elif art == 4: m.set_shader_parameter("bild", tex(n))
 	for h: String in D.haare:
@@ -95,6 +95,34 @@ func _lade(g: String) -> void:
 
 func boden_zeigen() -> void:
 	_boden = MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(4, 4); _boden.mesh = q; _boden.material_override = _mat(6); _boden.position.y = .002; add_child(_boden)
+
+const SOHLE := .022     # so weit steht die Stiefelsohle des Anzugs unter der Fusssohle
+var _haltung := {}
+var _hbild := {}
+## Koerperhaltung: dreht Wirbelsaeule, Hals und Schultern in allen Bewegungsbildern. Die Arme drehen gegen, damit Griffe und Zielrichtung bleiben.
+func _knochen(w: String) -> ImageTexture:
+	var r := float(_haltung.get("ruecken", 0)); var k := float(_haltung.get("kopf", 0)); var s := float(_haltung.get("stand", 0))
+	if D.namen.is_empty() or (absf(r) < .01 and absf(k) < .01 and absf(s) < .01): return bildtex(D.bewegung[w].m)
+	if _hbild.has(w): return _hbild[w]
+	var im: Image = D.bewegung[w].m.duplicate(); var f: PackedFloat32Array = im.get_data().to_float32_array(); var n := D.knochen; var hoch := im.get_height(); var br := im.get_width() * 4
+	var dreh := {"spine03": Vector3(-r * 7, 0, s * 5), "spine02": Vector3(-r * 5, 0, s * 3), "spine01": Vector3(-r * 5, 0, 0), "neck01": Vector3(r * 7 - k * 8, 0, -s * 4), "head": Vector3(r * 5 - k * 8, 0, -s * 3)}
+	var gegen := Basis(Vector3.RIGHT, deg_to_rad(r * 17)); var folge: Array = range(n); var tiefe := func(b: int) -> int:
+		var t := 0
+		while D.eltern[b] >= 0: b = D.eltern[b]; t += 1
+		return t
+	folge.sort_custom(func(a, b): return tiefe.call(a) < tiefe.call(b))
+	for z in hoch:
+		var Q := []; Q.resize(n); var rs := z * br + D.namen.find("spine03") * 12; var R := Basis(Vector3(f[rs], f[rs + 4], f[rs + 8]), Vector3(f[rs + 1], f[rs + 5], f[rs + 9]), Vector3(f[rs + 2], f[rs + 6], f[rs + 10])).orthonormalized()
+		for b: int in folge:
+			var o := z * br + b * 12; var M := Transform3D(Vector3(f[o], f[o + 4], f[o + 8]), Vector3(f[o + 1], f[o + 5], f[o + 9]), Vector3(f[o + 2], f[o + 6], f[o + 10]), Vector3(f[o + 3], f[o + 7], f[o + 11]))
+			var q: Transform3D = Q[D.eltern[b]] if D.eltern[b] >= 0 else Transform3D.IDENTITY; var na := D.namen[b]; var B: Basis; var an := false
+			if dreh.has(na): var v: Vector3 = dreh[na]; B = Basis(Vector3.RIGHT, deg_to_rad(v.x)) * Basis(Vector3.UP, deg_to_rad(v.z)); an = true
+			elif na.begins_with("upperarm01"): B = gegen; an = true
+			if an: # Drehung in den Achsen des Koerpers, um das Gelenk in der jetzigen Lage
+				var g := M * D.gelenke[b]; var S := R * B * R.transposed(); q = q * Transform3D(S, g - S * g)
+			Q[b] = q; M = q * M
+			for a in 3: f[o + a * 4] = M.basis.x[a]; f[o + a * 4 + 1] = M.basis.y[a]; f[o + a * 4 + 2] = M.basis.z[a]; f[o + a * 4 + 3] = M.origin[a]
+	_hbild[w] = ImageTexture.create_from_image(Image.create_from_data(im.get_width(), hoch, false, Image.FORMAT_RGBAF, f.to_byte_array())); return _hbild[w]
 
 var _alt := {}
 func _regler(k: String, w: float) -> void:
@@ -115,11 +143,15 @@ func zeige(a: Dictionary, impl: Variant = "") -> void:
 	_regler("alter", clampf((float(aus.alter) - 41.0) / (33.0 if aus.alter > 41 else 19.0), -1, 1)); _regler("afrika", 1.0 if aus.herkunft == "af" else 0.0); _regler("asien", 1.0 if aus.herkunft == "as" else 0.0)
 	_fd.update(Image.create_from_data(160, 120, false, Image.FORMAT_RGBF, _form.to_byte_array())); _fn.update(Image.create_from_data(160, 120, false, Image.FORMAT_RGBF, _formn.to_byte_array()))
 	setze("statur", float(aus.statur)); setze("groesse", lerpf(.945, 1.055, float(aus.groesse)))
-	var hut: String = aus.hut; var an := ["hose_a", "mantel_a", "fransen_v", "schuhe_a", "schuhe_v", "handschuh_a", "zeug_a", "zeug_v", "haut_0", "haut_1", "auge", "braue%d" % int(aus.braue)]
-	if aus.flicken: an += ["flicken_a", "flicken_v"]
-	if aus.schal: an.append("schal_a")
+	var anzug: bool = aus.kleidung == "anzug"; var hut: String = "" if anzug else aus.hut; var an := ["haut_0", "haut_1", "auge", "braue%d" % int(aus.braue)]
+	if anzug: an += ["mars_a", "mars_v"]
+	else: an += ["hose_a", "mantel_a", "fransen_v", "schuhe_a", "schuhe_v", "handschuh_a", "zeug_a", "zeug_v"]
+	if aus.flicken and not anzug: an += ["flicken_a", "flicken_v"]
+	if aus.schal and not anzug: an.append("schal_a")
+	_drehung.position.y = SOHLE if anzug else 0.0
+	if _haltung != aus.haltung: _haltung = aus.haltung.duplicate(); _hbild = {}; setze("knochen", _knochen(waffe))
 	if hut != "": an += [hut + "_a", hut + "_v"]
-	for v: String in aus.verband: an.append(v + "_v")
+	for v: String in aus.verband: if not (anzug and v == "verbandarm"): an.append(v + "_v")
 	for x in (impl if impl is Array else [impl]): an.append("impl_%s_v" % x)
 	an.append("waffe_%s_v" % waffe)
 	var fr := int(aus.frisur); var glatze := fr == 0
@@ -136,7 +168,7 @@ func zeige(a: Dictionary, impl: Variant = "") -> void:
 	var jung: bool = aus.alter < 41; var h := "%s_haut_%s_" % [aus.g, aus.herkunft]; var ht: Array = Aussehen.HAUT[aus.herkunft][int(aus.ton)]
 	for n in ["haut_0", "haut_1"]: for i in _teile[n]:
 		var m: ShaderMaterial = i.material_override; m.set_shader_parameter("bild", tex(h + "m")); m.set_shader_parameter("bild2", tex(h + ("y" if jung else "o"))); m.set_shader_parameter("bild_misch", clampf((41.0 - aus.alter) / 16.0 if jung else (aus.alter - 41.0) / 24.0, 0, 1)); m.set_shader_parameter("hautton", Vector3(ht[0], ht[1], ht[2]))
-	setze("dreck", float(aus.dreck)); setze("brand", Vector3(1 if 1 in aus.brand else 0, 1 if 2 in aus.brand else 0, .9 if aus.hut == "brille" or aus.dreck > .5 else .35)); setze("narben", Vector3(1 if 1 in aus.narben else 0, 1 if 2 in aus.narben else 0, 1 if 3 in aus.narben else 0))
+	setze("dreck", float(aus.dreck)); setze("rotton", lerpf(.08, .35, clampf(float(aus.dreck), 0, 1))); setze("brand", Vector3(1 if 1 in aus.brand else 0, 1 if 2 in aus.brand else 0, .9 if hut == "brille" or aus.dreck > .5 else .35)); setze("narben", Vector3(1 if 1 in aus.narben else 0, 1 if 2 in aus.narben else 0, 1 if 3 in aus.narben else 0))
 	for i in _teile["auge"]: i.material_override.set_shader_parameter("bild", tex("auge_" + Aussehen.AUGEN[int(aus.auge)][0]))
 	_faerbe(["mantel_a", "fransen_v"], Aussehen.MANTEL[int(aus.mantel)][1]); _faerbe(["hose_a"], Aussehen.HOSE[int(aus.hose)][1]); _faerbe(["schal_a", "muetze_a", "muetze_v", "kopftuch_a", "kapitaen_a"], Aussehen.SCHAL[int(aus.tuch)][1])
 	neu_schatten()
@@ -150,7 +182,7 @@ func setze_waffe(w: String) -> void:
 	if w == waffe: return
 	var alt := waffe; waffe = w
 	if D == null: return
-	setze("knochen", bildtex(D.bewegung[w].m))
+	setze("knochen", _knochen(w))
 	for x in [[alt, false], [w, true]]: if _teile.has("waffe_%s_v" % x[0]): for i in _teile["waffe_%s_v" % x[0]]: i.visible = x[1]
 	neu_schatten()
 

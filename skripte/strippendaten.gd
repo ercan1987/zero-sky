@@ -8,4 +8,7 @@ class_name Strippendaten extends Resource
 @export var boden := 0.0
 @export var knochen := 0
 @export var kopfknochen := 0
+@export var namen := PackedStringArray()
+@export var eltern := PackedInt32Array()
+@export var gelenke := PackedVector3Array()
 @export var haarnetz: ArrayMesh

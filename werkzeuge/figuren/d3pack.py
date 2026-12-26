@@ -2,7 +2,7 @@
 import numpy as np,json,glob,os,sys,cv2; Z='/home/claude/nach-der-ebbe/strippe3d/'; R='/home/claude/nach-der-ebbe/roh3d/'; os.makedirs(R,exist_ok=True); open(R+'.gdignore','w').close()
 sys.path.insert(0,'/home/claude/figur')
 for g in sys.argv[1:] or 'mw':
-    a=f'/home/claude/figur/d3/aus_{g}/'; J=json.load(open(a+'inhalt.json')); D={os.path.basename(f)[:-4]:dict(np.load(f)) for f in sorted(glob.glob(a+'*.npz'))}; RG=D.pop('regler'); BW=D.pop('bewegung'); buf=[]; o=0; K=dict(teile={},haare={},regler={},bewegung={},kopf=J['kopf'],boden=J['boden'])
+    a=f'/home/claude/figur/d3/aus_{g}/'; J=json.load(open(a+'inhalt.json')); D={os.path.basename(f)[:-4]:dict(np.load(f)) for f in sorted(glob.glob(a+'*.npz'))}; D.update({os.path.basename(f)[:-4]:dict(np.load(f)) for f in sorted(glob.glob(f'/home/claude/figur/d3/aus_{g}_mars/mars_*.npz'))}); RG=D.pop('regler'); BW=D.pop('bewegung'); buf=[]; o=0; K=dict(teile={},haare={},regler={},bewegung={},kopf=J['kopf'],boden=J['boden'])
     def weg(x,t,ru=0):
         global o
         if ru: x=np.round(np.asarray(x,np.float64)*ru)/ru
@@ -11,6 +11,13 @@ for g in sys.argv[1:] or 'mw':
     for n,x in D.items():
         if not n.startswith('haar_'): ben|=set(np.unique(x['ix'][x['w']>0]).tolist())
     ben=sorted(ben); nr=np.zeros(len(J['knochen']),int); nr[ben]=range(len(ben)); K['knochen']=len(ben); K['kopfknochen']=int(nr[J['knochen'].index('head')])
+    # Skelett fuer die Haltung: Name, Elternteil (naechstes behaltenes), Gelenk in Ruhelage
+    from mensch import BM,B2; import pickle; P_=pickle.load(open(f'/home/claude/figur/d3/{g}.pkl','rb'))['P']; EL_={b['name']:b['parent'] for b in BM['bones']}; na=[J['knochen'][b] for b in ben]
+    def elt(n):
+        n=EL_[n]
+        while n and n not in na: n=EL_[n]
+        return na.index(n) if n else -1
+    K['namen']=na; K['eltern']=[elt(n) for n in na]; K['gelenke']=[B2(P_[BM['joints'][n+'____head']].mean(0)[None])[0].tolist() for n in na]
     def putzen(n,x):
         """abgerissene Stoffkrumen und ueberdehnte Dreiecke weg, ungenutzte Punkte auch"""
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
@@ -35,9 +42,13 @@ for g in sys.argv[1:] or 'mw':
     for w in [k for k in BW if '|' not in k]:
         M=BW[w][:,ben]; K['bewegung'][w]=dict(m=weg(M.reshape(len(M),-1,4),np.float32,16384),bilder=len(M),mund=BW[w+'|mund'].tolist() if w+'|mund' in BW else [],farbe=BW[w+'|farbe'].tolist())
     open(R+g+'.bin','wb').write(b''.join(buf)); json.dump(K,open(R+g+'.json','w')); print(g,'%.1f MB'%(o/1e6),'Knochen',len(ben))
-    at=cv2.imread(a+'atlas.png',-1); al=at[...,3]>127; b=at[...,:3].copy(); m=~cv2.dilate((b.sum(2)>0).astype(np.uint8),np.ones((3,3))).astype(bool); 
-    # Loecher: Farbe vom Rand hineinziehen, damit keine dunklen Saeume entstehen
-    f=al.astype(np.float32); q=cv2.blur(b.astype(np.float32)*f[...,None],(15,15))/np.maximum(cv2.blur(f,(15,15)),1e-3)[...,None]; b[~al]=q[~al]; cv2.imwrite(f'{Z}{g}_atlas.png',np.dstack([b,al.astype(np.uint8)*255])); no=cv2.imread(a+'normal.png'); no[~al]=(255,128,128); cv2.imwrite(f'{Z}{g}_normal.png',cv2.resize(no,(1024,1024),interpolation=cv2.INTER_AREA))
+    for a,g_ in((a,g),(f'/home/claude/figur/d3/aus_{g}_mars/',g+'_mars')):
+      at=cv2.imread(a+'atlas.png',-1)
+      if 'mars' in g_: # im Spiel ist das Licht hart: Weiss daempfen, Fugen vertiefen
+          x=at[...,:3].astype(np.float32)/255; at[...,:3]=(255*np.clip(x**1.35*.84,0,1)+.5).astype(np.uint8)
+      al=at[...,3]>127; b=at[...,:3].copy(); m=~cv2.dilate((b.sum(2)>0).astype(np.uint8),np.ones((3,3))).astype(bool); 
+      # Loecher: Farbe vom Rand hineinziehen, damit keine dunklen Saeume entstehen
+      f=al.astype(np.float32); q=cv2.blur(b.astype(np.float32)*f[...,None],(15,15))/np.maximum(cv2.blur(f,(15,15)),1e-3)[...,None]; b[~al]=q[~al]; cv2.imwrite(f'{Z}{g_}_atlas.png',np.dstack([b,al.astype(np.uint8)*255])); no=cv2.imread(a+'normal.png'); no[~al]=(255,128,128); cv2.imwrite(f'{Z}{g_}_normal.png',cv2.resize(no,(1024,1024),interpolation=cv2.INTER_AREA))
 from mensch import CAT,A
 for q,nr_ in enumerate((12,4,9,1)):
     f=next(x for x in CAT['eyebrows'] if x['id']==f'eyebrow{nr_:03}')['material']['diffuse']; im=cv2.imread(A+'textures/'+f,-1); cv2.imwrite(f'{Z}braue{q}.png',cv2.resize(im,(512,512*im.shape[0]//im.shape[1]),interpolation=cv2.INTER_AREA))

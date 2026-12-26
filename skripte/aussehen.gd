@@ -16,16 +16,20 @@ const AUGEN := [["ice", "Eis"], ["blue", "Blau"], ["green", "Grün"], ["grey", "
 const MANTEL := [["Flickenplane", ""], ["Rost", "#7a4a30"], ["Teer", "#34343a"], ["Moos", "#56603c"], ["Tiefsee", "#2f4a5c"], ["Senf", "#8a6c30"], ["Hafenrot", "#6e2c26"], ["Segeltuch", "#8d8470"]]
 const HOSE := [["Arbeitsbraun", ""], ["Schiefer", "#464c54"], ["Oliv", "#555a3c"], ["Ruß", "#302e2c"], ["Sand", "#857660"], ["Jeans", "#3c4c66"]]
 const SCHAL := [["Ausgeblichen", ""], ["Rot", "#7c2c26"], ["Türkis", "#2f6a68"], ["Senf", "#94742c"], ["Teer", "#2e2e32"], ["Violett", "#573c66"]]
-const FRISUREN := ["Glatze", "Geschoren", "Kamm", "Strubbel", "Zottel", "Zopf", "Krause", "Mähne"]
+const FRISUREN := ["Glatze", "Geschoren", "Kamm", "Strubbel", "Zottel", "Zopf", "Krause", "Mähne", "Scheitel", "Zurückgekämmt", "Schulterlang"]
 const BAERTE := ["Keiner", "Stoppeln", "Vollbart", "Schnauzer", "Kinnbart", "Rauschebart"]
 const HUETE := [["", "Nichts"], ["brille", "Brille"], ["muetze", "Wollmütze"], ["kapitaen", "Schirmmütze"], ["kopftuch", "Kopftuch"]]
 const VERBAENDE := [["verbandkopf", "Kopfverband"], ["augenklappe", "Augenklappe"], ["verbandarm", "Armverband"]]
 const NARBEN := [[1, "Durch das Auge"], [2, "Durch die Lippe"], [3, "Alte Schlägereien"]]
 const BRAND := [[1, "Verbranntes Gesicht"], [2, "Verbrannter Hals und Arm"]]
-const VORGABE := {"g": "m", "alter": 41.0, "statur": 0.0, "groesse": .5, "herkunft": "ca", "ton": 1, "gesicht": {}, "frisur": 2, "bart": 2, "haarfarbe": 0, "braue": 0, "auge": 0, "hut": "brille", "schal": true, "flicken": true, "verband": ["verbandarm"], "narben": [], "brand": [1], "dreck": 1.0, "mantel": 0, "hose": 0, "tuch": 0}
+## Haltung: ruecken -1 gebeugt bis 1 aufrecht, kopf -1 gesenkt bis 1 erhoben, stand -1 bis 1 Gewicht links oder rechts
+const HALTUNG := [["ruecken", "Rücken", "gebeugt", "aufrecht"], ["kopf", "Kopf", "gesenkt", "erhoben"], ["stand", "Gewicht", "links", "rechts"]]
+const HALTUNGEN := [["Aufmerksam", {"ruecken": .3, "kopf": .2, "stand": 0.0}], ["Stolz", {"ruecken": 1.0, "kopf": .7, "stand": 0.0}], ["Erschöpft", {"ruecken": -.8, "kopf": -.6, "stand": .3}], ["Auf der Hut", {"ruecken": -.5, "kopf": .5, "stand": -.2}], ["Lässig", {"ruecken": -.1, "kopf": .3, "stand": .9}]]
+const VORGABE := {"g": "m", "kleidung": "anzug", "haltung": {"ruecken": .3, "kopf": .2, "stand": 0.0}, "alter": 34.0, "statur": 0.0, "groesse": .5, "herkunft": "ca", "ton": 1, "gesicht": {}, "frisur": 8, "bart": 1, "haarfarbe": 2, "braue": 0, "auge": 2, "hut": "", "schal": true, "flicken": true, "verband": [], "narben": [], "brand": [], "dreck": .12, "mantel": 0, "hose": 0, "tuch": 0}
 static func voll(a: Dictionary) -> Dictionary:
 	var r := VORGABE.duplicate(true)
 	for k in a: if r.has(k): r[k] = a[k]
+	if not r.haltung is Dictionary: r.haltung = {}
 	r.g = "w" if r.g == "w" else "m"
 	if not HAUT.has(r.herkunft): r.herkunft = "ca"
 	for k in ["narben", "brand"]: r[k] = r[k].map(func(x): return int(x))

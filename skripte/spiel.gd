@@ -400,6 +400,7 @@ func _hole_alten_stand() -> void:
 	var h := FileAccess.open(PFAD, FileAccess.WRITE)
 	if h: h.store_string(FileAccess.get_file_as_string(alt)); h.close()
 
+const ALTES_AUSSEHEN := {"kleidung": "erde", "haltung": {}, "alter": 41.0, "frisur": 2, "bart": 2, "haarfarbe": 0, "auge": 0, "hut": "brille", "verband": ["verbandarm"], "brand": [1], "dreck": 1.0}
 func laden() -> Vector2i:
 	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
@@ -410,6 +411,7 @@ func laden() -> Vector2i:
 			if alt is int: set(k, int(d[k]))
 			else: set(k, d[k])
 	for k in attr: attr[k] = int(attr[k])
+	if not aussehen.has("kleidung"): aussehen = ALTES_AUSSEHEN.merged(aussehen, true) # begonnen, bevor die Hauptfigur vom Mars kam
 	if f("begleiter") and not "kira" in team: team.append("kira") # Spielstaende von frueher
 	var z := Vector2i(int(d.zelle[0]), int(d.zelle[1]))
 	if _zieh_um(): z = Vector2i(-1, -1)

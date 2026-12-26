@@ -61,7 +61,7 @@ func werte(welt := false) -> void:
 
 ## Aus dem Menue: umziehen, Haare schneiden, Dreck abwaschen
 func spiegel() -> void:
-	var s := Spiegel.new(); s.haupt = self; s.knopf_weiter = "Fertig"; s.abbruch = schliesse; s.fertig = func(): schliesse(); karte.strippe.kleide(); Spiel.speichern(karte.strippe.zelle)
+	var s := Spiegel.new(); s.haupt = self; s.knopf_weiter = "Fertig"; s.anfang = false; s.abbruch = schliesse; s.fertig = func(): schliesse(); karte.strippe.kleide(); Spiel.speichern(karte.strippe.zelle)
 	oeffne(s)
 
 func starte_neu() -> void:

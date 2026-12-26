@@ -49,6 +49,9 @@ Die Spielfigur ist kein Bildsatz, sondern ein 3D-Modell in Godot. Je Körper (m,
 
 Danach im Spielordner: `godot --headless --import`, `python3 werkzeuge/strippe3d_bilder.py`, nochmal `--import`, dann `godot --headless --path . --script res://werkzeuge/strippe3d_import.gd` → `strippe3d/m.res`, `w.res`. Vorschaubilder der fertigen Köpfe: `res://test/koepfe.tscn`. `roh3d/` ist Zwischenablage und liegt nicht im Repo.
 
+- **Anzug aus Tiefhall (Mars):** `python3 mars.py m` baut ihn als `d3/m3.blend` (Teil `mars`), `python3 marsschau.py m 12 vhs` zeigt ihn, `python3 d3aus.py m mars` backt nur den Anzug in einen eigenen Atlas (rund 7 Minuten), danach `d3pack.py` wie oben. Platten entstehen in `Netz.teil` aus einem Abstandsfeld in Metern (innen positiv).
+- **Gepflegte Frisuren 8 bis 10:** `python3 d3haar.py m` (mit `bild` nur Vorschau).
+- **Haltung:** `Strippe3D._knochen()` dreht Wirbelsäule und Kopf in allen Bewegungsbildern, die Arme drehen gegen. Schaubilder: `res://test/anzug.tscn`.
 - `skripte/aussehen.gd`: alles, was wählbar ist (Farben, Frisuren, Regler). Gespeichert wird nur ein kleines Dictionary in `Spiel.aussehen`.
 - `skripte/strippe3d.gd`: setzt das Modell zusammen; `strippenbild.gd` rechnet es für die Karte, `strippenblick.gd` für Builder und Porträt; `spiegel.gd` ist der Bildschirm.
 - `shader/strippe3d.gdshaderinc`: Knochen, Regler, Haut, Haare, Licht. Das Licht entspricht `blitz.c`, sonst passt die Figur nicht zu den anderen.
