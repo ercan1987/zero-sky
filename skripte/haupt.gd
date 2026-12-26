@@ -160,7 +160,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	if karte.stadt and Spiel.kapitel == 2 and not Spiel.f(o + "_gross"): Spiel.flaggen[o + "_gross"] = true; hud.melde("%s ist groß. Der Plan oben rechts (Taste M) zeigt dir, was du schon kennst." % Daten.ORTE[o].n, Stil.SENF)
 	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
 	Pakete.hole_sterben(Ton)
-	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Hatice wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
+	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Der Boden ist weich und schmatzt. Neben dir liegt deine Kapsel. Die Frau, die dich abgeschnitten hat, heißt Hatice und wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
 	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
 	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o)
 	_auf()

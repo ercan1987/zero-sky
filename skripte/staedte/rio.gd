@@ -87,13 +87,13 @@ const D := {
 	"hoffen": {"t": "Es sollte brennen. Stattdessen klingt es fantastisch. Frag nicht, warum, frag nie, warum.", "do": ["nimm:schrott:2", "set:boxen_heil", "xp:90"], "a": [{"t": "Mitwippen.", "zu": ""}]},
 	"laut": {"t": "Der Bass sitzt. Dein Zwerchfell auch, jetzt.", "a": [{"t": "Weitergehen.", "zu": ""}]}},
 "ri_motor": {
-	"erst": {"t": "Der Motor der Seilbahn, größer als deine Koje in Berlin. Auf der Schwungscheibe ist eine blanke Spur, wo der Riemen liegen müsste.", "do": ["quest:rio:1"], "a": [
+	"erst": {"t": "Der Motor der Seilbahn, größer als deine Schlafkapsel in Tiefhall. Auf der Schwungscheibe ist eine blanke Spur, wo der Riemen liegen müsste.", "do": ["quest:rio:1"], "a": [
 		{"t": "Den Riemen auflegen.", "wenn": ["hat:riemen:1"], "zu": "auf"},
 		{"t": "Aus einem Schleppseil einen Riemen spleißen.", "probe": ["mechanik", 66], "zu": "spleiss", "nein": "nein"},
 		{"t": "Weitergehen.", "zu": ""}]},
 	"nein": {"t": "Das Seil hält eine halbe Umdrehung. Es war eine schöne halbe Umdrehung.", "a": [{"t": "Seufzen.", "zu": ""}]},
 	"auf": {"t": "Der Riemen rutscht in seine Spur, als wäre er nie weg gewesen. Der Motor läuft an.", "do": ["nimm:riemen:1", "set:motor_laeuft", "xp:120"], "a": [{"t": "Zur Gondel.", "zu": ""}]},
-	"spleiss": {"t": "Kabel ziehen, spleißen, spannen. Wenn du etwas kannst, dann das. Der Motor läuft an, und Luana, zwanzig Meter weiter, lässt eine Zange fallen.", "do": ["set:motor_laeuft", "xp:200"], "a": [{"t": "Zur Gondel.", "zu": ""}]},
+	"spleiss": {"t": "Spleißen, spannen, sichern. In Tiefhall lernt man das vor dem Lesen. Der Motor läuft an, und Luana, zwanzig Meter weiter, lässt eine Zange fallen.", "do": ["set:motor_laeuft", "xp:200"], "a": [{"t": "Zur Gondel.", "zu": ""}]},
 	"laeuft": {"t": "Er läuft rund.", "a": [{"t": "Gut.", "zu": ""}]}},
 "ri_gondel": {
 	"erst": {"t": "Eine rote Kugel mit Fenstern rundum. Sie hängt still. Ohne Motor fährt sie nirgendwohin.", "do": ["quest:rio:1"], "a": [{"t": "Weitergehen.", "zu": ""}]},

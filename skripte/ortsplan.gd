@@ -5,7 +5,7 @@ const BREIT := 1120.0
 ## Haus -> Marke, an der man ankommt
 const ZIELE := {"Fernsehturm, Foyer": "hatice", "Rotes Rathaus": "rat1", "Marienkirche": "kirche1", "Bahnhof Alexanderplatz": "nudel", "Zanges Werkstatt": "zange", "Kraftwerk Alex": "stulle", "Klinik Voss": "linh", "Berolinahaus": "bar1", "Alexanderhaus": "buch1", "Kaufhaus": "kauf1", "Hotel Panorama": "hotel1", "Haus des Lehrers": "schule1", "Kongresshalle": "ring_ansage", "Rathauspassage": "platte1", "Platte an der Alexanderstraße": "platte3", "Altbau, Rosenthaler Straße": "brot1", "Hinterhof": "alt2", "Altbau, Dircksenstraße": "alt3"}
 ## Offene Plaetze: Name, Marke
-const PLAETZE := {"Weltuhr": "uhr", "Neptunbrunnen": "neptun", "Hafen": "start", "Containerdorf": "milo", "Der letzte Bus": "krause", "Markt": "markt2"}
+const PLAETZE := {"Deine Kapsel": "kapsel", "Weltuhr": "uhr", "Neptunbrunnen": "neptun", "Hafen": "start", "Containerdorf": "milo", "Der letzte Bus": "krause", "Markt": "markt2"}
 ## Kurze Namen fuer den Plan
 const KURZ := {"Fernsehturm, Foyer": "Fernsehturm", "Bahnhof Alexanderplatz": "Bahnhof", "Berolinahaus": "Bar »Zum letzten Bus«", "Alexanderhaus": "Antiquariat & Herberge", "Haus des Lehrers": "Schule", "Kongresshalle": "Der Ring", "Platte an der Alexanderstraße": "Platte", "Altbau, Rosenthaler Straße": "Bäckerei", "Altbau, Dircksenstraße": "Altbau Dircksenstraße", "Zanges Werkstatt": "Zange", "Kraftwerk Alex": "Kraftwerk", "Klinik Voss": "Klinik", "Hotel Panorama": "Hotel"}
 

@@ -52,7 +52,7 @@ var taten: Array = []
 
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
-	geld = 40; inv = {"messer": 1, "tang": 2, "fisch": 1}; waffe = "messer"; ruestung = ""
+	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; ruestung = ""
 	flaggen = {}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
 	hp = max_hp()
@@ -372,7 +372,7 @@ func entscheide(art: String) -> void:
 ## Berlin ist entschieden, die Welt geht auf
 func beginne_welt(berlin_offen: bool) -> void:
 	kapitel = 2; ort = "berlin"; flugzeit = 0; flaggen.erase("ende_da"); wut = {}
-	flaggen["berlin_offen" if berlin_offen else "berlin_zu"] = true; hp = max_hp(); team_hp = {}
+	setze_quest("crew", 2); flaggen["berlin_offen" if berlin_offen else "berlin_zu"] = true; hp = max_hp(); team_hp = {}
 	setze_quest("schirm", 1)
 
 # --- Speichern ----------------------------------------------------------------

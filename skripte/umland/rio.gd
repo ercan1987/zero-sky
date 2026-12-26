@@ -131,7 +131,7 @@ const D := {
 		{"t": "Mit bloßen Händen kurbeln, bis es hält.", "probe": ["kraft", 9], "zu": "spannen", "nein": "nein"},
 		{"t": "Weitergehen.", "zu": ""}]},
 	"nein": {"t": "Der erste Anker hält. Der zweite hält. Beim dritten hält nur noch dein Rücken. Du brauchst ein richtiges Seil.", "a": [{"t": "Die Seilbahn hatte doch eins.", "zu": ""}]},
-	"netz": {"t": "Kabel ziehen. Dafür bist du auf der Welt. Nach sechs Stunden liegt ein Netz über dem Fels, ein bisschen schief, mit einer Schleife am Rand, weil noch ein Ende übrig war.", "do": ["set:hang_seile", "xp:170"], "a": [{"t": "Am Netz zupfen. Es hält.", "zu": ""}]},
+	"netz": {"t": "Seile spannen. In Tiefhall kann das jedes Kind, nur nicht im Regen. Nach sechs Stunden liegt ein Netz über dem Fels, ein bisschen schief, mit einer Schleife am Rand, weil noch ein Ende übrig war.", "do": ["set:hang_seile", "xp:170"], "a": [{"t": "Am Netz zupfen. Es hält.", "zu": ""}]},
 	"spannen": {"t": "Du drehst, jemand schimpft, das Seil singt immer höher, und dann, bei einem Ton, den man eher in den Zähnen hört, steht der Hang still. Nur für einen Moment. Aber er steht.", "do": ["set:hang_seile", "xp:130"], "a": [{"t": "Den Ton merken.", "zu": ""}]},
 	"danach": {"t": "Das Seil ist straff. Ein Vogel sitzt darauf und benimmt sich, als wäre es für ihn.", "a": [{"t": "Weitergehen.", "zu": ""}]}},
 "ri_meiler": {

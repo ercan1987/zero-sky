@@ -7,10 +7,11 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
+	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
+	elif modus == "mars": await mars()
 	elif modus == "kampf": await kaempfe()
 	elif modus == "angriff": await angriffe()
 	elif modus == "schau": await schau()
@@ -198,10 +199,10 @@ func enden() -> void:
 	start({"kraft": 3, "flink": 4, "auge": 4, "kopf": 7, "stimme": 7}, ["reden", "hacken"], "taktgefuehl")
 	H.reise_an("alex"); await w(.6)
 	await reden("bolle", ["Waffe", "Danke"])
-	await reden("hatice", ["Kann niemand", "Woher kommt", "Ich finde", "Bis bald"])
+	await reden("hatice", ["Wo bin ich", "Vom Mars", "meine Crew", "Dann brauche", "Kann niemand", "Woher kommt", "Ich finde", "Bis bald"])
 	await reden("stulle", ["Ich sehe", "Ich finde"])
 	H.karte._benutzt("leck"); await w(.1); pruef(Spiel.quest("stromdieb") == 2, "Spur gefunden")
-	await reden("milo", ["Ich verrate nichts", "Strippenehre"])
+	await reden("milo", ["Ich verrate nichts", "Marsehrenwort"])
 	await reden("stulle", ["Dein Generator", "Kein Wort"]); pruef(Spiel.f("dieb_geloest"), "Dieb geloest")
 	await reden("krause", ["Sie lassen", "Morgenrot"])
 	await reden("zange", ["Könntest du", "Ich bringe", "Abgemacht"])
@@ -253,7 +254,7 @@ func bilder() -> void:
 	H.reise_an("alex"); await w(1.2); await foto("alex")
 	_setze("hatice", Vector2i(1, 2)); H.karte.zeige_alles = true
 	await w(2.0); await foto("namen"); H.karte.zeige_alles = false
-	await reden("hatice", ["Kann niemand"]); await w(2.5); await foto("dialog"); H.schliesse()
+	await reden("hatice", ["Nein. Ich", "Kann niemand"]); await w(2.5); await foto("dialog"); H.schliesse()
 	Spiel.gib("nagler"); Spiel.gib("naegel", 40); Spiel.gib("kette"); Spiel.gib("tran", 2); Spiel.gib("folie", 2); Spiel.ausruesten("nagler"); H.karte.kleide_an()
 	H.oeffne(Tasche.neu(H)); await w(.3); await foto("tasche"); Spiel.punkte = 9; Spiel.talent_offen = 1; H.oeffne(Bogen.neu(H)); await w(.3); await foto("bogen")
 	H.seekarte(); await w(.2); H.fenster._waehle("oberbaum"); await w(.3); await foto("stadtplan"); H.schliesse()
@@ -672,8 +673,8 @@ func alexplatz() -> void:
 	await _hin("kirche1"); await reden("lumen", ["Nein. Du", "blind", "Beweis zurück"]); await _hin("altar"); await reden("altar", ["Hinter das", "Darüber"]); await _hin("kirche1"); await reden("lumen", ["Theaterscheinwerfer", "Sag es ihnen", "Und bei null", "mutiger"]); pruef(Spiel.f("lumen_klug"), "Lumen")
 	await _hin("brot1"); await reden("wanda", ["Wo ist es", "Fisch lieber", "Guten Appetit", "Danke"]); await w(.3); pruef(_figur("hof1") == null and Spiel.quest("mehl") == 9, "Mehl"); await reden("wanda", ["Zeig mal"]); await w(.3); H.schliesse()
 	await _hin("anzeige"); await reden("anzeige", ["neue Zeile", "NUDELN", "als wäre"]); await _hin("plakat"); await reden("plakat", ["Weiterlesen", "versuche"]); await _hin("neptun"); await reden("neptun", ["Ein Watt", "Mal sehen"])
-	await _hin("bolle"); await reden("bolle", ["Halt die"]) if Spiel.f("bolle_getroffen") else await reden("bolle", ["Ich gehe"]); await reden("bolle", ["Hotel brennt", "Mache ich"]); await _hin("hotel1"); await reden("spaeher1", ["Vesnas Leute", "zählt mich", "Kluge"]); await w(.3); pruef(_figur("hotel1") == null, "Spaeher weg"); await _hin("bolle"); await reden("bolle", ["Vesnas Späher", "Oma"]); pruef(Spiel.quest("spaeher") == 9, "Spaeher")
-	await _hin("hatice"); await reden("hatice", ["Ich finde", "Bis bald"]); await reden("hatice", ["Zwei Finger", "Hebel"]); await reden("hatice", ["trockenen Häuser", "Schlaft"]); await _hin("krause"); await reden("krause", ["Gute Fahrt"]); await reden("krause", ["Musiktruhe spielt", "Danke"])
+	await _hin("bolle"); await reden("bolle", ["Halt die"]) if Spiel.f("bolle_getroffen") else await reden("bolle", ["Ich muss weiter"]); await reden("bolle", ["Hotel brennt", "Mache ich"]); await _hin("hotel1"); await reden("spaeher1", ["Vesnas Leute", "zählt mich", "Kluge"]); await w(.3); pruef(_figur("hotel1") == null, "Spaeher weg"); await _hin("bolle"); await reden("bolle", ["Vesnas Späher", "Oma"]); pruef(Spiel.quest("spaeher") == 9, "Spaeher")
+	await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Bis bald"]); await reden("hatice", ["Zwei Finger", "Hebel"]); await reden("hatice", ["trockenen Häuser", "Schlaft"]); await _hin("krause"); await reden("krause", ["Gute Fahrt"]); await reden("krause", ["Musiktruhe spielt", "Danke"])
 	await _hin("kauf1"); await reden("puppe_chef", ["kaufen. (25", "Sehr gern"]); pruef(Spiel.f("puppen_ruhe") and not _figur("kauf2").feindlich, "Puppen ruhig"); H.karte._benutzt("kiste_kauf"); await w(.3); pruef(H.fenster is Beutefenster, "Fundkoffer"); H.schliesse()
 	await _hin("ring_ansage"); await reden("jupp", ["Wer kämpft", "Dann los", "Kabel-Kurt"]); H.karte.kampf.schnell = true; await w(.2); pruef(H.karte.kampf.aktiv, "Ringkampf 1"); pruef(await bot_kampf(), "Kurt"); await w(1); Spiel.hp = Spiel.max_hp()
 	print("Ring 1: ", Spiel.quest("ring"), " verloren ", Spiel.f("ring_verloren"))
@@ -942,3 +943,15 @@ func film() -> void:
 			elif z and L.ap > 3 and randi() % 3 > 0: k.klick(K.freie_zelle(z.zelle, L.zelle), null); await w(1.0); L.ap = mini(L.ap, 3)
 			else: k.beende_zug()
 	await w(4.0)
+
+## Der Anfang, wie ihn ein neuer Spieler sieht: Vorspann, Kapsel, erste Gespraeche. Bilder nach /tmp/bilder
+func mars() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder")
+	start(); Spiel.aussehen = Aussehen.VORGABE.duplicate(true); H.starte_neu(); await w(2.5)
+	var i := 0
+	while i < 7: await w(1.2); await foto("vorspann%d" % i); H.fenster.weiter(); i += 1
+	while H.karte == null: await w(.2)
+	await w(3); await foto("start"); print("Ort ", H.karte.ort, " Zelle ", H.karte.strippe.zelle, " Auftraege ", Spiel.quest("crew"), Spiel.quest("erde"))
+	await reden("kapsel", ["Logbuch"]); await foto("log"); H.schliesse(); await reden("kapsel", ["Nachrichten"]); await foto("ada"); H.schliesse(); await w(.3)
+	print("Auftraege danach ", Spiel.quest("crew"), Spiel.quest("erde"))
+	await w(.5); await foto("kapsel_nah")

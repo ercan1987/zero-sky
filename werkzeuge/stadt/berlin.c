@@ -95,6 +95,33 @@ static void kirche(){float x0=-46,x1=-26,y0=-62,y1=-50;Tuer t[3]={{1,-56,2.4f},{
 static void altbauzimmer(float x0,float y0,float x1,float y1,int seed){ // Wohnung mit zwei Zimmern
  float mx=(x0+x1)/2;Q(mx-.1f,y0+.3f,0,mx+.1f,(y0+y1)/2-1.0f,2.9f,iTap2);Q(mx-.1f,(y0+y1)/2+1.0f,0,mx+.1f,y1-.4f,.5f,iTap2);bett(x0+1.4f,y0+.4f,0,seed%2?mStoffR:mStoffB);schrank(x0+3.6f,y0+.35f,0,1.4f,mHolzD);kueche(mx+1.6f,y0+.35f,0);tafel(mx+3.2f,(y0+y1)/2+.8f,seed*13%40,seed*3,mHolzD);teppich(x0+2.8f,(y0+y1)/2+1.6f,5,2.6f,1.8f,seed%2?mStoffB:mStoffR);sofa(x0+.45f,(y0+y1)/2+1.4f,-90,1.9f,seed%2?mStoffG:mStoffR);regal(x1-1.8f,y0+.35f,0,1.8f,seed*7,seed%2+1);haengel(x0+2.8f,(y0+y1)/2,0xffb060,4.5f,7);haengel(mx+3,(y0+y1)/2,0xffb060,4.5f,7);}
 #include "berlin2.h"
+// ---- Die Kapsel aus Tiefhall: haengt nicht mehr, sie liegt. Der Fallschirm klebt noch an der Kugel. Immer zuletzt bauen, sonst verschieben sich die Muster der uebrigen Stadt
+#define KX (-10.5f)
+#define KY (-31.3f)
+static int ohne_kapsel(){return getenv("OHNEKAPSEL")!=NULL;}
+static void kapsel_boden(){if(ohne_kapsel())return;rund(B_SCHLAMM,KX,KY,3.1f,.05f);rund(B_SCHLAMM,KX-2.0f,KY-1.4f,2.0f,.05f);rund(B_SCHLAMM,KX+2.4f,KY+2.0f,1.4f,.05f);}
+static void kapsel(){if(ohne_kapsel())return;
+ int ke=mat(M_PAINT,0xc6c2b4,0,.35f,30,0,.10f,-.6f),kr=mat(M_PAINT,0x4a4540,0,.2f,18,0,.25f,.12f),si=mat(M_PAINT,0xd0482a,0,.3f,24,0,.05f,-.6f),to=mat(M_CLOTH,0xc9c3b4,0,.10f,10,0,.25f,0),tr=mat(M_CLOTH,0xc4502e,0,.10f,10,0,.25f,0),se=mat(M_ROPE,0xc25a30,0,.05f,8,0,0,0);
+ // Rumpf: Kegelstumpf, schief im Dreck, Hitzeschild unten, Luke offen
+ setT(KX,KY,.55f,35,-13,9);
+ gbegin();K=.10f;cyl(0,0,.10f,1.95f,1.62f,.92f,ke);ell(0,0,1.95f,.92f,.92f,.34f,ke);K=0;SUBT=1;{Prim*p=prim(P_BOX,V(.62f,.98f,.98f),0,0,-32,mBlack);p->a=.44f;p->b=.62f;p->c=.56f;p->r=.16f;}SUBT=0;gend();
+ gbegin();K=.05f;ell(0,0,.12f,1.74f,1.74f,.52f,kr);K=0;tor(0,0,.16f,1.70f,.075f,0,0,0,mDark);gend();
+ gbegin();tor(0,0,1.50f,1.125f,.055f,0,0,0,si);tor(0,0,1.36f,1.18f,.022f,0,0,0,si);tor(0,0,2.06f,.70f,.06f,0,0,0,mDark);cyl(0,0,2.12f,2.42f,.40f,.34f,mDark);gend();
+ gbegin();for(int i=0;i<6;i++){float a=i*1.047f+.25f;box(cosf(a)*1.40f,sinf(a)*1.40f,.62f,.13f,.13f,.10f,.03f,mDark);}for(int i=0;i<3;i++){float a=2.6f+i*.75f;ell(cosf(a)*1.22f,sinf(a)*1.22f,1.12f,.20f,.20f,.20f,mGlass);}gend();
+ gbegin();for(int i=0;i<4;i++)nline(V(.30f+i*.16f,.62f-i*.10f,.70f),V(.30f+i*.16f,.62f-i*.10f,1.25f),.018f,mNc);box(.42f,.55f,.62f,.40f,.40f,.05f,.02f,mStoffG);gend();light(.75f,1.25f,1.0f,0x25e2ff,3.2f,4.5f,0);light(1.4f,2.2f,.9f,0xffc890,2.2f,5,0);
+ gbegin();ell(0,0,2.52f,.10f,.10f,.10f,mLampR);gend();light(0,0,2.8f,0xff4a30,2.4f,4,0);
+ // Luke im Gras, Kisten, Schleifspur
+ setT(KX+2.35f,KY+2.55f,.16f,20,8,-5);gbegin();box(0,0,0,.52f,.62f,.06f,.05f,ke);box(0,0,.05f,.52f,.05f,.03f,.01f,si);tor(0,-.2f,.08f,.13f,.025f,0,0,0,mDark);gend();
+ setT(KX+3.4f,KY+.5f,.24f,-25,0,0);gbegin();box(0,0,0,.36f,.26f,.22f,.04f,ke);box(0,0,.12f,.37f,.27f,.025f,.01f,si);gend();
+ trumm(KX-2.6f,KY-1.8f,1.5f,931,14);trumm(KX+1.2f,KY+2.9f,1.2f,937,8);
+ // Fallschirm: elf Bahnen, abwechselnd weiss und rot, ueber der Kugel und in Fetzen herunter
+ v3 C=V(10,-28,14.4f);setT(0,0,0,0,0,0);
+ for(int i=0;i<11;i++){float fi=(76+i*6.6f)*DEG,R=10.42f,th=(44+R0(i,941)*14)*DEG;int m=i%2?tr:to;v3 q=V(C.x+cosf(fi)*cosf(th)*R,C.y+sinf(fi)*cosf(th)*R,C.z+sinf(th)*R);float ende=(-2-R0(i,942)*22)*DEG;int n=7;float hw=.60f;
+  for(int k=1;k<=n;k++){float t=th+(ende-th)*k/n;v3 p=V(C.x+cosf(fi)*cosf(t)*R,C.y+sinf(fi)*cosf(t)*R,C.z+sinf(t)*R),d=sub(p,q),mi=mul(add(p,q),.5f);float l=len(d);float nei=atan2f(d.z,-hypotf(d.x,d.y)*(k*2>n&&cosf(t)<cosf(th)?1:-1));(void)nei;float el=(th+(ende-th)*(k-.5f)/n)/DEG;setT(mi.x,mi.y,mi.z,fi/DEG,0,-el);gbegin();box(0,0,0,.028f,hw*(.80f+.2f*cosf(t)),l*.54f,.02f,m);gend();setT(0,0,0,0,0,0);q=p;}
+  float lz=.7f+R0(i,943)*1.7f;setT(q.x+cosf(fi)*.04f,q.y+sinf(fi)*.04f,q.z-lz/2,fi/DEG,0,0);gbegin();for(int s=-1;s<2;s++)boxr(.05f*s*s,s*.34f,-(R0(i*3+s,944))*.5f*lz*.4f,.025f,.17f,lz*.5f*(.75f+.35f*R0(i*3+s,945)),.02f,s*2.5f,0,0,m);gend();setT(0,0,0,0,0,0);
+  // Leinen: die meisten sind durch, drei fuehren noch zur Kapsel
+  v3 u=V(q.x,q.y,q.z-lz*.7f);if(i==10||i==8||i==9){v3 z=V(KX+.35f,KY-.1f,2.75f),a=u;for(int k=1;k<=9;k++){v3 b=mix3(u,z,k/9.f);b.z-=2.2f*(k/9.f)*(1-k/9.f);gbegin();cap(a,b,.03f,.03f,se);gend();a=b;}}else{gbegin();cap(u,V(u.x+(R0(i,946)-.5f)*.8f,u.y+(R0(i,947)-.5f)*.8f,u.z-1.6f-R0(i,948)*3),.022f,.022f,se);gend();}}
+ tag("kapsel",KX,KY,1.75f);mark("kapsel",KX+2.6f,KY+3.4f);mark("absturz",KX+4.4f,KY+5.0f);}
 int main(int c,char**v){VD=V(-.61237f,-.61237f,-.5f);kitmats();dingmats();stadtmats();SEA=1;stile_berlin();
  SUN=norm(V(-.25f,.6f,.95f));SUNC=V(.60f,.66f,.74f);SKY=V(.36f,.43f,.52f);BOUNCE=V(.12f,.15f,.16f);SUNK=2.2f;FOGC=V(.13f,.17f,.20f);WET=.8f;
- plan();fernsehturm();rathaus();kirche();bahnhof();bezirk();ground();streuen();lauf("alex",c,v);return 0;}
+ plan();fernsehturm();rathaus();kirche();bahnhof();bezirk();kapsel_boden();ground();streuen();kapsel();lauf("alex",c,v);return 0;}

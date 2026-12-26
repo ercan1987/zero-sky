@@ -15,10 +15,11 @@ func _ready() -> void:
 func zeige(o: String, p: float) -> void:
 	ort = o; zeit = 0
 	_b.texture = load(Daten.bild("res://karten/" + o)); _m.set_shader_parameter("tiefe", load(Daten.bild("res://karten/%s_tiefe" % o))); sonne = p
+	_m.set_shader_parameter("nebel", 0.0 if o in ["tiefhall", "schwarm"] else .38) # unter Stein und im All ziehen keine Schwaden
 
 func _process(dt: float) -> void:
 	zeit += dt
 	var z := maxf(size.x / 3200.0, size.y / 2000.0) * 1.28
 	_b.size = Vector2(3200, 2000) * z
 	var frei := _b.size - size
-	_b.position = -frei * Vector2(.5 + .42 * sin(zeit * .035 - .5), .34 + .22 * sin(zeit * .027))
+	_b.position = -frei * Vector2(.5 + .42 * sin(zeit * .035 - .5), (.97 if ort == "tiefhall" else .34 + .22 * sin(zeit * .027)))

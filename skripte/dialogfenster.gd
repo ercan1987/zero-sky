@@ -44,7 +44,7 @@ func gehe_zu(k: String) -> void:
 	knoten = k
 	var d: Dictionary = Dialoge.D[id][k]
 	if d.has("do"): Spiel.wirke(d.do)
-	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0; Ton.sprich(id, _t.text)
+	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0; Ton.sprich(d.get("wer", id), _t.text)
 	Fenster.leere(_a)
 	var i := 0
 	for a: Dictionary in d.a:

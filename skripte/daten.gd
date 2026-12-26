@@ -73,6 +73,8 @@ var GEGENSTAENDE := {
 	"tran": {"n": "Klarsaft", "art": "heilung", "heil": 34, "wert": 32, "txt": "Heilt 34 Punkte. Leuchtet im Dunkeln, du danach auch ein bisschen."},
 	"fisch": {"n": "Spreefisch am Draht", "art": "heilung", "heil": 8, "wert": 6, "txt": "Heilt 8 Punkte. Nicht nach den Augen fragen."},
 	"wasser": {"n": "Filterwasser", "art": "heilung", "heil": 12, "wert": 18, "txt": "Heilt 12 Punkte. Überall Wasser, und das hier kann man trinken."},
+	"erde": {"n": "Eine Handvoll Erde", "art": "quest", "wert": 0, "ico": "schrott", "txt": "Schwarz, krümelig, riecht nach Regen. Zwei Würmer, einer heißt Norbert. Für Tiefhall."},
+	"vogelbuch": {"n": "Vogelbuch", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "»Heimische Vögel«, 1987. Auf Seite 40 der Kranich, auf 112 die Schwalbe, auf 118 der Storch. Vorn steht: Gehört Ada Lindow. Bitte zurückgeben."},
 	"oelzeug": {"n": "Signaljacke", "art": "ruestung", "rs": 1, "wert": 30, "txt": "Schutz 1. Orange, damit man dich im Nebel findet."},
 	"kette": {"n": "Keramikweste", "art": "ruestung", "rs": 3, "wert": 120, "txt": "Schutz 3. Hat schon jemandem gehört, der sie nicht mehr braucht."},
 	"taucher": {"n": "Exopanzer", "art": "ruestung", "rs": 5, "wert": 260, "minus": 1, "txt": "Schutz 5, kostet 1 Aktionspunkt pro Runde."},
@@ -196,8 +198,15 @@ var QUESTS := {
 	"schirm": ["Die zehn anderen", {
 		1: "Station 9 war eine von elf. Zehn andere halten den Himmel über der Welt zu, und solange sie laufen, schließen sie jede Lücke. Flieg mit dem Kormoran in die Städte und entscheide dort, an jedem Pult: freigeben oder halten.",
 		9: "Alle elf Stationen sind entschieden."}],
+	"crew": ["Elf Vögel", {
+		1: "Elf Kapseln sind gefallen, deine ist nur eine davon. Die anderen sind weitergeflogen, jede in eine andere Richtung: Cass, Ivo, Sanne, Elim, Nuri, Ragna, Jaro, Wen, Mika und Anselm. Juno hat in der Nacht mitgehört. Vielleicht weiß auch der etwas, der auf dem Teufelsberg sendet.",
+		2: "Zehn Lampen blinken auf dem Pult im Teufelsberg, eine für jede Stadt mit einer Station. Dort müssen die Kapseln liegen. Juno rechnet die genauen Orte noch aus. Bis dahin: Augen auf, in jeder Stadt.",
+		9: "Alle elf Vögel sind gezählt."}],
+	"erde": ["Eine Handvoll Erde", {
+		1: "Tiefhall braucht lebende Erde, und der Erdkasten ist leer. Rund um den Alex gibt es nur Schlamm voller Salz und Asche. Aber irgendwo in dieser Stadt baut jemand Gemüse an, angeblich unter violetten Lampen in der Reichstagskuppel.",
+		9: "Eine Handvoll schwarze Erde mit zwei Würmern liegt im Erdkasten. Einer heißt Norbert."}],
 	"zaehler": ["Der Zähler", {
-		1: "Seit drei Nächten läuft in jedem Implantat der Stadt derselbe Zähler rückwärts. Kugelwartin Hatice will wissen, was bei null passiert. Codeleserin Juno könnte es herausfinden, aber sie sitzt an der Oberbaumbrücke fest.",
+		1: "Seit deinem Absturz läuft in jedem Implantat der Stadt derselbe Zähler rückwärts. Kugelwartin Hatice will wissen, was bei null passiert. Codeleserin Juno könnte es herausfinden, aber sie sitzt an der Oberbaumbrücke fest.",
 		2: "Juno hat das Signal gelesen: SCHIRM ENDE. Es kommt vom Teufelsberg, aus der alten Abhörstation.",
 		3: "Der Horcher von Station 9 hat es bestätigt: Der Himmel ist nicht mehr von allein zu. Ein Drohnenschwarm hält die Asche oben. Nun liegt die Entscheidung bei dir.",
 		9: "Entschieden."}],

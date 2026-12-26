@@ -254,7 +254,7 @@ const D := {
 	"danach": {"t": "Neben Y + L hängt ein zweites Schloss, ganz neu. Darauf steht nur: Na also.", "a": [{"t": "Na also.", "zu": ""}]}},
 
 "celeste": {
-	"erst": {"t": "Stehen bleiben. Augen zu. … Salz, Motoröl, nasse Wolle und, ganz hinten, Brandenburg im Regen. Sie kommen aus Berlin, und Sie haben lange nicht gut geschlafen. Mbaye, Céleste. Ich sammle Gerüche, die es nicht mehr gibt.", "do": ["set:celeste_getroffen"], "a": [
+	"erst": {"t": "Stehen bleiben. Augen zu. … Salz, Motoröl, Berlin im Regen. Und dahinter … nichts. Gar nichts, wie ein Zimmer, in dem noch nie jemand gewohnt hat. Von wie weit kommen Sie her? Nein, sagen Sie es nicht. Schlafen Sie lieber. Mbaye, Céleste. Ich sammle Gerüche, die es nicht mehr gibt.", "do": ["set:celeste_getroffen"], "a": [
 		{"t": "Was haben Sie denn da?", "zu": "was"}, {"t": "Wer ist die alte Dame auf dem Sofa?", "zu": "arnaud"}, {"t": "Verkaufen Sie auch etwas?", "zu": "", "do": ["laden:celeste"]}, {"t": "Ich lüfte dann mal.", "zu": ""}]},
 	"was": {"t": "Sommergewitter auf Asphalt. Schulflur, erster Tag. Das Innere eines Autos, das jemand liebt. Eine Orange, drei Zimmer weiter. Das hier ist ein leerer Strand um sechs Uhr früh, davon habe ich nur noch vier Tropfen, die sind nicht zu verkaufen. Die sind für den Tag, an dem ich sie brauche.", "a": [{"t": "Darf ich an der Orange riechen?", "zu": "orange"}, {"t": "Und die alte Dame?", "zu": "arnaud"}]},
 	"orange": {"t": "(Ein Tropfen auf ein Stück Papier. Du riechst daran. Jemand schält sie, drei Zimmer weiter, und gleich ruft er dich. Und dann ist es wieder ein Stück Papier.)", "do": ["heile", "einmal:pa_orange:xp:40"], "a": [{"t": "Noch einmal … nein. Danke.", "zu": ""}]},

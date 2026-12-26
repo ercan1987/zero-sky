@@ -6,6 +6,8 @@ Rundenbasiertes Cyberpunk-Endzeit-Rollenspiel im auftauchenden Berlin und in zeh
 
 2049 schlug ein Meteorit in die Antarktis ein. Das Meer stieg sechzig Meter, der Himmel ist zu. Unter der Asche friert das Eis am Pol wieder fest, und die Städte tauchen auf. 2097 läuft in jedem Implantat der Stadt derselbe Zähler rückwärts.
 
+Du kommst vom Mars. Die Kolonie Tiefhall stirbt an ihrer Sauberkeit, deine Flotte sollte lebende Erde holen und ist über Berlin zerbrochen. Deine Kapsel liegt am Fernsehturm, zehn andere sind irgendwo in der Welt. Konzept der Hauptfigur mit allen Entscheidungen: https://claude.ai/artifact/Jp3KVvR12g6UBrsdrWgw6j (Stand: `KONZEPT_MARS.md`).
+
 Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Chakra Petch und Barlow Condensed (SIL Open Font License, Lizenzen in `schrift/`).
 
 ## Schauplätze

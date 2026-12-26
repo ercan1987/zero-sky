@@ -59,3 +59,13 @@ Weltstädte: Geschichte in `skripte/staedte/<stadt>.gd`, alles für die große K
 - `unsicht.py <stadt>` nennt Gegenstände, die hinter Wänden verschwinden, `frei_.py <stadt> x y` die nächsten sichtbaren freien Stellen, `erreich.py <stadt>` unerreichbare Marken. Alle drei lesen die grobe Karte aus `stadt.sh <stadt>`.
 - `basisfix.sh <stadt> "basis_name u v b h"` rechnet kleine Ausbesserungen nach und packt neu.
 - `../einbau.sh <stadt> <monster> <figuren…>` legt Figuren und Porträts ins Spiel, `../pruefen.sh <stadt>` spielt die Stadt durch, `../stand.sh weg|her <stadt>` parkt halbfertige Städte.
+
+## Kleine Aenderung an einer fertigen Stadt
+`flicken_stadt.py` setzt einen neu gerechneten Ausschnitt in eine fertige `.stadt` ein, ohne die ganze Stadt neu zu rechnen. Ablauf am Beispiel der Kapsel am Alex (Schalter `OHNEKAPSEL` im Programm):
+```
+gcc -DALTPID -O3 -march=native -ffast-math -w -o berlin berlin.c -lm -lpthread   # ALTPID nur fuer Berlin, sonst stimmen die Muster nicht
+(cd mit;  berlin 1 4 23 -43 1248 1680); (cd ohne; OHNEKAPSEL=1 berlin 1 4 23 -43 1248 1680); (cd grob; berlin 8 1)
+python3 flicken_stadt.py alex 23 -43 mit ohne grob karten/alex.stadt kapsel      # schreibt alex.stadt.neu
+python3 stadtblick.py karten/alex.stadt.neu 5500 1300 1500 1500 /tmp/s.jpg       # ansehen
+```
+Neue Bauteile immer nach `streuen()` anhaengen, Bodenflaechen vor `ground()`.

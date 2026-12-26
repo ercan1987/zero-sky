@@ -1,8 +1,18 @@
 [
 	{
 		"wer": "bolle",
-		"text": "Halt, wer da? Ach, die Strippe. 'tschuldige, bei dem Nebel erkenn ick meine eigene Oma nich. Hatice sucht dich, hinten am Eingang zur Kugel. Is wegen dem Zähler.",
-		"datei": "e4e3b46a6f18"
+		"text": "Halt, wer da? … Ach, dit Ding vom Turm. Kann ja loofen! 'tschuldige, is nich bös jemeint. Drei Nächte ham wir dich da oben baumeln sehn, da jewöhnt man sich an eenen. Sag ma, haste den ooch im Auge? Den Zähler?",
+		"datei": "e1fb5727288d"
+	},
+	{
+		"wer": "bolle",
+		"text": "Laut. Erst hat's jeblitzt, denn kam dit Zelt runter, rot und weiß wie früher uffm Rummel. Und unten dran hingst du. Die Kinder ham jedacht, der Zirkus kommt. Und keene Minute später jing der Zähler los. Ick sach nur, wat ick jesehn hab.",
+		"datei": "4c668bfd00e6"
+	},
+	{
+		"wer": "bolle",
+		"text": "Ick gloob jar nüscht, ick bin die Wache. Aber wennde rauskriegst, wat bei null is, denn fragt nachher ooch keener mehr, wer anjefangen hat.",
+		"datei": "1e13f9d263df"
 	},
 	{
 		"wer": "bolle",
@@ -36,8 +46,28 @@
 	},
 	{
 		"wer": "hatice",
-		"text": "Da bist du ja. Zweihundert Leute, und jeder hat dieselben Zahlen im Auge. Die Kinder zählen schon mit. Du ziehst die Kabel in dieser Stadt, also sag mir: Wer schickt uns das, und was passiert bei null?",
-		"datei": "44e48db84aeb"
+		"text": "Du stehst. Gut. Drei Nächte hingst du da oben an einer Strippe, und der halbe Alex hat gewettet, ob sie hält. Hatice Brandt. Ich habe dich abgeschnitten. Jetzt sag mir eins: In der Nacht, in der du vom Himmel gefallen bist, ging in jedem Auge hier ein Zähler an. Ist das deiner?",
+		"datei": "151a48eb7909"
+	},
+	{
+		"wer": "hatice",
+		"text": "Dachte ich mir. Wer so guckt wie du, weiß noch weniger als wir. Dann finden wir es zusammen heraus. Zweihundert Leute, und die Kinder zählen schon mit. Wer schickt uns das, und was passiert bei null?",
+		"datei": "bc0d27bbc1e4"
+	},
+	{
+		"wer": "hatice",
+		"text": "Berlin. Was davon übrig ist. Das Meer stand sechzig Meter hoch, jetzt geht es zurück, und was auftaucht, wird bewohnt. Wir leben von Kabeln, Algen und schlechter Laune. Und wo kommst du her, so frisch gewaschen?",
+		"datei": "68d5f05aec88"
+	},
+	{
+		"wer": "hatice",
+		"text": "Vom Mars. … Vor einer Woche hätte ich gelacht. Da oben hat also die ganze Zeit jemand gewohnt. Achtundvierzig Jahre. Und keiner hat angerufen.",
+		"datei": "14d9abd59766"
+	},
+	{
+		"wer": "hatice",
+		"text": "In der Nacht sind mehrere gefallen, das haben alle gesehen. Aber nur du bist hier gelandet. Die anderen sind weitergeflogen, nach allen Seiten, bis man sie nicht mehr sah. Wenn jemand weiß, wohin, dann Juno. Die horcht nachts nach oben.",
+		"datei": "150244e1f58c"
 	},
 	{
 		"wer": "hatice",
@@ -56,8 +86,8 @@
 	},
 	{
 		"wer": "hatice",
-		"text": "Dein Boot liegt am Südsteg. Und beeil dich. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt.",
-		"datei": "d7fb780359ad"
+		"text": "Nimm das Boot am Südsteg. Und wunder dich nicht: Die Leute nennen dich die Strippe, weil du an einer hingst. So was wird man in Berlin nicht wieder los. Beeil dich. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt.",
+		"datei": "0710d873a3e5"
 	},
 	{
 		"wer": "hatice",
@@ -111,8 +141,8 @@
 	},
 	{
 		"wer": "zange",
-		"text": "Nicht anfassen, das steht unter Strom. Das da auch. Das da ist mein Mittagessen. Zange, angenehm. Ich nehme Dinge auseinander und verkaufe, was übrig bleibt.",
-		"datei": "6d7fdfd116c2"
+		"text": "Nicht anfassen, das steht unter Strom. Das da auch. Das da ist mein Mittagessen. Zange, angenehm. Ich nehme Dinge auseinander und verkaufe, was übrig bleibt. … Dein Anzug. Hängst du an dem?",
+		"datei": "c04e72a8ccad"
 	},
 	{
 		"wer": "zange",
@@ -151,13 +181,28 @@
 	},
 	{
 		"wer": "linh",
-		"text": "Setz dich, Ärmel hoch. Welcher Arm ist echt? Egal, ich repariere beide. Voss, Implantatärztin. Ich behandle Aschelunge, lose Buchsen und schlechte Entscheidungen, das Letzte nur gegen Aufpreis.",
-		"datei": "058e72f712c7"
+		"text": "Setz dich, Ärmel hoch. Welcher Arm ist echt? … Beide. Und alle Zähne. So etwas kenne ich nur aus dem Lehrbuch. Voss, Implantatärztin. Ich behandle Aschelunge, lose Buchsen und schlechte Entscheidungen, das Letzte nur gegen Aufpreis.",
+		"datei": "0fb57d2594b4"
 	},
 	{
 		"wer": "linh",
 		"text": "Wer blutet, und in welcher Farbe?",
 		"datei": "4960cf8b8892"
+	},
+	{
+		"wer": "linh",
+		"text": "Das, was hier jeder hat. Mit dem Regen kommen Fäden herunter, silbern, feiner als ein Haar. Man atmet sie ein, sie wachsen, man hustet, und mit Glück wird man fünfzig. Nachts, neben einem Kabel, hörst du sie summen. Die Leute sagen dazu: das Rauschen.",
+		"datei": "3989dd2e29b6"
+	},
+	{
+		"wer": "linh",
+		"text": "Von oben. Mehr weiß keiner. Ich habe sie unter dem Mikroskop gehabt. Asche wächst nicht, das hier schon. Irgendwer hat sich dabei etwas gedacht. Ich wüsste gern, wer.",
+		"datei": "11038f63a943"
+	},
+	{
+		"wer": "linh",
+		"text": "(Sie hält dir ein Glas vor den Mund und wartet.) Nichts. Kein einziger Faden. Deine Lunge ist das sauberste Zimmer der Stadt. Kragen zu, wenn es regnet, nur Gefiltertes trinken, nicht beißen lassen. Und erzähl keinem, was du wert bist.",
+		"datei": "6fb7cc973528"
 	},
 	{
 		"wer": "linh",
@@ -271,8 +316,13 @@
 	},
 	{
 		"wer": "milo",
-		"text": "Bist du eine echte Strippe? Hast du schon mal was gesehen, das von allein wächst?",
-		"datei": "b4923c6122d7"
+		"text": "Bist du die Strippe? Die echte, vom Turm? Gibt es da, wo du herkommst, Hunde?",
+		"datei": "c02d4e5eee81"
+	},
+	{
+		"wer": "milo",
+		"text": "Bohnen sind keine Hunde. … Hast du schon mal was gesehen, das von allein wächst? Ohne dass einer daran dreht?",
+		"datei": "d0ad2cd7a529"
 	},
 	{
 		"wer": "milo",
@@ -371,6 +421,16 @@
 	},
 	{
 		"wer": "edda",
+		"text": "Erde verschenke ich nicht, solange mir drei Drohnen den Dünger wegschießen. Das hier ist alles, was wir haben. Hilf mir mit der Plattform, dann reden wir über eine Handvoll.",
+		"datei": "d5de43c57902"
+	},
+	{
+		"wer": "edda",
+		"text": "Die schwarze? Die habe ich zwanzig Jahre gefüttert wie ein Haustier. Wofür? … Für Kinder, die noch nie welche gerochen haben. (Sie sagt eine Weile nichts. Dann gräbt sie mit beiden Händen.) Da. Zwei Würmer sind auch drin. Der dicke heißt Norbert.",
+		"datei": "1ebb0971c0ef"
+	},
+	{
+		"wer": "edda",
 		"text": "Drei Stück, vom Teufelsberg. Seit der Zähler läuft, hocken sie auf unserer Landeplattform und schießen auf jeden, der näher kommt. Ohne Plattform kein Dünger, ohne Dünger keine Kuppel. Mach sie kaputt. Oder schalte sie ab, sie hängen an unserem Laderegler, vorn bei den Solarpaneelen.",
 		"datei": "f51a4635d4e8"
 	},
@@ -406,8 +466,8 @@
 	},
 	{
 		"wer": "wache",
-		"text": "Stehen bleiben, Orange. Die Brücke gehört Vesna. Wer rüber will, zahlt vierzig Watt oder hat einen verdammt guten Grund.",
-		"datei": "94d79156e641"
+		"text": "Stehen bleiben, du Glühbirne. Dich sieht man ja bis Spandau. Die Brücke gehört Vesna. Wer rüber will, zahlt vierzig Watt oder hat einen verdammt guten Grund.",
+		"datei": "2a7a7f8ca167"
 	},
 	{
 		"wer": "wache",
@@ -436,8 +496,8 @@
 	},
 	{
 		"wer": "vesna",
-		"text": "Sieh an, eine Strippe. Die Einzigen, die in dieser Stadt noch etwas verbinden. Rührend. Du hast genau so lange Zeit, wie meine Nudeln kochen.",
-		"datei": "158e298a761d"
+		"text": "Sieh an, die Strippe. Fällt vom Himmel, und kaum steht sie, will sie etwas. Rührend. Du hast genau so lange Zeit, wie meine Nudeln kochen.",
+		"datei": "ed4ce09ddb5c"
 	},
 	{
 		"wer": "vesna",
@@ -466,8 +526,8 @@
 	},
 	{
 		"wer": "vesna",
-		"text": "Strom für alle vierzehn. Das hat noch keiner angeboten, die meisten bieten mir eine Zelle an, und zwar keine geladene. Nimm die Kleine mit. Aber wenn du lügst, finde ich dich, Orange. Du leuchtest.",
-		"datei": "348a0320e711"
+		"text": "Strom für alle vierzehn. Das hat noch keiner angeboten, die meisten bieten mir eine Zelle an, und zwar keine geladene. Nimm die Kleine mit. Aber wenn du lügst, finde ich dich. Das ist nicht schwer. Du leuchtest.",
+		"datei": "4d71f8a24a7b"
 	},
 	{
 		"wer": "vesna",
@@ -526,6 +586,11 @@
 	},
 	{
 		"wer": "juno",
+		"text": "Elf Stimmen auf einmal, das war ein Durcheinander wie in der Nudelbar. Dann hat jede Kapsel eine andere Richtung genommen. Ich habe zehn Kurven auf Papier. Gib mir Zeit und einen Bleistift, dann mache ich daraus zehn Orte. Deine war übrigens die, die geflucht hat.",
+		"datei": "eb1f6c524afd"
+	},
+	{
+		"wer": "juno",
 		"text": "Ich halte die Leitung frei. Wenn du oben jemanden brauchst, der den Schwarm Stück für Stück herunterzählt: Ich sitze am Netz.",
 		"datei": "272463368375"
 	},
@@ -533,6 +598,31 @@
 		"wer": "horcher",
 		"text": "Kennung erkannt. Besuch. Nach siebzehntausend Tagen Besuch. Verzeih die Stimme, sie ist aus einem Aufzug. Ich bin der Horcher. Die anderen acht liegen hinter dem Turm.",
 		"datei": "1de897c43e4c"
+	},
+	{
+		"wer": "horcher",
+		"text": "Vom Mars. … Zwölf Jahre lang habe ich jede Nacht zu euch hinaufgefunkt, bis der Schirm zu dicht war. Hier lebt noch jemand, bitte kommen. Es kam nie etwas zurück. Ich habe mir gesagt, die Antenne steht schief. Stand sie schief?",
+		"datei": "071a6924b180"
+	},
+	{
+		"wer": "horcher",
+		"text": "Danke. Das war sehr freundlich gelogen. Ich habe sie viertausendmal nachgemessen.",
+		"datei": "372191c9d834"
+	},
+	{
+		"wer": "horcher",
+		"text": "Still. … Viertausend Nächte. Dann hat dort oben jemand sehr gute Ohren und einen sehr schlechten Schlaf. Nun ja. Du bist ja jetzt da.",
+		"datei": "c9fa650553a9"
+	},
+	{
+		"wer": "horcher",
+		"text": "Er stand auf acht Jahren. Dann seid ihr hindurchgefallen, genau an der dünnsten Stelle, und er stand auf sieben Tagen. Schuld ist ein großes Wort. Ihr habt geklingelt, und die Tür ist aus den Angeln gefallen.",
+		"datei": "147c96c60e2d"
+	},
+	{
+		"wer": "horcher",
+		"text": "Eure Steuerung hat das Einzige angepeilt, was hier unten noch sendet, und das bin ich. Eine kam zu mir, das bist du. Die anderen sind weitergeflogen. Auf meinem Pult gab es immer zehn Lampen, die nur leuchten. Seit jener Nacht blinken sie. Ich weiß nicht, was das heißt. Ich glaube, du schon.",
+		"datei": "424fc6d54429"
 	},
 	{
 		"wer": "horcher",
@@ -801,6 +891,16 @@
 	},
 	{
 		"wer": "addo",
+		"text": "Ada Lindow? Malplaquetstraße, Vorderhaus, jeden Abend mit dem Fernrohr auf dem Balkon? Die hat mir mein erstes Buch geliehen. Über Vögel. Dann ist sie weggeflogen, und ich hatte es immer noch. … Sie lebt?",
+		"datei": "19b52f606c25"
+	},
+	{
+		"wer": "addo",
+		"text": "(Sie sucht sehr lange in einem Regal, das sie auswendig kennt.) Hier. Kranich, Schwalbe, Storch, alles drin. Bring es ihr. Sag ihr, es hat sich verspätet. Und sag ihr, das Fernrohr hat jemand gestohlen, aber der Balkon steht noch.",
+		"datei": "d21fd8e6ac4b"
+	},
+	{
+		"wer": "addo",
 		"text": "Du schon wieder. Gut. Bücher mögen Wiederholungstäter.",
 		"datei": "567c3f08d710"
 	},
@@ -876,8 +976,8 @@
 	},
 	{
 		"wer": "jupp",
-		"text": "… (Er lässt das Mikrofon sinken.) Berta ist noch nie umgefallen. Nicht einmal, als das Dach kam. … Meine Damen, meine Herren: Der Gürtel geht an jemanden, der nachts Kabel zieht. Hundertzwanzig Watt. Und das hier hat dem letzten Meister gehört. Er braucht es nicht, er hat jetzt eine Bäckerei.",
-		"datei": "a6ecac5eb0ee"
+		"text": "… (Er lässt das Mikrofon sinken.) Berta ist noch nie umgefallen. Nicht einmal, als das Dach kam. … Meine Damen, meine Herren: Der Gürtel geht an jemanden, der neulich noch am Fernsehturm hing. Hundertzwanzig Watt. Und das hier hat dem letzten Meister gehört. Er braucht es nicht, er hat jetzt eine Bäckerei.",
+		"datei": "fa06c1a64cb2"
 	},
 	{
 		"wer": "jupp",
@@ -891,8 +991,8 @@
 	},
 	{
 		"wer": "nour",
-		"text": "Moment. … Und das, Kinder, ist eine Strippe. Strippen fallen nicht vom Himmel, sie klettern hin. Pause! … Nour Haddad. Neun Schüler, eine Tafel. Der dritte Stock war letztes Jahr noch Strand.",
-		"datei": "d82425977e74"
+		"text": "Moment. … Und das, Kinder, ist die Strippe. Ja, vom Himmel gefallen. Nein, nicht anfassen. Pause! … Nour Haddad. Neun Schüler, eine Tafel und seit drei Tagen nur noch ein Thema. Der dritte Stock war letztes Jahr noch Strand.",
+		"datei": "beb2a9e41bd1"
 	},
 	{
 		"wer": "nour",
@@ -1078,6 +1178,51 @@
 		"wer": "spaeher1",
 		"text": "»Nichts zu holen.« Das ist ja nicht einmal gelogen. Abgemacht.",
 		"datei": "e99c2b8d1374"
+	},
+	{
+		"wer": "a_kapsel",
+		"text": "Deine Kapsel. Drei Meter hoch, halb im Schlamm, und schon hat jemand mit Kreide darangeschrieben: Vorsicht, frisch gefallen. Die rote Lampe blinkt noch. Drinnen läuft der Bordrechner auf dem letzten Rest Strom.",
+		"datei": "e2473c592d79"
+	},
+	{
+		"wer": "a_kapsel",
+		"text": "Deine Kapsel. Die Kreideschrift ist verlaufen, die Lampe blinkt noch. Auf dem Sitz liegt ein Blatt. Du brauchst einen Moment, bis dir einfällt, dass so etwas von Bäumen kommt.",
+		"datei": "2e53f251d11a"
+	},
+	{
+		"wer": "sanne",
+		"text": "»Kranich an alle, Höhe sechzig Kilometer. Da sind Lichter. Ganze Reihen. Anselm sagt, das ist Eis. Eis steht nicht in Reihen. … Es bewegt sich. Es macht uns Platz. Nein. Es macht uns keinen …«",
+		"datei": "18b4cd52ca85"
+	},
+	{
+		"wer": "a_kapsel",
+		"text": "Danach kommen nur noch Kennungen. Elf Kapseln, elf Töne. Einer bleibt über Berlin stehen, das bist du. Die zehn anderen werden leiser, jeder in eine andere Richtung. Abgebrochen ist keiner.",
+		"datei": "d163b8095e34"
+	},
+	{
+		"wer": "a_kapsel",
+		"text": "Der Erdkasten an deinem Gürtel, versiegelt, mit einem kleinen Fenster aus Glas. Dahinter ist Platz für eine Handvoll Erde. Du siehst hinunter auf den Schlamm. Er glitzert silbern und riecht nach Salz. Der ist es nicht.",
+		"datei": "aa5cf5b3a93c"
+	},
+	{
+		"wer": "ada",
+		"text": "»Läuft das? … Gut. Wenn du das hörst, stehst du am Alex, ich habe gesagt, fang am Alex an. Im Sommer sitzen sie da am Brunnen, halten die Füße ins Wasser und essen Eis, das schneller schmilzt, als man lecken kann. Es ist laut, und keiner ist nett zu dir, und du wirst es lieben. Zieh einmal die Schuhe aus. Für mich.«",
+		"datei": "b2ec464b2ce6"
+	},
+	{
+		"wer": "a_kapsel",
+		"text": "Am Brunnen sitzt niemand. Es regnet Asche ins Becken, und wer Schuhe hat, zieht sie nicht aus. Du ziehst sie trotzdem aus, eine halbe Minute lang. Es ist kalt, es ist widerlich, und es ist der erste Boden deines Lebens, der nachgibt.",
+		"datei": "877cd2bf9df6"
+	},
+	{
+		"wer": "tove",
+		"text": "»Hier ist Tove. Mama sagt, ich soll mich kurz fassen, wegen Strom. Ist Regen laut? Und wie riecht Erde? Ada sagt, nach Erde, aber das ist keine Antwort. Bring mir welche mit. Eine Handvoll. Eine kleine reicht.«",
+		"datei": "8154954564d6"
+	},
+	{
+		"wer": "a_kapsel",
+		"text": "Zwei Flaschen Filterwasser, zwei Verbände und ein Zettel in der Handschrift deiner Schwester: »Iss was. Mira.« Zu essen liegt nichts dabei. Sie hat es wohl vorausgesehen.",
+		"datei": "f2eb9d12f50a"
 	},
 	{
 		"wer": "a_uhr",
@@ -1271,23 +1416,38 @@
 	},
 	{
 		"wer": "erz",
-		"text": "2049 schlug ein Meteorit in das Eis der Antarktis ein. Drei Tage später stand das Meer sechzig Meter höher, und der Himmel war zu. Seitdem hat ihn niemand mehr offen gesehen.",
-		"datei": "85c271907605"
+		"text": "Du bist unter Stein geboren. Tiefhall liegt in einer Lavaröhre auf dem Mars, zweitausendvierhundert Menschen, jedes Glas Wasser ist gezählt. An die Decke hat vor langer Zeit jemand Wolken gemalt. Die Alten sagen, sie seien gut getroffen.",
+		"datei": "387051456918"
 	},
 	{
 		"wer": "erz",
-		"text": "Unter der Asche ist es kalt geworden, so kalt, dass das Eis am Pol wieder wächst. Seit ein paar Wintern gibt das Meer zurück, was es genommen hat. Erst Dächer, dann Balkone, zuletzt Straßen. Der Alexanderplatz taucht als Erster auf, weil dort die Pumpen laufen.",
-		"datei": "b44ce37703fe"
+		"text": "2049 schlug ein Meteorit auf der Erde ein. Elf Tage lang kamen noch Funksprüche, dann keiner mehr. »Die Erde schläft«, lernt man hier in der Schule. Achtundvierzig Jahre lang hat niemand versucht, sie zu wecken.",
+		"datei": "66bbefe37234"
 	},
 	{
 		"wer": "erz",
-		"text": "Von Berlin blieb, was hoch genug war: Dächer, Türme, ein paar Sturköpfe. Dazwischen hängen Kabel. Wer Strom und Netz hat, lebt. Wer keins hat, ist Treibgut.",
-		"datei": "bf282d2f5f7b"
+		"text": "Aber die Gärten sterben. Die Erde in den Kisten der Gründer ist so oft gesiebt, gewaschen und gezählt worden, dass nichts mehr darin lebt. Was Tiefhall fehlt, ist Dreck. Echter, lebendiger Dreck.",
+		"datei": "9e9807569aa2"
 	},
 	{
 		"wer": "erz",
-		"text": "Du bist eine Strippe. Du ziehst die Kabel zwischen den Inseln der Stadt. Und seit drei Nächten läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts.",
-		"datei": "29f73d09205a"
+		"text": "Also fliegen elf Leute los, um eine Handvoll davon zu holen. Drei Schiffe: Kranich, Schwalbe, Storch. Vögel, die in Tiefhall nie jemand gesehen hat. Deine Nichte Tove wollte wissen, ob Regen laut ist. Du hast versprochen, es ihr zu sagen.",
+		"datei": "1ef375649c2d"
+	},
+	{
+		"wer": "erz",
+		"text": "Kurz über den Wolken gehen Lichter an. Tausende, in Reih und Glied. »Asche hat keine Lichter«, sagt jemand im Funk. Dann zerbricht der Kranich, dann die Schwalbe, und elf Kapseln fallen in elf Richtungen.",
+		"datei": "a85dd5826b93"
+	},
+	{
+		"wer": "erz",
+		"text": "Drei Nächte hängst du an einem einzigen Seil über dem Alexanderplatz. Unter dir liegt Berlin: Dächer, Kabel, ein Rest Meer. Und seit der Nacht, in der du gefallen bist, läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts.",
+		"datei": "c34d48cbd011"
+	},
+	{
+		"wer": "erz",
+		"text": "Am vierten Morgen schneidet dich jemand ab. Du liegst im Schlamm, und es regnet dir ins Gesicht. Ja, Tove. Er ist laut.",
+		"datei": "ed5cf1240418"
 	},
 	{
 		"wer": "erz",
@@ -1306,8 +1466,8 @@
 	},
 	{
 		"wer": "erz",
-		"text": "Man nennt dich weiterhin die Strippe. Nur dass du jetzt im Sommer arbeitest. Und dass am Horizont, zum ersten Mal seit achtundvierzig Jahren, andere Städte zu sehen sind.",
-		"datei": "571f9058ef8f"
+		"text": "Man nennt dich weiterhin die Strippe. Nachts suchst du zwischen den Sternen einen rötlichen Punkt, und zum ersten Mal, seit du hier bist, findest du ihn. Und am Horizont sind andere Städte zu sehen, zum ersten Mal seit achtundvierzig Jahren.",
+		"datei": "9ca692438682"
 	},
 	{
 		"wer": "erz",
@@ -1436,8 +1596,8 @@
 	},
 	{
 		"wer": "erz",
-		"text": "Man nennt dich weiterhin die Strippe. Und wenn nachts eine Drohne aufsteigt, schaust du ihr nach, und du weißt, was dahinter liegt.",
-		"datei": "28200d1e066c"
+		"text": "Man nennt dich weiterhin die Strippe. Wenn nachts eine Drohne aufsteigt, schaust du ihr nach. Du weißt, was dahinter liegt: ein leeres Schiff, das auf elf Leute wartet, und noch viel weiter hinten ein rötlicher Punkt.",
+		"datei": "af2adef6b218"
 	},
 	{
 		"wer": "erz",
@@ -1511,8 +1671,8 @@
 	},
 	{
 		"wer": "erz",
-		"text": "ENDE VON KAPITEL 1\nAuf dem Pult im Teufelsberg leuchten zehn weitere Lampen. Neben jeder steht der Name einer Stadt.",
-		"datei": "a05840e09fd5"
+		"text": "ENDE VON KAPITEL 1\nAuf dem Pult im Teufelsberg leuchten zehn weitere Lampen. Neben jeder steht der Name einer Stadt. Und jede blinkt.",
+		"datei": "ee1f5760ffc0"
 	},
 	{
 		"wer": "erz",
@@ -1526,8 +1686,8 @@
 	},
 	{
 		"wer": "erz",
-		"text": "New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. In jeder dieser Städte steht ein Pult. Ob es hell wird auf der Welt, entscheidet sich nicht an einem Ort. Es entscheidet sich an allen.",
-		"datei": "4817f9e9e685"
+		"text": "New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. In jeder dieser Städte steht ein Pult. Und irgendwo da draußen sind zehn Kapseln heruntergekommen, mit zehn Leuten, die du beim Vornamen nennst. Ob es hell wird auf der Welt, entscheidet sich nicht an einem Ort. Es entscheidet sich an allen.",
+		"datei": "c816937f8ad8"
 	},
 	{
 		"wer": "erz",

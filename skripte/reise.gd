@@ -267,8 +267,8 @@ static func waehle(stunden: int) -> String:
 static func text(t: String) -> String:
 	if t.contains("@berlin"): t = t.replace("@berlin", "Der Himmel ist wieder zu, aber jeden Morgen um sieben stehen welche auf dem Steg und schauen nach." if Spiel.f("berlin_offen") else "Es ist ruhig, seit der Zähler weg ist. Manche vermissen ihn. Sie sagen, man wusste wenigstens, worauf man wartet.")
 	if t.contains("@traum"):
-		var s := "Du ziehst ein Kabel. Es kommt aus dem Wasser und hört nicht auf. Am anderen Ende zieht auch jemand."
-		if Spiel.morde() > 0: s = "Du ziehst ein Kabel durch ein Zimmer voller Leute. Sie rücken zur Seite, höflich. Du kennst sie alle. Keiner von ihnen lebt noch. Einer sagt: »Pass auf die Stufe auf.«"
+		var s := "Du hängst an einem Seil. Es kommt aus den Wolken und hört nicht auf. Am anderen Ende zieht jemand, ganz vorsichtig."
+		if Spiel.morde() > 0: s = "Du gehst durch ein Zimmer voller Leute. Sie rücken zur Seite, höflich. Du kennst sie alle. Keiner von ihnen lebt noch. Einer sagt: »Pass auf die Stufe auf.«"
 		elif Spiel.f("tk_sato_verraten") or Spiel.f("wei_verraten") or Spiel.f("bastien_verraten"): s = "Jemand klopft. Du machst auf, und da ist niemand, nur ein Paar Schuhe, sehr ordentlich nebeneinander. Sie sind noch warm."
 		elif Spiel.f("reise_baum"): s = "Du sitzt unter einem Baum. Er reicht dir bis zum Knie. Es ist der größte Baum der Welt, und du passt genau darunter."
 		elif Spiel.offene() >= 5: s = "Über dir ist ein Riss, so breit wie ein Finger. Du steckst die Hand hindurch. Auf der anderen Seite ist es warm, und jemand hält sie fest."

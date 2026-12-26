@@ -270,7 +270,7 @@ func _neu(id: String, z: Vector2i, m := "") -> Figur:
 
 func _bevoelkere(start: Vector2i) -> void:
 	strippe = Figur.new(); strippe.ist_strippe = true
-	var sz := freie_zelle(start if start.x >= 0 else marken["start"])
+	var sz := freie_zelle(start if start.x >= 0 else marken["absturz" if ort == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen") else "start"])
 	strippe.setup(self, "strippe", sz); _ebene.add_child(strippe); figuren.append(strippe)
 	strippe.schritt.connect(_nach_schritt)
 	kleide_an(); _beruhigt()
@@ -771,7 +771,7 @@ func spruch(id: String) -> String:
 	if a <= -30 and randf() < .6: return ["»Du. Geh auf die andere Seite vom Steg.«", "»Ich rede nicht mit dir. Ich will heute Abend noch zu Hause ankommen.«", "»Man hat uns von dir erzählt. Leider.«"].pick_random()
 	var neu := Spiel.neuigkeiten(heim) if Spiel.kapitel == 2 else []
 	if not neu.is_empty() and randf() < .45: return Daten.TATEN[neu.pick_random()].s
-	if a >= 35 and randf() < .25: return ["»Du bist das! Setz dich, setz dich. Nein, auf den guten Stuhl.«", "»Meine Tochter will auch Strippe werden. Daran bist du schuld. Danke.«"].pick_random()
+	if a >= 35 and randf() < .25: return ["»Du bist das! Setz dich, setz dich. Nein, auf den guten Stuhl.«", "»Meine Tochter will jetzt auch vom Himmel fallen. Daran bist du schuld. Danke.«"].pick_random()
 	var l: Array = []
 	for s in Daten.SPRUECHE[id]:
 		if s is String: l.append(s)

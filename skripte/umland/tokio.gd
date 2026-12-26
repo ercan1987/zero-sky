@@ -572,7 +572,7 @@ const D := {
 "tk_telefon": {
 	"erst": {"t": "Die Telefonzelle klingelt. Niemand auf dem ganzen Platz dreht sich um. Als wäre das normal.", "a": [{"t": "Abheben.", "zu": "ab"}, {"t": "Klingeln lassen.", "zu": ""}]},
 	"ab": {"t": "Es rauscht, sehr weit weg. »Hallo? Hier ist Berlin. Ich habe die Nummer aus einem Reiseführer von 2031. Ist da Tokio? … Ich wollte nur hören, ob Sie auch noch da sind.«", "a": [
-		{"t": "»Wir sind noch da.«", "zu": "da"}, {"t": "»Ich bin auch aus Berlin.«", "zu": "berlin"}, {"t": "(Auflegen.)", "zu": ""}]},
+		{"t": "»Wir sind noch da.«", "zu": "da"}, {"t": "»Ich komme gerade aus Berlin.«", "zu": "berlin"}, {"t": "(Auflegen.)", "zu": ""}]},
 	"da": {"t": "»Gut«, sagt die Stimme. »Das ist gut. Ich rufe morgen wieder an. Immer um diese Zeit. Es muss nicht immer jemand rangehen.«", "do": ["set:tk_telefon", "xp:60", "ruf:2"], "a": [{"t": "»Es wird jemand rangehen.«", "zu": ""}]},
 	"berlin": {"t": "»Ach! Dann grüßen Sie die Weltuhr! Die zeigt Tokio immer als Erste.« Es knackt. »Ist es bei Ihnen auch schon morgen?«", "do": ["set:tk_telefon", "xp:70", "ruf:2"], "a": [{"t": "»Ja. Es geht.«", "zu": ""}]},
 	"danach": {"t": "Heute ist besetzt. Jemand steht drin und beschreibt in den Hörer, was er sieht. »Pink«, sagt er. »Sehr viel Pink.«", "a": [{"t": "(Weitergehen.)", "zu": ""}]}},
