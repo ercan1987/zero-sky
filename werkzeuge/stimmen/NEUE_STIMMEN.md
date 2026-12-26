@@ -8,5 +8,8 @@ Entschieden: Qwen3-TTS loest Supertonic ab (Nutzer: "so viel besser, das nehmen 
 - Jeden Satz frei entwerfen: jedes Mal ein anderer Mensch (Aehnlichkeit 0,3 bis 0,6). Vom Mustersatz nachsprechen lassen (Modell `nachbau`): 0,7 bis 0,8, fremde Stimmen liegen bei 0,3 bis 0,45.
 - Das Nachbau-Modell nimmt keine Anweisung, es uebernimmt die Stimmung des Vorbilds. Hauptrollen brauchen deshalb Vorbilder je Stimmung.
 - Berliner Dialekt vereinfacht schreiben (`DIALEKT`), sonst nuschelt es. Klammern (Regiebemerkungen) werden nicht gesprochen.
+## Besetzung
+Runde eins (Seite https://claude.ai/artifact/NjjcFfTpFqzN5t34tr5Bu6): freigegeben sind horcher, hatice, sanne, bolle, milo, kira, juno, vesna, linh, stulle, edda, rosa, nour, quast, addo, lumen, puppe_chef, wache, spaeher1, frau, mann, gaertner.
+Runde zwei laeuft auf derselben Seite: ada, tove, krause, zange, kalle, wanda, jupp neu, dazu erz (war nicht markiert). Bewerber in `vorbilder/runde2`, Zaehlung dort ab 0, auf der Seite ab 1. Bei erz ist die dritte Stimme die aus Runde eins.
 ## Offen
-Nutzer hoert das Vorsprechen durch und sagt, welche Rollen neu besetzt werden. Danach Stimmungs-Vorbilder, dann alle 339 Saetze in Etappen.
+Auswahl aus Runde zwei uebernehmen, Stimmungs-Vorbilder fuer Hauptrollen, dann alle 339 Saetze in Etappen.
