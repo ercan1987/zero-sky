@@ -1,8 +1,8 @@
 """Nimmt die Saetze einer Rolle nach ihren Vorbildern auf. Aufruf: python3 aufnehmen.py horcher hatice [...]
-Was in stimmen/neu/ schon liegt, wird uebersprungen, man kann also jederzeit abbrechen und weitermachen."""
+Was in stimmen/berlin/ schon liegt, wird uebersprungen, man kann also jederzeit abbrechen und weitermachen."""
 import sys,os,json,subprocess as sp,numpy as np,soundfile as sf; import qwen as q
-ZIEL=q.repo+'/stimmen/neu'; TMP=q.Q+'/roh'; os.makedirs(ZIEL,exist_ok=True); os.makedirs(TMP,exist_ok=True)
-VB=json.load(open(q.hier+'/vorbilder/texte.json')); P=ZIEL+'/protokoll.json'; prot=json.load(open(P)) if os.path.exists(P) else {}
+ZIEL=q.repo+'/stimmen/berlin'; TMP=q.Q+'/roh'; os.makedirs(ZIEL,exist_ok=True); os.makedirs(TMP,exist_ok=True)
+VB=json.load(open(q.hier+'/vorbilder/texte.json')); P=q.repo+'/stimmen/protokoll.json'; prot=json.load(open(P)) if os.path.exists(P) else {}
 def vorbild(x):
     n=q.regie.get('vorbild',{}).get(x['datei'],q.rolle(x['wer'])); w=f'{TMP}/v_{n}.wav'
     if not os.path.exists(w): sp.run(['ffmpeg','-v','error','-y','-i',f'{q.hier}/vorbilder/{n}.ogg','-ar','24000','-ac','1',w],check=True)
