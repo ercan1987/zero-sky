@@ -2041,5 +2041,221 @@
 "sek": 4.8,
 "versuche": 1,
 "gehoert": "Falls da oben jedes Licht angeht, wir haben die Samen, alle die noch übrig sind."
+},
+"c77c3ffd045d": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.69,
+"sek": 11.2,
+"versuche": 1,
+"gehoert": "Finger weg vom Regler. Entschuldige. Ich halte hier eine ganze Stadt am Leuchten, 400 Kilowattstunden am Tag und jede Nacht fehlen zehn. Jemand saugt uns das Licht ab."
+},
+"b8da52e1b6c4": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 8.0,
+"versuche": 1,
+"gehoert": "Wirklich? Schau dir die Klemmen vorn am Generator an, meine Augen sind dafür zu billig. 50 Watt, wenn du mir einen Namen bringst."
+},
+"f3757d05eefe": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.66,
+"sek": 1.0,
+"versuche": 1,
+"gehoert": "Hast du den Dieb?"
+},
+"9ac460b201d6": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 9.8,
+"versuche": 1,
+"gehoert": "Milo? Für eine Blume? Der Junge schrubbt jetzt einen Monat lang Kontakte, das macht den Kopf klar. Und die Lampe kommt weg. Hier, dein Geld."
+},
+"c8b88a4142f3": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.7,
+"sek": 8.1,
+"versuche": 1,
+"gehoert": "Die Klemme. Und ich beschuldige den halben Alex. Peinlich. Hier sind deine 50 und bitte erzähl das nicht Hatice."
+},
+"dca9cd41f689": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 6.3,
+"versuche": 1,
+"gehoert": "Die Klemme habe ich gestern selbst geprüft. Du deckst jemanden, sag mir den Namen oder bezahl den Strom."
+},
+"28dbac9807ca": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.75,
+"sek": 5.1,
+"versuche": 1,
+"gehoert": "400 Kilowattstunden und keine zu wenig. Hier geht aufs Haus."
+},
+"a1c71e46f195": {
+"wer": "stulle",
+"guete": 0.195,
+"fehler": 0.195,
+"stimme": 0.69,
+"sek": 6.6,
+"versuche": 3,
+"gehoert": "Du deckst jemanden, na gut. 30 Watt sind 30 Watt und wer so etwas tut, hat wohl einen Grund."
+},
+"86132ffc9776": {
+"wer": "frau",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 4.3,
+"versuche": 1,
+"gehoert": "Ich habe mir die Uhr aus dem Auge löschen lassen. Jetzt höre ich sie."
+},
+"e861988aaba5": {
+"wer": "mann",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 5.1,
+"versuche": 1,
+"gehoert": "Unter uns liegt eine ganze U-Bahnstation. Manchmal gehen da unten noch die Lichter an."
+},
+"8d4f6b253938": {
+"wer": "gaertner",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 4.5,
+"versuche": 1,
+"gehoert": "Nicht auf die Radieschen treten. Das sind die Hälfte aller Radieschen der Welt."
+},
+"84ae38a03f86": {
+"wer": "gaertner",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.68,
+"sek": 0.9,
+"versuche": 1,
+"gehoert": "liegt daneben."
+},
+"2a7a7f8ca167": {
+"wer": "wache",
+"guete": 0.025,
+"fehler": 0.025,
+"stimme": 0.77,
+"sek": 8.4,
+"versuche": 1,
+"gehoert": "Stehen bleiben du Glühbirne, dich sieht man ja bis Spandau, die Brücke gehört Wesner. Wer rüber will, zahlt 40 Watt oder hat einen verdammt guten Grund."
+},
+"1e80f3203286": {
+"wer": "wache",
+"guete": 0.054,
+"fehler": 0.054,
+"stimme": 0.73,
+"sek": 6.4,
+"versuche": 1,
+"gehoert": "Geht doch! Wessner sitzt unten auf dem Ponton am Feuer! Fass nichts an, sonst fassen wir dich an!"
+},
+"57b33be2cbc1": {
+"wer": "wache",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 5.7,
+"versuche": 1,
+"gehoert": "Der Zähler, du weißt was der, rein mit dir und sag ihr, ich habe dich sofort durchgelassen."
+},
+"23645cbc6095": {
+"wer": "wache",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 6.1,
+"versuche": 1,
+"gehoert": "Oh, ich sehe Katzen! Überall kleine Katzen! Geh durch! Geh durch! Ich muss die zählen!"
+},
+"2e838870186c": {
+"wer": "wache",
+"guete": 0.056,
+"fehler": 0.056,
+"stimme": 0.69,
+"sek": 2.1,
+"versuche": 1,
+"gehoert": "Gute Versuch 40 Watt."
+},
+"459c98018706": {
+"wer": "wache",
+"guete": 0.042,
+"fehler": 0.042,
+"stimme": 0.72,
+"sek": 5.0,
+"versuche": 1,
+"gehoert": "Habe ich was gehört? Ne, nur Nebel, dicker Nebel mit Stiefeln!"
+},
+"e2ed7cd4b08e": {
+"wer": "rosa",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.71,
+"sek": 9.5,
+"versuche": 1,
+"gehoert": "Letzter Bus, Letzte Runde, Letzte Frau Berlins, die noch anschreibt. Rosa, setz dich dahin, wo es nicht klebt, also stell dich."
+},
+"9337f4ac4e64": {
+"wer": "rosa",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 3.3,
+"versuche": 1,
+"gehoert": "Na, Strippe, Durst, Kummer oder beides."
+},
+"d9540b744f58": {
+"wer": "rosa",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.72,
+"sek": 8.9,
+"versuche": 1,
+"gehoert": "Der Mann schickt mir Suppe. Weißt du, wie lange mir keiner mehr etwas gebracht hat, dass kein leeres Glas war? Sag ihm, sie ist versalzen. Er wird sich freuen."
+},
+"d9fde66b646d": {
+"wer": "rosa",
+"guete": 0.004,
+"fehler": 0.004,
+"stimme": 0.7,
+"sek": 18.4,
+"versuche": 1,
+"gehoert": "Seit das Wasser gegangen ist. Der Motor läuft, die Nadel ist gut, nur die Platten sind Pudding. Opa Krause kommt jeden Abend, setzt sich daneben und bestellt nichts. Seine Lohre hat da immer dieselbe Taste gedrückt. B. 7. Frag Addo drüben im Antiquariat, die hat alles was flach ist und alt."
+},
+"3e1f6351581d": {
+"wer": "rosa",
+"guete": 0.014,
+"fehler": 0.014,
+"stimme": 0.65,
+"sek": 12.4,
+"versuche": 1,
+"gehoert": "Morgen fährt der Hunderte ans Meer. Dreh dich nicht um. Da steht er in der Tür der Alte und singt mit. Er singt nächste Halt Morgenrot. Komisch. Das kommt in dem Lied gar nicht vor."
+},
+"16cb85ab869a": {
+"wer": "rosa",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 10.4,
+"versuche": 1,
+"gehoert": "Das haben sie damals am Teufelsberg gesagt, am Tor. Die Techniker, wenn er sie nachts hochgefahren hat. Dein Bett kostet ab heute nichts mehr. Und jetzt sei still, gleich kommt der Kratzer."
 }
 }
