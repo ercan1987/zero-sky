@@ -2257,5 +2257,509 @@
 "sek": 10.4,
 "versuche": 1,
 "gehoert": "Das haben sie damals am Teufelsberg gesagt, am Tor. Die Techniker, wenn er sie nachts hochgefahren hat. Dein Bett kostet ab heute nichts mehr. Und jetzt sei still, gleich kommt der Kratzer."
+},
+"2d25a0205208": {
+"wer": "rosa",
+"guete": 0.016,
+"fehler": 0.016,
+"stimme": 0.75,
+"sek": 6.1,
+"versuche": 1,
+"gehoert": "Oben, zweite Tür. Wenn einer an die Wand klopft, klopft zurück, das ist die Heizung."
+},
+"4f2c3444842c": {
+"wer": "rosa",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 5.2,
+"versuche": 1,
+"gehoert": "Zweite Tür, wie immer. Ich dreh die Musik leiser. Ein bisschen."
+},
+"b11d6d2ac86c": {
+"wer": "rosa",
+"guete": 0.024,
+"fehler": 0.024,
+"stimme": 0.72,
+"sek": 9.7,
+"versuche": 1,
+"gehoert": "Berliner Haus. Vor zwei Wintern stand hier drin noch das Wasser bis zur Lampe. Ich habe die Fische hinausgekehrt und aufgemacht. Man muss nehmen, was auftaucht."
+},
+"774aab277efc": {
+"wer": "lumen",
+"guete": 0.016,
+"fehler": 0.016,
+"stimme": 0.82,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Tritt ein, hier ist es hell genug für alle. Ich bin Bruder Loomen. Du hast die Zahl auch im Auge, ich sehe sie rückwärts in deinem. Weißt du was bei Null geschieht?"
+},
+"6f3371538b41": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 9.8,
+"versuche": 1,
+"gehoert": "12. Eine für jeden Monat, in dem es einmal Sommer gab. Man hat mir gesagt, das Stimme nicht ganz. Man hat mir auch gesagt, es werde nie wieder hell."
+},
+"30d0b03079ea": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 7.0,
+"versuche": 1,
+"gehoert": "Der Deckel geht auf und wir werden draußen stehen, alle 60 mit weit offenen Augen und endlich etwas sehen."
+},
+"9d8c3071cc51": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 5.4,
+"versuche": 1,
+"gehoert": "Das haben sie über jede schöne Sache gesagt. Hast du einen Beweis oder nur Angst?"
+},
+"1b641b26d062": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 1.4,
+"versuche": 1,
+"gehoert": "Dann hält uns das Licht."
+},
+"109f88519620": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 4.8,
+"versuche": 1,
+"gehoert": "Du kommst wieder. Das Licht hat Geduld. Ich übe noch."
+},
+"ee7770695103": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 5.1,
+"versuche": 1,
+"gehoert": "Sie vertrauen nicht mir. Sie vertrauen dem Licht. Geh in Frieden, aber geh."
+},
+"d1f38d24a061": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 8.4,
+"versuche": 1,
+"gehoert": "Meine Mutter war blind. Sie hat gesagt, sie erinnere sich an Gelb. Ich wollte, dass sie recht hat. Sag mir, was ich tun soll."
+},
+"338f4d9daeac": {
+"wer": "lumen",
+"guete": 0.08,
+"fehler": 0.08,
+"stimme": 0.88,
+"sek": 12.0,
+"versuche": 1,
+"gehoert": "2000 Watt aus der Volksbühne. Ich weiß. Ich habe ihn selbst hergetragen. Es war so dunkel hier drin und die Leute sind immer wieder gegangen. Wem hast du es gesagt?"
+},
+"0f5efabbdaae": {
+"wer": "lumen",
+"guete": 0.022,
+"fehler": 0.022,
+"stimme": 0.84,
+"sek": 10.4,
+"versuche": 1,
+"gehoert": "Dann warten wir drinnen mit verbundenen Augen und machen sie eine nach der anderen auf. Das ist auch eine Art zu beten, sagt der Wartin, wir sind 60 und einer schneicht."
+},
+"948ae860fd3d": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 14.9,
+"versuche": 1,
+"gehoert": "Brüder und Schwestern, das da vorn ist eine Lampe. Stille. Dann eine alte Frau. Wissen wir doch, deswegen kommen wir ja. Zu Hause haben wir keine. Er setzt sich hin, er bleibt eine Weile sitzen."
+},
+"13fde7934b81": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 6.1,
+"versuche": 1,
+"gehoert": "60. Einen für jeden. Nimm sie. Ich hätte dir etwas anderes gewünscht."
+},
+"144b0d45314c": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 3.0,
+"versuche": 1,
+"gehoert": "Der Opferstock ist leer. Du weißt, warum."
+},
+"590fe61b5911": {
+"wer": "lumen",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 8.3,
+"versuche": 1,
+"gehoert": "Wir üben. Jeden Abend eine Minute mit verbundenen Augen, einer hat gesagt, er habe gelb gesehen. Ich habe ihn umarmt."
+},
+"4e1655f9b59a": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 9.4,
+"versuche": 1,
+"gehoert": "Nummer ziehen. Es gibt keine Nummern mehr. Warten Sie trotzdem. So, Quast-Amt für wieder auftauchen. Sie wünschen?"
+},
+"137aa88de1fb": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 5.0,
+"versuche": 1,
+"gehoert": "Sie schon wieder? Haben Sie eine Nummer? Nein, ich auch nicht. Bitte."
+},
+"87264962909f": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 10.3,
+"versuche": 1,
+"gehoert": "Speisen und Getränke sind im Publikumsverkehr, ist das ein Antrag, mündlich, stattgegeben? Das bleibt bitte unter uns und in den Akten."
+},
+"2e5ab13c14eb": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 12.6,
+"versuche": 1,
+"gehoert": "Die Stadt kommt aus dem Wasser junger Mensch jedes Jahr ein Stockwerk. Das sind keine Ruinen, das sind Grundstücke. Jemandem haben die gehört. Und ich bin der Letzte, der dafür noch ein Formular hat."
+},
+"b42744a33a9a": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 17.1,
+"versuche": 1,
+"gehoert": "Und Passage, Platte und Altbau stehen leer und trocken. Das weiß ich selbst. Ich kann sie nicht zuweisen. Ohne Grundbuch ist ein Haus nur ein Haufen mit Fenstern. Und das Grundbuch lag in der Fundstelle und die Fundstelle lag im Kaufhaus. Fragen Sie nicht, warum. Es gab einen Umzug."
+},
+"c1a4b7168a7c": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 9.7,
+"versuche": 1,
+"gehoert": "Ohne? Es gab einmal ein Formular für Notlagen, 27b. Die Vordrucke sind im Archiv, hier links, irgendwo zwischen Hundesteuer und Weltuntergang."
+},
+"616b6c17129c": {
+"wer": "quast",
+"guete": 0.056,
+"fehler": 0.056,
+"stimme": 0.83,
+"sek": 12.6,
+"versuche": 1,
+"gehoert": "Das ist meine Handschrift. Da war ich 18. Ich durfte die Nummern eintragen. Alle verstorben, verzogen oder beides, dann entscheidet das Amt. Das Amt bin ich. Wer soll hinein?"
+},
+"432d2a2fb705": {
+"wer": "quast",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.79,
+"sek": 17.7,
+"versuche": 1,
+"gehoert": "27 B. In dreifacher Ausfertigung und sie bringen mir die Dritte. Die Vorschrift sagt, bei Naturerreignissen genügt der Augenschein. Ich habe 48 Jahre lang nicht hinausgesehen. Einen Moment. Ja, das genügt. Wer soll hinein?"
+},
+"0baae287a9df": {
+"wer": "quast",
+"guete": 0.045,
+"fehler": 0.045,
+"stimme": 0.85,
+"sek": 12.8,
+"versuche": 1,
+"gehoert": "Fristlos. Dann wären sämtliche Eigentumsverhältnisse seit dem 3. September 2049 Gegenstandslos. Wissen Sie, wie lange ich darauf gewartet habe, dass das jemand sagt. Wer soll hinein?"
+},
+"f87f0dd05aff": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 4.4,
+"versuche": 1,
+"gehoert": "Das Wasser ist keine zeichnungsberechtigte Person. Der nächste Bitte."
+},
+"cb1ea38589cd": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 8.6,
+"versuche": 1,
+"gehoert": "So wird es gemacht, richten sie den Leuten aus, sie sollen sich die Füße abtreten und Strom beantragen. Bei Herrn Stulle."
+},
+"50cebd7f13f1": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 7.1,
+"versuche": 1,
+"gehoert": "Heute Morgen kam jemand und hat sich über laute Nachbarn beschwert. Eine Beschwerde. Ich habe sie gerahmt."
+},
+"de5cd6f414f6": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 14.8,
+"versuche": 1,
+"gehoert": "nicht anfassen. Doch anfassen, das ist der ganze Sinn. Nur nicht mit nassen Händen. Philomena Addo, geboren im Wedding, vierter Stock. Damals hieß das Hinterhaus. Später hieß es Glück."
+},
+"19b52f606c25": {
+"wer": "addo",
+"guete": 0.019,
+"fehler": 0.019,
+"stimme": 0.77,
+"sek": 12.3,
+"versuche": 1,
+"gehoert": "Ada Lindo? Mal Plaketstraße, Vorderhaus, jeden Abend mit dem Fernrohr auf dem Balkon? Die hat mir mein erstes Buch geliehen, über Vögel. Dann ist sie weggeflogen und ich hatte es immer noch. Sie lebt?"
+},
+"d21fd8e6ac4b": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 13.2,
+"versuche": 1,
+"gehoert": "Hier. Kranich, Schwalbe, Storch, alles drin. Bring es ihr. Sag ihr, es hat sich verspätet. Und sag ihr, das Fernrohr hat jemand gestohlen, aber der Balkon steht noch."
+},
+"567c3f08d710": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.66,
+"sek": 3.5,
+"versuche": 1,
+"gehoert": "Du schon wieder. Gut. Bücher mögen Wiederholungstäter."
+},
+"469a3b93d50b": {
+"wer": "addo",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.75,
+"sek": 12.8,
+"versuche": 1,
+"gehoert": "Morgen fährt der Hunderte ans Meer, Mono, ein Kratzer vor dem Refrain. Habe ich. Verkaufe ich nicht. Ich tausche. Bring mir etwas, das ich noch nicht gelesen habe. Das ist schwerer, als du denkst."
+},
+"4138c9d395ea": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.7,
+"sek": 15.1,
+"versuche": 1,
+"gehoert": "Ein linker Handschuh rot, ein Gebiss oben, ein Regenschirm, abgegeben am Tag des Einschlags. Wer gibt an so einem Tag einen Regenschirm ab? Das ist der beste Roman, den ich seit Jahren gesehen habe. Nimm die Platte."
+},
+"c5a69d4d8143": {
+"wer": "addo",
+"guete": 0.022,
+"fehler": 0.022,
+"stimme": 0.81,
+"sek": 12.2,
+"versuche": 1,
+"gehoert": "Oh Sohn normal, zwölf Jahre lang, jeden Tag dieselbe Zeile und darunter einmal, ganz klein, ich traue mich nicht. Nimm es zurück, ich kann es jetzt auswendig und nimm die Platte."
+},
+"1ce93df4a6c1": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.75,
+"sek": 10.2,
+"versuche": 1,
+"gehoert": "Lore Krause. Sie hat hier immer Kochbücher gekauft und nie gekocht. Warum sagst du das nicht gleich? Manche Dinge tauscht man nicht, die gibt man zurück."
+},
+"43c5353ae3d7": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 6.0,
+"versuche": 1,
+"gehoert": "40. Dafür bekomme ich Kohle für eine Woche. Und Kohle ist auch nur ein sehr altes Buch. Hier."
+},
+"83bbd2a20098": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 23.3,
+"versuche": 1,
+"gehoert": "Dahin, wo es herkam. Unter dem grauen Deckel ist es so kalt geworden, dass am Pol alles wieder festfriert. Jeden Winter geht das Meer ein Stück zurück und den Rest pumpt Stulle über den Damm. Erst kamen die Dächer, dann die Balkone, letztes Jahr die Straßen. Wir kriegen die Stadt wieder, weil keiner mehr eine Sonne hat. Ich nenne das keinen guten Tausch. Aber ich habe wieder ein Erdgeschoss."
+},
+"bb54d47fb5b6": {
+"wer": "addo",
+"guete": 0.139,
+"fehler": 0.139,
+"stimme": 0.75,
+"sek": 7.1,
+"versuche": 3,
+"gehoert": "Eine rührende Geschichte. Ich habe 8.000 davon nach Farben sortiert. Bring mir eine neue."
+},
+"14bad555f190": {
+"wer": "addo",
+"guete": 0.029,
+"fehler": 0.029,
+"stimme": 0.8,
+"sek": 10.7,
+"versuche": 1,
+"gehoert": "Kluge Frage. Stell sie nicht mir, ich habe nur Bücher. Neben einem Haus des Lehrers steht ein Rechner, der all die Jahre den Pegel mitgeschrieben hat. Noor kriegt ihn nicht auf."
+},
+"2acfb4afa344": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 15.0,
+"versuche": 1,
+"gehoert": "Da drin läuft die Verkaufsanlage noch. Die Puppen holen jeden ab, der hereinkommt, sehr höflich. Und wer nichts kauft, den holen sie auch ab. Hinten im Lager liegt der Koffer der Fundstelle, das Rathaus weint ihm seit Jahren nach."
+},
+"05d8ddc44255": {
+"wer": "jupp",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 10.7,
+"versuche": 1,
+"gehoert": "Meine Damen, meine Herren, meine Unentschlossenen, du da, du hast Arme, das reicht hier als Bewerbung. Jupp Kanter, ich sage an, du fällst um, alle haben einen schönen Abend."
+},
+"47c0ddcf5d32": {
+"wer": "jupp",
+"guete": 0.025,
+"fehler": 0.025,
+"stimme": 0.72,
+"sek": 16.6,
+"versuche": 1,
+"gehoert": "3. Kabelkurt, der kämpft für die Miete, die Klinge vom Wedding 7 Kämpfe, 7 Siege, 0 Freunde und Blechberter. Berter war mal eine Wachtrohne, dann hat ihr jemand Lippenstift gemalt. Regeln? Du hörst auf, wenn du liegst, hier stirbt keiner, das gibt Papierkram."
+},
+"cee1217ed548": {
+"wer": "jupp",
+"guete": 0.031,
+"fehler": 0.031,
+"stimme": 0.71,
+"sek": 5.7,
+"versuche": 1,
+"gehoert": "Da ist sie die Strippe. Der Saal tobt. Der Saal ist zu viert, aber er tobt gegen wehen."
+},
+"18e5d1c74f28": {
+"wer": "jupp",
+"guete": 0.081,
+"fehler": 0.081,
+"stimme": 0.73,
+"sek": 8.8,
+"versuche": 1,
+"gehoert": "Und er liegt? Er winkt? Er ist froh, dass es vorbei ist. 30 Watt für die Strippe. Kurt sagt, du hast Hände wie seine Mutter."
+},
+"72209031ad7e": {
+"wer": "jupp",
+"guete": 0.068,
+"fehler": 0.068,
+"stimme": 0.78,
+"sek": 8.2,
+"versuche": 1,
+"gehoert": "7 zu 1. Zum ersten Mal in ihrem Leben sieht die Klinge die Decke dieses Salz. Sie sagt, sie sei schön, 60 Watt."
+},
+"fa06c1a64cb2": {
+"wer": "jupp",
+"guete": 0.02,
+"fehler": 0.02,
+"stimme": 0.76,
+"sek": 15.0,
+"versuche": 1,
+"gehoert": "Bertha ist noch nie umgefallen, nicht einmal als das Dach kam. Meine Damen, meine Herren, der Gürtel geht an jemanden, der neulich noch am Fernsehturm hängen. 120 Watt. Und das hier hat dem letzten Meister gehört. Er braucht es nicht, er hat jetzt eine Bäckerei."
+},
+"206a0c57e643": {
+"wer": "jupp",
+"guete": 0.015,
+"fehler": 0.015,
+"stimme": 0.82,
+"sek": 10.3,
+"versuche": 1,
+"gehoert": "Und der Boden gewinnt, der Boden ist ungeschlagen seit der Öffnung, alles noch dran. Lin hat gesagt, ich soll dir das hier geben, wenn du wieder gerade ausguckst. Noch mal."
+},
+"1743d94f880c": {
+"wer": "jupp",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 4.9,
+"versuche": 1,
+"gehoert": "Champion! Ich habe deinen Namen auf die Bande geschrieben. Falsch, aber groß!"
+},
+"beb2a9e41bd1": {
+"wer": "nour",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.77,
+"sek": 16.2,
+"versuche": 1,
+"gehoert": "Moment. Und das Kinder ist die Strippe. Ja, vom Himmel gefallen. Nein, nicht anfassen. Pause. Nur Haddad. Neun Schüler, eine Tafel und seit drei Tagen nur noch ein Thema. Der dritte Stock war letztes Jahr noch Strand."
+},
+"9894791d16dc": {
+"wer": "nour",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 4.8,
+"versuche": 1,
+"gehoert": "Setz dich, wo du willst, außer auf die Weltkarte, die trocknet noch."
+},
+"0792f2c87095": {
+"wer": "nour",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Ist es schon Mittag? Ist es noch Mittag? Kalle ist ein Engel mit Fettflecken. Setz dich, ich esse schnell, dann erkläre ich den Kindern, wie Suppe entsteht."
+},
+"94655b29a52e": {
+"wer": "nour",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 19.4,
+"versuche": 1,
+"gehoert": "Ob das Meer zurückkommt? Sechs sagen Ja, zwei sagen Nein, einer sagt, er wird sowieso Taucher. Ich habe gesagt, ich finde es heraus. Das sagt man so. Im Nebenzimmer steht der Rechner des Hauses, der hat den Pegel all die Jahre mitgeschrieben. Er will ein Passwort und auf dem Schirm klebt ein Zettel. Siehe Weltuhr."
+},
+"825eafc0523d": {
+"wer": "nour",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 10.3,
+"versuche": 1,
+"gehoert": "Also kostet uns das Licht die Straße vor der Tür. Zwei Finger. Das ist langsam. Das ist so langsam, dass man dabei groß werden kann. Was sage ich Ihnen?"
+},
+"1207e11c3746": {
+"wer": "nour",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.83,
+"sek": 10.4,
+"versuche": 1,
+"gehoert": "Die Wahrheit. Ich hatte gehofft, dass du das sagst und gehofft das nicht. Danke. Hier, das haben sie für dich gesammelt. Es ist sehr viel Kleingeld."
 }
 }
