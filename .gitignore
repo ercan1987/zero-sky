@@ -1,3 +1,4 @@
 .godot/
 *.tmp
 roh3d/
+__pycache__/

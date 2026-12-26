@@ -11,5 +11,11 @@ Entschieden: Qwen3-TTS loest Supertonic ab (Nutzer: "so viel besser, das nehmen 
 ## Besetzung
 Runde eins (Seite https://claude.ai/artifact/NjjcFfTpFqzN5t34tr5Bu6): freigegeben sind horcher, hatice, sanne, bolle, milo, kira, juno, vesna, linh, stulle, edda, rosa, nour, quast, addo, lumen, puppe_chef, wache, spaeher1, frau, mann, gaertner.
 Runde zwei laeuft auf derselben Seite: ada, tove, krause, zange, kalle, wanda, jupp neu, dazu erz (war nicht markiert). Bewerber in `vorbilder/runde2`, Zaehlung dort ab 0, auf der Seite ab 1. Bei erz ist die dritte Stimme die aus Runde eins.
+## Gefuehl gegen Gleichheit (Messung 26.12.)
+- Stimmungs-Vorbilder getrennt entwerfen taugt nicht: Aehnlichkeit 0,16 bis 0,55, also andere Menschen.
+- `nachbau` ohne Anweisung: Aehnlichkeit 0,69 bis 0,78, aber gleichfoermige Melodie (Streuung 2,5 Halbtoene).
+- `nachbau` mit Vorbild UND Anweisung: Melodie bis 4,8 Halbtoene, Aehnlichkeit 0,37 bis 0,65. Mehrere Versuche rechnen und den aehnlichsten nehmen.
+- `gespielt` (Entwurfsmodell mit Kodierer des Nachbau-Modells): am lautesten, aber unzuverlaessig, einmal unbrauchbar.
+Nutzer vergleicht die ersten beiden Wege auf der Seite (drei Saetze ganz unten).
 ## Offen
-Auswahl aus Runde zwei uebernehmen, Stimmungs-Vorbilder fuer Hauptrollen, dann alle 339 Saetze in Etappen.
+Auswahl aus Runde zwei und den Vergleich uebernehmen, dann `aufnehmen.py <rolle ...>` in Etappen (ueberspringt Fertiges, schreibt nach stimmen/neu), am Ende die Dateien nach stimmen/berlin uebernehmen und stimmen/HINWEIS.md, Abspanntext in schlussbilder.gd und README auf Qwen3-TTS aendern.

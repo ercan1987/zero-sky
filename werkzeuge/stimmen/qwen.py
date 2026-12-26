@@ -16,9 +16,10 @@ def sprechtext(t,wer=''): # Regiebemerkungen in Klammern sieht man, man hoert si
         for a,b in DIALEKT: t=t.replace(a,b)
     return re.sub(r'\s+',' ',re.sub(r'^[ .…]+','',t)).strip()
 def rechne(auftraege,modell,kante=600): # (ziel, zufallszahl, vorbild oder None, vorbildtext, anweisung, text)
-    n='VoiceDesign' if modell=='entwurf' else 'Base'; p=f'/tmp/qwen_{os.getpid()}.tsv'
+    n='Base' if modell=='nachbau' else 'VoiceDesign'; m='VoiceDesign' if modell=='entwurf' else 'Base'; # gespielt: Sprechermodell mit Regie, Stimmkodierer vom Nachbau-Modell
+    p=f'/tmp/qwen_{os.getpid()}.tsv'
     open(p,'w').write(''.join('\t'.join(str(x) if x else '-' for x in a)+'\n' for a in auftraege))
-    r=sp.run([Q+'/llama.cpp/b/bin/llama-tts','-m',f'{Q}/Qwen3-TTS-12Hz-1.7B-{n}-Q4_K_M.gguf','--mmproj',f'{Q}/mmproj-Qwen3-TTS-12Hz-1.7B-{n}-bf16.gguf','-p','x','--tts-lang','german','-t','2','-c','4096','-n',str(kante),'--temp','0.9','--top-k','50','--top-p','1.0','--repeat-penalty','1.05'],env={**os.environ,'QWEN_AUFTRAG':p},capture_output=True,text=True)
+    r=sp.run([Q+'/llama.cpp/b/bin/llama-tts','-m',f'{Q}/Qwen3-TTS-12Hz-1.7B-{n}-Q4_K_M.gguf','--mmproj',f'{Q}/mmproj-Qwen3-TTS-12Hz-1.7B-{m}-bf16.gguf','-p','x','--tts-lang','german','-t','2','-c','4096','-n',str(kante),'--temp','0.9','--top-k','50','--top-p','1.0','--repeat-penalty','1.05'],env={**os.environ,'QWEN_AUFTRAG':p},capture_output=True,text=True)
     if r.returncode: print(r.stderr[-1500:])
 _ohr=None
 def hoer(datei):
