@@ -1150,5 +1150,653 @@
 "sek": 12.5,
 "versuche": 1,
 "gehoert": "Halt wer da? Ach, das Ding vom Turm kann ja laufen. Tschuldige, ist nicht böse meint. Drei Nächte haben wir dich da oben baumeln sehen, da je will man sich an einen. Sag mal, hast du den auch im Auge? Den Zähler?"
+},
+"4c668bfd00e6": {
+"wer": "bolle",
+"guete": 0.082,
+"fehler": 0.082,
+"stimme": 0.84,
+"sek": 13.6,
+"versuche": 1,
+"gehoert": "Laut, erst hat's je blitzt, dann kam das Zelt runter, rot und weiß wie früher auf dem Rummel und unten dran hängst du, die Kinder haben je gedacht, der Zirkus kommt und keine Minute später jingt der Zähler los, ich sag nur, was ich je sehen hab."
+},
+"1e13f9d263df": {
+"wer": "bolle",
+"guete": 0.056,
+"fehler": 0.056,
+"stimme": 0.77,
+"sek": 7.9,
+"versuche": 1,
+"gehoert": "Ich glaub ja nichts, ich bin die Wache. Aber wenn du rauskriegst, was bei null ist, dann fragt nachher auch keiner mehr, wer angefangen hat."
+},
+"d32f23796422": {
+"wer": "bolle",
+"guete": 0.075,
+"fehler": 0.075,
+"stimme": 0.84,
+"sek": 8.0,
+"versuche": 1,
+"gehoert": "unten links im Visier. Kleine weiße Zahlen, die immer weniger werden. Ich hab's Visier abgenommen, da waren sie immer anderen Auge. Das ist nicht normal, oder?"
+},
+"bb49dec0834a": {
+"wer": "bolle",
+"guete": 0.015,
+"fehler": 0.015,
+"stimme": 0.81,
+"sek": 9.9,
+"versuche": 1,
+"gehoert": "Nimm die Schockstange! Damit triffst du übern Feld hinweg, da kommen die Krabben ja nicht erst ran. Und wenn du schießt, achte Ufenwind! Der dreht hier jede Runde!"
+},
+"75761609c9d8": {
+"wer": "bolle",
+"guete": 0.074,
+"fehler": 0.074,
+"stimme": 0.66,
+"sek": 4.7,
+"versuche": 1,
+"gehoert": "Alles ruhig. Also so ruhig, wie es auf einem Ponton mit Nudelbar eben ist."
+},
+"7db18a8a4957": {
+"wer": "bolle",
+"guete": 0.023,
+"fehler": 0.023,
+"stimme": 0.8,
+"sek": 11.1,
+"versuche": 1,
+"gehoert": "Am Brandenburger Tor Schrottkrabben, an der Oberbaumbrücke Wessners Spreehaie, die lassen manchmal mit sich reden. Und am Teufelsberg laufen Drohnen auf drei Beinen rum, mit denen redet keiner, höchstens per Kabel."
+},
+"08df79f57b66": {
+"wer": "bolle",
+"guete": 0.092,
+"fehler": 0.092,
+"stimme": 0.79,
+"sek": 8.6,
+"versuche": 1,
+"gehoert": "Hast du das auch hier sehen? Seit sechs Nächten. Da wohnt keiner. Da ist ja nicht mal ein Klo. Ich kann hier nicht weg. Ich bin die Wache. Kieckst du mal rin?"
+},
+"de2fb877d6dd": {
+"wer": "bolle",
+"guete": 0.167,
+"fehler": 0.167,
+"stimme": 0.86,
+"sek": 7.8,
+"versuche": 3,
+"gehoert": "Wessners Leute, 600 Meter von meine Oma! Ich werd nicht mehr. Hier, 40 Watt aus der Wachkasse. Und die Oma strickt dir was."
+},
+"1de897c43e4c": {
+"wer": "horcher",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.81,
+"sek": 10.3,
+"versuche": 1,
+"gehoert": "Kennung erkannt. Besuch. Nach 17.000 Tagen Besuch. Verzei die Stimme sie ist aus einem Aufzug. Ich bin der Horcher. Die anderen acht liegen hinter dem Turm."
+},
+"071a6924b180": {
+"wer": "horcher",
+"guete": 0.04,
+"fehler": 0.04,
+"stimme": 0.7,
+"sek": 14.7,
+"versuche": 1,
+"gehoert": "12 Jahre lang habe ich jede Nacht zu euch hinaufgefunkt bis der Schirm zu dicht war. Hier lebt noch jemand, bitte kommen. Es kam nie etwas zurück. Ich habe mir gesagt, die Antenne steht schief. Stand sie schief?"
+},
+"c9fa650553a9": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 9.3,
+"versuche": 1,
+"gehoert": "Still. Viertausend Nächte. Dann hat dort oben jemand sehr gute Ohren und einen sehr schlechten Schlaf. Nun ja, du bist ja jetzt da."
+},
+"147c96c60e2d": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 12.9,
+"versuche": 1,
+"gehoert": "Er stand auf acht Jahren, dann seid ihr hindurchgefallen, genau an der dünnsten Stelle und er stand auf sieben Tagen. Schuld ist ein großes Wort, ihr habt geklingelt und die Tür ist aus den Angeln gefallen."
+},
+"424fc6d54429": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 18.1,
+"versuche": 1,
+"gehoert": "Eure Steuerung hat das Einzige angepeilt, was hier unten noch sendet und das bin ich. Eine kam zu mir, das bist du. Die anderen sind weitergeflogen. Auf meinem Pult gab es immer zehn Lampen, die nur leuchten. Seit jener Nacht blinken sie, ich weiß nicht, was das heißt. Ich glaube, du schon."
+},
+"d3f99b785b0d": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 4.3,
+"versuche": 1,
+"gehoert": "Der Schwarm hält noch. Hast du dich entschieden, Strippe?"
+},
+"7a8e27931e6c": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 7.5,
+"versuche": 1,
+"gehoert": "Damit ihr es wisst, ich hatte nur diesen einen Kanal. Ein Zähler ist nicht sehr höflich, aber jeder versteht ihn."
+},
+"372191c9d834": {
+"wer": "horcher",
+"guete": 0.162,
+"fehler": 0.162,
+"stimme": 0.75,
+"sek": 5.5,
+"versuche": 3,
+"gehoert": "Danke. Das war sehr freundlich gelogen. Ich habe sie 4.000 Mal nachgemessen."
+},
+"251f0be02ba7": {
+"wer": "horcher",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.73,
+"sek": 21.4,
+"versuche": 1,
+"gehoert": "Der Meteorit hat die Ozone Schicht zerrissen. Als die Asche nach zehn Jahren sank, hätte die Sonne alles verbrannt, was noch lebte. Also haben wir die Asche oben gehalten. Hunderttausend Drohnen, ein Schirm um die Welt. Bis das Ozone wieder da ist. Es ist wieder da. Seit zwölf Jahren. Und in ein paar Stunden fällt mir der Schwarm einfach herunter."
+},
+"6d6bf0ae069b": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 14.7,
+"versuche": 1,
+"gehoert": "Ja. Ich hatte Angst, dass ich mich verrechnet habe. Acht Leute haben mir vertraut und ich konnte niemanden mehr fragen. Hier das Protokoll. Zeig es denen, die dir nicht glauben. Und komm zurück, bevor der Zähler auf Null steht."
+},
+"f2ce1ef3de11": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 4.4,
+"versuche": 1,
+"gehoert": "Nimm es. Ich kenne es auswendig. Es ist kein gutes Buch."
+},
+"84ad06597a61": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.71,
+"sek": 7.4,
+"versuche": 1,
+"gehoert": "Es gibt nur wenige Wege und jeder kostet etwas. Sag mir was du willst. Danach gibt es kein zurück."
+},
+"ae178770b582": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 5.5,
+"versuche": 1,
+"gehoert": "100.000 Drohnen verzeihen keinen Tippfehler. Lern erst mehr über das Hacken."
+},
+"df03232840ec": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 6.7,
+"versuche": 1,
+"gehoert": "Die Spule ist gut. Deine Verkabelung würde uns beide grillen. Lern erst mehr über Technik."
+},
+"7d53350a73e1": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 7.0,
+"versuche": 1,
+"gehoert": "Alle auf einmal. Morgen früh ist der Himmel offen und davor kommt der Sturm. Bist du sicher?"
+},
+"92730dffaeac": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 11.5,
+"versuche": 1,
+"gehoert": "1000 Drohnen am Tag. 100 Tage Dämmerung, dann morgen. Daran hat in 48 Jahren keiner gedacht. Ich auch nicht. Bist du sicher?"
+},
+"573806ba8781": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 5.6,
+"versuche": 1,
+"gehoert": "Dann bleibt alles wie es ist. Grau und sicher und kalt. Bist du sicher?"
+},
+"b41501823a7d": {
+"wer": "horcher",
+"guete": 0.051,
+"fehler": 0.051,
+"stimme": 0.76,
+"sek": 18.4,
+"versuche": 1,
+"gehoert": "Zwei Finger im Jahr, ja. Es steht auf Seite 4000, ganz unten. Ich habe es hingeschrieben und dann den Kaffee darauf gestellt. Ihr bekommt entweder die Straße oder den Himmel. Beides zusammen gibt es nur für eine Weile. Aber eine Weile, Strippe, ist ziemlich viel."
+},
+"18b4cd52ca85": {
+"wer": "sanne",
+"guete": 0.094,
+"fehler": 0.094,
+"stimme": 0.82,
+"sek": 14.4,
+"versuche": 1,
+"gehoert": "Kranich an alle Höhe 60 km, da sind Lichter, ganze rein. Anselm sagt, das ist Eis. Eis steht nicht in rein. Es bewegt sich, es macht uns Platz. Nein, es macht uns kein..."
+},
+"b2ec464b2ce6": {
+"wer": "ada",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 21.7,
+"versuche": 1,
+"gehoert": "Läuft das? Gut. Wenn du das hörst, stehst du am Alex, ich habe gesagt, fang am Alex an. Im Sommer sitzen sie da am Brunnen, halten die Füße ins Wasser und essen Eis, das schneller schmilzt, als man lecken kann. Es ist laut, und keiner ist nett zu dir, und du wirst es lieben. Zieh einmal die Schuhe aus. Für mich."
+},
+"8154954564d6": {
+"wer": "tove",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 14.8,
+"versuche": 1,
+"gehoert": "Hier ist Tove. Mama sagt, ich soll mich kurz fassen wegen Strom. Ist Regen laut? Und wie riecht Erde? Ada sagt nach Erde, aber das ist keine Antwort. Bring mir welche mit. Eine Handvoll. Eine kleine Reicht."
+},
+"c02d4e5eee81": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.68,
+"sek": 4.8,
+"versuche": 1,
+"gehoert": "Bist du die Strippe? Die echte vom Turm? Gibt es da, wo du herkommst, Hunde?"
+},
+"d0ad2cd7a529": {
+"wer": "milo",
+"guete": 0.012,
+"fehler": 0.012,
+"stimme": 0.78,
+"sek": 7.0,
+"versuche": 1,
+"gehoert": "Bohnen sind keine Hunde. Hast du schon mal was gesehen, dass von allein wächst? Ohne dass einer daran dreht?"
+},
+"fda8b8fc9075": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.65,
+"sek": 4.2,
+"versuche": 1,
+"gehoert": "Das zählt nicht. Ich kenne was. Das ist gelb. Aber das ist geheim!"
+},
+"f65bb9400ae1": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 5.6,
+"versuche": 1,
+"gehoert": "Was guckst du so? Ich war gar nicht am Generator, das waren andere Hände, größere."
+},
+"4e92b24f1963": {
+"wer": "milo",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.8,
+"sek": 13.1,
+"versuche": 1,
+"gehoert": "Nichts sagen! Sie heißt Frieda. Sie ist eine Sonnenblume aus einem Samen von der Kuppel. Ich hab ihr eine Lampe gebaut. Aber seit ein paar Tagen guckt sie die Lampe gar nicht mehr an. Sie guckt nach oben. Da ist doch nichts."
+},
+"25ef15e38a73": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 14.8,
+"versuche": 1,
+"gehoert": "Ehrlich? Sie heißt Frieda. Sie ist eine Sonnenblume. Ich hab ihr eine Lampe gebaut, aber seit ein paar Tagen guckt sie lieber in den Himmel. Hier, das hab ich beim Buddeln nach Erde gefunden. Für dich, weil du dicht hältst."
+},
+"b215be4f4075": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.68,
+"sek": 3.1,
+"versuche": 1,
+"gehoert": "Frieda ist heute so groß wie mein Arm. Der echte."
+},
+"38ef38c73619": {
+"wer": "milo",
+"guete": 0.029,
+"fehler": 0.029,
+"stimme": 0.65,
+"sek": 2.9,
+"versuche": 1,
+"gehoert": "Das Gute! Du bist jetzt ihr Zweitliebste!"
+},
+"2df77ac4f5b7": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 9.4,
+"versuche": 1,
+"gehoert": "Ich weiß, wir haben ein Fenster gekriegt. Ein richtiges zum Aufmachen. Frieda steht drin und guckt raus und alle, die vorbeigehen, sagen, schau mal eine Blume."
+},
+"0fb57d2594b4": {
+"wer": "linh",
+"guete": 0.005,
+"fehler": 0.005,
+"stimme": 0.83,
+"sek": 16.1,
+"versuche": 1,
+"gehoert": "Setz dich, Ärmel, hoch. Welcher Arm ist echt? Beide. Und alle Zähne. So etwas kenne ich nur aus dem Lehrbuch, Foss Implantatärztin. Ich behandle Aschelunge, lose Buchsen und schlechte Entscheidungen, das Letzte nur gegen Aufpreis."
+},
+"4960cf8b8892": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 2.3,
+"versuche": 1,
+"gehoert": "Wer blutet und in welcher Farbe?"
+},
+"3989dd2e29b6": {
+"wer": "linh",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.83,
+"sek": 15.5,
+"versuche": 1,
+"gehoert": "Das, was hier jeder hat. Mit dem Regen kommen Fäden herunter, silbern, feiner als ein Haar. Man atmet sie ein, sie wachsen, man hustet und mit Glück wird man 50. Nachts, neben einem Kabel hörste sie summen. Die Leute sagen dazu, das Rauschen."
+},
+"11038f63a943": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 12.2,
+"versuche": 1,
+"gehoert": "Von oben. Mehr weiß keiner. Ich habe sie unter dem Mikroskop gehabt. Asche wächst nicht, das hier schon. Irgendwer hat sich dabei etwas gedacht. Ich wüsste gern wer."
+},
+"6fb7cc973528": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 11.7,
+"versuche": 1,
+"gehoert": "Nichts. Kein einziger Faden. Deine Lunge ist das sauberste Zimmer der Stadt. Kragen zu, wenn es regnet, nur gefiltertes Trinken nicht beißen lassen. Und erzähl keinem, was du wert bist."
+},
+"d21ac72ea455": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 6.6,
+"versuche": 1,
+"gehoert": "Halt still, so. Die Naht leuchtet noch zwei Tage nach, das ist normal. Hübsch ist es auch."
+},
+"db65bfd44c5b": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 16.0,
+"versuche": 1,
+"gehoert": "In kleinen Dosen macht es glücklich. In großen macht es Blasen. Unsere Haut hat 48 Jahre Pause gehabt, die müsste das neu lernen. Und jedes zweite Auge in dieser Stadt ist auf Dämmerung kalibriert. Ein klarer Mittag und die Hälfte der Leute steht blind auf dem Steg."
+},
+"5ce7a78100c8": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 7.8,
+"versuche": 1,
+"gehoert": "Zeig mir deine Hände ruhig genug, komm, ich zeige dir, wie man einen Nano-Verband setzt, der nicht beim ersten Husten abfällt."
+},
+"508854e492f6": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 11.2,
+"versuche": 1,
+"gehoert": "Finger weg, das ist ... Oh, das zieht ja gar nicht. Wer hat Ihnen das gezeigt? Niemand hier sieht nach mir. Alle denken Ärzte wachsen von allein wieder zu."
+},
+"8c3540d19205": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 2.7,
+"versuche": 1,
+"gehoert": "Das ist keine Entzündung. Das ist mein Ellbogen."
+},
+"221b38e65e72": {
+"wer": "krause",
+"guete": 0.04,
+"fehler": 0.04,
+"stimme": 0.75,
+"sek": 13.4,
+"versuche": 1,
+"gehoert": "Vorneinsteigen bitte, kleiner Scherz, Krause, letzter Busfahrer Berlins, Linie 100 bis zur Endstation. Die kam dann schneller als jedercht. Wenn du eine Jeschichte willst, kostet das einen Klasaft, der Gelenke wegen."
+},
+"e5cb41475e36": {
+"wer": "krause",
+"guete": 0.043,
+"fehler": 0.043,
+"stimme": 0.76,
+"sek": 4.0,
+"versuche": 1,
+"gehoert": "Ah, die Strippe. Fahrscheine habe ich keine mehr, aber Zeit."
+},
+"44d1a809a670": {
+"wer": "krause",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 2.3,
+"versuche": 1,
+"gehoert": "Hübsch versucht. Klar saft."
+},
+"de2ae7d11edf": {
+"wer": "krause",
+"guete": 0.04,
+"fehler": 0.04,
+"stimme": 0.76,
+"sek": 19.1,
+"versuche": 1,
+"gehoert": "Erd wurde hell, mitten in der Nacht unten am Horizont, dann drei Tage nichts, dann kam das Wasser die Straße runter Jans langsam als hättest einen Fahrplan und oben ging das Licht aus, aber ich sag dir was, nach zehn Jahren war es wieder heller und dann zack wieder zu, das war nicht die Natur."
+},
+"8b4ed4742067": {
+"wer": "krause",
+"guete": 0.032,
+"fehler": 0.032,
+"stimme": 0.8,
+"sek": 12.2,
+"versuche": 1,
+"gehoert": "Na Jud, ich hab die Techniker immer hochgefahren zum Teufelsberg-Sonderfahrt, nachts. Am Tor musste Ikwat sagen, damit die Drohnen ruhe jeben. Nächster halt Morgenrot hat immer geklappt."
+},
+"78710200f26c": {
+"wer": "krause",
+"guete": 0.062,
+"fehler": 0.062,
+"stimme": 0.73,
+"sek": 17.4,
+"versuche": 1,
+"gehoert": "Ich weh's, ich war da, Lohrer hat immer je sagt, Heinz, wenn der Hunderte wirklich mal ans Meer fährt, sitzt ich vorne und dann kam das Meer zu uns, sie hätt je lacht, die Olle, hier, das ist meine Mützekasse, nimm was, keine Wiederrede."
+},
+"ed4ce09ddb5c": {
+"wer": "vesna",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.83,
+"sek": 8.6,
+"versuche": 1,
+"gehoert": "Sie an, die Strippe, fällt vom Himmel und kaum steht sie will sie etwas, rührend. Du hast genau so lange Zeit wie meine Nudeln kochen."
+},
+"b24d8475a248": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.69,
+"sek": 2.0,
+"versuche": 2,
+"gehoert": "Die Nudeln sind kalt. Also..."
+},
+"111ad5c18167": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.9,
+"sek": 11.1,
+"versuche": 1,
+"gehoert": "Weil der Alex einen Generator hat und wir Batterien lutschen. Ich habe 14 Leute mit Implantaten und Strom für 9. Weißt du was passiert, wenn ein Kunstherz leer läuft? Rechne selbst."
+},
+"ef669744ce70": {
+"wer": "vesna",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.87,
+"sek": 13.9,
+"versuche": 1,
+"gehoert": "Die kleine Novak? Sie knackt Codes für mich, bis sie einen Tresor findet. 120 Watt und sie gehört dir. Oder du nimmst es mit mir auf, nur wir zwei. Meine Leute halten sich raus, da bin ich altmodisch."
+},
+"f47fbd1e23ef": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 2.4,
+"versuche": 1,
+"gehoert": "Hübsche Worte. Kann man die laden?"
+},
+"661b4614fad0": {
+"wer": "vesna",
+"guete": 0.031,
+"fehler": 0.031,
+"stimme": 0.82,
+"sek": 6.2,
+"versuche": 1,
+"gehoert": "Gezählt und gestimmt, käf ich auf, nimm sie mit, sie summt ohnehin die ganze Nacht."
+},
+"4d71f8a24a7b": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 14.9,
+"versuche": 1,
+"gehoert": "Strom für alle 14. Das hat noch keiner angeboten. Die meisten bieten mir eine Zelle an und zwar keine Geladene. Nimm die Kleine mit. Aber wenn du lügst, finde ich dich. Das ist nicht schwer. Du leuchtest."
+},
+"05112cddf82f": {
+"wer": "vesna",
+"guete": 0.012,
+"fehler": 0.012,
+"stimme": 0.83,
+"sek": 12.1,
+"versuche": 1,
+"gehoert": "Mitten im Wind, daran hast du gedacht und ich habe einen Zaun gebaut. Gut, nimm die Kodäleserin. Wenn es so weit ist, bringe ich meine Leute in eure Kugel und wehe, da steht einer mit Schockstange am Steg."
+},
+"8d629a313812": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.75,
+"sek": 3.3,
+"versuche": 1,
+"gehoert": "Du hast was du wolltest. Geh, bevor ich es bereue."
+},
+"4331b4b65aeb": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 5.2,
+"versuche": 1,
+"gehoert": "Mein Wort steht. Nimm dir die Folie wenn du sie brauchst und nudeln."
+},
+"2786374c7d51": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 7.9,
+"versuche": 1,
+"gehoert": "Das waren Brückenstäbe, die haben einen Einschlag ausgehalten. Nimm sie mit. Und wenn du je Arbeit suchst, bei mir bekommt man Nudeln."
+},
+"ea30e90f602d": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 4.5,
+"versuche": 1,
+"gehoert": "Hübsch! Machst du das nochmal für die da hinten? Die haben nicht hingesehen."
+},
+"9486a8005421": {
+"wer": "juno",
+"guete": 0.059,
+"fehler": 0.059,
+"stimme": 0.7,
+"sek": 7.8,
+"versuche": 1,
+"gehoert": "Psst, schick dich, Hatice. Das Schloss ist schrott aber laut. Oder du redest mit Wessner. Sie ist nicht ganz so schlimm, wie sie tut."
+},
+"a61928af53fa": {
+"wer": "juno",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.68,
+"sek": 4.7,
+"versuche": 1,
+"gehoert": "Falscher Port. Und jetzt piept es. Lass es bevor die Wache her schaut."
+},
+"32435816be19": {
+"wer": "juno",
+"guete": 0.041,
+"fehler": 0.041,
+"stimme": 0.63,
+"sek": 7.2,
+"versuche": 1,
+"gehoert": "Ha! Drei Tage habe ich mit einer Gabel daran gearbeitet. Ich klettere hinten übers Geländer. Wessner zählt erst abends durch."
+},
+"7add327cc793": {
+"wer": "juno",
+"guete": 0.015,
+"fehler": 0.015,
+"stimme": 0.69,
+"sek": 6.1,
+"versuche": 1,
+"gehoert": "Hohl mich hier raus, dann übersetze ich es dir. Das ist kein Geiz, das ist Motivation."
+},
+"4c6b3fc941e1": {
+"wer": "juno",
+"guete": 0.013,
+"fehler": 0.013,
+"stimme": 0.76,
+"sek": 18.2,
+"versuche": 1,
+"gehoert": "Ich habe jede Nacht mitgeschrieben. Unter den Zahlen liegt ein zweites Signal, ganz alt, ganz sauber. Es heißt Schirmende. Und es kommt vom Teufelsberg. Hier, den Chip habe ich Wesners Leuten geklaut, da steht eine Neun drauf, und die Drohnen hören auf nächster Halt morgen rot. Frag mich nicht warum."
+},
+"6ce50541ac15": {
+"wer": "juno",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 3.0,
+"versuche": 1,
+"gehoert": "Bin wieder da. Der Alex riecht noch genauso."
 }
 }
