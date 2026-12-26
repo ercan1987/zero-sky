@@ -142,5 +142,1013 @@
 "sek": 9.1,
 "versuche": 1,
 "gehoert": "Klebeband, Filzstift, eine müde Handschrift, für alle die es wieder vergessen, Zeit ist ORT, Gruß, die Haustechnik im Haus des Lehrers."
+},
+"3f183a2e6eeb": {
+"wer": "a_uhr",
+"guete": 0.042,
+"fehler": 0.042,
+"stimme": 0.85,
+"sek": 6.1,
+"versuche": 1,
+"gehoert": "Irgendwo tief drinnen knackt es. Die Zeiger zucken kurz, als hätten sie schlecht geträumt."
+},
+"2e9c22854c7e": {
+"wer": "a_uhr",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Ein Zahn greift in den nächsten. Zehn Ringe drehen sich, rasten ein. In Rio ist es Mittag, in Tokio ist es schon morgen. Hinter dir bleiben Leute stehen und sagen eine Weile gar nichts."
+},
+"94bcf8193ef0": {
+"wer": "a_uhr",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 6.6,
+"versuche": 1,
+"gehoert": "Sie geht. Zwei Minuten vor, aber sie geht. Jemand hat unter Berlin mit Kreide geschrieben. Hier."
+},
+"1cb85fe0bd40": {
+"wer": "a_server",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.87,
+"sek": 9.8,
+"versuche": 1,
+"gehoert": "Ein schrankvoller Lüfter, warm wie ein Tier. Auf dem Schirm blinkt Passwort, daneben klebt ein Zettel Seehe-Weltuhr."
+},
+"434967f31215": {
+"wer": "a_server",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 4.1,
+"versuche": 1,
+"gehoert": "Falsch. Noch beliebig viele Versuche. Ich habe Zeit."
+},
+"035cbc45b084": {
+"wer": "a_server",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.64,
+"sek": 1.6,
+"versuche": 1,
+"gehoert": "Falsch, aber schön."
+},
+"4b497cf607cc": {
+"wer": "a_server",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 22.9,
+"versuche": 1,
+"gehoert": "48 Jahre Pegel, eine einzige Kurve. Drei Tage steigt sie steil, zwölf Jahre bleibt sie oben. Seit der Himmel zum zweiten Mal zuging, fällt sie, weil am Pol alles wieder festfriert. Darunter zwei gestrichelte Linien. Dunkel, Berlin in 40 Jahren trocken, hell, das Wasser kehrt zurück, zwei Finger im Jahr."
+},
+"41389721fe1e": {
+"wer": "a_server",
+"guete": 0.136,
+"fehler": 0.136,
+"stimme": 0.88,
+"sek": 7.0,
+"versuche": 3,
+"gehoert": "Der Rechner schreibt weiter. Pegel heute minus 0,01. Er wirkt zufrieden."
+},
+"5cb59b595807": {
+"wer": "a_neptun",
+"guete": 0.042,
+"fehler": 0.042,
+"stimme": 0.82,
+"sek": 9.3,
+"versuche": 1,
+"gehoert": "Neptun hat noch drei Zacken und ein Handtuch von irgend wem. Im Becken steht klares leuchtendes Wasser. Am Grund liegt Kleingeld aus zweierhunderten."
+},
+"573bfcefa310": {
+"wer": "a_neptun",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 6.7,
+"versuche": 1,
+"gehoert": "Die Zelle sinkt, blinkt zweimal und geht aus. Du wünschst dir etwas. Es ist erstaunlich klein."
+},
+"52e96d564aff": {
+"wer": "a_neptun",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 7.5,
+"versuche": 1,
+"gehoert": "11 Watt, zwei Knöpfe, eine Krabbe. Eine alte Frau mit einem sehr großen Rucksack sieht dir zu und schüttelt den Kopf."
+},
+"6386260b530b": {
+"wer": "a_anzeige",
+"guete": 0.04,
+"fehler": 0.04,
+"stimme": 0.85,
+"sek": 10.6,
+"versuche": 1,
+"gehoert": "Die Anzeigetafel im Bahnhof. Es sieben nach Potsdam, circa 25 Minuten später, seit 48 Jahren. Hinter der Klappe steckt eine Tastatur."
+},
+"77b3fd9bd78f": {
+"wer": "a_anzeige",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.9,
+"sek": 8.0,
+"versuche": 1,
+"gehoert": "Du wartest, neben dir wartet ein Mann mit einer Akkentasche. Nach einer Weile nickt er dir zu und geht, wie jeden Abend."
+},
+"6b859e40950e": {
+"wer": "a_anzeige",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 4.4,
+"versuche": 1,
+"gehoert": "Bitte nicht dagegen lehnen, sagt die Tafel. Sie meint dich."
+},
+"22074bd69e80": {
+"wer": "a_anzeige",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 4.1,
+"versuche": 1,
+"gehoert": "Ein leeres Feld blinkt. Ganz Alexanderplatz wird es lesen."
+},
+"1dac3a03f05d": {
+"wer": "a_anzeige",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.2,
+"versuche": 1,
+"gehoert": "Die Blättchen rattern. Drei Leute bleiben stehen, dann zehn. Einer liest es laut vor für die Hinten."
+},
+"33c61c893ed7": {
+"wer": "a_anzeige",
+"guete": 0.051,
+"fehler": 0.051,
+"stimme": 0.86,
+"sek": 6.7,
+"versuche": 1,
+"gehoert": "Deine Zeile steht noch da, darunter S7 nach Potsdam, circa 25 Minuten später."
+},
+"0a0e823baf40": {
+"wer": "a_archiv",
+"guete": 0.018,
+"fehler": 0.018,
+"stimme": 0.84,
+"sek": 9.5,
+"versuche": 1,
+"gehoert": "Regale bis zur Decke, Hundesteuer, Falschparker, Hochzeiten. Die unteren drei Reihen sind Papmache, die oberen riechen noch nach Behörde."
+},
+"36125726f12e": {
+"wer": "a_archiv",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.2,
+"versuche": 1,
+"gehoert": "Du findest einen Antrag auf Verlängerung des Sommers 2048, abgelehnt, 27b, findest du nicht."
+},
+"bc9c5a4d7445": {
+"wer": "a_archiv",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 11.8,
+"versuche": 1,
+"gehoert": "Da, 27b, dritte Ausfertigung, Rosa. Jemand hat ein Butterbrotpapier als Lesezeichen hineingelegt, Sommer 2049."
+},
+"dc1612034737": {
+"wer": "a_archiv",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 10.1,
+"versuche": 1,
+"gehoert": "Liste der Fundsachen 2048 bis 2049. Hand geschrieben mit kleinen Zeichnungen genau das richtige für jemanden der schon alles gelesen hat."
+},
+"a6e273f03f28": {
+"wer": "a_altar",
+"guete": 0.02,
+"fehler": 0.02,
+"stimme": 0.85,
+"sek": 8.1,
+"versuche": 1,
+"gehoert": "Der Altar strahlt so hell, dass man die Augen zukneift. Es ist warm davor. Eigentlich sehr warm. Irgendwo sort ein Lüfter."
+},
+"eb1112dd6235": {
+"wer": "a_altar",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 3.9,
+"versuche": 1,
+"gehoert": "Du siehst eine Weile nur grüne Flecken. Sie sind auch ganz schön."
+},
+"49d3732954c2": {
+"wer": "a_altar",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 4.1,
+"versuche": 1,
+"gehoert": "Neben dir hält jemand die Hände ebenso hin. Ihr nickt euch zu."
+},
+"a0282358fd37": {
+"wer": "a_altar",
+"guete": 0.09,
+"fehler": 0.09,
+"stimme": 0.87,
+"sek": 9.9,
+"versuche": 1,
+"gehoert": "Ein Theater-Scheinwerfer, 2.000 Watt mit einem Aufkleber, Eigentum der Volksbühne. Das Kabel führt unter den Banken hindurch direkt zu Stullesgenerator."
+},
+"8f8731a06841": {
+"wer": "a_plakat",
+"guete": 0.017,
+"fehler": 0.017,
+"stimme": 0.87,
+"sek": 17.2,
+"versuche": 1,
+"gehoert": "An der Säule kleben Zettel über Zetteln, Musik gesucht, Rosa, Birolina Haus, Gegner gesucht, Kongresshalle über den Kanal, nach Juppfragen, Mehl gesucht, Wander, Rosenthaler Straße, wer im Kaufhaus war, bitte melden."
+},
+"bdb957cf78ab": {
+"wer": "a_plakat",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 18.6,
+"versuche": 1,
+"gehoert": "Amt für Wiederauftauchen, Rotes Rathaus. Sprechzeit, immer, kommt zum Licht, Marienkirche, täglich, brennt im Hotel bei euch auch Nachtslicht, Hinweise an Bolle und ganz unten in Kinderschrift, wer hat den Zähler angemacht, bitte ausmachen."
+},
+"330067e940ab": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 7.9,
+"versuche": 1,
+"gehoert": "In der Rathaus-Passage zieht jemand die Vorhänge auf, dann merkt er, dass er keine hat und dass das zum ersten Mal ein Problem ist."
+},
+"8e3d74cd8e92": {
+"wer": "erz",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.86,
+"sek": 7.3,
+"versuche": 1,
+"gehoert": "In den drei Häusern am Alex brennt jede Nacht Licht. Herr Quast hat dafür eine Akte angelegt. Sie heißt Bewohn."
+},
+"d5b96e8dc81a": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 10.6,
+"versuche": 1,
+"gehoert": "Auf dem Dach vom Haus des Lehrers bauen neun Kinder eine Treppe, die schwimmen kann. Sie haben ausgerechnet, dass sie 40 Jahre Zeit haben. Sie wollen in drei Wochen fertig sein."
+},
+"e8faac917cfe": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 8.1,
+"versuche": 1,
+"gehoert": "Das Wasser fällt weiter, zwei Finger im Jahr. Die Treppe, die schwimmen kann, bauen die Kinder trotzdem. Man weiß ja nie."
+},
+"4232a1901ce9": {
+"wer": "a_altar",
+"guete": 0.325,
+"fehler": 0.325,
+"stimme": 0.8,
+"sek": 3.6,
+"versuche": 3,
+"gehoert": "2.000 Watt Erleuchtung. Der Lüftersort."
+},
+"f1fece5b3e37": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.9,
+"sek": 8.4,
+"versuche": 1,
+"gehoert": "60 Leute nehmen die Augenbinden ab, einer nach dem anderen. Gelb, sagt Bruder Lumen, mehr sagt er an diesem Tag nicht."
+},
+"22b19603132e": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 7.3,
+"versuche": 1,
+"gehoert": "In der Marienkirche brennen zwölf Lampen. Niemand wartet mehr auf null. Sie kommen trotzdem, jeden Abend."
+},
+"7245727af61f": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 8.3,
+"versuche": 1,
+"gehoert": "Die Gemeinde zum Licht hat draußen gewartet, mit offenen Augen. Danach lernen die Kinder am Alex, wie man jemanden über die Straße führt."
+},
+"b1f6af1ee134": {
+"wer": "erz",
+"guete": 0.022,
+"fehler": 0.022,
+"stimme": 0.88,
+"sek": 7.5,
+"versuche": 1,
+"gehoert": "Aus der Bar im Beroliner Haus kommt Musik, mit einem Kratzer immer an derselben Stelle und alle singen ihn mit."
+},
+"66bbefe37234": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 14.3,
+"versuche": 1,
+"gehoert": "2049 schlug ein Meteorit auf der Erde ein. Elf Tage lang kamen noch Funksprüche, dann keiner mehr. Die Erde schläft, lernt man hier in der Schule. 48 Jahre lang hat niemand versucht sie zu wecken."
+},
+"9e9807569aa2": {
+"wer": "erz",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.81,
+"sek": 13.2,
+"versuche": 1,
+"gehoert": "Aber die Gärten sterben. Die Erde in den Kisten der Gründer ist so oft gesiebt, gewaschen und gezählt worden, dass nichts mehr darin lebt. Was tief halt fehlt, ist Dreck. Echter, lebendiger Dreck."
+},
+"1ef375649c2d": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 16.1,
+"versuche": 1,
+"gehoert": "Also fliegen elf Leute los, um eine Handvoll davon zu holen. Drei Schiffe, Kranich, Schwalbe, Storch, Vögel, die in Tiefhall nie jemand gesehen hat. Deine Nichte Tove wollte wissen, ob Regen laut ist, du hast versprochen, es ihr zu sagen."
+},
+"387051456918": {
+"wer": "erz",
+"guete": 0.113,
+"fehler": 0.113,
+"stimme": 0.87,
+"sek": 14.8,
+"versuche": 3,
+"gehoert": "Du bist unter Stein geboren. Tiefhall liegt in einer Lava-Röhre auf dem Mars. 2400 Menschen, jedes Glas Wasser ist gezählt. An die Decke hat vor langer Zeit jemand Wolken gemalt. Die Alten sagen, sie seien gut getroffen."
+},
+"a85dd5826b93": {
+"wer": "erz",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.86,
+"sek": 14.3,
+"versuche": 1,
+"gehoert": "Kurz über den Wolken gehen Lichter an. Tausende in Rei und Glied. Asche hat keine Lichter, sagt jemand im Funk. Dann zerbricht der Kranich, dann die Schwalbe und elf Kapseln fallen in elf Richtungen."
+},
+"c34d48cbd011": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 15.2,
+"versuche": 1,
+"gehoert": "Drei Nächte hängst du an einem einzigen Seil über dem Alexanderplatz. Unter dir liegt Berlin, Dächer, Kabel, ein Rest Meer. Und seit der Nacht, in der du gefallen bist, läuft in jedem Auge, das ein Implantat hat, derselbe Zähler rückwärts."
+},
+"ed5cf1240418": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 7.9,
+"versuche": 1,
+"gehoert": "Am vierten Morgen schneidet dich jemand ab. Du liegst im Schlamm und es regnet dir ins Gesicht. Ja, Tove, er ist laut."
+},
+"7854d58474a2": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 13.5,
+"versuche": 1,
+"gehoert": "der Schwarm fällt. Hunderttausend Lichter, eine ganze Nacht lang wie Regen aus Sternen, dann kommt der Sturm und dann, um zehn nach sieben, etwas, das niemand mehr kannte, ein Schatten."
+},
+"79fa2fd3b748": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.9,
+"versuche": 1,
+"gehoert": "Niemand hatte den Alex gewarnt. Erst kommt der Sturm, dann das Licht. Wer es überlebt, erzählt später von beidem nur mit geschlossenen Augen."
+},
+"66f33355bca7": {
+"wer": "erz",
+"guete": 0.01,
+"fehler": 0.01,
+"stimme": 0.85,
+"sek": 7.1,
+"versuche": 1,
+"gehoert": "Die Oberbaumbrücke steht mitten im Wind. Von den Spreeheien findet man später nur ein Schild, das im Wasser leuchtet."
+},
+"9ca692438682": {
+"wer": "erz",
+"guete": 0.005,
+"fehler": 0.005,
+"stimme": 0.84,
+"sek": 13.6,
+"versuche": 1,
+"gehoert": "Man nennt dich weiterhin die Strippe. Nacht suchst du zwischen den Sternen einen rötlichen Punkt und zum ersten Mal, seit du hier bist, findest du ihn. Und am Horizont sind andere Städte zu sehen, zum ersten Mal seit 48 Jahren."
+},
+"1ff4e0b8384a": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.9,
+"sek": 11.6,
+"versuche": 1,
+"gehoert": "In der Kugel wird es heiß wie in einem Ofen. Sie tränken Decken, Zelte, Hemden und hängen alles nach draußen. Am Abend kommen sie heraus, rot im Gesicht und vollzählig."
+},
+"4c86a20c8133": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.6,
+"versuche": 1,
+"gehoert": "Das Spiegeldach hält das Licht ab, aber nicht den Sturm. Niemand war gewarnt. Die Pontons, die übrig sind, reichen für die, die übrig sind."
+},
+"1bcd7b4db6a3": {
+"wer": "erz",
+"guete": 0.021,
+"fehler": 0.021,
+"stimme": 0.84,
+"sek": 11.8,
+"versuche": 1,
+"gehoert": "Der Alex übersteht den Sturm in der Kugel, als Hati Tshe die Tür aufmacht, hängt darüber ein Dach aus Spiegeln und tausend kleine Sonnen laufen über das Wasser. Zange lacht, bis er weint."
+},
+"c94165a43d1a": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 11.4,
+"versuche": 1,
+"gehoert": "Der Alex übersteht den Sturm in der Kugel. Als jemand die Tür aufmacht, hängt darüber ein Dach aus Spiegeln und tausend kleine Sonnen laufen über das Wasser. Zange lacht, bis er weint."
+},
+"bf0cd22d15b9": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 11.4,
+"versuche": 1,
+"gehoert": "Der Alex übersteht den Sturm in der Kugel. Als Hatice die Tür aufmacht, hängt darüber ein Dach aus Spiegeln und tausend kleine Sonnen laufen über das Wasser. Zange hätte das gern gesehen."
+},
+"172144adf3e0": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 12.4,
+"versuche": 1,
+"gehoert": "Der Alex übersteht den Sturm in der Kugel. Als jemand die Tür aufmacht, hängt darüber ein Dach aus Spiegeln und tausend kleine Sonnen laufen über das Wasser. Zange hätte das gern gesehen."
+},
+"cf28dd1f2e4e": {
+"wer": "erz",
+"guete": 0.085,
+"fehler": 0.085,
+"stimme": 0.87,
+"sek": 9.7,
+"versuche": 1,
+"gehoert": "Wessner hält Wort. 14 Spray heil stehen am Steg und Bolle lässt sie herein ohne zu fragen. Seitdem hat der Alex die beste Bootsmannschaft der Spray."
+},
+"922b175a1b84": {
+"wer": "erz",
+"guete": 0.069,
+"fehler": 0.069,
+"stimme": 0.85,
+"sek": 10.0,
+"versuche": 1,
+"gehoert": "Wesner hält Wort. 14 Sprayhaie stehen am Steg und man lässt sie herein, ohne zu fragen. Seitdem hat er Alex die beste Bootsmannschaft der Spray."
+},
+"abd72d22dbd8": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 6.6,
+"versuche": 1,
+"gehoert": "An der Oberbaumbrücke brennt keine Tonne mehr. Das Neon flackert noch ein paar Nächte, dann geht es aus."
+},
+"370754ff3957": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 9.5,
+"versuche": 1,
+"gehoert": "Milo stellt Frieda auf den höchsten Container. Sie braucht keine Lampe mehr. Am Nachmittag wirft sie einen Schatten und Milo malt ihn mit Kreide nach."
+},
+"611335655480": {
+"wer": "erz",
+"guete": 0.02,
+"fehler": 0.02,
+"stimme": 0.86,
+"sek": 7.4,
+"versuche": 1,
+"gehoert": "Milo redet lange nicht mit dir. Dann steht eines morgens eine Sonnenblume vor deiner Kowie in einer alten Konservendose."
+},
+"3c11c65d87a3": {
+"wer": "erz",
+"guete": 0.025,
+"fehler": 0.025,
+"stimme": 0.87,
+"sek": 6.3,
+"versuche": 1,
+"gehoert": "Edder schaltet die Violettenlampen aus, eine nach der anderen. Die Tomaten merken es nicht einmal."
+},
+"9302c1a9eafb": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 7.5,
+"versuche": 1,
+"gehoert": "Jemand schaltet in der Kuppel die violetten Lampen aus. Edda fehlt und niemand weiß mehr welcher Samen wohin gehört."
+},
+"9ae89a13367a": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 7.6,
+"versuche": 1,
+"gehoert": "Der Zähler steht auf Null. Du bist noch unterwegs als die ersten Drohnen ins Wasser schlagen. Der Himmel hat nicht auf dich gewartet."
+},
+"4366f33c86b4": {
+"wer": "erz",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.86,
+"sek": 10.1,
+"versuche": 1,
+"gehoert": "Tausend Drohnen am Tag. Junu zählt am Netz mit, der Horcher gibt frei und abends sagt jemand gute Nacht zu ihm. Er braucht eine Weile, bis er antwortet."
+},
+"8f724183d3e2": {
+"wer": "erz",
+"guete": 0.022,
+"fehler": 0.022,
+"stimme": 0.86,
+"sek": 11.0,
+"versuche": 1,
+"gehoert": "Hundert Tage lang wird es jeden Morgen ein wenig heller. Dr. Foss verteilt Brillen, Kinder verkaufen Schatten. Zange spanddecken über die Stege und nennt es Architektur."
+},
+"4d11ba5a4af5": {
+"wer": "erz",
+"guete": 0.051,
+"fehler": 0.051,
+"stimme": 0.87,
+"sek": 6.2,
+"versuche": 1,
+"gehoert": "Wessner und ihre Leute ziehen weiter. Manchmal fehlt nachts eine Batterie und niemand fragt nach."
+},
+"efeb7649050c": {
+"wer": "erz",
+"guete": 0.026,
+"fehler": 0.026,
+"stimme": 0.82,
+"sek": 9.5,
+"versuche": 1,
+"gehoert": "Hundert Tage lang wird es jeden Morgen ein wenig heller. Dr. Foss verteilt Brillen, Kinder verkaufen Schatten. Jemand spanddecken über die Stege."
+},
+"664dfaa5dc21": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 9.0,
+"versuche": 1,
+"gehoert": "Hundert Tage lang wird es jeden Morgen ein wenig heller. Kinder verkaufen Schatten. Zange spannt Decken über die Stege und nennt es Architektur."
+},
+"6ab6470be8f0": {
+"wer": "erz",
+"guete": 0.021,
+"fehler": 0.021,
+"stimme": 0.84,
+"sek": 7.4,
+"versuche": 1,
+"gehoert": "Hundert Tage lang wird es jeden Morgen ein wenig heller, Kinder verkaufen Schatten, jemand spanddecken über die Stege."
+},
+"fcbf8be739e2": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 7.1,
+"versuche": 1,
+"gehoert": "Tausend Drohnen am Tag. Juno zählt am Netz mit und du sitzt allein am Pult neben einem leeren Anzug."
+},
+"5cb4cacfff1b": {
+"wer": "erz",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.85,
+"sek": 10.6,
+"versuche": 1,
+"gehoert": "Hundert Tage lang wird es jeden Morgen ein wenig heller. Dr. Foss verteilt Brillen, Kinder verkaufen Schatten. Unter Zanges Spiegeldach eröffnet die erste Sonnenbar der Stadt."
+},
+"77a0d73f228b": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 8.7,
+"versuche": 1,
+"gehoert": "Hundert Tage lang wird es jeden Morgen ein wenig heller. Kinder verkaufen Schatten. Unter Zanges Spiegeldach eröffnet die erste Sonnenbar der Stadt."
+},
+"2c90b07cf932": {
+"wer": "erz",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.87,
+"sek": 11.0,
+"versuche": 1,
+"gehoert": "Die Star-Trampel läuft wieder. Jede Nacht steigen neue Drohnen auf und die Asche bleibt, wo sie ist. In den Augen der Stadt erlischt der Zähler, die meisten feiern."
+},
+"f1c2c1541dd4": {
+"wer": "erz",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.9,
+"sek": 10.2,
+"versuche": 1,
+"gehoert": "Am Alex summt der Generator, die nodelbar dampft, das Neon brennt. Es ist warm genug, wenn man zusammenrückt. Niemand fragt mehr, was darüber ist."
+},
+"af2adef6b218": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 13.8,
+"versuche": 1,
+"gehoert": "Man nennt dich weiterhin die Strippe. Wenn nachts eine Drohne aufsteigt, schaust du ihr nach. Du weißt, was dahinter liegt. Ein leeres Schiff, das auf elf Leute wartet und noch viel weiter hinten ein rötlicher Punkt."
+},
+"96dcefc392ea": {
+"wer": "erz",
+"guete": 0.061,
+"fehler": 0.061,
+"stimme": 0.86,
+"sek": 10.8,
+"versuche": 1,
+"gehoert": "Wesner hält Wort. 14 Sprähheier stehen am Steg und Bolle lässt sie herein, ohne zu fragen. Seitdem reicht der Strom für alle, wenn auch nur knapp."
+},
+"e90fac09eb80": {
+"wer": "erz",
+"guete": 0.062,
+"fehler": 0.062,
+"stimme": 0.86,
+"sek": 10.7,
+"versuche": 1,
+"gehoert": "Wesner hält Wort. 14 Spray heil stehen am Steg und man lässt sie herein, ohne zu fragen. Seitdem reicht der Strom für alle, wenn auch nur knapp."
+},
+"0fff2b6e0b07": {
+"wer": "erz",
+"guete": 0.036,
+"fehler": 0.036,
+"stimme": 0.87,
+"sek": 4.8,
+"versuche": 1,
+"gehoert": "Frieda schaut weiter nach oben, jeden Tag. Mello schaut manchmal mit."
+},
+"d80f8795e872": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 5.2,
+"versuche": 1,
+"gehoert": "Milo redet lange nicht mit dir. Seine Lampe steht jetzt bei Stulle im Regal."
+},
+"bea227d03963": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 7.2,
+"versuche": 1,
+"gehoert": "In der Kuppel brennt weiter violettes Licht. Edda sortiert die Samen und schreibt auf jede Tüte, später."
+},
+"511d7e172598": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 5.6,
+"versuche": 1,
+"gehoert": "In der Kuppel brennt weiter violettes Licht. Die Beete werden kleiner, seit Edda fehlt."
+},
+"4e56d7b09662": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 8.9,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab einen Toten durch deine Hand und jeder kennt die Namen."
+},
+"a5dab0f0942b": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 9.0,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab zwei Tote durch deine Hand und jeder kennt die Namen."
+},
+"cc8af389d561": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 9.2,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab drei Tote durch deine Hand und jeder kennt die Namen."
+},
+"b36abc60b422": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 8.5,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab vier Tote durch deine Hand und jeder kennt die Namen."
+},
+"6660c101df07": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab fünf Tote durch deine Hand und jeder kennt die Namen."
+},
+"1e4240faa407": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 8.7,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab sechs Tote durch deine Hand und jeder kennt die Namen."
+},
+"891a84f8f08e": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 9.3,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab sieben Tote durch deine Hand und jeder kennt die Namen."
+},
+"ee043363a89f": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.5,
+"versuche": 1,
+"gehoert": "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab acht Tote durch deine Hand und jeder kennt die Namen."
+},
+"ee1f5760ffc0": {
+"wer": "erz",
+"guete": 0.037,
+"fehler": 0.037,
+"stimme": 0.87,
+"sek": 9.9,
+"versuche": 1,
+"gehoert": "Ende von Kapitel 1. Auf dem Pult im Teufelsberg leuchten zehn weitere Lampen. Neben jeder steht der Name einer Stadt und jede blinkt."
+},
+"a36e54bf0885": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 10.6,
+"versuche": 1,
+"gehoert": "Drei Tage nach dem Morgen ist der Himmel über Berlin wieder zu, der Teufelsberg war Station 9, es gibt elf davon und die zehn anderen haben ihre Drohnen einfach in die Lücke geschoben."
+},
+"9052bedf07cb": {
+"wer": "erz",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.87,
+"sek": 11.4,
+"versuche": 1,
+"gehoert": "Zange kennt jemanden, der jemanden kennt, der ein Flugboot hat. Es heißt Cormoran, ist älter als der Einschlag und fliegt zwei Meter über den Wellen, wenn man es nicht beleidigt."
+},
+"c816937f8ad8": {
+"wer": "erz",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.87,
+"sek": 20.0,
+"versuche": 1,
+"gehoert": "New York, London, Paris, Istanbul, Cairo, Dubai, Mumbai, Shanghai, Tokyo, Rio. In jeder dieser Städte steht ein Pult. Und irgendwo da draußen sind zehn Kapseln heruntergekommen, mit zehn Leuten, die du beim Vornamen nennst. Ob es hell wird auf der Welt, entscheidet sich nicht an einem Ort. Es entscheidet sich an allen."
+},
+"1cbbe6d6a21e": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 11.6,
+"versuche": 1,
+"gehoert": "Der Teufelsberg war Station 9. Auf dem Pult leuchten zehn weitere Lampen, die niemand beachtet hat. Neben jeder steht der Name einer Stadt und jede Nacht flackert eine davon."
+},
+"151a48eb7909": {
+"wer": "hatice",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.72,
+"sek": 17.8,
+"versuche": 1,
+"gehoert": "Du stehst, gut. Drei Nächte hängst du da oben an einer Strippe und der halbe Alex hat gewettet ob sie hält. Hatice brandt, ich habe dich abgeschnitten. Jetzt sag mir eins, in der Nacht, in der du vom Himmel gefallen bist, ging in jedem Auge hier ein Zähler an. Ist das deine?"
+},
+"bc0d27bbc1e4": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 13.4,
+"versuche": 1,
+"gehoert": "dachte ich mir, wer so guckt wie du, weiß noch weniger als wir. Dann finden wir es zusammen heraus, 200 Leute und die Kinder zählen schon mit. Wer schickt uns das und was passiert bei null?"
+},
+"68d5f05aec88": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.68,
+"sek": 12.6,
+"versuche": 1,
+"gehoert": "Berlin. Was davon übrig ist. Das Meer stand 60 Meter hoch, jetzt geht es zurück und was auftaucht wird bewohnt. Wir leben von Kabeln, Algen und schlechter Laune. Und wo kommst du her? So frisch gewaschen?"
+},
+"14d9abd59766": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 9.4,
+"versuche": 1,
+"gehoert": "Vom Mars. Vor einer Woche hätte ich gelacht. Da oben hat also die ganze Zeit jemand gewohnt. 48 Jahre. Und keiner hat angerufen."
+},
+"150244e1f58c": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 13.0,
+"versuche": 1,
+"gehoert": "In der Nacht sind mehrere gefallen, das haben alle gesehen, aber nur du bist hier gelandet. Die anderen sind weitergeflogen nach allen Seiten bis man sie nicht mehr sah, wenn jemand weiß wohin dann Juno, die horcht nachts nach oben."
+},
+"983b8b2755d3": {
+"wer": "hatice",
+"guete": 0.071,
+"fehler": 0.071,
+"stimme": 0.71,
+"sek": 12.3,
+"versuche": 1,
+"gehoert": "Juno Nova könnte es, unsere Kodeserin. Vor einer Woche haben Wessners Sprayhaje sie draußen vom Kabel gepflückt und zur Oberbaumbrücke verschleppt. Ihre Schwester Kira läuft seit dem Rillen in den Steg."
+},
+"599bbfd6e66b": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.58,
+"sek": 13.1,
+"versuche": 1,
+"gehoert": "Aus Westen. Vom Teufelsberg, wenn du mich fragst. Früher haben sie da die halbe Welt abgehört. Heute geht niemand hin, weil die Drohnen auf alles schießen, was keine Kennung sendet. Der alte Krause behauptet, er weiß noch eine, der behauptet viel."
+},
+"331c99a2adb5": {
+"wer": "hatice",
+"guete": 0.018,
+"fehler": 0.018,
+"stimme": 0.72,
+"sek": 9.6,
+"versuche": 1,
+"gehoert": "60 Watt sofort und wenn du mit Antworten zurück kommst, eine Koche in der Kugel, mit Fenster. Man sieht zwar nichts, aber man sieht es von oben."
+},
+"0710d873a3e5": {
+"wer": "hatice",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.73,
+"sek": 15.0,
+"versuche": 1,
+"gehoert": "Nimm das Boot am Südsteg. Und wundere dich nicht. Die Leute nennen dich die Strippe, weil du an einer hinkst. So was wird man in Berlin nicht wieder los. Beeil dich. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt."
+},
+"faf10a1d2871": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 2.3,
+"versuche": 1,
+"gehoert": "Und was passiert bei null?"
+},
+"da4c788ac156": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.64,
+"sek": 3.6,
+"versuche": 1,
+"gehoert": "Nimm meine Koje. Ich schlafe seit dem Zähler ohnehin nicht."
+},
+"f888cdcba90d": {
+"wer": "hatice",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.7,
+"sek": 7.8,
+"versuche": 1,
+"gehoert": "Ich habe sie schon Fluchen hören, über drei Kanäle gleichzeitig. Gut gemacht. Hier 80 Watt und keine Wiederrede."
+},
+"5b284c4de7c5": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.71,
+"sek": 12.8,
+"versuche": 1,
+"gehoert": "Auf. Der Himmel. Die meisten hier haben nie eine Sonne gesehen, die denken, das ist ein Lampenhersteller. Wenn ich 200 Menschen in eine rostige Kugelsperre und es bleibt grau, war ich die längste Zeit Wartin. Gib mir einen Grund."
+},
+"c12d53a7d708": {
+"wer": "hatice",
+"guete": 0.015,
+"fehler": 0.015,
+"stimme": 0.77,
+"sek": 4.5,
+"versuche": 1,
+"gehoert": "Schöner Satz. Ich brauche aber etwas, dass ich den Leuten auf den Tisch legen kann."
+},
+"c3683dd1e994": {
+"wer": "hatice",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.7,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Eine Sonnenblume. Meine Mutter hatte welche auf dem Balkon, in Marzahn, elfter Stock. Die haben sich immer dahin gedreht, wo die Sonne war. Auch wenn Wolken davor hängen. Verdammt."
+},
+"1e09cdc10deb": {
+"wer": "hatice",
+"guete": 0.021,
+"fehler": 0.021,
+"stimme": 0.74,
+"sek": 12.1,
+"versuche": 1,
+"gehoert": "Gut. Ich gebe Alarm. Bis übermorgen ist jeder in der Kugel, vom Säugling bis zur Operkrause. Sorg du dafür, dass Zange uns ein Dach aus Spiegeln baut. Sonst sitzen wir in einem Backofen."
+},
+"28f5554b1e3b": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 7.7,
+"versuche": 1,
+"gehoert": "Weißt du, wie viele Leute mir das heute schon erklären wollten, mit Diagrammen? Das ist die erste Fassung, die ich weiter sagen kann."
+},
+"41c6e8b84c8c": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 16.2,
+"versuche": 1,
+"gehoert": "Zwei Finger. Im Jahr. Weißt du wie schnell es damals kam? Ein Stockwerk am Tag. Zwei Finger, das ist kein Untergang. Das ist eine Hausaufgabe. Das können wir. Treppen bauen können wir. Aber danke, dass du es sagst. Die meisten hätten es weggelassen."
+},
+"27e5c4eb2b8a": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 13.3,
+"versuche": 1,
+"gehoert": "Quast? Unser Quast? Der hat mir mal ein Formular gegeben, weil ich ihn gegrüßt habe. Ich habe heute Nacht zum ersten Mal die Tür der Kugel zugemacht und es war noch Platz zum Umdrehen. Hier. Von allen."
+},
+"e1fb5727288d": {
+"wer": "bolle",
+"guete": 0.071,
+"fehler": 0.071,
+"stimme": 0.83,
+"sek": 12.5,
+"versuche": 1,
+"gehoert": "Halt wer da? Ach, das Ding vom Turm kann ja laufen. Tschuldige, ist nicht böse meint. Drei Nächte haben wir dich da oben baumeln sehen, da je will man sich an einen. Sag mal, hast du den auch im Auge? Den Zähler?"
 }
 }
