@@ -1798,5 +1798,248 @@
 "sek": 3.0,
 "versuche": 1,
 "gehoert": "Bin wieder da. Der Alex riecht noch genauso."
+},
+"eb1f6c524afd": {
+"wer": "juno",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 14.9,
+"versuche": 1,
+"gehoert": "Elf stimmen auf einmal, das war ein Durcheinander wie in der Nudelbar, dann hat jede Kapsel eine andere Richtung genommen. Ich habe zehn Kurven auf Papier, gib mir Zeit und einen Bleistift, dann mache ich daraus zehn Orte. Deine war übrigens die, die geflucht hat."
+},
+"272463368375": {
+"wer": "juno",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 7.9,
+"versuche": 1,
+"gehoert": "Ich halte die Leitung frei. Wenn du oben jemanden brauchst, der den Schwarm Stück für Stück herunterzählt, ich sitze am Netz."
+},
+"e9aeecfc8ccd": {
+"wer": "kira",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.8,
+"sek": 10.0,
+"versuche": 1,
+"gehoert": "Wenn du übers Wetter reden willst, grau. Sonst noch was? Meine Schwester sitzt an der Oberbaumbrücke in einem Käfig und Hati Che sagt, ich soll warten, ich bin schlecht im Warten."
+},
+"fbd988003068": {
+"wer": "kira",
+"guete": 0.039,
+"fehler": 0.039,
+"stimme": 0.79,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Coats soll sie knacken. Wesner glaubt unter der Stadt liegen noch Tresore mit Strom drin. Die Frau hat Hunger und eine glühende Axt, das ist keine gute Mischung."
+},
+"e85e3963c52a": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 5.3,
+"versuche": 1,
+"gehoert": "Das hat mein Vater auch immer gesagt. Er wartet jetzt am Brandenburger Tor unter einem Kabelrest."
+},
+"1235ce0d81fb": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 5.7,
+"versuche": 1,
+"gehoert": "Endlich jemand, der Sätze zu Ende denkt. Die Harpune ist geladen. Du redest, ich ziele."
+},
+"20be5be98bd4": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.64,
+"sek": 2.4,
+"versuche": 1,
+"gehoert": "Und? Reden wir noch oder fahren wir?"
+},
+"a4e6709b7c38": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 2.3,
+"versuche": 1,
+"gehoert": "Ich bin hinter dir. Was gibt es?"
+},
+"e2ef108b7f9d": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 5.7,
+"versuche": 1,
+"gehoert": "Zu viel Wasser, zu wenig Licht, aber besser hier draußen als auf dem Steg stehen und Zahlen angucken."
+},
+"1f8be11deb8e": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 3.7,
+"versuche": 1,
+"gehoert": "Du weißt, was ich vom Warten halte. Na gut, ich bin am Steg."
+},
+"12dd0f0f4ee7": {
+"wer": "kira",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 7.1,
+"versuche": 1,
+"gehoert": "Juno schnarcht wieder zwei Container weiter auf allen Kanälen. Das ist das schönste Störgeräusch der Stadt. Ich schulde dir etwas."
+},
+"c04e72a8ccad": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 12.4,
+"versuche": 1,
+"gehoert": "Nicht anfassen, das steht unter Strom, das da auch, das da ist mein Mittagessen, Zange, angenehm, ich nehme Dinge auseinander und verkaufe was übrig bleibt. Dein Anzug, hängst du an dem?"
+},
+"f096aa44bcb9": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 3.2,
+"versuche": 1,
+"gehoert": "Na, Strippe? Kaufen, verkaufen oder träumen?"
+},
+"07ec45d0061f": {
+"wer": "zange",
+"guete": 0.022,
+"fehler": 0.022,
+"stimme": 0.79,
+"sek": 16.2,
+"versuche": 1,
+"gehoert": "Überdachen? Gegen was denn? Gegen Grau? Naja, möglich wäre es. Mit Spiegelfolie, drei Rollen, wie sie früher auf Satelliten kam. Am Brandenburger Tor liegt ein Fährwrak, das hatte welche geladen. Wesners Bande hat eine als Zeltplane."
+},
+"70baf3a1e867": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Du meinst das ernst? Hör mal, ich habe an diesem Turm nie etwas Tragendes abgeschraubt. Meine Frau hat mich dafür ausgelacht. Bring mir die Folie, dann lache ich zurück."
+},
+"8f98ddb8006e": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 8.9,
+"versuche": 1,
+"gehoert": "Drei Rollen. Schau mal, ich kann mich sehen. Ich sehe furchtbar aus. Gib mir zwei Leute und eine Nacht, dann glänzt der Alex wie eine Disco-Kugel."
+},
+"6b46f7bc025e": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 8.2,
+"versuche": 1,
+"gehoert": "Doppelt gespannt, mit Luft dazwischen? Das spart ja eine ganze Rolle. Wer hat dir das beigebracht? Gut, machen wir es so."
+},
+"3235738e303e": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 6.6,
+"versuche": 1,
+"gehoert": "Nett gemeint, aber so wie du den Spanner hältst, brauche ich danach vier Rollen. Bring mir eine Dritte."
+},
+"154797192c73": {
+"wer": "zange",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 12.6,
+"versuche": 1,
+"gehoert": "Magnetkatapulte. Feine Sache. Wenn die sterben, dann immer an der Spule. Ich habe noch eine Liegen, 90 Watt, weil Kupfer nicht auf Bäumen wächst. Bäume übrigens auch nicht mehr."
+},
+"f193d34f4f5a": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 11.8,
+"versuche": 1,
+"gehoert": "Schuhe abklopfen bitte. Willkommen in der Kuppel. Früher haben sie hier über das Volk geredet. Heute ernähren wir es, Edda Falk. Du kommst wegen der Drohnen, hoffe ich."
+},
+"2dbc5446ed45": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 2.6,
+"versuche": 1,
+"gehoert": "Die Tomaten sind nervös. Ich auch."
+},
+"d5de43c57902": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 9.9,
+"versuche": 1,
+"gehoert": "Erde verschenke ich nicht, solange mir drei Drohnen den Dünger wegschießen. Das hier ist alles, was wir haben. Hilf mir mit der Plattform, dann reden wir über eine Handvoll."
+},
+"1ebb0971c0ef": {
+"wer": "edda",
+"guete": 0.05,
+"fehler": 0.05,
+"stimme": 0.81,
+"sek": 11.5,
+"versuche": 1,
+"gehoert": "Die Schwarze? Die habe ich 20 Jahre gefüttert wie ein Haustier. Wofür? Für Kinder die noch nie welche Gerochen haben, da, zwei Würmer sind auch drin. Der Dicke heißt Norbert."
+},
+"f51a4635d4e8": {
+"wer": "edda",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.78,
+"sek": 18.7,
+"versuche": 1,
+"gehoert": "Drei Stück vom Teufelsberg. Seit der Zähler läuft, hocken sie auf unserer Landeplattform und schießen auf jeden der näher kommt. Ohne Plattform kein Dünger, ohne Dünger keine Kuppel. Mach sie kaputt. Oder schalte sie ab. Sie hängen an unserem Laderregler, vorn bei den Solarpanelen."
+},
+"fcab985e9013": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 17.0,
+"versuche": 1,
+"gehoert": "Alles, was unter violetten Lampen nicht eingeht. Und jetzt kommt das Seltsame. Vor zwölf Jahren ist uns eine Lampenreihe ausgefallen und die Pflanzen darunter sind trotzdem gewachsen. Langsam blass aber sie wachsen. Da oben kommt mehr durch als durchkommen dürfte."
+},
+"002c87c5db15": {
+"wer": "edda",
+"guete": 0.026,
+"fehler": 0.026,
+"stimme": 0.88,
+"sek": 13.7,
+"versuche": 1,
+"gehoert": "Es ist so still, dass ich die Bohnen klettern höre. Danke. Hier, eine Rolle Spiegelfolie, damit haben wir früher Licht gespart. Und 60 Watt, und wenn du Hunger hast, nimm dir ein Radieschen. 1."
+},
+"e7cb42da5624": {
+"wer": "edda",
+"guete": 0.016,
+"fehler": 0.016,
+"stimme": 0.82,
+"sek": 4.8,
+"versuche": 1,
+"gehoert": "Falls da oben jedes Licht angeht, wir haben die Samen, alle die noch übrig sind."
 }
 }
