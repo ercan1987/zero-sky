@@ -1,10 +1,12 @@
-# Neue Stimmen mit Gefuehl: Stand 26.12.2026
-Dem Nutzer gefallen die Supertonic-Stimmen nicht mehr. Wunsch: echte Menschen, viel Emotion, kostenlos.
-- Kandidat: Qwen3-TTS 1.7B VoiceDesign (Apache 2.0), Regieanweisung auf Englisch, Text auf Deutsch. Probe im offiziellen Studio https://huggingface.co/spaces/Qwen/Qwen3-TTS, ohne Anmeldung nur etwa drei Szenen am Tag.
-- Fuer alle 339 Saetze muss das Modell hier laufen (llama.cpp, GGUF). Dafuer muss huggingface.co in den Einstellungen freigegeben sein.
-- Gleiche Stimme ueber viele Saetze: je Rolle und Stimmung einen Mustersatz entwerfen, die uebrigen mit dem Base-Modell danach sprechen lassen.
-- Gemini 3.8 Flash TTS: Guthaben leer, kostet etwa 1 Dollar je Durchgang.
-Regie der Probe:
-- Horcher: An 80-year-old German man, deep, brittle, cracked voice, utterly lonely. He speaks slowly and quietly, fighting back tears, with trembling breath. When he repeats his old radio call his voice breaks with desperate pleading. The last question is almost a whisper, full of fragile hope.
-- Ada: A 90-year-old German grandmother with a warm, raspy, thin voice. Starts slightly confused, chuckles, then gets lost in a happy memory, smiling while speaking. At the end her voice trembles with love and sorrow, because she knows she will never see it again.
-- Sanne: A 35-year-old German woman pilot on the radio, breathless and tense. At first she forces herself to stay professional, then fear creeps in, breathing faster and faster, ending in raw panic, shouting.
+# Gespielte Stimmen (Qwen3-TTS): Stand 26.12.2026
+Entschieden: Qwen3-TTS loest Supertonic ab (Nutzer: "so viel besser, das nehmen wir"). Kostenlos, Apache 2.0, laeuft hier auf der CPU, etwa 6 Rechensekunden je Sekunde Ton.
+## Aufbau
+1. llama.cpp aus dem Quellpaket llama-cpp-python 0.3.38 (PyPI, Ordner vendor/llama.cpp) nehmen, `llama_regie.patch` anwenden (Regieanweisung, Stapelbetrieb), `cmake -B b -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_CURL=OFF`, Ziel `llama-tts`.
+2. Modelle von huggingface.co (freigegeben): super-libre/Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF und ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF, je Q4_K_M plus mmproj-bf16. Stimmabdruck: csukuangfj/speaker-embedding-models wespeaker_en_voxceleb_resnet34_LM.onnx als `stimmabdruck.onnx`.
+3. `qwen.py` enthaelt alles Gemeinsame, `regie.json` die Besetzung und eine Stimmung je Satz, `vorbilder/` je Rolle den Mustersatz mit Text.
+## Erkenntnisse
+- Jeden Satz frei entwerfen: jedes Mal ein anderer Mensch (Aehnlichkeit 0,3 bis 0,6). Vom Mustersatz nachsprechen lassen (Modell `nachbau`): 0,7 bis 0,8, fremde Stimmen liegen bei 0,3 bis 0,45.
+- Das Nachbau-Modell nimmt keine Anweisung, es uebernimmt die Stimmung des Vorbilds. Hauptrollen brauchen deshalb Vorbilder je Stimmung.
+- Berliner Dialekt vereinfacht schreiben (`DIALEKT`), sonst nuschelt es. Klammern (Regiebemerkungen) werden nicht gesprochen.
+## Offen
+Nutzer hoert das Vorsprechen durch und sagt, welche Rollen neu besetzt werden. Danach Stimmungs-Vorbilder, dann alle 339 Saetze in Etappen.
