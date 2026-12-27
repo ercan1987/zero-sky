@@ -10,6 +10,7 @@ func start_knoten(id: String) -> String:
 	var S := Spiel
 	if Reise.D.has(id) or Spree.D.has(id): return "erst"
 	if id in S.team and id != "kira": return "mit"
+	if id == "station" and not S.station_frei(Daten.heimat(S.ort)): return "gewalt"
 	if id == "station": return "erst" if S.f(Daten.heimat(S.ort) + "_bereit") else "warnung"
 	if id == "kira" and S.kapitel == 2: return "welt" if S.f("begleiter") else "welt_wartet"
 	var heim := Daten.heimat(S.ort)
@@ -85,6 +86,10 @@ func _init() -> void:
 
 var D := {
 "station": {
+	"gewalt": {"t": "Das Pult ist gesperrt, und in {stadt} hilft dir keiner mehr dabei. Du weißt, warum. Es bleibt die Klappe an der Seite. Dahinter liegt Starkstrom, und davor liegt ein Paar Handschuhe, in dem noch jemand war.", "a": [
+		{"t": "Die Klappe aufhebeln und so lange Kabel ziehen, bis der Hebel nachgibt. (ein ganzer Tag, −30 Lebenspunkte)", "zu": "gewalt2"},
+		{"t": "Es muss einen anderen Weg geben.", "zu": ""}]},
+	"gewalt2": {"t": "Zweimal kommst du auf dem Boden wieder zu dir. Beim dritten Mal steht das Pult offen, und deine Finger riechen verbrannt. Draußen haben sie das Licht flackern sehen. Niemand ist gekommen, um nachzusehen.", "do": ["schaden:30", "zeit:24", "aufbrechen"], "a": [{"t": "Aufstehen.", "zu": "warnung"}]},
 	"erst": {"t": "Station {nr}. Unter Glas ein Hebel mit zwei Stellungen: FREI und HALTEN. Neuntausend Drohnen hängen über {stadt} und warten auf ein Wort von dir.", "a": [
 		{"t": "Den Himmel über {stadt} freigeben.", "zu": "sicher_auf"},
 		{"t": "Den Schirm halten.", "zu": "sicher_zu"},
@@ -386,7 +391,8 @@ var D := {
 	"wieder": {"t": "Der Schwarm hält noch. Hast du dich entschieden, Strippe?", "a": [
 		{"t": "Reden wir über den Himmel. Alle sind gewarnt.", "wenn": ["evakuiert"], "zu": "wahl"},
 		{"t": "Reden wir über den Himmel. Es ist niemand mehr da, den man warnen könnte.", "wenn": ["hatice_tot", "!evakuiert"], "zu": "wahl"},
-		{"t": "Schalte den Schirm ab. Jetzt.", "wenn": ["!evakuiert", "!hatice_tot"], "zu": "erst_warnen"},
+		{"t": "Reden wir über den Himmel. Am Alex hört mir niemand mehr zu. Dafür habe ich gesorgt.", "wenn": ["zorn:alex", "!hatice_tot", "!evakuiert"], "zu": "wahl"},
+		{"t": "Schalte den Schirm ab. Jetzt.", "wenn": ["!evakuiert", "!hatice_tot", "!zorn:alex"], "zu": "erst_warnen"},
 		{"t": "Kannst du mir das Protokoll geben?", "wenn": ["!hat:protokoll:1"], "zu": "buch"},
 		{"t": "Ich komme vom Mars.", "wenn": ["!horcher_mars"], "zu": "mars"},
 		{"t": "Ist der Zähler unsere Schuld?", "wenn": ["horcher_mars", "!wissen_schuld"], "zu": "schuld"},
@@ -465,7 +471,7 @@ func schluss(art: String) -> Array:
 		r.append(["alex", .9 if hell else 0.0, h])
 	for e in Alexander.NACHKLANG + Nacht.NACHKLANG:
 		var satz: String = e[1] if hell else e[2]
-		if S.pruefe(e[0]) and satz != "": r.append(["alex", .9 if hell else 0.0, satz])
+		if S.pruefe(e[0]) and satz != "" and not Nachlass.nennt_tote(satz): r.append(["alex", .9 if hell else 0.0, satz])
 	if S.morde() > 0:
 		r.append(["alex", .6 if hell else 0.0, "Wenn dein Boot am Steg auftaucht, werden die Gespräche leise und die Türen zu. Es gab %s, und jeder kennt die Namen." % ("einen Toten durch deine Hand" if S.morde() == 1 else "%d Tote durch deine Hand" % S.morde())])
 	r.append(["quadriga", 1.0 if hell else 0.0, "Man nennt dich weiterhin die Strippe. " + ("Nachts suchst du zwischen den Sternen einen rötlichen Punkt, und zum ersten Mal, seit du hier bist, findest du ihn. Und am Horizont sind andere Städte zu sehen, zum ersten Mal seit achtundvierzig Jahren." if hell else "Wenn nachts eine Drohne aufsteigt, schaust du ihr nach. Du weißt, was dahinter liegt: ein leeres Schiff, das auf elf Leute wartet, und noch viel weiter hinten ein rötlicher Punkt.")])
@@ -500,7 +506,7 @@ func schluss_welt() -> Array:
 		r.append([o, hell if auf else 0.0, c[("bereit" if S.f(o + "_bereit") else "offen") if auf else "zu"]])
 		var mehr: Array = []
 		for l in ["EPILOG", "NACHKLANG"]: for e in Daten.STAEDTE[o].get(l, []):
-			if S.pruefe(e[0]): mehr.append(e[1]); break
+			if S.pruefe(e[0]) and not Nachlass.nennt_tote(e[1]): mehr.append(e[1]); break
 		if not mehr.is_empty(): r.append([o, hell * .8 if auf else 0.0, " ".join(mehr)])
 	if S.morde() > 0 or Daten.REIHE.any(func(o): return Daten.STAEDTE[o].FIGUREN.keys().any(func(i): return S.f(i + "_tot"))):
 		r.append(["quadriga", hell * .6, "An manchen Stegen legt der Kormoran nicht mehr an. Dort kennt man deinen Namen, aber man sagt ihn leise."])

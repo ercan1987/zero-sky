@@ -210,6 +210,7 @@ func seekarte() -> void:
 	if Spiel.f("nacht_an"): hud.melde("Das Wasser ist schwarz, und es ist jemand darin. Nicht jetzt.", Stil.KORALLE); return
 	if Spiel.kapitel == 1:
 		if karte.ort == "alex" and not Spiel.f("hatice_getroffen") and not Spiel.wut.has("alex"): hud.melde("Das Boot liegt an einer Kette. Am Schloss hängt ein Schild: »Nur auf Wort von Hatice.« Sie wartet im Foyer des Fernsehturms.", Stil.SENF); Ton.fx("schloss_zu"); return
+		if Spiel.wut.has("alex"): Spiel.flaggen["boot_frei"] = true # wer sich mit allen anlegt, fragt nicht mehr
 		if karte.ort == "alex" and (Nacht.boot_zu() or Nacht.steht_aus()): rede("n_boot", null); return
 		fahre(); return
 	if karte.ort == "see": await _zu(); reise_an(Spiel.flugziel); return

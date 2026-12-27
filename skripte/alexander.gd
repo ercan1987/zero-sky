@@ -380,10 +380,10 @@ const D := {
 "a_kapsel": {
 	"erst": {"t": "Deine Kapsel. Drei Meter hoch, halb im Schlamm, und schon hat jemand mit Kreide darangeschrieben: Vorsicht, frisch gefallen. Die rote Lampe blinkt noch. Drinnen läuft der Bordrechner auf dem letzten Rest Strom.", "a": [
 		{"t": "Das Logbuch abhören.", "zu": "log"}, {"t": "Die Nachrichten von zu Hause abspielen.", "zu": "ada"},
-		{"t": "Im Staufach nachsehen.", "wenn": ["!kapsel_fach"], "zu": "fach"}, {"t": "Später.", "zu": ""}]},
+		{"t": "Im Staufach nachsehen.", "wenn": ["!kapsel_fach"], "zu": "fach"}, {"t": "Dich in den Sitz legen und die Luke zuziehen. (Schlafen, 10 Stunden)", "wenn": ["quest:nacht:1"], "zu": "", "do": ["ruhe"]}, {"t": "Später.", "zu": ""}]},
 	"wieder": {"t": "Deine Kapsel. Die Kreideschrift ist verlaufen, die Lampe blinkt noch. Auf dem Sitz liegt ein Blatt. Du brauchst einen Moment, bis dir einfällt, dass so etwas von Bäumen kommt.", "a": [
 		{"t": "Das Logbuch abhören.", "zu": "log"}, {"t": "Die Nachrichten von zu Hause abspielen.", "zu": "ada"},
-		{"t": "Im Staufach nachsehen.", "wenn": ["!kapsel_fach"], "zu": "fach"}, {"t": "Den Erdkasten prüfen.", "zu": "kasten"}, {"t": "Gehen.", "zu": ""}]},
+		{"t": "Im Staufach nachsehen.", "wenn": ["!kapsel_fach"], "zu": "fach"}, {"t": "Den Erdkasten prüfen.", "zu": "kasten"}, {"t": "Dich in den Sitz legen und die Luke zuziehen. (Schlafen, 10 Stunden)", "zu": "", "do": ["ruhe"]}, {"t": "Gehen.", "zu": ""}]},
 	"log": {"wer": "sanne", "t": "»Kranich an alle, Höhe sechzig Kilometer. Da sind Lichter. Ganze Reihen. Anselm sagt, das ist Eis. Eis steht nicht in Reihen. … Es bewegt sich. Es macht uns Platz. Nein. Es macht uns keinen …«", "do": ["set:log_gelesen"], "a": [{"t": "Weiterhören.", "zu": "log2"}]},
 	"log2": {"t": "Danach kommen nur noch Kennungen. Elf Kapseln, elf Töne. Einer bleibt über Berlin stehen, das bist du. Die zehn anderen werden leiser, jeder in eine andere Richtung. Abgebrochen ist keiner.", "do": ["quest:crew:1", "einmal:log2:xp:40"], "a": [{"t": "Dann leben sie.", "zu": "kasten"}]},
 	"kasten": {"t": "Der Erdkasten an deinem Gürtel, versiegelt, mit einem kleinen Fenster aus Glas. Dahinter ist Platz für eine Handvoll Erde. Du siehst hinunter auf den Schlamm. Er glitzert silbern und riecht nach Salz. Der ist es nicht.", "do": ["quest:erde:1"], "a": [{"t": "Die Nachrichten von zu Hause abspielen.", "zu": "ada"}, {"t": "Gehen.", "zu": ""}]},

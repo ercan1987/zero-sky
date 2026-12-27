@@ -151,6 +151,8 @@ func gib_xp(n: int) -> void:
 
 func gib(ding: String, n := 1, still := false) -> void:
 	inv[ding] = int(inv.get(ding, 0)) + n
+	if Daten.GEGENSTAENDE[ding].get("art", "") == "quest": flaggen["hatte_" + ding] = true
+	if Nachlass.WISSEN.has(ding): wirke(Nachlass.WISSEN[ding])
 	if not still:
 		meldung.emit("Erhalten: %s%s" % [Daten.GEGENSTAENDE[ding].n, " ×%d" % n if n > 1 else ""], Stil.SALZ)
 		Ton.fx("munition" if Daten.GEGENSTAENDE[ding].get("art", "") == "munition" else "nehmen")
@@ -213,6 +215,7 @@ func pruefe(bed: Array) -> bool:
 			"viele": ok = flaggen.keys().filter(func(k): return (k as String).begins_with(t[1])).size() >= int(t[2])
 			"min": ok = wert(t[1]) >= int(t[2])
 			"max": ok = wert(t[1]) <= int(t[2])
+			"zorn": ok = int(wut.get(t[1], {}).get("tote", 0)) > 0 # dort redet niemand mehr mit dir
 			_: ok = f(s)
 		if ok == nein: return false
 	return true
@@ -249,6 +252,8 @@ func wirke(liste: Array) -> void:
 				hp = max_hp(); wunden = []; team_hp = {}; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
 			"station": entscheide(t[1])
+			"aufbrechen":
+				var hier := Daten.heimat(ort); flaggen[hier + "_gewalt"] = true; aendere_ruf(hier, -15); setze_quest(hier, 2)
 			"ruf": aendere_ruf(Daten.heimat(ort) if t.size() < 3 else t[1], int(t[-1]))
 			"tat": tu(t[1])
 			"mild": flaggen["mild_" + t[1]] = true; meldung.emit("%s eingestellt: keine Nebenwirkung mehr" % Daten.IMPLANTATE[t[1]][0], Stil.WASSER)
@@ -299,6 +304,7 @@ func tritt_aus(id: String) -> void:
 func setze_quest(id: String, st: int) -> void:
 	if quest(id) >= st or (st == 1 and f(str(Daten.QUEST_PERSON.get(id, "")) + "_tot")): return
 	quests[id] = st
+	if st == 1 and not _pruefend: pruefe_auftraege([], id)
 	meldung.emit({9: "Erledigt: ", 8: "Gescheitert: "}.get(st, "Auftrag: ") + Daten.QUESTS[id][0], Stil.KORALLE if st == 8 else Stil.SENF)
 	Ton.fx("quest"); geaendert.emit()
 
@@ -308,6 +314,30 @@ func person_tot(id: String) -> void:
 	for q in Daten.QUEST_PERSON:
 		if Daten.QUEST_PERSON[q] == id and quest(q) > 0: setze_quest(q, 8)
 	if id == "juno": flaggen.erase("juno_heim")
+	wirke(Nachlass.FOLGE.get(id, []))
+
+## Wer nicht mehr hilft: Tote, und alle an einem Ort, an dem es durch deine Hand Tote gab
+func stumme() -> Array:
+	var r: Array = []
+	for f: String in flaggen: if f.ends_with("_tot") and flaggen[f] and Daten.FIGUREN.has(f.trim_suffix("_tot")): r.append(f.trim_suffix("_tot"))
+	if f("kalle_weg") and not "kalle" in r: r.append("kalle")
+	for o in wut: if int(wut[o].tote) > 0: for i in Daten.FIGUREN: if Daten.FIGUREN[i].get("grp", "") == o and not i in r and not (i == "juno" and not f("juno_heim")): r.append(i)
+	return r
+
+## Welche offenen Auftraege gehen mit den Fehlenden nicht mehr, die ohne sie noch gegangen waeren? (siehe ausweg.gd)
+var _pruefend := false
+func pruefe_auftraege(vorher: Array, nur := "") -> void:
+	var weg := stumme(); if weg.is_empty() or _pruefend: return
+	var offen: Array = quests.keys().filter(func(q): return quests[q] > 0 and quests[q] < 8 and (nur == "" or q == nur)); if offen.is_empty(): return
+	var karten: Array = Ausweg.BERLIN if kapitel == 1 else (Daten.karten(Daten.heimat(ort)) if nur != "" else Daten.REIHE.map(func(o): return Daten.karten(o)).reduce(func(x, y): return x + y, []))
+	var st := {"flaggen": flaggen.duplicate(), "inv": inv, "quests": quests, "kisten": kisten, "zorn": wut.keys().filter(func(o): return int(wut[o].tote) > 0)}
+	var a := Ausweg.rechne(karten, vorher, st.merged({"zorn": []}, true)); var b := Ausweg.rechne(karten, weg, st); var hin: Array = offen.filter(func(q): return a.schafft(q) and not b.schafft(q))
+	_pruefend = true
+	for q in hin:
+		if hin.size() > 3: quests[q] = 8
+		else: setze_quest(q, 8)
+	_pruefend = false
+	if hin.size() > 3: meldung.emit("%d Aufträge sind gescheitert. Es redet niemand mehr mit dir, der dabei helfen könnte." % hin.size(), Stil.KORALLE); Ton.fx("quest"); geaendert.emit()
 
 # --- Ruf ------------------------------------------------------------------------------
 const RUFWORTE := [[60, "Man singt über dich"], [30, "Geschätzt"], [10, "Gern gesehen"], [-9, "Unbekannt"], [-29, "Schief angesehen"], [-59, "Verhasst"], [-999, "Gefürchtet"]]
@@ -376,7 +406,11 @@ func offene() -> int:
 	return (["berlin"] + Daten.REIHE).filter(func(o): return f(o + "_offen")).size()
 
 func station_frei(o: String) -> bool:
-	return Daten.stadt(o).STATION.frei.any(func(b): return pruefe(b))
+	return f(o + "_gewalt") or Daten.stadt(o).STATION.frei.any(func(b): return pruefe(b))
+
+## Notausgang: Wer in einer Stadt getoetet hat, bekommt das Pult auch ohne Hilfe auf. Es kostet Blut, einen Tag und den Ruf
+func aufbrechbar(o: String) -> bool:
+	return stumme().any(func(i): return Daten.FIGUREN[i].get("grp", "") == o or Daten.stadt(o).FIGUREN.has(i))
 
 func entscheide(art: String) -> void:
 	var o := Daten.heimat(ort)
@@ -440,6 +474,7 @@ func laden() -> Vector2i:
 	if kapitel == 1 and f("hatice_getroffen") and not d.has("aufgedeckt"): for o in ["quadriga", "kuppel", "oberbaum", "teufelsberg"]: flaggen["weiss_" + o] = true
 	var z := Vector2i(int(d.zelle[0]), int(d.zelle[1]))
 	if _zieh_um(): z = Vector2i(-1, -1)
+	pruefe_auftraege([])
 	geaendert.emit()
 	return z
 

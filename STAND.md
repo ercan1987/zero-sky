@@ -20,6 +20,12 @@ Bauen: `GODOT=/pfad/zu/godot sh web/bauen.sh`, bei geaenderten Staedten oder Sti
 `skripte/nacht.gd` enthält alles: Fragen an die Leute, Boot an der Kette, die Nacht, Taucherglocke, Morgen, Nachklang, Helfer. `skripte/boss.gd` die Kampfregeln (Rücken ungeschützt, Schlauch kappen, Lampe, dreimal gezogen = mitgenommen). Dunkelheit: `shader/nacht.gdshader`. Alte Spielstände ohne Merker `akt1` behalten ihr Boot. Schlafen am Alex löst die Nacht aus. Andere Sprecher im selben Gespräch: Knoten mit `"wer"` und `"bild"`, Namen in `Nacht.SPRECHER`.
 Tests: `bot -- nacht` (alle Ausgänge), `nachtfall` (Niederlage), `nachtkampf` (Siegquoten), `nachtbilder` (xvfb).
 
+## Wenn jemand stirbt, der gebraucht wird
+`skripte/ausweg.gd` rechnet aus, was ohne bestimmte Leute noch erreichbar ist (alle Gespräche, Kisten, Kämpfe, 15 bis 60 ms). `Spiel.pruefe_auftraege` lässt nach jedem Tod, bei jeder Annahme und beim Laden genau die Aufträge scheitern, die mit der Person noch gingen und ohne sie nicht mehr. `Spiel.stumme()` = Tote plus alle an einem Ort, an dem es durch den Spieler Tote gab.
+`skripte/nachlass.gd`: Schlüsseldinge liegen bei der Leiche (automatisch aus den Dialogen, dazu Dienstplan und Bootsschlüssel), `WISSEN` und `FOLGE` geben, was man dadurch weiß. Der Abspann überspringt Sätze über Tote (`nennt_tote`).
+Notausgänge: Schlafen in der Kapsel, Wachbuch am Funkturm (Kennung ohne Menschen), Hochbeet (Erde ohne Edda), Stationspult mit Gewalt (`Spiel.aufbrechbar`, nur nach einem Mord in der Stadt).
+**Pflicht bei jedem neuen Akt:** `test/ausweg.tscn` muss `AUSWEG Fehler: 0` melden, dazu `bot -- tode`. Wirkungen, die nur im Programm stehen, in `Ausweg.SONST` nachtragen.
+
 ## Tests
 `godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
 

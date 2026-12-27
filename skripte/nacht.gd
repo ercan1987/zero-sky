@@ -25,7 +25,7 @@ const START := {
 ## [Bedingungen, Satz bei offenem Himmel, Satz bei geschlossenem]
 const NACHKLANG := [
 	[["kalle_weg"], "In der Nudelbar steht ein kalter Topf. Rosa spült ihn einmal im Monat aus. Voll macht ihn keiner.", "In der Nudelbar steht ein kalter Topf. Rosa spült ihn einmal im Monat aus. Voll macht ihn keiner."],
-	[["n_kalle", "!kalle_weg"], "Auf Kalles Topf klebt ein Zettel: Nie leer. Nie kalt. Nie wieder allein im Keller.", "Auf Kalles Topf klebt ein Zettel: Nie leer. Nie kalt. Nie wieder allein im Keller."],
+	[["n_kalle", "!kalle_weg", "!kalle_tot"], "Auf Kalles Topf klebt ein Zettel: Nie leer. Nie kalt. Nie wieder allein im Keller.", "Auf Kalles Topf klebt ein Zettel: Nie leer. Nie kalt. Nie wieder allein im Keller."],
 	[["lore_tot", "krause_weiss"], "Opa Krause putzt jeden Morgen den Sitz vorn rechts. Er sagt, sie sei schon ausgestiegen. Er sagt es sehr freundlich.", "Opa Krause putzt jeden Morgen den Sitz vorn rechts. Er sagt, sie sei schon ausgestiegen. Er sagt es sehr freundlich."],
 	[["lore_tot", "!krause_weiss"], "Opa Krause wartet jeden Abend auf dem Südsteg. Du bist der einzige Mensch, der weiß, dass niemand kommt.", "Opa Krause wartet jeden Abend auf dem Südsteg. Du bist der einzige Mensch, der weiß, dass niemand kommt."],
 	[["lore_erkannt", "!lore_tot"], "Jeden Abend hält Opa Krause am Südsteg die Bustür auf. In manchen Nächten summt unter dem Wasser jemand mit.", "Jeden Abend hält Opa Krause am Südsteg die Bustür auf. In manchen Nächten summt unter dem Wasser jemand mit."],
@@ -183,7 +183,8 @@ const D := {
 		{"t": "(Sie aus dem Anzug ziehen.)", "zu": "ziehen"}]},
 	"fremd": {"wer": "lore", "bild": "lore", "t": "Ist das schon … die Endstation? Ich habe den Namen vergessen. Es geht von allein, wissen Sie. Ich atme nur. Machen Sie bitte wieder zu. Es ist so laut hier draußen.", "a": [{"t": "(Den Helm schließen und sie gehen lassen.)", "zu": "", "do": ["set:nacht_vertrieben", "nacht:ende"]}, {"t": "(Sie aus dem Anzug ziehen.)", "zu": "ziehen"}]},
 	"ziehen": {"wer": "erz", "bild": "lore", "t": "Der Anzug lässt sie nicht los. Er ist überall angewachsen, am Rücken, an den Handgelenken, am Hals. Als du ziehst, schreit nicht sie, sondern er. Du lässt los. Er steht auf, ganz allein, und trägt sie fort.", "do": ["set:nacht_vertrieben"], "a": [{"t": "(Ihr nachsehen.)", "zu": "", "do": ["nacht:ende"]}]},
-	"lore1": {"wer": "lore", "bild": "lore", "t": "Fährt … der Hunderter noch?", "do": ["set:lore_erkannt", "xp:150"], "a": [{"t": "Er steht am Alex. Heinz wartet darin.", "zu": "lore2"}]},
+	"lore1": {"wer": "lore", "bild": "lore", "t": "Fährt … der Hunderter noch?", "do": ["set:lore_erkannt", "xp:150"], "a": [{"t": "Er steht am Alex. Heinz wartet darin.", "wenn": ["!krause_tot"], "zu": "lore2"}, {"t": "Er steht am Alex. Heinz ist tot.", "wenn": ["krause_tot"], "zu": "lore2b"}]},
+	"lore2b": {"wer": "lore", "bild": "lore", "t": "Dann sitzt er schon vorn. Er wollte immer einmal vorn sitzen und nicht fahren müssen. … Lauf, Kind. Ich halte es fest. Ich habe es jetzt nicht mehr eilig.", "a": [{"t": "Ich hole Sie da raus.", "zu": "lore3"}]},
 	"lore2": {"wer": "lore", "bild": "lore", "t": "Heinz. Der soll nicht warten. Der soll schlafen, der hat Frühschicht. … Ich kann hier nicht raus, Kind. Es geht von allein, ich atme nur. Lauf. Ich halte es fest, solange ich mich an das Lied erinnere.", "a": [{"t": "Ich hole Sie da raus.", "zu": "lore3"}]},
 	"lore3": {"wer": "lore", "bild": "lore", "t": "Das hat der Letzte auch gesagt. … Drei Nächte, dann kommt es wieder, und dann weiß ich nichts mehr von dir. Nimm den Handschuh mit. Da steht mein Name drin. Falls ich frage.", "do": ["gib:handschuh:1", "set:nacht_erkannt", "xp:200"], "a": [{"t": "(Den Handschuh nehmen.)", "zu": "", "do": ["nacht:ende"]}]}},
 "glocke": {
@@ -220,6 +221,9 @@ static func tu(h: Node, was: String) -> void:
 static func _anfang(h: Node) -> void:
 	if not steht_aus() or Spiel.f("nacht_an"): return
 	Spiel.hp = Spiel.max_hp(); Spiel.wunden = []; Spiel.flaggen["nacht_an"] = true
+	var fehlt := Spiel.stumme() # wer tot ist oder nicht mehr mit dir redet, hilft heute Nacht auch nicht
+	for p in [["stulle", "n_licht"], ["rosa", "n_lied"], ["bolle", "n_wachen"]]: if p[0] in fehlt: Spiel.flaggen.erase(p[1])
+	if Spiel.f("kalle_tot"): Spiel.flaggen["n_kalle"] = true # hinter der Tuer ist niemand mehr
 	await h._zu(1.2); h.karte.gesperrt = true
 	var w := Nacht.new(); w.name = "Nacht"; w.haupt = h; w.karte = h.karte; h.karte.add_child(w); w.dunkel()
 	h.karte.setze_ab("abend"); Ton.musik("wildnis"); await h._auf(1.6)
@@ -244,14 +248,19 @@ static func ende(h: Node, marke := "") -> void:
 	if Spiel.f("n_halb"): Spiel.geld = Spiel.geld / 2; Spiel.flaggen.erase("n_halb")
 	for f in ["nacht_an", "abholer_feind", "n_blind", "n_hinterhalt"]: Spiel.flaggen.erase(f)
 	if Spiel.f("kalle_weg") and Spiel.quest("suppen") == 1: Spiel.setze_quest("suppen", 8)
-	Spiel.flaggen["nacht_vorbei"] = true; Spiel.hp = maxi(Spiel.hp, Spiel.max_hp() * 6 / 10); Spiel.setze_quest("nacht", 2); Spiel.zeit_vergeht(9)
+	Spiel.flaggen["nacht_vorbei"] = true; _ohne_hatice(); Spiel.hp = maxi(Spiel.hp, Spiel.max_hp() * 6 / 10); Spiel.setze_quest("nacht", 2); Spiel.zeit_vergeht(9)
 	if Spiel.stunden <= 0: return
 	var k: Karte = h.karte; var z: Vector2i = k.marken.get(marke, k.strippe.zelle)
 	h.reise_an("alex", z); h.hud.ortsschild("Der Morgen danach", "Es wird grau, also ist es Tag")
 
+## Ist Hatice tot oder redet sie nicht mehr, haelt dich danach niemand mehr auf
+static func _ohne_hatice() -> void:
+	if "hatice" in Spiel.stumme(): Spiel.flaggen["n_morgen"] = true; Spiel.flaggen["boot_frei"] = true; Spiel.setze_quest("nacht", 9)
+
 ## Vor der Nacht davongefahren
 static func _fort(h: Node) -> void:
-	Spiel.flaggen["nacht_vorbei"] = true; Spiel.flaggen["nacht_allein"] = true; Spiel.setze_quest("nacht", 2)
+	Spiel.flaggen["nacht_vorbei"] = true; Spiel.flaggen["nacht_allein"] = true; Spiel.setze_quest("nacht", 2); _ohne_hatice()
+	if Spiel.f("kalle_tot"): Spiel.flaggen["n_kalle"] = true
 	if not Spiel.f("n_kalle"): Spiel.flaggen["kalle_weg"] = true
 	if Spiel.f("kalle_weg") and Spiel.quest("suppen") == 1: Spiel.setze_quest("suppen", 8)
 	Ton.fx("sonar", -4); h.hud.melde("Hinter dir gehen am Alex die Lampen aus. Alle, eine nach der anderen. Über das Wasser kommt ein Ton, dann noch einer.", Stil.KORALLE)
@@ -349,8 +358,8 @@ func _male() -> void:
 static func helfer(k: Karte) -> Array:
 	var r: Array = []; var L := k.strippe; var wer: Array = []
 	if Spiel.f("n_wachen") and not Spiel.f("bolle_tot"): wer.append_array(["bolle", "wachmann"])
-	if Spiel.quest("mehl") == 9 and not Spiel.f("wanda_tot"): wer.append("wanda")
-	if Spiel.quest("ring") == 9 and not Spiel.f("jupp_tot"): wer.append("jupp")
+	if Spiel.quest("mehl") == 9 and not "wanda" in Spiel.stumme(): wer.append("wanda")
+	if Spiel.quest("ring") == 9 and not "jupp" in Spiel.stumme(): wer.append("jupp")
 	for i: String in wer.slice(0, 3):
 		var f: Figur = k._neu(i, k.freie_zelle(L.zelle + Vector2i(randi_range(-4, 4), randi_range(2, 5)), L.zelle), i + "_nacht")
 		f.ist_begleiter = true; r.append(f)

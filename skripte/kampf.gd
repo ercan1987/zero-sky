@@ -446,13 +446,15 @@ func _stirb(z: Figur, von: Figur = null, hart := false, was := "") -> void:
 	if z == karte.strippe: return
 	if z.ist_begleiter:
 		karte.hinweis.emit("%s geht zu Boden." % z.anzeigename()); return
-	karte.hinweis.emit("%s ist besiegt." % z.anzeigename())
+	karte.hinweis.emit("%s ist besiegt." % z.anzeigename()); var stumm := Spiel.stumme()
 	Spiel.gib_xp(int(z.daten.get("xp", 20)))
 	if gruppe.begins_with("ring"): return # steht nach dem Kampf wieder auf
 	if Spiel.wut.has(karte.heim) and karte.gruppe(z) == karte.heim: Spiel.wut[karte.heim].tote = int(Spiel.wut[karte.heim].tote) + 1; Spiel.aendere_ruf(karte.heim, -20); Spiel.tu(karte.heim + "_blut")
 	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"] or z.daten.get("wer", false): Spiel.person_tot(z.id)
 	for b in z.daten.get("beute", []):
 		if randf() < b[2]: z.beute.append([b[0], b[1]])
+	if Spiel.f(z.id + "_tot"): for b in Nachlass.jetzt(z.id): z.beute.append(b.duplicate())
+	if Spiel.stumme().size() > stumm.size(): Spiel.pruefe_auftraege(stumm)
 	if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
 	Spiel.tote[karte.ort].append(z.marke)
 	if z.id == "horcher": Spiel.flaggen["horcher_tot"] = true; Spiel.flaggen["wissen_himmel"] = true; Spiel.setze_quest("zaehler", 3)

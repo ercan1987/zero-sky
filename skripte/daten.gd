@@ -189,7 +189,7 @@ var KISTEN := {
 }
 
 ## Wer fuer einen Auftrag gebraucht wird. Stirbt die Person, ist er gescheitert.
-var QUEST_PERSON := {"juno": "juno", "dach": "zange", "stromdieb": "stulle", "kuppel": "edda", "warnung": "hatice"}
+var QUEST_PERSON := {"juno": "juno", "dach": "zange", "stromdieb": "stulle", "spaeher": "bolle", "kuppel": "edda", "warnung": "hatice"}
 var GRUPPEN := {"alex": "Der Alex", "kuppel": "Die Kuppel", "haie": "Vesnas Bande", "drohne": "Die Station", "horcher": "Der Horcher", "krabbe": "Der Schwarm"}
 const RUFE_KAMPF := {"alex": ["Finger weg von uns!", "Alle zusammen!", "Das bereust du!", "Bist du irre?"], "kuppel": ["Nicht in meinem Garten!", "Raus hier!"], "haie": ["Den holen wir uns!", "Zu den Waffen!"]}
 const RUFE_FLUCHT := ["Hilfe!", "Weg hier!", "Bitte nicht!", "Lauft!"]
@@ -285,7 +285,7 @@ func _init() -> void:
 func _alex() -> void:
 	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE)
 	for t in Ausbau.TOVE: GEGENSTAENDE[t] = {"n": Ausbau.TOVE[t][0], "art": "tove", "wert": 0, "txt": Ausbau.TOVE[t][2]}
-	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
+	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); GEGENSTAENDE.merge(Nachlass.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
 	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"
 

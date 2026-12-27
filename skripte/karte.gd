@@ -879,6 +879,8 @@ func _benutzt(m: String) -> void:
 		"kugel": hinweis.emit("Zweihundert Meter hoch hing sie einmal. Über den Fenstern spannt sich jetzt Zanges Spiegeldach." if Spiel.f("dach_dicht") else "Die Kugel des Fernsehturms. Beim Einschlag ist sie heruntergefallen und einfach liegen geblieben.")
 		"grab": hinweis.emit("»Jan Nowak. Er konnte nicht warten.« Jemand hat eine kleine Lampe hingestellt.")
 		"quadriga": hinweis.emit("Vier Pferde bis zu den Knien in der Zeit. Darunter liegt das ganze Brandenburger Tor im Wasser.")
+		"beet" when Spiel.quest("erde") == 1 and (Spiel.f("edda_tot") or Spiel.wut.has("kuppel")):
+			Spiel.gib("erde"); Spiel.setze_quest("erde", 9); hinweis.emit("Du gräbst mit beiden Händen. Niemand hält dich auf. Zwei Würmer sind auch dabei, und keiner sagt dir, wie sie heißen.")
 		"beet": hinweis.emit("Tomaten, Bohnen, Radieschen, Sonnenblumen. Es riecht nach etwas, wofür du kein Wort hast.")
 		"kaefig":
 			for f in figuren:
@@ -897,6 +899,7 @@ func _stadtding(m: String) -> void:
 		if Spiel.f(heim + "_offen"): hinweis.emit("Der Hebel steht auf FREI. Über dir fehlt ein Stück Schwarm, und die Nachbarstationen haben die Lücke schon gestopft.")
 		elif Spiel.f(heim + "_zu"): hinweis.emit("Der Hebel steht auf HALTEN. Das Pult summt zufrieden.")
 		elif Spiel.station_frei(heim): rede.emit("station", null)
+		elif Spiel.aufbrechbar(heim): Spiel.setze_quest(heim, 1); rede.emit("station", null)
 		else:
 			Ton.fx("fehler", -12); hinweis.emit(c.STATION.zu); Spiel.setze_quest(heim, 1)
 	elif c.DIALOGDINGE.has(ort + "/" + m): rede.emit(c.DIALOGDINGE[ort + "/" + m], null)

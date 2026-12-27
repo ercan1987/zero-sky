@@ -28,6 +28,7 @@ Wen darf man opfern, damit die anderen leben? Alex (2051), Tiefhall (2088) und H
 5. Vor jeder endgültigen Entscheidung warnt jemand deutlich.
 6. Folgen auch für das, was man nicht tut (Kalle).
 7. Jede Folge bekommt ein Bild im Abspann (Nacht.NACHKLANG als Muster).
+- Jeder darf sterben (außer Kindern), und der Hauptweg bleibt trotzdem offen: über einen Gegenstand bei der Leiche, einen Ort ohne Menschen oder einen teureren Weg. Nebenaufträge dürfen scheitern, aber nie stillschweigend hängen. Prüfung: `test/ausweg.tscn`.
 
 ## Merker aus Akt 1 (skripte/nacht.gd)
 Ausgang: nacht_vertrieben, nacht_erkannt, nacht_abgewiesen, nacht_getaeuscht, nacht_versteckt, nacht_geholt, nacht_verkauft, nacht_allein. Dazu kalle_weg, kalle_verraten, kalle_versprochen, n_kalle, lore_gesehen, lore_erkannt, lore_tot, krause_weiss, krause_luege, pakt_offen, pakt_schweigen, wort_gegeben, weiss_hausstille, weiss_intendantin, weiss_elf, weiss_liste, weiss_bestellt.

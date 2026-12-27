@@ -8,7 +8,7 @@ static func neu(h: Node) -> Journal:
 			var st := Spiel.quest(q)
 			if (st >= 8) != durch: continue
 			v.add_child(Stil.text(Daten.QUESTS[q][0] + ({9: "  (erledigt)", 8: "  (gescheitert)"}.get(st, "")), 27, Stil.GRAU if durch else Stil.SENF, Stil.fett))
-			v.add_child(Stil.text(Daten.QUESTS[q][1].get(st, "Wer dir das aufgetragen hat oder dabei helfen konnte, lebt nicht mehr."), 22, Stil.GRAU if durch else Stil.SALZ, Stil.schrift, true))
+			v.add_child(Stil.text(Daten.QUESTS[q][1].get(st, "Wer dir das aufgetragen hat oder dabei helfen konnte, lebt nicht mehr oder redet nicht mehr mit dir."), 22, Stil.GRAU if durch else Stil.SALZ, Stil.schrift, true))
 	return f
 
 ## In der Welt stehen die neuen Auftraege oben

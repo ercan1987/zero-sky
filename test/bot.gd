@@ -19,7 +19,7 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -172,7 +172,7 @@ func angriffe() -> void:
 				if sieg:
 					pruef(not H.karte.kampf.aktiv, "Kampf zu Ende")
 					pruef(not "milo" in tot, "Milo lebt")
-					if o in ["alex", "kuppel"] and not m.begins_with("drohne"):
+					if o in ["alex", "kuppel"] and not m.begins_with("drohne") and Daten.FIGUREN.get(Karte.BESETZUNG[o].get(m, m), {}).get("grp", "") == o:
 						pruef(Spiel.wut.has(o), "Ort ist wuetend")
 						for q in tot:
 							if Daten.QUEST_PERSON.values().has(q): pruef(Spiel.f(q + "_tot"), "Person vermerkt " + q)
@@ -1010,7 +1010,7 @@ func spree() -> void:
 			if H.karte.ort == "see": await w(3); pruef(H.karte.kampf.aktiv or Spiel.see == "krabben", "Kampf auf dem Wrack " + id); if runde == 1: H.karte.kampf.schnell = true; await bot_kampf()
 			H._raeume(); await w(.1); H.reise_an("quadriga"); await w(.1)
 	# Fahren, Entdecken, Guertel
-	start(); H.reise_an("alex"); await w(.4); Spiel.flaggen["hatice_getroffen"] = true; H.seekarte(); await w(.2); pruef(is_instance_valid(H.fahrt), "Reisekarte offen"); H.fahrt.tempo_echt = 1.0
+	start(); H.reise_an("alex"); await w(.4); Spiel.flaggen["hatice_getroffen"] = true; Spiel.flaggen["boot_frei"] = true; H.seekarte(); await w(.2); pruef(is_instance_valid(H.fahrt), "Reisekarte offen"); H.fahrt.tempo_echt = 1.0
 	pruef(not H.fahrt.orte().has("teufelsberg") and not H.fahrt.orte().has("oberbaum"), "Unbekanntes bleibt verborgen")
 	var st := Spiel.stunden; H.fahrt.fahre_nach(Vector2(1310, 1055)); await _faehrt(60); pruef(Spiel.stunden < st, "Zeit vergeht"); print("Fahrt kostete ", st - Spiel.stunden, " h, bekannt: ", H.fahrt.orte().keys()); pruef(H.fahrt.orte().has("quadriga"), "Brandenburger Tor entdeckt")
 	H.fahrt._waehle("quadriga"); H.fahrt._los(); await _faehrt(60); await w(3); pruef(H.karte.ort == "quadriga" and not is_instance_valid(H.fahrt), "gelandet"); pruef(H.karte.funde.any(func(f): return f.ding == "spiegelkern"), "Spiegelkern liegt da")
@@ -1203,3 +1203,45 @@ func nachtfall() -> void:
 		while t < 30 and not (H.fenster is Dialogfenster): await w(.2); t += .2
 		print("  Fenster nach ", t, ": ", H.fenster, " ", H.fenster.id if H.fenster is Dialogfenster else "", " blende ", H.blende.color.a); pruef(H.fenster is Dialogfenster and H.fenster.id == "glocke", "Glocke nach " + art)
 		await _antwort(["Sofort", "Atem anhalten", "Schwimmen"]); await _morgen("nacht_geholt")
+
+# --- Wenn jemand stirbt, der gebraucht wird ----------------------------------------------
+func _toete(marke: String) -> Figur:
+	var f := _figur(marke); pruef(f != null, "nicht da: " + marke); if f == null: return null
+	H.schliesse(); await _hin(marke); var k: Kampf = H.karte.kampf; k.schnell = true; Spiel.hp = 9000; H.karte.strippe.hp = 9000
+	k.provoziere(f); await w(.1); f.hp = 1; k._schade(f, 99, H.karte.strippe, false); k.aktiv = false; k.am_zug = null; k.beschaeftigt = false; k.beendet.emit(true); await w(.4); H.schliesse(); return f
+
+func tode() -> void:
+	# 1. Hatice stirbt am Abend, waehrend das Boot noch an der Kette haengt. Keine Fertigkeit, kein Geld
+	start({"kraft": 4, "flink": 4, "auge": 4, "kopf": 2, "stimme": 2}, [], "zaeh"); Spiel.geld = 0; H.reise_an("alex"); await w(.8)
+	await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Bis morgen"]); await _hin("nudel"); await reden("kalle", ["Hilfe brauchen", "schon weg"]); await _hin("bar1"); await reden("rosa", ["Musiktruhe", "höre mich"])
+	for q in ["suppen", "musik"]: pruef(Spiel.quest(q) == 1, "Auftrag " + q)
+	var f: Figur = await _toete("hatice"); var d: Array = f.beute.map(func(b): return b[0]); print("Hatice traegt: ", d); pruef("bootsschluessel" in d and "pakt" in d, "Nachlass Hatice")
+	print("Auftraege danach: ", Spiel.quests); pruef(Spiel.quest("suppen") == 8 and Spiel.quest("musik") == 8, "Auftraege am Alex gescheitert"); pruef(Spiel.quest("nacht") == 1, "Nacht steht noch aus"); pruef(Spiel.quest("zaehler") == 1 and not Spiel.quest("juno") == 8, "Hauptweg offen")
+	H.reise_an("alex"); await w(.8); await _hin("kapsel"); H.karte._benutzt("kapsel"); await w(.3); await _antwort(["Luke zuziehen"]); await w(4); await _antwort(["Auf den Platz", "Ich komme mit", "Licht folgen", "Sofort", "Atem anhalten", "Schwimmen"]); await w(5)
+	pruef(Spiel.f("nacht_vorbei") and Spiel.f("boot_frei") and Spiel.quest("nacht") == 9, "Nacht ohne Hatice endet sauber"); H.seekarte(); await w(.4); pruef(is_instance_valid(H.fahrt), "Boot faehrt ohne Hatice"); H.an_land()
+	# 2. Weiter bis zum Ende, obwohl am Alex keiner mehr redet
+	H.karten_ereignis("f_funkturm"); await _antwort(["Wärterhäuschen", "Nächster Halt"]); await w(.3); pruef(Spiel.kennung(), "Kennung ohne Krause und Juno"); H.schliesse()
+	H.reise_an("teufelsberg"); await w(.8); await reden("horcher", ["Was ist der Schirm", "Dann schalte", "Ich warne"]); await reden("horcher", ["niemand mehr da", "Schalte den Schirm", "Ja. Schalte"]); await w(3); await ende("auf")
+	# 3. Zorn ohne Hatices Tod: ein Passant genuegt
+	H._raeume(); start(); H.reise_an("alex"); await w(.8); await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Bis morgen"]); await _hin("nudel"); await reden("kalle", ["Hilfe brauchen", "schon weg"]); await _toete("frau1")
+	pruef(Spiel.quest("suppen") == 8 and "kalle" in Spiel.stumme() and not Spiel.f("kalle_tot"), "Ein Mord, und der Alex schweigt"); H.seekarte(); await _antwort(["Ablegen", "Fahren."]); await w(.6); pruef(is_instance_valid(H.fahrt) and Spiel.quest("nacht") == 9, "Abfahrt nach dem Mord"); H.an_land()
+	Spiel.flaggen["losung"] = true; H.reise_an("teufelsberg"); await w(.8); await reden("horcher", ["Was ist der Schirm", "Dann schalte", "Ich warne"]); await reden("horcher", ["hört mir niemand", "Ich brauche noch"])
+	# 4. Juno stirbt, der Chip bleibt; Edda stirbt, die Erde bleibt; Horcher stirbt
+	H._raeume(); start(); Spiel.wirke(["quest:zaehler:1", "quest:juno:1", "quest:erde:1", "set:hatice_getroffen", "set:boot_frei", "quest:nacht:1"]); Spiel.flaggen["nacht_vorbei"] = true
+	H.reise_an("oberbaum"); await w(.8); f = await _toete("juno"); if f: pruef(f.beute.any(func(b): return b[0] == "chip"), "Chip bei Juno"); pruef(Spiel.quest("juno") == 8, "Junoauftrag gescheitert")
+	H.reise_an("kuppel"); await w(.8); f = await _toete("edda"); H.karte._benutzt("beet"); pruef(Spiel.hat("erde") and Spiel.quest("erde") == 9, "Erde ohne Edda")
+	# 5. Kalle ist tot, bevor die Nacht kommt: Niemand macht mehr auf
+	await _abend(["kalle_tot"], [], {"flink": 9}); await _antwort(["Krauses Bus", "Liegen bleiben", "Ausatmen"]); await w(4); pruef(not Spiel.f("kalle_weg") and Spiel.f("nacht_versteckt"), "Toter Kalle wird nicht geholt")
+	await _abend(["krause_tot", "n_pakt", "n_lied"]); await _antwort(["Auf den Platz", "Musik", "Lore?", "Heinz ist tot", "raus", "Handschuh"]); await w(4); pruef(Spiel.f("nacht_erkannt"), "Lore ohne Krause")
+	pruef(Nachlass.nennt_tote("Opa Krause putzt jeden Morgen den Sitz.") and not Nachlass.nennt_tote("Zweitausendeinundfünfzig: Lore Krause."), "Abspann nennt keine Toten")
+	# 6. In der Welt: eine beteiligte Person faellt aus
+	H._raeume(); welt_start({"kraft": 6, "flink": 6, "auge": 6, "kopf": 6, "stimme": 6}, ["reden"], "zaeh"); H.reise_an("rio"); await w(1.2); Spiel.wirke(["quest:sy_wagen:1"]); pruef(Spiel.quest("sy_wagen") == 1, "Rio-Auftrag"); await _toete(_marke_von("onca")); print("Rio: ", Spiel.quests); pruef(Spiel.quest("sy_wagen") == 8, "Rio-Auftrag scheitert")
+
+	# 7. Istanbul ohne Fertigkeiten: ein Mord, die Stadt schweigt, das Pult geht nur noch mit Gewalt auf
+	H._raeume(); welt_start({"kraft": 4, "flink": 4, "auge": 4, "kopf": 2, "stimme": 2}, [], "zaeh"); H.reise_an("istanbul"); await w(1.2); pruef(not Spiel.aufbrechbar("istanbul"), "ohne Mord keine Gewalt")
+	var opfer: Array = H.karte.figuren.filter(func(x): return Daten.FIGUREN.get(x.id, {}).get("grp", "") == "istanbul" and not Daten.FIGUREN[x.id].get("kind", false)); await _toete(opfer[0].marke); pruef(Spiel.aufbrechbar("istanbul"), "nach dem Mord Gewalt moeglich"); Spiel.hp = 60; await _hin("station"); H.karte._benutzt("station"); await w(.3); await _antwort(["Klappe aufhebeln", "Aufstehen", "trotzdem freigeben", "FREI", "Weiter"]); await w(.5)
+	pruef(Spiel.f("istanbul_offen") and Spiel.quest("istanbul") == 9 and Spiel.hp > 0, "Pult mit Gewalt")
+
+func _marke_von(id: String) -> String:
+	for f in H.karte.figuren: if f.id == id: return f.marke
+	return id
