@@ -66,6 +66,10 @@ const GRUPPEN := {"puppen": "Das Kaufhaus", "ring1": "Der Ring", "ring2": "Der R
 const SIEG := {"puppen": ["set:puppen_aus", "quest:puppen:9", "xp:60"], "spaeher": ["quest:spaeher:2", "xp:40"], "hofkrabben": ["quest:mehl:2"], "ring1": ["quest:ring:2"], "ring2": ["quest:ring:3"], "ring3": ["quest:ring:4"]}
 
 const DINGE := {"kapsel": "Deine Kapsel", "uhr": "Weltuhr", "neptun": "Neptunbrunnen", "anzeige": "Anzeigetafel", "server": "Rechner des Hauses", "jukebox": "Musiktruhe", "archiv": "Aktenregal", "backofen": "Backofen", "schalter": "Schaltpult", "altar": "Altar aus Licht", "plakat": "Litfaßsäule", "wal": "Walgerippe"}
+## Wer in der Nacht dazukommt, siehe nacht.gd
+const NACHTLEUTE := {"abholer": {"n": "Der Abholer", "u": "Eins von elf", "boss": "abholer", "bild": "abholer_2", "por": "abholer", "grp": "abholer", "feind": ["abholer_feind"], "mut": 999, "hp": 145, "ap": 8, "s": [7, 12], "wap": 4, "rw": 2, "fert": 70, "aus": 0, "rs": 9, "flink": 3, "xp": 0, "hack": 1, "ton": "blitz", "beute": []},
+	"wachmann": {"n": "Zweite Wache", "u": "Zittert nur ein bisschen", "bild": "kurier_0", "por": "kurier", "grp": "alex", "mut": 80, "hp": 30, "ap": 7, "s": [4, 8], "wap": 3, "rw": 1, "fert": 54, "aus": 6, "rs": 0, "flink": 5, "xp": 0, "beute": []}}
+
 const DIALOGDINGE := {"kapsel": "a_kapsel", "uhr": "a_uhr", "neptun": "a_neptun", "anzeige": "a_anzeige", "server": "a_server", "archiv": "a_archiv", "altar": "a_altar", "plakat": "a_plakat"}
 const HINWEISE := {
 	"jukebox": [[["musik_an"], "Eine Nadel, eine Platte, ein Kratzer. Kurz vor dem Refrain holt die ganze Bar Luft."], [[], "Die Musiktruhe leuchtet, aber sie schweigt. Taste B 7 ist blanker als alle anderen."]],

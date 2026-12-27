@@ -2,6 +2,7 @@ class_name Blick extends RefCounted
 ## Was man sieht, wenn man genau hinsieht: Personen, Dinge, Boden, Haeuser. Und was man damit tun kann.
 
 const LEUTE := {
+	"abholer": "Weiß, sauber, zwei Meter hoch. Der Anzug hat Motoren an den Knien, und sie laufen, auch wenn er steht. Von vorn ist er eine Wand. Hinten trägt er zwei rote Flaschen und einen Schlauch, der bis ins Wasser reicht.",
 	"hatice": "Vierundfünfzig, Rücken wie ein Mast, Augen wie nach einer Nachtschicht, die 2049 angefangen hat. An ihrem Gürtel hängen elf Schlüssel. Zu neun davon gibt es keine Tür mehr.",
 	"zange": "Ein Mann aus Leder, Öl und Kleinteilen. Drei Finger der linken Hand sind Werkzeug, und er benutzt sie zum Essen.",
 	"linh": "Saubere Hände. In dieser Stadt ist das ein Vermögen. Hinter dem linken Ohr steckt ein Skalpell wie bei anderen ein Bleistift.",

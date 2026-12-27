@@ -5,6 +5,12 @@ var haupt: Node
 var id := ""
 var figur: Figur
 var knoten := ""
+var anfang := ""   # anderer Einstieg als der uebliche
+var _bild: TextureRect
+var _por := ""
+var _n: Label
+var _u: Label
+var _nu := ["", ""]
 var _t: Label
 var _a: VBoxContainer
 var _zeit := 0.0
@@ -25,7 +31,9 @@ func _ready() -> void:
 	if Spree.D.has(id): por = Spree.EREIGNIS.get(id, {}).get("por", "-")
 	if figur and figur.daten.has("por") and id != "wache": por = figur.daten.por
 	if ResourceLoader.exists(Daten.bild("res://portraits/" + por)):
-		var p := Stil.bild(Daten.bild("res://portraits/" + por), 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p)
+		var p := Stil.bild(Daten.bild("res://portraits/" + por), 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p); _bild = p as TextureRect
+	elif Nacht.NAMEN.has(id): _bild = Stil.bild(Daten.bild("res://portraits/intendantin"), 270) as TextureRect; _bild.size_flags_vertical = SIZE_SHRINK_BEGIN; _bild.visible = false; h.add_child(_bild)
+	_por = por
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
 	var n: String = ("Laderegler" if id == "regler" else "Steuerpult") if figur == null else ("Spreehai am Posten" if id == "wache" else figur.anzeigename())
 	var u: String = ("Reichstagskuppel" if id == "regler" else "Station Teufelsberg") if figur == null else ("Vesnas Bande" if id == "wache" else str(figur.daten.get("u", "")))
@@ -33,21 +41,26 @@ func _ready() -> void:
 	if figur == null and Daten.in_welt(Spiel.ort):
 		var c: Dictionary = Daten.stadt(Spiel.ort); u = c.STADT.n
 		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(str(c.DIALOGDINGE.find_key(id)).get_slice("/", str(c.DIALOGDINGE.find_key(id)).count("/")), ""))
+	if Nacht.NAMEN.has(id): n = Nacht.NAMEN[id][0]; u = Nacht.NAMEN[id][1]
 	if Reise.EREIGNIS.has(id): n = Reise.EREIGNIS[id].n; u = Reise.EREIGNIS[id].u
 	if Spree.FUNDE.has(id): n = Spree.FUNDE[id][0]; u = Spree.FUNDE[id][1]
 	elif Spree.EREIGNIS.has(id): n = Spree.EREIGNIS[id].n; u = Spree.EREIGNIS[id].u
 	elif id == "e_guertel": n = "Der Störgürtel"; u = "Hier hört das Wasser auf"
 	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
-	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))
-	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul)
+	_n = Stil.text(n, 32, Stil.SALZ, Stil.schwer); hk.add_child(_n)
+	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul); _u = ul; _nu = [n, u]
 	_t = Stil.text("", 25, Stil.SALZ, Stil.schrift, true); _t.custom_minimum_size = Vector2(840, 110); v.add_child(_t)
 	_a = VBoxContainer.new(); _a.add_theme_constant_override("separation", 6); v.add_child(_a)
-	gehe_zu(Dialoge.start_knoten(id))
+	gehe_zu(anfang if anfang != "" else Dialoge.start_knoten(id))
 
 func gehe_zu(k: String) -> void:
 	knoten = k
 	var d: Dictionary = Dialoge.D[id][k]
 	if d.has("do"): Spiel.wirke(d.do)
+	var sp: Array = Nacht.SPRECHER.get(d.get("wer", ""), _nu); _n.text = sp[0]; _u.text = sp[1]
+	if _bild: # manche Saetze sagt jemand anderes
+		var b: String = Daten.bild("res://portraits/" + str(d.get("bild", _por))); _bild.visible = ResourceLoader.exists(b)
+		if _bild.visible: _bild.texture = load(b)
 	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0; Ton.sprich(d.get("wer", id), _t.text)
 	Fenster.leere(_a)
 	var i := 0

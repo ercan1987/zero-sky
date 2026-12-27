@@ -47,8 +47,9 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 func _alex() -> int:
 	var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/alex.stadt"); k.pck_start(ziel)
 	var bilder: Array = []
-	for i: String in Alexander.FIGUREN:
-		var d: Dictionary = Alexander.FIGUREN[i]
+	var alle := Alexander.FIGUREN.merged(Alexander.NACHTLEUTE)
+	for i: String in alle:
+		var d: Dictionary = alle[i]
 		if not _im_hauptpaket(d.bild): _dazu(bilder, "figuren/%s.webp" % d.bild)
 		if FileAccess.file_exists("res://portraits/%s.webp" % d.get("por", "-")): _dazu(bilder, "portraits/%s.webp" % d.por)
 	for f: String in bilder:

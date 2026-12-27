@@ -7,7 +7,7 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
+	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "nachtbilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
@@ -19,7 +19,7 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -199,7 +199,7 @@ func enden() -> void:
 	start({"kraft": 3, "flink": 4, "auge": 4, "kopf": 7, "stimme": 7}, ["reden", "hacken"], "taktgefuehl")
 	H.reise_an("alex"); await w(.6)
 	await reden("bolle", ["Waffe", "Danke"])
-	await reden("hatice", ["Wo bin ich", "Vom Mars", "meine Crew", "Dann brauche", "Kann niemand", "Woher kommt", "Ich finde", "Bis bald"])
+	await reden("hatice", ["Wo bin ich", "Vom Mars", "meine Crew", "Dann brauche", "Kann niemand", "Woher kommt", "Ich finde", "Bis morgen"])
 	await reden("stulle", ["Ich sehe", "Ich finde"])
 	H.karte._benutzt("leck"); await w(.1); pruef(Spiel.quest("stromdieb") == 2, "Spur gefunden")
 	await reden("milo", ["Ich verrate nichts", "Marsehrenwort"])
@@ -674,7 +674,7 @@ func alexplatz() -> void:
 	await _hin("brot1"); await reden("wanda", ["Wo ist es", "Fisch lieber", "Guten Appetit", "Danke"]); await w(.3); pruef(_figur("hof1") == null and Spiel.quest("mehl") == 9, "Mehl"); await reden("wanda", ["Zeig mal"]); await w(.3); H.schliesse()
 	await _hin("anzeige"); await reden("anzeige", ["neue Zeile", "NUDELN", "als wäre"]); await _hin("plakat"); await reden("plakat", ["Weiterlesen", "versuche"]); await _hin("neptun"); await reden("neptun", ["Ein Watt", "Mal sehen"])
 	await _hin("bolle"); await reden("bolle", ["Halt die"]) if Spiel.f("bolle_getroffen") else await reden("bolle", ["Ich muss weiter"]); await reden("bolle", ["Hotel brennt", "Mache ich"]); await _hin("hotel1"); await reden("spaeher1", ["Vesnas Leute", "zählt mich", "Kluge"]); await w(.3); pruef(_figur("hotel1") == null, "Spaeher weg"); await _hin("bolle"); await reden("bolle", ["Vesnas Späher", "Oma"]); pruef(Spiel.quest("spaeher") == 9, "Spaeher")
-	await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Bis bald"]); await reden("hatice", ["Zwei Finger", "Hebel"]); await reden("hatice", ["trockenen Häuser", "Schlaft"]); await _hin("krause"); await reden("krause", ["Gute Fahrt"]); await reden("krause", ["Musiktruhe spielt", "Danke"])
+	await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Bis morgen"]); await reden("hatice", ["Zwei Finger", "Hebel"]); await reden("hatice", ["trockenen Häuser", "Schlaft"]); await _hin("krause"); await reden("krause", ["Gute Fahrt"]); await reden("krause", ["Musiktruhe spielt", "Danke"])
 	await _hin("kauf1"); await reden("puppe_chef", ["kaufen. (25", "Sehr gern"]); pruef(Spiel.f("puppen_ruhe") and not _figur("kauf2").feindlich, "Puppen ruhig"); H.karte._benutzt("kiste_kauf"); await w(.3); pruef(H.fenster is Beutefenster, "Fundkoffer"); H.schliesse()
 	await _hin("ring_ansage"); await reden("jupp", ["Wer kämpft", "Dann los", "Kabel-Kurt"]); H.karte.kampf.schnell = true; await w(.2); pruef(H.karte.kampf.aktiv, "Ringkampf 1"); pruef(await bot_kampf(), "Kurt"); await w(1); Spiel.hp = Spiel.max_hp()
 	print("Ring 1: ", Spiel.quest("ring"), " verloren ", Spiel.f("ring_verloren"))
@@ -1063,3 +1063,143 @@ func flucht() -> void:
 		print("Flucht ", o, ": Kampf aus nach ", t, " s, noch da ", K.figuren.filter(func(f): return f.angst and f.visible).size(), ", unterwegs hoechstens ", gelaufen)
 		H._raeume(); await w(6); H._raeume()
 	pruef(weg_im_bild == 0, "%d mal im Bild verschwunden" % weg_im_bild)
+
+# --- Akt 1: die Nacht am Alex ------------------------------------------------------------
+func _antwort(l: Array) -> void:
+	for t: String in l:
+		var z := 0.0
+		while not (H.fenster is Dialogfenster) and z < 60: await w(.2); z += .2
+		if not (H.fenster is Dialogfenster): pruef(false, "Nacht: kein Gespraech vor »%s«" % t); return
+		await get_tree().process_frame; var k: Button = null
+		for b in H.fenster._a.get_children(): if b.text.contains(t): k = b
+		if k == null: pruef(false, "Nacht: %s/%s ohne »%s«" % [H.fenster.id, H.fenster.knoten, t]); return
+		k.pressed.emit(); await w(.3)
+
+func _abend(flaggen: Array, dinge := [], attr := {}) -> void:
+	H._raeume(); start({"kraft": 5, "flink": 6, "auge": 6, "kopf": 5, "stimme": 5}.merged(attr, true)); H.reise_an("alex"); await w(.8)
+	for f in ["hatice_getroffen", "krause_getroffen"] + flaggen: Spiel.flaggen[f] = true
+	for d in dinge: Spiel.gib(d, 1, true)
+	Spiel.quests["zaehler"] = 1; Spiel.quests["nacht"] = 1; pruef(Nacht.steht_aus(), "Nacht steht aus"); Spiel.wirke(["ruhe"]); await w(4)
+
+func _morgen(ausgang: String, extra: Array = []) -> void:
+	var z := 0.0
+	while not Spiel.f("nacht_vorbei") and z < 40: await w(.3); z += .3
+	await w(4); pruef(Spiel.f("nacht_vorbei") and Spiel.f(ausgang), "Ausgang " + ausgang); pruef(H.karte != null and H.karte.ort == "alex" and not H.offen() and _figur("hatice") != null, "Morgen nach " + ausgang)
+	for e: String in extra: pruef(Spiel.pruefe([e]), "%s: %s" % [ausgang, e])
+	pruef((_figur("nudel") == null) == Spiel.f("kalle_weg"), "Kalle nach " + ausgang)
+	await _hin("hatice"); await reden("hatice", []); pruef(H.fenster is Dialogfenster and H.fenster.knoten.begins_with("morgen"), "Hatice am Morgen: " + (H.fenster.knoten if H.fenster is Dialogfenster else "-")); pruef(Spiel.f("boot_frei") and Spiel.quest("nacht") == 9, "Boot frei nach " + ausgang)
+	H.schliesse(); print("NACHT ", ausgang, " ok, Leben ", Spiel.hp, " Stunden ", Spiel.stunden, " Watt ", Spiel.geld)
+
+func nacht() -> void:
+	# Das Boot: verschlossen, geknackt, bestochen
+	start(); H.reise_an("alex"); await w(.8); H.seekarte(); await w(.2); pruef(not H.offen() and H.fahrt == null, "Ohne Hatice kein Boot")
+	await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Warum legt", "von allein", "Jemand hier"]); pruef(Nacht.steht_aus() and Spiel.f("n_filter"), "Hatice weicht aus")
+	H.seekarte(); await w(.2); pruef(H.fenster is Dialogfenster and H.fenster.id == "n_boot", "Kette"); H.schliesse()
+	Spiel.bonus["mechanik"] = 60; H.seekarte(); await _antwort(["Schloss knacken", "Noch nicht"]); pruef(Spiel.f("boot_frei"), "Kette auf")
+	H.seekarte(); await _antwort(["Ablegen", "Fahren."]); await w(.6); pruef(is_instance_valid(H.fahrt) and Spiel.f("nacht_allein") and Spiel.f("kalle_weg"), "Ohne dich gefahren"); H.an_land()
+	Spiel.flaggen["boot_frei"] = true; H.reise_an("alex"); await _morgen("nacht_allein", ["kalle_weg"])
+	# Vorbereitung bei allen
+	start({"kraft": 5, "flink": 5, "auge": 5, "kopf": 7, "stimme": 8}, ["reden", "mechanik"]); Spiel.geld = 200; H.reise_an("alex"); await w(.8); Spiel.flaggen["dieb_geloest"] = true; Spiel.flaggen["stulle_getroffen"] = true; Spiel.flaggen["musik_an"] = true; Spiel.flaggen["rosa_getroffen"] = true
+	await _hin("hatice"); await reden("hatice", ["Nein. Ich", "Ich finde", "Warum legt", "von allein", "Jemand hier"])
+	await _hin("krause"); await reden("krause", ["Gute Fahrt"]); await reden("krause", ["Heute Nacht legt", "zuerst", "komme wieder"]); await reden("krause", ["wirklich mit Lore", "Kommt er", "Bleiben Sie"]); pruef(Spiel.f("n_pakt") and Spiel.f("n_summt"), "Krause sagt es")
+	await _hin("linh"); await reden("linh", ["Aschelunge", "Und ich", "Danke, Doktor", "Dieses Glas", "verstecken", "Wer hat hier", "heute noch"]); pruef(Spiel.hat("aschetee") and Spiel.f("weiss_kalle"), "Voss")
+	await _hin("nudel"); await reden("kalle", ["Ein andermal"]); await reden("kalle", ["saubere", "niemandem"] if false else ["Du hast eine", "niemandem"]); pruef(Spiel.f("n_kalle"), "Kalle gewarnt")
+	await _hin("stulle"); await reden("stulle", ["alle Lampen", "Dieb gefunden", "Du rettest"]); pruef(Spiel.f("n_licht"), "Lampen")
+	await _hin("bar1"); await reden("rosa", ["B 7, immer", "Danke, Rosa"]); pruef(Spiel.f("n_lied"), "Lied")
+	await _hin("zange"); await reden("zange", ["andermal"]); await reden("zange", ["durch Stahl", "Abgemacht. (25"]); pruef(Spiel.hat("kabelschere"), "Schere")
+	await _hin("milo"); await reden("milo", ["Warum sind", "Ohren zu"])
+	await _hin("bolle"); await reden("bolle", ["Ich muss weiter"]); await reden("bolle", ["aus dem Wasser", "Danke"]); pruef(Spiel.f("n_wachen"), "Wachen")
+	await _hin("hatice"); await reden("hatice", ["Lore Krause", "Und dieses Jahr", "Quittung", "Heute fragt"]); pruef(Spiel.hat("pakt") and Spiel.f("n_hatice"), "Quittung")
+	await reden("hatice", ["Ich bin so weit", "Hinausgehen"]); await w(4); await _antwort(["Aschetee", "Auf den Platz", "Jetzt, Stulle", "Kabelschere", "geklopft"]); await _morgen("nacht_vertrieben", ["!kalle_weg", "abh_schlauch"])
+	# Die anderen Ausgaenge
+	await _abend(["n_tee_da", "n_kalle"], ["aschetee"]); await _antwort(["Aschetee", "Auf den Platz", "hustend", "geht zurück"]); await _morgen("nacht_getaeuscht", ["!kalle_weg"])
+	await _abend(["n_tee_da"], ["aschetee"]); await _antwort(["Aschetee", "Auf den Platz", "hustend", "Nichts sagen", "Schwarz"]); await _morgen("nacht_getaeuscht", ["kalle_weg"])
+	await _abend(["n_lied", "n_pakt"]); await _antwort(["Auf den Platz", "Musik", "Lore?", "Heinz", "raus", "Handschuh"]); await _morgen("nacht_erkannt", ["lore_erkannt", "hat:handschuh:1", "!kalle_weg"])
+	await _hin("krause"); await reden("krause", ["Es war Lore", "Genau"]); pruef(Spiel.f("krause_weiss"), "Krause weiss es")
+	await _abend(["n_lied"]); await _antwort(["Auf den Platz", "Musik", "nach Hause", "nachsehen"]); await _morgen("nacht_abgewiesen")
+	await _abend([], ["pakt"]); await _antwort(["Auf den Platz", "Wer schickt", "Welcher", "Quittung", "Zeit"]); await _morgen("nacht_abgewiesen", ["!hat:pakt:1", "weiss_bestellt"])
+	await _abend(["weiss_kalle"]); await _antwort(["Auf den Platz", "der Koch", "Wegsehen"]); await _morgen("nacht_verkauft", ["kalle_weg", "kalle_verraten"])
+	await _abend([], [], {"flink": 9}); await _antwort(["Krauses Bus", "Liegen bleiben", "Warten"]); await _morgen("nacht_versteckt", ["kalle_weg"])
+	await _abend(["n_kalle"], [], {"flink": 9}); await _antwort(["Krauses Bus", "Liegen bleiben", "Ausatmen"]); await _morgen("nacht_versteckt", ["!kalle_weg"])
+	await _abend([]); await _antwort(["Auf den Platz", "Ich komme mit", "Licht folgen", "Ist da jemand", "von uns", "Woher", "Ausgang", "Scheibe einschlagen" if false else "Atem anhalten", "Schwimmen"]); await _morgen("nacht_geholt", ["weiss_elf", "weiss_liste", "!kalle_weg"])
+	await _abend([], [], {"kraft": 8}); await _antwort(["Auf den Platz", "Ich komme mit", "Licht folgen", "Sofort", "Riegel", "Schwimmen"]); await _morgen("nacht_geholt")
+	await _abend([], [], {"stimme": 9}); await _antwort(["Auf den Platz", "Ich komme mit", "Licht folgen", "Ist da jemand", "Wasser stehen", "freiwillig", "Luke geht"]); await _morgen("nacht_geholt", ["wort_gegeben"])
+	# Wer sich nur versteckt haelt, erlebt es von weitem
+	await _abend([]); await _antwort(["Auf den Platz"]); await w(5); Spiel.schleicht = true; H.karte.strippe.weg.clear(); H.karte.setze_ab("hotel1"); H.karte.get_node("Nacht")._zeit = 99.0
+	await _antwort(["Nichts tun", "Warten"]); await _morgen("nacht_versteckt", ["kalle_weg"])
+
+func nachtkampf() -> void:
+	var lauf := [["allein, Anfang", [], [], {}, 0], ["Hinterhalt", ["n_hinterhalt"], [], {}, 0], ["Licht", ["n_blind"], [], {}, 0], ["mit Wachen", ["n_wachen"], [], {}, 0], ["Licht und Wachen", ["n_blind", "n_wachen"], ["tran", "tran"], {}, 0], ["stark, Stufe 3", [], ["tran", "tran", "kette"], {"kraft": 8}, 3], ["Schuetze, Stufe 3", [], ["nagler", "tran", "tran"], {"auge": 9}, 3], ["alles", ["n_blind", "n_wachen"], ["tran", "tran", "kette"], {"kraft": 7}, 3]]
+	for l in lauf:
+		var siege := 0; var runden := 0; var geholt := 0
+		for i in 6:
+			await _abend(l[1].filter(func(f): return not f in ["n_blind", "n_hinterhalt"]), l[2], l[3])
+			if l[4] > 0: Spiel.stufe = l[4]; Spiel.bonus["nahkampf"] = 40; Spiel.bonus["schiessen"] = 45; Spiel.hp = Spiel.max_hp(); if Spiel.hat("kette"): Spiel.ausruesten("kette")
+			if Spiel.hat("nagler"): Spiel.ausruesten("nagler"); Spiel.gib("naegel", 60, true)
+			for f in l[1]: Spiel.flaggen[f] = true
+			await _antwort(["Auf den Platz"]); await w(4); H.karte.kampf.schnell = true; H.karte.strippe.hp = Spiel.hp
+			var z := 0.0
+			while not (H.fenster is Dialogfenster) and z < 60: await w(.2); z += .2
+			await _antwort(["(Angreifen"]); await w(.2); pruef(H.karte.kampf.aktiv, "Bosskampf " + l[0])
+			var k: Kampf = H.karte.kampf; var s := await boss_bot(k); runden += k.runde; z = 0.0
+			while not (H.fenster is Dialogfenster) and z < 40: await w(.2); z += .2
+			if H.fenster is Dialogfenster and H.fenster.id == "abholer" and H.fenster.knoten == "knie": siege += 1; await _antwort([["Geh. Und", "danke gesagt"], ["Helm öffnen", "Wer sind", "schließen"], ["Es zu Ende", "schließen"]][i % 3]); await w(3); pruef(Spiel.f("nacht_vertrieben") and Spiel.f("nacht_vorbei"), "Sieg fuehrt zum Morgen")
+			elif H.fenster is Dialogfenster and H.fenster.id == "glocke": geholt += 1; await _antwort(["Sofort", "Atem anhalten", "Schwimmen"]); await w(3); pruef(Spiel.f("nacht_geholt") and Spiel.f("nacht_vorbei"), "Niederlage fuehrt in die Glocke")
+			else: pruef(false, "Nach dem Kampf passiert nichts: " + l[0])
+		print("BOSS ", l[0], ": ", siege, "/6 Siege, ", geholt, " geholt, ", runden / 6, " Runden")
+
+## Spielt klug: um ihn herum, dann in den Ruecken
+func boss_bot(k: Kampf) -> bool:
+	var L: Figur = H.karte.strippe; var r := 0
+	while is_instance_valid(H.karte) and k.aktiv:
+		if k.am_zug == L and not k.beschaeftigt and not L.tot:
+			var z: Array = k.reihe.filter(func(f): return is_instance_valid(f) and f.feindlich and not f.tot)
+			if z.is_empty(): await get_tree().process_frame; continue
+			var b: Figur = z[0]
+			if Spiel.hp < Spiel.max_hp() * .45 and Spiel.hat("tran") and L.ap >= 2: k.heile_im_kampf("tran"); await get_tree().process_frame; continue
+			var fern := int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2
+			if Boss.hinten(L, b) and k.warum_nicht(b) == "": k.art = "gezielt" if L.ap >= k.waffe_ap() + 2 else "normal"; k.zone = "flasche"; await k.greife_an(b); k.art = "normal"
+			else:
+				var best := L.zelle; var bw := 1e9; var alt := L.zelle
+				for q: Vector2i in k.reichweite:
+					var d := Karte.abstand(q, b.zelle); L.zelle = q; var h := Boss.hinten(L, b); L.zelle = alt
+					if d > (8.0 if fern else 1.6) or not H.karte.sicht(q, b.zelle): continue
+					var w_: float = k.reichweite[q] + (0.0 if h else 20.0)
+					if w_ < bw: bw = w_; best = q
+				if best == alt:
+					var p: Array = H.karte.astar.get_id_path(L.zelle, b.zelle)
+					for q in p: if k.reichweite.has(q): best = q
+				if best != alt and L.ap >= 2 and not (k.warum_nicht(b) == "" and bw > 15): await k.klick(best, null)
+				elif k.warum_nicht(b) == "": await k.greife_an(b)
+				else: k.beende_zug()
+		r += 1; if r > 12000: pruef(false, "Bosskampf haengt"); k.aktiv = false; return false
+		await get_tree().process_frame
+	return is_instance_valid(L) and not L.tot
+
+func nachtbilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder")
+	await _abend(["n_wachen", "n_licht", "n_lied", "n_pakt", "weiss_kalle"], ["pakt", "kabelschere"]); await foto("anfang")
+	await _antwort(["Auf den Platz"]); await w(2.6); await foto("kommt"); await w(5); await foto("geht")
+	var z := 0.0
+	while not (H.fenster is Dialogfenster) and z < 60: await w(.2); z += .2
+	await w(1.6); await foto("gespraech"); await _antwort(["Jetzt, Stulle"]); await w(.4); await foto("licht"); await _antwort(["Zuschlagen"]); await w(1.5); await foto("kampf")
+	var k: Kampf = H.karte.kampf; k.art = "gezielt"; k.zonenwahl.emit(H.karte.figuren.filter(func(f): return f.id == "abholer")[0]); await w(.3); await foto("zonen"); k.beende_zug(); await w(6); await foto("kampf2")
+	Boss.knie(k, H.karte.figuren.filter(func(f): return f.id == "abholer")[0]); k.am_zug = null; k.beschaeftigt = false; await w(5); await foto("knie"); await _antwort(["Helm öffnen"]); await w(1.5); await foto("helm"); await _antwort(["Lore?"]); await w(1.5); await foto("lore")
+	await _abend([]); await _antwort(["Auf den Platz", "Ich komme mit", "Licht folgen"]); await w(3); await foto("glocke"); await _antwort(["Ist da jemand"]); await w(2); await foto("intendantin")
+
+func nachtfall() -> void:
+	for art in ["leben", "haken"]:
+		await _abend([]); await _antwort(["Auf den Platz"]); await w(4); H.karte.kampf.schnell = art == "leben"
+		await _antwort(["(Angreifen"]); await w(.2); var k: Kampf = H.karte.kampf; var L: Figur = H.karte.strippe; var b: Figur = H.karte.figuren.filter(func(f): return f.id == "abholer")[0]
+		if art == "haken": L.hp = 900; Spiel.hp = 900; b.set_meta("griffe", 2); Spiel.attr.kraft = 1; Spiel.attr.flink = 1
+		else: L.hp = 3; Spiel.hp = 3
+		var t := 0.0
+		while t < 60 and k.aktiv:
+			if k.am_zug == L and not k.beschaeftigt:
+				if art == "haken" and Karte.abstand(L.zelle, b.zelle) < 4: L.zelle = H.karte.freie_zelle(b.zelle + Vector2i(6, 0), b.zelle); L.position = H.karte.mitte(L.zelle)
+				k.beende_zug()
+			await w(.1); t += .1
+		print(art, " aus nach ", t, " tot ", L.tot, " griffe ", b.get_meta("griffe", 0)); t = 0.0
+		while t < 30 and not (H.fenster is Dialogfenster): await w(.2); t += .2
+		print("  Fenster nach ", t, ": ", H.fenster, " ", H.fenster.id if H.fenster is Dialogfenster else "", " blende ", H.blende.color.a); pruef(H.fenster is Dialogfenster and H.fenster.id == "glocke", "Glocke nach " + art)
+		await _antwort(["Sofort", "Atem anhalten", "Schwimmen"]); await _morgen("nacht_geholt")

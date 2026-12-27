@@ -11,7 +11,7 @@ var _nach: Array = []
 var _wort := Stil.text("Einen Moment …", 26, Stil.GRAU)
 
 func _ready() -> void:
-	add_child(ui); Karte.nimm_staedte()
+	ui.layer = 2; add_child(ui); Karte.nimm_staedte()
 	hud = Hud.new(); hud.haupt = self; ui.add_child(hud); hud.visible = false
 	blende.color = Stil.TINTE; blende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var o := CanvasLayer.new(); o.layer = 20; add_child(o); o.add_child(blende)
@@ -192,6 +192,7 @@ func _erledige() -> void:
 		match a[0]:
 			"laden": oeffne(Handel.neu(self, a[1]))
 			"kampf": karte.kampf.beginne(a[1])
+			"nacht": Nacht.tu(self, a[1])
 			"beitritt": karte.hole_begleiter(a[1]); hud.melde("%s begleitet dich." % Daten.FIGUREN[a[1]].n)
 			"austritt": karte.entlasse(a[1]); hud.melde("%s bleibt zurück." % Daten.FIGUREN[a[1]].n)
 			"weg": karte.entferne(a[1])
@@ -206,8 +207,10 @@ func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
 
 func seekarte() -> void:
 	if karte.kampf.aktiv: return
+	if Spiel.f("nacht_an"): hud.melde("Das Wasser ist schwarz, und es ist jemand darin. Nicht jetzt.", Stil.KORALLE); return
 	if Spiel.kapitel == 1:
 		if karte.ort == "alex" and not Spiel.f("hatice_getroffen") and not Spiel.wut.has("alex"): hud.melde("Das Boot liegt an einer Kette. Am Schloss hängt ein Schild: »Nur auf Wort von Hatice.« Sie wartet im Foyer des Fernsehturms.", Stil.SENF); Ton.fx("schloss_zu"); return
+		if karte.ort == "alex" and (Nacht.boot_zu() or Nacht.steht_aus()): rede("n_boot", null); return
 		fahre(); return
 	if karte.ort == "see": await _zu(); reise_an(Spiel.flugziel); return
 	var s := Weltkarte.new(); s.haupt = self; oeffne(s)
@@ -295,6 +298,7 @@ func _begegnung(e: String, ziel: String) -> String:
 	return hin
 
 func _kampfende(sieg: bool) -> void:
+	if karte.kampf.gruppe == "abholer": Nacht.nach_kampf(self, sieg); return
 	if sieg:
 		var fi: int = [0, 0, 6, 14][Ausbau.stufe("filter")]
 		if fi > 0 and Spiel.hp > 0: Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + fi); Spiel.geaendert.emit()

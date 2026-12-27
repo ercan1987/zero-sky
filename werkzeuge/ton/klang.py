@@ -317,6 +317,14 @@ def teppiche():
     brumm=bp(glatt(roh('cc0/freesound/generator-2'),T),50,900)
     teppich('klang_alex',seite(lambda: .8*wind()+.35*tp(glatt(roh('cc0/opengameart/water_flow-1'),T),2600),.10*norm(brumm)),-27)
     teppich('klang_innen',seite(lambda: tp(glatt(roh('lq/ambience/wind2'),T),320)*zug()*1.2+.03*rausch(T)*.2,.35*norm(tp(glatt(roh('lq/ambience/fl_hum1'),T),700))),-33)
+# --- Der Abholer ---------------------------------------------------------------
+@fx('sonar',1,-16)
+def _(i): # ein sauberer Ton unter Wasser, der langsam zurueckkommt
+    t=zeit(3.2); a=np.sin(2*np.pi*(1180*t-26*t*t))*np.exp(-t/.34)*np.minimum(1,t/.006); b=np.sin(2*np.pi*590*t)*np.exp(-t/.55)*.35; e=np.sin(2*np.pi*(1168*t))*np.exp(-np.maximum(0,t-.62)/.5)*(t>.62)*.18
+    return hall(misch((a+b,0,0),(e,0,0),(tp(rausch(3.2),260)*np.exp(-t/1.1),0,-22)),'weite',-5)
+@fx('schlauch',2,-13)
+def _(i): # Gummi reisst, Luft entweicht, etwas peitscht
+    t=zeit(1.5); zisch=huelle(hp(rausch(1.5),2600),.004,.42)*(1+.35*np.sin(2*np.pi*(17+4*i)*t)); return hall(misch((zisch,0,-3),(huelle(bp(rausch(.3),300,1600),.001,.05),0,0),(druck(180,60,.4,.09),0,-3),(q('cc0/impact-sounds/impactMetal_medium_003',r(.7,.8)),.01,-10)),'halle',-12)
 if __name__=='__main__':
     nur=sys.argv[2:]
     for n,(f,k,z) in FX.items():

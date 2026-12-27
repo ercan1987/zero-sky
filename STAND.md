@@ -11,10 +11,14 @@ Bauen: `GODOT=/pfad/zu/godot sh web/bauen.sh`, bei geaenderten Staedten oder Sti
 | Richtige Karte | `fahrkarte.gd` (Fahren, Dunst, Entdecken), `spree.gd` (17 Fundorte, 12 Begegnungen, Stoerguertel), Bild aus `werkzeuge/reisekarte/karte.py` |
 | Drang zu sammeln | `ausbau.gd` (Material, Anzug/Waffen/Boot, Toves Liste, Streuung), `fund.gd`, Werkbank in `tasche.gd`, Icons aus `werkzeuge/reisekarte/icons.py` |
 | Kein Durchrutschen | Boot erst nach Hatice; Teufelsberg nur mit Kennung und Abschirmung (`Spiel.guertel_frei`); Horcher redet erst ueber den Himmel, wenn alle gewarnt sind; Kapitel 2 im Titel erst nach Berlin (`Spiel.welt_offen`) |
-| Geschichte flach, keine Bosse | Konzept liegt zur Freigabe: https://claude.ai/artifact/QMnoQG4nW3ye9mPswMbYp6 . Noch nichts davon gebaut, nur Spuren auf der Reisekarte gelegt (Flaggen unten) |
+| Geschichte flach, keine Bosse | Freigegeben am 27.12. mit Auftrag: Heldenreise nach Campbell, viele Wege, in sich schlüssig. Verbindlich: `GESCHICHTE.md`. Akt 1 gebaut (`nacht.gd`, `boss.gd`), Akt 2 bis 4 offen |
 
 ## Spuren fuer die neue Geschichte
 `kapseln_von_hand` (Flugschreiber), `elf_erwartet`, `elf_am_dreizehnten` (Zaehldrohne), `faeden_hinauf` (Charite), `boje_gemeldet`/`boje_offen`, `kanal9_warnung`/`kanal9_nah` (Anselm), dazu `kinder_mars`, `ring_dunkel`, `zahn_leer`, `taucherin_frei`.
+
+## Akt 1: die Nacht am Alex
+`skripte/nacht.gd` enthält alles: Fragen an die Leute, Boot an der Kette, die Nacht, Taucherglocke, Morgen, Nachklang, Helfer. `skripte/boss.gd` die Kampfregeln (Rücken ungeschützt, Schlauch kappen, Lampe, dreimal gezogen = mitgenommen). Dunkelheit: `shader/nacht.gdshader`. Alte Spielstände ohne Merker `akt1` behalten ihr Boot. Schlafen am Alex löst die Nacht aus. Andere Sprecher im selben Gespräch: Knoten mit `"wer"` und `"bild"`, Namen in `Nacht.SPRECHER`.
+Tests: `bot -- nacht` (alle Ausgänge), `nachtfall` (Niederlage), `nachtkampf` (Siegquoten), `nachtbilder` (xvfb).
 
 ## Tests
 `godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.

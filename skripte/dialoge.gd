@@ -70,7 +70,8 @@ func _init() -> void:
 	for o in Daten.STAEDTE:
 		for i in Daten.STAEDTE[o].D: D[i] = Daten.STAEDTE[o].D[i].duplicate()
 	for i in Alexander.D: D[i] = Alexander.D[i]
-	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN]
+	for i in Nacht.D: D[i] = Nacht.D[i]
+	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN, Nacht.FRAGEN]
 	for o in Daten.STAEDTE: dazu.append(Daten.STAEDTE[o].get("FRAGEN", {}))
 	for q: Dictionary in dazu: for i in q: # Antworten fuer besondere Figuren und aus dem Umland, vor der letzten ("Gehen") eingesetzt
 		var z: Dictionary = q[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
@@ -144,7 +145,7 @@ var D := {
 	"lohn": {"t": "Sechzig Watt sofort. Und wenn du mit Antworten zurückkommst, eine Koje in der Kugel, mit Fenster. Man sieht zwar nichts, aber man sieht es von oben.", "do": ["einmal:lohn:geld:60"], "a": [
 		{"t": "Kann niemand das Signal lesen?", "zu": "code"},
 		{"t": "Abgemacht.", "zu": "los"}]},
-	"los": {"t": "Nimm das Boot am Südsteg. Und wunder dich nicht: Die Leute nennen dich die Strippe, weil du an einer hingst. So was wird man in Berlin nicht wieder los. Beeil dich. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt.", "a": [{"t": "Bis bald.", "zu": ""}]},
+	"los": {"t": "Das Boot am Südsteg gehört dir. Morgen. Heute Nacht legt hier keiner ab. Und wunder dich nicht: Die Leute nennen dich die Strippe, weil du an einer hingst. So was wird man in Berlin nicht wieder los. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt.", "do": ["set:akt1", "quest:nacht:1"], "a": [{"t": "Bis morgen.", "zu": ""}]},
 	"wieder": {"t": "Und? Was passiert bei null?", "a": [
 		{"t": "Der Himmel geht auf. Du musst die Leute in die Kugel holen.", "wenn": ["wissen_himmel", "!evakuiert"], "zu": "himmel"},
 		{"t": "Juno ist frei.", "wenn": ["juno_frei", "!juno_gemeldet"], "zu": "juno"},
@@ -462,7 +463,7 @@ func schluss(art: String) -> Array:
 		var h := "Milo stellt Frieda auf den höchsten Container. Sie braucht keine Lampe mehr. Am Nachmittag wirft sie einen Schatten, und Milo malt ihn mit Kreide nach." if hell else "Frieda schaut weiter nach oben, jeden Tag. Milo schaut manchmal mit."
 		if S.f("milo_verraten"): h = "Milo redet lange nicht mit dir. " + ("Dann steht eines Morgens eine Sonnenblume vor deiner Koje, in einer alten Konservendose." if hell else "Seine Lampe steht jetzt bei Stulle, im Regal.")
 		r.append(["alex", .9 if hell else 0.0, h])
-	for e in Alexander.NACHKLANG:
+	for e in Alexander.NACHKLANG + Nacht.NACHKLANG:
 		var satz: String = e[1] if hell else e[2]
 		if S.pruefe(e[0]) and satz != "": r.append(["alex", .9 if hell else 0.0, satz])
 	if S.morde() > 0:

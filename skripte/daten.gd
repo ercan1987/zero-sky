@@ -285,13 +285,13 @@ func _init() -> void:
 func _alex() -> void:
 	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE)
 	for t in Ausbau.TOVE: GEGENSTAENDE[t] = {"n": Ausbau.TOVE[t][0], "art": "tove", "wert": 0, "txt": Ausbau.TOVE[t][2]}
-	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
+	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
 	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"
 
 ## Was eine grosse Stadt ueber ihre Haeuser und Plaetze weiss: Untertitel, Ziele fuer den Plan, Wegweiser, zusaetzliche Marken
 func gross(o: String) -> Dictionary:
-	if o == "alex": return {"HAEUSER": Alexander.HAEUSER, "MARKEN": Alexander.MARKEN, "WEGWEISER": Alexander.WEGWEISER, "ZIELE": Ortsplan.ZIELE, "PLAETZE": Ortsplan.PLAETZE, "KURZ": Ortsplan.KURZ, "FEHLT": {}}
+	if o == "alex": return {"HAEUSER": Alexander.HAEUSER, "MARKEN": Alexander.MARKEN.merged(Nacht.MARKEN), "WEGWEISER": Nacht.WEGWEISER + Alexander.WEGWEISER, "ZIELE": Ortsplan.ZIELE, "PLAETZE": Ortsplan.PLAETZE, "KURZ": Ortsplan.KURZ, "FEHLT": {}}
 	var c := stadt(o); var r := {"WEGWEISER": c.get("WEGWEISER", [])}
 	for k in ["HAEUSER", "MARKEN", "ZIELE", "PLAETZE", "KURZ", "FEHLT"]: r[k] = c.get(k, {})
 	return r

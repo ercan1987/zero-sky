@@ -7,11 +7,11 @@ def vorbild(x):
     n=q.regie.get('vorbild',{}).get(x['datei'],q.rolle(x['wer'])); w=f'{TMP}/v_{n}.wav'
     if not os.path.exists(w): sp.run(['ffmpeg','-v','error','-y','-i',f'{q.hier}/vorbilder/{n}.ogg','-ar','24000','-ac','1',w],check=True)
     return w,VB[n]
-def fertig(roh,ziel): # Stille weg, gleiche Lautheit, weiche Raender
+def fertig(roh,ziel,wer=''): # Stille weg, gleiche Lautheit, weiche Raender
     x,r=sf.read(roh); h=int(.02*r); e=np.sqrt(np.convolve(x**2,np.ones(h)/h,'same')); l=np.where(e>.006)[0]
     if len(l): x=x[max(0,l[0]-int(.05*r)):l[-1]+int(.15*r)]
     n=int(.01*r); x[:n]*=np.linspace(0,1,n); x[-4*n:]*=np.linspace(1,0,4*n); sf.write(TMP+'/f.wav',x,r)
-    sp.run(['ffmpeg','-v','error','-y','-i',TMP+'/f.wav','-af','loudnorm=I=-18:TP=-1.5:LRA=14','-ar','24000','-ac','1','-c:a','libvorbis','-q:a','4',ziel],check=True); return len(x)/r
+    sp.run(['ffmpeg','-v','error','-y','-i',TMP+'/f.wav','-af',','.join(filter(None,[q.regie.get('klang',{}).get(wer),'loudnorm=I=-18:TP=-1.5:LRA=14'])),'-ar','24000','-ac','1','-c:a','libvorbis','-q:a','4',ziel],check=True); return len(x)/r
 def guete(x,f): # klein ist gut: Verstaendlichkeit, Stimmgleichheit, Tempo
     t=q.sprechtext(x['text'],x['wer']); h=q.hoer(f); e=min(q.fehler(v.replace('Hatidsché','Hatice'),h) for v in(t,q.sprechtext(x['text'],x['wer'],True))); a=float(q.stimme(f)@q.stimme(vorbild(x)[0])); d=sf.info(f).duration; z=len(t)/d
     kurz=len(t)<40; return e+max(0,(.35 if kurz else .55)-a)+(.2 if z<(3 if kurz else 6) or z>22 else 0),e,a,d,h
@@ -29,6 +29,6 @@ for a in range(0,len(alle),GRUPPE): # kleine Gruppen, damit nach einem Abbruch w
                 g=guete(x,f)
                 if k not in best or g[0]<best[k][0][0]: best[k]=(g,f)
             if k not in best or (best[k][0][0]>.1 and runde<2): rest.append(x); continue
-            g,f=best[k]; s=fertig(f,f'{ZIEL}/{k}.ogg'); prot[k]=dict(wer=x['wer'],guete=round(g[0],3),fehler=round(g[1],3),stimme=round(g[2],2),sek=round(s,1),versuche=runde+1,gehoert=g[4]); json.dump(prot,open(P,'w'),ensure_ascii=False,indent=0)
+            g,f=best[k]; s=fertig(f,f'{ZIEL}/{k}.ogg',x['wer']); prot[k]=dict(wer=x['wer'],guete=round(g[0],3),fehler=round(g[1],3),stimme=round(g[2],2),sek=round(s,1),versuche=runde+1,gehoert=g[4]); json.dump(prot,open(P,'w'),ensure_ascii=False,indent=0)
             print(x['wer'],k,'Versuch',runde+1,'Fehler',round(g[1],3),'Stimme',round(g[2],2),round(s,1),'s',flush=True)
         offen=rest

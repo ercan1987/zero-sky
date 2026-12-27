@@ -1,7 +1,7 @@
 class_name Wesen extends RefCounted
 ## Was jemand ist: Danach richten sich Blut, Schmerzlaute und Schritte.
 const TIERE := {"nebelhund": "hund", "jaguar": "katze", "affe": "affe", "krabbe": "krabbe", "kaikrabbe": "krabbe", "hofkrabbe": "krabbe", "skorpion": "kaefer", "assel": "kaefer", "grille": "kaefer", "molch": "molch", "kaiman": "kaiman", "goldfalke": "falke"}
-const MASCHINEN := ["drohne", "tempeldrohne", "ringer3", "karim", "pagenbot", "mona", "zehn", "riese", "puppe", "puppe_chef"]
+const MASCHINEN := ["abholer", "drohne", "tempeldrohne", "ringer3", "karim", "pagenbot", "mona", "zehn", "riese", "puppe", "puppe_chef"]
 ## Farbe des Blutes: Kern und duenner Rand
 const BLUT := {
 	"mensch": [Color(.17, .004, .004), Color(.44, .018, .012)],

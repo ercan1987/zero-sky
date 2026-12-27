@@ -3076,5 +3076,797 @@
 "sek": 17.5,
 "versuche": 3,
 "gehoert": "Das ist Lohre, Endstation Zoo, da hab ich je wartet, zwei Umläufe lang bis See einsteigt und die Hunderter hat noch Licht? Natürlich hat See Licht, ich hab ja nie abgeschlossen. Hier, nimm meine Nadel, 25 Jahre unfallfrei, pass auf, dass er zu bleibt."
+},
+"728a3192f818": {
+"wer": "abholer",
+"guete": 0.083,
+"fehler": 0.083,
+"stimme": 0.68,
+"sek": 5.7,
+"versuche": 1,
+"gehoert": "1. Von 11. Bitte ruhig atmen. Es tut nicht weh. Es tut nie weh."
+},
+"89119209bd7c": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 5.4,
+"versuche": 1,
+"gehoert": "Hausstille dankt für ihre Geduld. Sie werden erwartet. Ihr Stuhl ist vorbereitet."
+},
+"43362be50810": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.67,
+"sek": 3.2,
+"versuche": 1,
+"gehoert": "Vernünftig. Die meisten sind vernünftig."
+},
+"251b466d23fa": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.67,
+"sek": 3.4,
+"versuche": 1,
+"gehoert": "Danke für Ihre Mithilfe. Sie werden vorgemerkt."
+},
+"53d6cbcba94e": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.67,
+"sek": 3.8,
+"versuche": 1,
+"gehoert": "Befallen. Kein Fund. Bitte entschuldigen Sie die Störung."
+},
+"120572f4e627": {
+"wer": "lore",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 12.5,
+"versuche": 1,
+"gehoert": "Ist das schon ... die Endstation? Ich habe den Namen vergessen. Es geht von allein, wissen Sie. Ich atme nur. Machen Sie bitte wieder zu. Es ist so laut hier draußen."
+},
+"fd196230d8e0": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.69,
+"sek": 3.0,
+"versuche": 2,
+"gehoert": "Vorgang unterbrochen, drei Nächte, danke."
+},
+"70a20d2e052c": {
+"wer": "abholer",
+"guete": 0.368,
+"fehler": 0.368,
+"stimme": 0.65,
+"sek": 7.1,
+"versuche": 3,
+"gehoert": "1. Geliefert. 2051. Widerspruch. Der Vorgang wird geprüft. 3 Nächte."
+},
+"366c1722f94b": {
+"wer": "lore",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.65,
+"sek": 2.1,
+"versuche": 1,
+"gehoert": "Fährt der Hunderter noch?"
+},
+"99c032c5f391": {
+"wer": "lore",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 15.7,
+"versuche": 1,
+"gehoert": "Heinz. Der soll nicht warten, der soll schlafen, der hat Frühschicht. Ich kann hier nicht rauskind. Es geht von allein, ich atme nur, lauf. Ich halte es fest, solange ich mich an das Lied erinnere."
+},
+"25dff453bd46": {
+"wer": "lore",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.68,
+"sek": 11.6,
+"versuche": 1,
+"gehoert": "Das hat der Letzte auch gesagt. Drei Nächte, dann kommt es wieder und dann weiß ich nichts mehr von dir. Nimm den Handschuh mit. Da steht mein Name drin, falls ich frage."
+},
+"c1109f498fbc": {
+"wer": "intendantin",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.84,
+"sek": 15.2,
+"versuche": 1,
+"gehoert": "Guten Abend. Bitte erschrecken Sie nicht, ich bin nur eine Stimme. Man nennt mich die Intendantin. Es tut mir leid, dass es so grob zugegangen ist. Haben Sie Durst? Links von Ihnen steht Wasser. Es ist das Saubeste, das es gibt."
+},
+"59f8ca358eb6": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 16.2,
+"versuche": 1,
+"gehoert": "11 Stühle an elf Pulten in elf Städten. Daran hängt der Himmel und unter diesem Himmel leben Menschen, die zu krank sind, um ihn zu verlieren. Auf den Stühlen darf nur sitzen, wer nicht hustet. Ich würde ihnen gern etwas Schöneres anbieten. Es gibt nichts Schöneres."
+},
+"7f00738b0c22": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 16.7,
+"versuche": 1,
+"gehoert": "Man hat sie angekündigt, mit Namen, Gewicht und Blutgruppe. Es war eine sehr sorgfältige Liste, jemand hat neben jeden Namen geschrieben, wovor sie Angst haben, damit wir es vermeiden. Fragen sie mich nicht wer. Sie würden mich dafür hassen und das hätte ich nicht verdient."
+},
+"d7688ec303ba": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 10.0,
+"versuche": 1,
+"gehoert": "Wissen Sie, das glaube ich Ihnen sogar. Ich war auch einmal jemand, der vorher noch etwas erledigen musste. Drei Nächte. Und ziehen Sie sich bitte etwas Trockenes an."
+},
+"2891520d9411": {
+"wer": "hatice",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.76,
+"sek": 15.7,
+"versuche": 1,
+"gehoert": "Das Boot am Südsteg gehört dir. Morgen. Heute Nacht legt hier keiner ab. Und wundere dich nicht, die Leute nennen dich die Strippe, weil du an einer hängst. So was wird man in Berlin nicht wieder los. Ich habe den Einschlag erlebt, da war ich sechs. Damals hat auch jemand gezählt."
+},
+"10a1c1bf287e": {
+"wer": "hatice",
+"guete": 0.021,
+"fehler": 0.021,
+"stimme": 0.75,
+"sek": 11.8,
+"versuche": 1,
+"gehoert": "Weil ich es sage. Einmal im Jahr, wenn die Filter kommen, bleiben abends alle drin. Das war schon so, als ich klein war. Es ist noch nie jemandem etwas passiert, der drinnen war."
+},
+"29fad11eb25f": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 15.1,
+"versuche": 1,
+"gehoert": "40 Stück, in Wachstuch, auf dem Südsteg, jeden Herbst, ich habe 200 Leute, die atmen wollen. Da fragt man nicht, wer das Paket geschickt hat. Dieses Jahr kamen sie zu früh. Mehr sage ich dazu nicht."
+},
+"1b5ac6e69cc1": {
+"wer": "hatice",
+"guete": 0.033,
+"fehler": 0.033,
+"stimme": 0.76,
+"sek": 4.9,
+"versuche": 1,
+"gehoert": "Ling misst viel, wenn der Tag lang ist. Geschlafen, strippe und schließ ab."
+},
+"7daba60edec7": {
+"wer": "hatice",
+"guete": 0.055,
+"fehler": 0.055,
+"stimme": 0.74,
+"sek": 17.8,
+"versuche": 1,
+"gehoert": "Zwei tausend einundfünfzig waren wir neunhundert und jeden Morgen ein paar weniger, dann stand etwas Weises auf dem Steg und bot uns Luft an, eine gesunde Lunge, ein einziges Mal und dafür Filter jedes Jahr. Ich war acht. Ich habe das geerbt, so wie andere Leute geschirr."
+},
+"e51a218f4a33": {
+"wer": "hatice",
+"guete": 0.005,
+"fehler": 0.005,
+"stimme": 0.75,
+"sek": 15.6,
+"versuche": 1,
+"gehoert": "Dieses Jahr lag ein Zettel dabei. Abholung folgt. Drei Tage bevor du gefallen bist. Ich dachte sie wollen jemanden von uns. Dann hängst du da oben, sauber wie ein Teller und ich war erleichtert. Das ist das Schlimmste was ich dir heute sage."
+},
+"99bb4d57c3d8": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 8.0,
+"versuche": 1,
+"gehoert": "Bolle und noch einer, der nicht zittert. Wenn morgen früh einer von ihnen fehlt, sagst du es der Mutter. Nicht ich."
+},
+"65789affbf2b": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 11.6,
+"versuche": 1,
+"gehoert": "Heute? Zweihundert Leute in Panik im Dunkeln auf einem Platz mit zwölf Löchern? Morgen. Wenn wir morgen noch hier sind, sage ich es ihnen. Oder du?"
+},
+"5bd3de8fd091": {
+"wer": "hatice",
+"guete": 0.129,
+"fehler": 0.129,
+"stimme": 0.73,
+"sek": 9.4,
+"versuche": 3,
+"gehoert": "46 Jahre in dieser Schublade. Eins. Geliefert. Mein Vorgänger hat sie aufgehoben, falls jemand fragt. Es hat nie jemand gefragt."
+},
+"ce2185e1e16c": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.7,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Dann mache ich die Lampen aus. Nicht, weil ich will. Sie gehen in dieser Nacht immer von selbst aus und mir ist lieber, es war meine Hand."
+},
+"ef7138a1a167": {
+"wer": "hatice",
+"guete": 0.091,
+"fehler": 0.091,
+"stimme": 0.74,
+"sek": 11.5,
+"versuche": 1,
+"gehoert": "Da draußen liegt ein Stück weißer Schlauch und die Kinder springen darüber. 46 Jahre lang haben wir geglaubt, so etwas kann man nicht schlagen. Das Boot gehört dir, nicht geliehen, dir."
+},
+"d69def0ecfbf": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 14.5,
+"versuche": 1,
+"gehoert": "Kein Schuss, kein Schrei, und trotzdem fehlt keiner. Ich habe gezählt die ganze Nacht dreimal. Ich weiß nicht, was da draußen war, und ich glaube, ich will es auch nicht wissen. Das Boot gehört dir."
+},
+"549804ceee52": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 10.5,
+"versuche": 1,
+"gehoert": "Kalle ist weg. Der Topf steht noch da, er ist kalt. Elf Jahre lang war dieser Topf nicht ein einziges Mal kalt. Nimm das Boot. Und sieh mich heute bitte nicht an."
+},
+"a59996dd3536": {
+"wer": "hatice",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.74,
+"sek": 14.9,
+"versuche": 1,
+"gehoert": "Du wasst weg. Die ganze Nacht. Und jetzt stehst du hier, nass bis auf die Knochen und atmest. Von dort ist noch nie jemand zurückgekommen. Setz dich. Nein, ich setze mich. Das Boot gehört dir."
+},
+"17f50982a562": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 12.0,
+"versuche": 1,
+"gehoert": "Du hast die Kette geknackt und bist gefahren. Ich mache dir keinen Vorwurf. Ich hätte es genauso gemacht. Er war hier. Er hat dich gesucht, er hat alle Türen gezählt und bei Kalle hat er geklopft."
+},
+"f6582ea8950a": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.71,
+"sek": 13.6,
+"versuche": 1,
+"gehoert": "Auf jedem Filter ist ein Stempel. Zwei Wörter, Hausstille. Mehr hatte ich nie und es kommt wieder. In drei Nächten, das sagt es immer und es hält sich daran. Finde deine Leute bevor es sie findet."
+},
+"0beee8e9841b": {
+"wer": "hatice",
+"guete": 0.018,
+"fehler": 0.018,
+"stimme": 0.72,
+"sek": 5.9,
+"versuche": 1,
+"gehoert": "Ja. Das war nur. Sie sagt ab morgen steht es im Geschichtsunterricht."
+},
+"76cf6e875521": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 6.2,
+"versuche": 1,
+"gehoert": "Dann sind wir jetzt zu dritt. Krause, du und ich. Willkommen im Verein. Der Beitrag ist hoch."
+},
+"052f676d15ec": {
+"wer": "krause",
+"guete": 0.043,
+"fehler": 0.043,
+"stimme": 0.78,
+"sek": 10.8,
+"versuche": 1,
+"gehoert": "Wehen dem Wetter, was kiegste so, ist immer das Wetter. War auch das Wetter, das meine Lore je holt hat. Das Wasser, mein Ick. Das Wasser hat sie je holt."
+},
+"10991cd271c8": {
+"wer": "krause",
+"guete": 0.069,
+"fehler": 0.069,
+"stimme": 0.77,
+"sek": 7.6,
+"versuche": 1,
+"gehoert": "Und dann hab ich Wasser je sagt. Jemal weiter, mir tun die Jelenke weh. Ohne Klasaft rett ich heut nicht mehr."
+},
+"e926b2389874": {
+"wer": "krause",
+"guete": 0.074,
+"fehler": 0.074,
+"stimme": 0.59,
+"sek": 12.9,
+"versuche": 1,
+"gehoert": "Erzählt immer erst. Elf Töne, Jans Sauber und Weste Watt? Einmal vor Jahren, da hat er Watt Jesum. Ick stand am Fenster und hab je gedacht, jetzt werd Ick verrückt. Das war B7."
+},
+"38da77a1b178": {
+"wer": "krause",
+"guete": 0.055,
+"fehler": 0.055,
+"stimme": 0.8,
+"sek": 9.3,
+"versuche": 1,
+"gehoert": "Leer, na dann, du lügst schlecht kind, aber du lügst nett. Jema, ich wart hier noch ein bisschen."
+},
+"ad1eb0f4c1a5": {
+"wer": "krause",
+"guete": 0.117,
+"fehler": 0.117,
+"stimme": 0.79,
+"sek": 18.2,
+"versuche": 3,
+"gehoert": "Das Wasser hat sie nicht je holt. Ich sag das seit 46 Jahren und keiner fragt nach. Ener musste mit, Ener mit sauberer Lunge, sonst keine Filter. Das Los war Mainz und morgens ist ihre Seite kalt und auf dem Tisch steht der Kaffee. Runter je jungen isse bevor ich wach war, zu dem Weißen."
+},
+"668abc5712f5": {
+"wer": "krause",
+"guete": 0.127,
+"fehler": 0.127,
+"stimme": 0.77,
+"sek": 11.7,
+"versuche": 3,
+"gehoert": "Jesch sprachen hat sie, wat hat sie je sagt? Ob der Hunderter noch fährt, sag ihr, erwartet, sag ihr, ich hab die Tür offen. Wenn du sie wieder siehst, sag ihr, je naudet."
+},
+"7d430be82bf4": {
+"wer": "krause",
+"guete": 0.197,
+"fehler": 0.197,
+"stimme": 0.78,
+"sek": 9.5,
+"versuche": 3,
+"gehoert": "Ich hab sie 46 Jahre lang jeden Abend nach Hause jebracht. Im Kopf. Na, denn ist sie jetzt wohl angekommen. Lass mich mal in Ugenblick, ja?"
+},
+"b86601f68a85": {
+"wer": "n_boot",
+"guete": 0.023,
+"fehler": 0.023,
+"stimme": 0.85,
+"sek": 11.4,
+"versuche": 1,
+"gehoert": "Das Boot hängt an einer Kette. Am Schloss ein neues Schild. Heute nicht. Hey AB, das Wasser dahinter ist glatt wie ein Tuch und es ist kein einziges anderes Boot draußen."
+},
+"c86cc2e09997": {
+"wer": "n_boot",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 6.3,
+"versuche": 1,
+"gehoert": "Das Schloss ist von Zange. Es hat vier Riegel und einer davon ist ein Witz auf deine Kosten."
+},
+"0147bee5c6b4": {
+"wer": "n_boot",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 11.5,
+"versuche": 1,
+"gehoert": "Die Kette fällt ins Wasser und das Geräusch läuft einmal um den ganzen Platz. Niemand kommt. Du könntest jetzt fahren. Niemand würde es dir übel nehmen, außer vielleicht du."
+},
+"780de03a267d": {
+"wer": "n_boot",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.0,
+"versuche": 1,
+"gehoert": "Der Kormoran liegt lose am Steg. In einer Stunde ist es dunkel. Was heute Nacht hier passiert, passiert auch ohne dich."
+},
+"049e2a4d410f": {
+"wer": "n_boot",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 11.0,
+"versuche": 1,
+"gehoert": "Die Leine ist schon in Deiner Hand. Hinter Dir macht jemand ein Fenster zu, dann noch eins, dann alle. Wenn Du jetzt fährst, sucht es Dich hier. Und es findet dann jemand Anderen."
+},
+"f2b2a39e8770": {
+"wer": "nacht",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 13.5,
+"versuche": 1,
+"gehoert": "Es fängt mit der Stille an. Der Generator setzt aus, dann das Neon, dann die Lampen, eine nach der anderen, als ginge jemand über den Platz und pustete sie aus. Dann kommt der erste Ton. Er kommt aus dem Wasser."
+},
+"83ca2ee8ca84": {
+"wer": "nacht",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 10.6,
+"versuche": 1,
+"gehoert": "Er schmeckt nach Straße. Beim zweiten Schluck brennt es, beim dritten hustest du und auf deinem Ärmel ist ein schwarzer Fleck. Du klingst wie alle hier. Zum ersten Mal."
+},
+"bf22ad54b564": {
+"wer": "nacht",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 7.8,
+"versuche": 1,
+"gehoert": "Du hältst den Atem an. Genau das hört es. Das Licht auf seinem Helm dreht sich zu dir um, ohne Eile und bleibt."
+},
+"2045682e7449": {
+"wer": "nacht",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.81,
+"sek": 13.8,
+"versuche": 1,
+"gehoert": "10 Töne, 11, dann geht etwas Weises vorbei, so nah, dass du das Wasser aus seinen Stiefeln laufen hörst. Auf dem Rücken trägt es zwei rote Flaschen, ganz ohne Schutz. Es bleibt vor der Nudelbar stehen."
+},
+"db62463064ad": {
+"wer": "nacht",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 6.4,
+"versuche": 1,
+"gehoert": "Der Weiße hat dich verloren. Er steht vor der Nudelbar, den Haken in der Hand und hebt die andere."
+},
+"229a881180a5": {
+"wer": "nacht",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 11.3,
+"versuche": 1,
+"gehoert": "Es klopft, dreimal, sehr höflich. Kalle macht auf, weil Kalle immer aufmacht. Er ruft nicht. Das letzte, was du hörst, ist der Deckel, den er noch auf den Topf legt."
+},
+"5c3ecda3a6ac": {
+"wer": "nacht",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 13.3,
+"versuche": 1,
+"gehoert": "Es klopft. Dreimal, sehr höflich. Niemand macht auf. Es wartet so lange, wie man wartet, wenn man keine Eile kennt. Dann geht es ins Wasser zurück, Stufe für Stufe, als gäbe es dort eine Treppe."
+},
+"3f53d766859f": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 11.3,
+"versuche": 1,
+"gehoert": "Es klopft, dreimal, sehr höflich. Kalle macht auf, weil Kalle immer aufmacht. Er ruft nicht. Das letzte, was du hörst, ist der Deckel, den er noch auf den Topf legt."
+},
+"f7e4c702aa6e": {
+"wer": "erz",
+"guete": 0.067,
+"fehler": 0.067,
+"stimme": 0.86,
+"sek": 12.8,
+"versuche": 1,
+"gehoert": "Zwölf Straßen, 300 Lampen, ein Atemzug. So hell war der Platz noch nie. Das Glas in seinem Helm wird schwarz und der weiße steht da wie jemand, der nachts vor dem offenen Kühlschrank erwischt wird."
+},
+"0f8b3d39fd3d": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.9,
+"sek": 15.6,
+"versuche": 1,
+"gehoert": "Einmal zudrücken. Es zischt, der Schlauch peitscht über das Pflaster und verschwindet im Wasser wie ein Aal. Der Anzug macht zwei Schritte rückwärts, dann noch einen. Im Helm klopft jemand von innen ans Glas, dann ist er weg."
+},
+"15b3ec0af688": {
+"wer": "erz",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.86,
+"sek": 10.9,
+"versuche": 1,
+"gehoert": "Morgen fährt der Hunderte ans Meer. Der Haken sinkt. Der Weiße steht still, mitten im Takt und dann, sehr leise, durch Glas und Gummi, summt etwas mit."
+},
+"9b7a07a57372": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 10.5,
+"versuche": 1,
+"gehoert": "Er hört bis zum Ende zu. An der Stelle, wo auf der Platte der Kratzer ist, zuckt der Helm, als hätte ihn jemand gerufen. Dann geht er. Den ganzen Weg bis zum Wasser bleibt er im Takt."
+},
+"42424a621043": {
+"wer": "erz",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.88,
+"sek": 10.9,
+"versuche": 1,
+"gehoert": "Wer geht in die Knie? Erst das eine, dann das andere. Wie eine Maschine, die eine Treppe zählt. Die Lampe flackert. Hinter dem Glas bewegt sich etwas und es ist kein Licht."
+},
+"2888f7e4ab2e": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 13.9,
+"versuche": 1,
+"gehoert": "Du triffst die Flasche noch einmal. Es wird sehr weiß und dann sehr ruhig. Im Helm liegt eine alte Frau, das Gesicht zur Seite, als würde sie aus einem Fenster sehen. Am Handgelenk ein Stoffband, von Hand bestickt, L. Krause."
+},
+"bda1d54b8193": {
+"wer": "erz",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.86,
+"sek": 9.8,
+"versuche": 1,
+"gehoert": "Das Glas ist von innen beschlagen. Dahinter sitzt eine sehr alte Frau mit sehr sauberer Haut. Sie blindzelt in die Asche, als wäre es Schnee."
+},
+"99fcd7517599": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 13.2,
+"versuche": 1,
+"gehoert": "Der Anzug lässt sie nicht los. Er ist überall angewachsen, am Rücken, an den Handgelenken, am Hals. Als du ziehst, schreit nicht sie, sondern er. Du lässt los. Er steht auf, ganz allein und trägt sie fort."
+},
+"ac3b44062a9c": {
+"wer": "glocke",
+"guete": 0.02,
+"fehler": 0.02,
+"stimme": 0.89,
+"sek": 19.6,
+"versuche": 1,
+"gehoert": "Dunkel. Dann ein Summen, dann Licht, weiß und ohne Quelle. Eine Kugel aus Stahl, kaum größer als deine Kapsel. An der Wand elf Haken. An zehn davon hängt ein Anzug und unter jedem steht ein Name. Kers, Iwo Sanne, der elfte Haken ist leer, darunter steht Deiner."
+},
+"3cc0e80e122a": {
+"wer": "glocke",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 9.4,
+"versuche": 1,
+"gehoert": "Eine Luke unter deinen Füßen. Drei Riegel, dahinter Druck, dahinter die Spree, niemand hält dich auf. Das ist beinahe das Unheimlichste daran."
+},
+"6966fa87ccef": {
+"wer": "glocke",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 8.2,
+"versuche": 1,
+"gehoert": "So geht es nicht. Etwas knackt, aber es ist nur dein Handgelenk. Die Kugel sinkt weiter, ganz ruhig, wie ein Aufzug."
+},
+"98228276826a": {
+"wer": "glocke",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 12.6,
+"versuche": 1,
+"gehoert": "Das Wasser kommt nicht herein, es ist einfach da. Dann oben, dann Luft, schlechte, dreckige, herrliche Luft. Unter dir geht ein Licht aus, ganz langsam, als hätte jemand keine Eile."
+},
+"348f00aac2db": {
+"wer": "glocke",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 8.1,
+"versuche": 1,
+"gehoert": "Beim dritten Schlag springt sie. Du verlierst einen Stiefel, die Hälfte deines Geldes und für einen Moment auch die Richtung. Dann ist oben wieder oben."
+},
+"844dba24482f": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 6.3,
+"versuche": 1,
+"gehoert": "In der Nudelbar steht ein kalter Topf. Rosa spült ihn einmal im Monat aus. Voll macht ihn keiner."
+},
+"c7686705fcc9": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 6.3,
+"versuche": 1,
+"gehoert": "Auf Kalles Topf klebt ein Zettel, nie leer, nie kalt, nie wieder allein im Keller."
+},
+"ef4e4fec118d": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 7.9,
+"versuche": 1,
+"gehoert": "Opa Krause putzt jeden Morgen den Sitz vorn rechts. Er sagt, sie sei schon ausgestiegen. Er sagt es sehr freundlich."
+},
+"f6c54b377c7c": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 6.5,
+"versuche": 1,
+"gehoert": "Opa Krause wartet jeden Abend auf dem Südsteg. Du bist der einzige Mensch, der weiß, dass niemand kommt."
+},
+"668d10ed9a29": {
+"wer": "erz",
+"guete": 0.057,
+"fehler": 0.057,
+"stimme": 0.85,
+"sek": 6.8,
+"versuche": 1,
+"gehoert": "Jeden Abend hält Oper Krause am Südstück die Bustür auf. In manchen Nächten summt unter dem Wasser jemand mit."
+},
+"c092fecce390": {
+"wer": "erz",
+"guete": 0.174,
+"fehler": 0.174,
+"stimme": 0.82,
+"sek": 11.4,
+"versuche": 3,
+"gehoert": "In der Schule am Alex hängt ein neues Blatt an der Wand. 2021, Lore Krause. Darunter ist viel Platz und die Kinder achten darauf, dass er leer bleibt."
+},
+"42ae22cf9f07": {
+"wer": "erz",
+"guete": 0.013,
+"fehler": 0.013,
+"stimme": 0.84,
+"sek": 6.1,
+"versuche": 1,
+"gehoert": "Im Herbst liegen wieder 40 Filter auf dem Südsteg. Hati Che zählt sie zweimal und sagt nichts."
+},
+"37b701c6285c": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 12.2,
+"versuche": 1,
+"gehoert": "Aus einer Kiste mit den Filtern. Bestes Gerät, das ich je hatte. Das hat noch nie geblinkt. Es sendet. Du hast hinein geatmet und es hat gesendet. Und ich halte es dir auch noch hin."
+},
+"7f978beb4368": {
+"wer": "linh",
+"guete": 0.026,
+"fehler": 0.026,
+"stimme": 0.85,
+"sek": 14.4,
+"versuche": 1,
+"gehoert": "Man kann sie verkleiden. Asche Tee. Dreischluck und du klingst eine Nacht lang wie alle anderen. Es brennt, du hustest schwarz und ich verspreche dir nichts. Trink ihn erst, wenn das Licht ausgeht."
+},
+"3075f4fffca1": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Kalle. Elf Jahre über der Brühe, immer mit Maske wegen der Haare im Topf. Kein einziger Faden. Ich habe es ihm nie gesagt. So etwas behält man hier besser für sich."
+},
+"92c2efaf4679": {
+"wer": "bolle",
+"guete": 0.086,
+"fehler": 0.086,
+"stimme": 0.81,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Ich hab's ja je wusst. Jede Jahr sagt sie, bleibt drinne und jedes Jahr sind Mojans Abdrücke aufm Steg. Nasse. Von Schuhen, die hier keiner hat. Ich komm mit und ich bring noch einen mit, der doof genug ist."
+},
+"f9588bc4928d": {
+"wer": "bolle",
+"guete": 0.047,
+"fehler": 0.047,
+"stimme": 0.78,
+"sek": 5.0,
+"versuche": 1,
+"gehoert": "Ohne Wort von Hatice? Keine Chance. Ich bin hier die Wache, nicht die Kabalerie."
+},
+"a746c9651d41": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 11.4,
+"versuche": 1,
+"gehoert": "Alle? Auf einmal? Das hält der Generator genau einen Atemzug aus, dann fliegt er mir um die Ohren. Einen Atemzug? Wofür denn?"
+},
+"6f2966f38f77": {
+"wer": "bolle",
+"guete": 0.082,
+"fehler": 0.082,
+"stimme": 0.77,
+"sek": 8.4,
+"versuche": 3,
+"gehoert": "40 Watt und ich hab ja schlafen. Das kann ich jut. Aber ins Sach ich dir. Wende fährst ist trotzdem Nacht, nur eben ohne dich."
+},
+"f3fe59311500": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 9.9,
+"versuche": 1,
+"gehoert": "Die Reserve ist seit 14 Tagen kaputt, das sieht man doch am Regler. Wenn du mir Draht bringst, ziehe ich eine zweite Leitung. Sechs Stück, ordentliche."
+},
+"57c37bbbe6ce": {
+"wer": "stulle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 6.3,
+"versuche": 1,
+"gehoert": "Gut, ich sitze heute Nacht am Hebel, du rufst, ich ziehe und wenn es mir die Augenbrauen wegbrennt, will ich Neue."
+},
+"21f903833af0": {
+"wer": "kalle",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 9.5,
+"versuche": 1,
+"gehoert": "Ich? Ich huste doch. Nein. Stimmt. Ich huste nie. Ich dachte immer, das liegt an der Brühe. Ich gehe heute Nacht in den Keller. Der Topf kommt mit."
+},
+"e1178a1fa5c3": {
+"wer": "kalle",
+"guete": 0.012,
+"fehler": 0.012,
+"stimme": 0.87,
+"sek": 14.2,
+"versuche": 1,
+"gehoert": "9 Stunden im Keller mit 40 Litern Brühe auf dem Schoß, irgendwann hat draußen etwas gezählt, bis 11 ganz sauber. Weißt du wie schwer das ist nicht nachzusehen, wenn man kocht ist? Ist. Heute zahlst du nicht."
+},
+"e32279d18135": {
+"wer": "milo",
+"guete": 0.034,
+"fehler": 0.034,
+"stimme": 0.81,
+"sek": 17.5,
+"versuche": 1,
+"gehoert": "Wegen dem Weißen. Der kommt, wenn das Licht müde wird. Dann zählt er. Elfmal macht es ping. Ich habe letztes Jahr unter der Decke mitgezählt. Und bei elf habe ich die Luft angehalten, damit er mich nicht hört. Oper Krause hat auch die Luft angehalten. Frag den mal."
+},
+"d7853b78fd48": {
+"wer": "rosa",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.71,
+"sek": 10.3,
+"versuche": 1,
+"gehoert": "Die ganze Nacht? Das selbe Lied? Ich habe 40 Jahre lang das selbe Lied gehört. Schätzchen, ich halte das aus. Ich mache die Tür auf. Dann hat der ganze Platz etwas davon."
+},
+"534298c7984a": {
+"wer": "zange",
+"guete": 0.125,
+"fehler": 0.125,
+"stimme": 0.78,
+"sek": 8.8,
+"versuche": 3,
+"gehoert": "Kabel-Schere vom Flughafen, die beißt durch alles, was nicht zurück beißt, 25 Watt. Und bring sie wieder, ich schlafe damit."
+},
+"9731f9119ce5": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 11.0,
+"versuche": 1,
+"gehoert": "In der Schule am Alex hängt ein neues Blatt an der Wand. Ganz oben steht Lore Krause. Darunter ist viel Platz und die Kinder achten darauf, dass er leer bleibt."
 }
 }

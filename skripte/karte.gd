@@ -635,7 +635,7 @@ func _nach_schritt() -> void:
 	_wahrnehmung()
 
 func _wahrnehmung() -> void:
-	if gesperrt or kampf.aktiv: return
+	if gesperrt or kampf.aktiv or strippe.tot: return
 	for f in figuren:
 		if f.feindlich and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * (.55 if ort == "kuppel" else 1.0) and sicht(f.zelle, strippe.zelle):
 			strippe.halt(); hinweis.emit("%s hat dich bemerkt!" % f.anzeigename()); kampf.beginne(""); return

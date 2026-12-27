@@ -60,7 +60,7 @@ var taten: Array = []
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
 	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; ruestung = ""
-	flaggen = {}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
+	flaggen = {"akt1": true}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
 	ausbau = {}; funde = {}; keim = randi() % 100000; boot = []; aufgedeckt = ""
 	hp = max_hp()
@@ -244,6 +244,7 @@ func wirke(liste: Array) -> void:
 					flaggen[t[1]] = true
 					wirke([":".join(t.slice(2))])
 			"heile": hp = max_hp(); wunden = []; team_hp = {}; Ton.fx("heilen")
+			"ruhe" when Nacht.steht_aus() and ort == "alex": aktion.emit("nacht", "warten") # wer sich heute schlafen legt, wacht im Dunkeln auf
 			"ruhe":
 				hp = max_hp(); wunden = []; team_hp = {}; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
@@ -429,6 +430,7 @@ func laden() -> Vector2i:
 			if alt is int: set(k, int(d[k]))
 			else: set(k, d[k])
 	for k in attr: attr[k] = int(attr[k])
+	for k in ["nacht_an", "abholer_feind", "n_blind", "n_hinterhalt"]: flaggen.erase(k) # mitten in der Nacht gespeichert: Der Abend beginnt noch einmal
 	for k in ausbau: ausbau[k] = int(ausbau[k])
 	for o in funde: funde[o] = funde[o].map(func(n): return int(n) if n is float else n)
 	if keim == 0: keim = 1 + randi() % 100000

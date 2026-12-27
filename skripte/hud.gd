@@ -109,9 +109,10 @@ var _zonen: Control
 func zonenwahl(z: Figur) -> void:
 	_zonen_zu(); var s := Schild.neu(14); _zonen = s; add_child(s); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); s.add_child(v)
 	v.add_child(Stil.text("Wohin zielst du?", 22, Stil.SALZ, Stil.fett)); var k := karte.kampf
-	for i: String in Kampf.ZONEN:
+	var zn := k.zonen_von(z)
+	for i: String in zn:
 		k.zone = i; var c := k.chance(karte.strippe, z)
-		var b := Stil.knopf("%s   %d %%\n%s" % [Kampf.ZONEN[i][0], c, Kampf.ZONEN[i][2]], func(): _zonen_zu(); k.zone = i; k.greife_an(z), 19); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.x = 270; v.add_child(b)
+		var b := Stil.knopf("%s   %d %%\n%s" % [zn[i][0], c, zn[i][2]], func(): _zonen_zu(); k.zone = i; k.greife_an(z), 19); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.x = 270; v.add_child(b)
 	k.zone = ""; v.add_child(Stil.knopf("Doch nicht", _zonen_zu, 18))
 	var q: Vector2 = karte.get_viewport().get_canvas_transform() * z.scheitel(); s.reset_size.call_deferred()
 	s.position = (q + Vector2(50, -60)).clamp(Vector2(10, 10), size - Vector2(330, 520))
@@ -225,7 +226,7 @@ func _figurtext(s: Figur) -> String:
 		if n > 0: t += "\n%d %s helfen" % [n, "würde" if n == 1 else "würden"]
 	elif s.flieht: t += "\nFlieht"
 	if s.rolle != "" and s.feindlich: t += "\n" + str(s.daten.u)
-	for zo in s.zonen: if zo != "auge" or s.zonen.auge > 0: t += "\n" + {"arm": "Arm getroffen", "bein": "Lahm", "auge": "Geblendet"}[zo]
+	for zo in s.zonen: if zo != "auge" or s.zonen.auge > 0: t += "\n" + {"arm": "Arm getroffen", "bein": "Lahm", "auge": "Geblendet", "schlauch": "Schlauch gekappt", "lampe": "Lampe zerschlagen", "flasche": "Flasche leck"}.get(zo, zo)
 	if s.feindlich and karte.wert(s.zelle) == 2: t += "\nSteht im Wasser"
 	var wi := k.windwert(karte.strippe.zelle, s.zelle) if k.aktiv else 0
 	if g == "" and k.art != "hacken" and int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2:
