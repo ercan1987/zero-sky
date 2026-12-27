@@ -8,7 +8,7 @@ extends Node
 
 func start_knoten(id: String) -> String:
 	var S := Spiel
-	if Reise.D.has(id): return "erst"
+	if Reise.D.has(id) or Spree.D.has(id): return "erst"
 	if id in S.team and id != "kira": return "mit"
 	if id == "station": return "erst" if S.f(Daten.heimat(S.ort) + "_bereit") else "warnung"
 	if id == "kira" and S.kapitel == 2: return "welt" if S.f("begleiter") else "welt_wartet"
@@ -77,6 +77,7 @@ func _init() -> void:
 		for k in z.an: for a in z.an[k]: D[i][k].a.insert(maxi(0, D[i][k].a.size() - 1), a)
 	for i in Folgen.D: D.get_or_add(i, {}).merge(Folgen.D[i])
 	for i in Reise.D: D[i] = Reise.D[i]
+	for i in Spree.D: D[i] = Spree.D[i]
 	_begleiter()
 	for i in Folgen.NACH: # nach dem Hebel redet jeder zuerst darueber
 		for k in 3: D[i]["nach%d" % k] = {"t": Folgen.NACH[i][k], "do": ["set:nach_" + i, "xp:30"], "a": [{"t": ["Dann war es das wert.", "Es tut mir leid.", "Vielleicht ein andermal."][k], "zu": "@"}]}
@@ -116,7 +117,7 @@ var D := {
 		{"t": "Wie war das, als ich gefallen bin?", "wenn": ["!bolle_turm"], "zu": "turm"},
 		{"t": "Was erwartet mich da draußen?", "zu": "rat"},
 		{"t": "Halt die Stellung.", "zu": ""}]},
-	"rat": {"t": "Am Brandenburger Tor Schrottkrabben. An der Oberbaumbrücke Vesnas Spreehaie, die lassen manchmal mit sich reden. Und am Teufelsberg loofen Drohnen uff drei Beenen rum. Mit denen redet keener. Höchstens per Kabel.", "a": [{"t": "Gut zu wissen.", "zu": ""}]}},
+	"rat": {"t": "Am Brandenburger Tor Schrottkrabben. An der Oberbaumbrücke Vesnas Spreehaie, die lassen manchmal mit sich reden. Und am Teufelsberg loofen Drohnen uff drei Beenen rum. Mit denen redet keener. Höchstens per Kabel.", "do": ["set:weiss_quadriga", "set:weiss_oberbaum", "set:weiss_teufelsberg"], "a": [{"t": "Gut zu wissen.", "zu": ""}]}},
 
 "hatice": {
 	"erst": {"t": "Du stehst. Gut. Drei Nächte hingst du da oben an einer Strippe, und der halbe Alex hat gewettet, ob sie hält. Hatice Brandt. Ich habe dich abgeschnitten. Jetzt sag mir eins: In der Nacht, in der du vom Himmel gefallen bist, ging in jedem Auge hier ein Zähler an. Ist das deiner?", "do": ["set:hatice_getroffen", "quest:zaehler:1"], "a": [
@@ -137,7 +138,7 @@ var D := {
 	"code": {"t": "Juno Nowak könnte es. Unsere Codeleserin. Vor einer Woche haben Vesnas Spreehaie sie draußen vom Kabel gepflückt und zur Oberbaumbrücke verschleppt. Ihre Schwester Kira läuft seitdem Rillen in den Steg.", "do": ["quest:juno:1"], "a": [
 		{"t": "Woher kommt es überhaupt?", "zu": "berg"},
 		{"t": "Ich hole Juno zurück.", "zu": "los"}]},
-	"berg": {"t": "Aus Westen. Vom Teufelsberg, wenn du mich fragst. Früher haben sie da die halbe Welt abgehört. Heute geht niemand hin, weil die Drohnen auf alles schießen, was keine Kennung sendet. Der alte Krause behauptet, er weiß noch eine. Der behauptet viel.", "a": [
+	"berg": {"t": "Aus Westen. Vom Teufelsberg, wenn du mich fragst. Früher haben sie da die halbe Welt abgehört. Heute geht niemand hin, weil die Drohnen auf alles schießen, was keine Kennung sendet. Der alte Krause behauptet, er weiß noch eine. Der behauptet viel.", "do": ["set:weiss_teufelsberg"], "a": [
 		{"t": "Kann niemand das Signal lesen?", "zu": "code", "wenn": ["quest:juno:0"]},
 		{"t": "Ich finde es heraus.", "zu": "los"}]},
 	"lohn": {"t": "Sechzig Watt sofort. Und wenn du mit Antworten zurückkommst, eine Koje in der Kugel, mit Fenster. Man sieht zwar nichts, aber man sieht es von oben.", "do": ["einmal:lohn:geld:60"], "a": [
@@ -224,7 +225,7 @@ var D := {
 		{"t": "Hatice hat recht. Warte hier.", "zu": "sauer"}]},
 	"warum": {"t": "Codes soll sie knacken. Vesna glaubt, unter der Stadt liegen noch Tresore mit Strom drin. Die Frau hat Hunger und eine glühende Axt, das ist keine gute Mischung.", "a": [
 		{"t": "Komm mit. Wir holen sie zurück.", "zu": "mit"}, {"t": "Ich überlege mir etwas.", "zu": ""}]},
-	"sauer": {"t": "Das hat mein Vater auch immer gesagt. Er wartet jetzt am Brandenburger Tor, unter einem Kabelrest.", "a": [{"t": "Tut mir leid.", "zu": ""}]},
+	"sauer": {"t": "Das hat mein Vater auch immer gesagt. Er wartet jetzt am Brandenburger Tor, unter einem Kabelrest.", "do": ["set:weiss_quadriga"], "a": [{"t": "Tut mir leid.", "zu": ""}]},
 	"mit": {"t": "Endlich jemand, der Sätze zu Ende denkt. Die Harpune ist geladen. Du redest, ich ziele.", "do": ["beitritt", "xp:30"], "a": [{"t": "Los geht's.", "zu": ""}]},
 	"wieder": {"t": "Und? Reden wir noch oder fahren wir?", "a": [
 		{"t": "Wir fahren. Komm mit.", "zu": "mit"}, {"t": "Noch nicht.", "zu": ""}]},
@@ -262,7 +263,7 @@ var D := {
 	"spur": {"t": "Was guckst du so? Ich war gar nicht am Generator. Das waren andere Hände. Größere.", "a": [
 		{"t": "Das Kabel hängt auf Kniehöhe, Milo. Wofür brauchst du den Strom?", "zu": "blume"},
 		{"t": "Ich verrate nichts. Marsehrenwort.", "probe": ["stimme", 5], "zu": "blume2", "nein": "blume"}]},
-	"blume": {"t": "Nicht sagen! Sie heißt Frieda. Sie ist eine Sonnenblume, aus einem Samen von der Kuppel. Ich hab ihr eine Lampe gebaut. Aber seit ein paar Tagen guckt sie die Lampe gar nicht mehr an. Sie guckt nach oben. Da ist doch nichts!", "do": ["set:blume", "quest:stromdieb:3", "xp:60"], "a": [{"t": "Vielleicht ist da doch etwas, Milo.", "zu": ""}]},
+	"blume": {"t": "Nicht sagen! Sie heißt Frieda. Sie ist eine Sonnenblume, aus einem Samen von der Kuppel. Ich hab ihr eine Lampe gebaut. Aber seit ein paar Tagen guckt sie die Lampe gar nicht mehr an. Sie guckt nach oben. Da ist doch nichts!", "do": ["set:weiss_kuppel", "set:blume", "quest:stromdieb:3", "xp:60"], "a": [{"t": "Vielleicht ist da doch etwas, Milo.", "zu": ""}]},
 	"blume2": {"t": "Ehrlich? Sie heißt Frieda, sie ist eine Sonnenblume. Ich hab ihr eine Lampe gebaut, aber seit ein paar Tagen guckt sie lieber in den Himmel. Hier, das hab ich beim Buddeln nach Erde gefunden. Für dich, weil du dichthältst.", "do": ["set:blume", "quest:stromdieb:3", "xp:90", "geld:20"], "a": [{"t": "Marsehrenwort, Milo.", "zu": ""}]},
 	"danach": {"t": "Frieda ist heute so groß wie mein Arm! Der echte!", "a": [
 		{"t": "Hier, Filterwasser für sie. (1 Flasche)", "wenn": ["hat:wasser:1", "!gegossen"], "zu": "danke"}, {"t": "Pass gut auf sie auf.", "zu": ""}]},
@@ -382,7 +383,9 @@ var D := {
 	"schuld": {"t": "Er stand auf acht Jahren. Dann seid ihr hindurchgefallen, genau an der dünnsten Stelle, und er stand auf sieben Tagen. Schuld ist ein großes Wort. Ihr habt geklingelt, und die Tür ist aus den Angeln gefallen.", "do": ["set:wissen_schuld", "xp:40"], "a": [{"t": "Was ist der Schirm?", "zu": "schirm"}, {"t": "Wo sind die anderen Kapseln?", "wenn": ["!kapseln_gehoert"], "zu": "kapseln"}]},
 	"kapseln": {"t": "Eure Steuerung hat das Einzige angepeilt, was hier unten noch sendet, und das bin ich. Eine kam zu mir, das bist du. Die anderen sind weitergeflogen. Auf meinem Pult gab es immer zehn Lampen, die nur leuchten. Seit jener Nacht blinken sie. Ich weiß nicht, was das heißt. Ich glaube, du schon.", "do": ["set:kapseln_gehoert", "quest:crew:1", "xp:40"], "a": [{"t": "Sie leben.", "zu": "wieder"}]},
 	"wieder": {"t": "Der Schwarm hält noch. Hast du dich entschieden, Strippe?", "a": [
-		{"t": "Reden wir über den Himmel.", "zu": "wahl"},
+		{"t": "Reden wir über den Himmel. Alle sind gewarnt.", "wenn": ["evakuiert"], "zu": "wahl"},
+		{"t": "Reden wir über den Himmel. Es ist niemand mehr da, den man warnen könnte.", "wenn": ["hatice_tot", "!evakuiert"], "zu": "wahl"},
+		{"t": "Schalte den Schirm ab. Jetzt.", "wenn": ["!evakuiert", "!hatice_tot"], "zu": "erst_warnen"},
 		{"t": "Kannst du mir das Protokoll geben?", "wenn": ["!hat:protokoll:1"], "zu": "buch"},
 		{"t": "Ich komme vom Mars.", "wenn": ["!horcher_mars"], "zu": "mars"},
 		{"t": "Ist der Zähler unsere Schuld?", "wenn": ["horcher_mars", "!wissen_schuld"], "zu": "schuld"},
@@ -391,10 +394,13 @@ var D := {
 	"warum": {"t": "Damit ihr es wisst. Ich hatte nur diesen einen Kanal. Ein Zähler ist nicht sehr höflich, aber jeder versteht ihn.", "a": [{"t": "Was ist der Schirm?", "zu": "schirm"}]},
 	"schirm": {"t": "Der Meteorit hat die Ozonschicht zerrissen. Als die Asche nach zehn Jahren sank, hätte die Sonne alles verbrannt, was noch lebte. Also haben wir die Asche oben gehalten. Hunderttausend Drohnen, ein Schirm um die Welt. Bis das Ozon wieder da ist. Es ist wieder da. Seit zwölf Jahren. Und in ein paar Stunden fällt mir der Schwarm einfach herunter.", "do": ["set:wissen_himmel", "quest:zaehler:3", "quest:warnung:1", "xp:150"], "a": [
 		{"t": "Du hast uns zwölf Jahre im Dunkeln gelassen?", "zu": "menschen"},
-		{"t": "Reden wir über den Himmel.", "zu": "wahl"}]},
+		{"t": "Reden wir über den Himmel.", "wenn": ["evakuiert"], "zu": "wahl"},
+		{"t": "Dann schalte ihn ab. Jetzt.", "wenn": ["!evakuiert"], "zu": "erst_warnen"}]},
+	"erst_warnen": {"t": "Nein. Zweihundert Leute stehen am Alex draußen und wissen von nichts. Ich habe einmal auf einen Knopf gedrückt, ohne vorher zu fragen. Geh zu eurer Wartin. Wenn alle unter einem Dach sind, reden wir weiter.", "do": ["quest:warnung:1", "einmal:buch:gib:protokoll:1"], "a": [
+		{"t": "Ich warne sie und komme zurück.", "zu": ""}, {"t": "Du hast uns zwölf Jahre im Dunkeln gelassen?", "zu": "menschen"}]},
 	"menschen": {"t": "Ja. Ich hatte Angst, dass ich mich verrechnet habe. Acht Leute haben mir vertraut, und ich konnte niemanden mehr fragen. Hier, das Protokoll. Zeig es denen, die dir nicht glauben. Und komm zurück, bevor der Zähler auf null steht.", "do": ["einmal:buch:gib:protokoll:1"], "a": [
-		{"t": "Reden wir gleich über den Himmel.", "zu": "wahl"}, {"t": "Ich warne sie und komme zurück.", "zu": ""}]},
-	"buch": {"t": "Nimm es. Ich kenne es auswendig. Es ist kein gutes Buch.", "do": ["einmal:buch:gib:protokoll:1"], "a": [{"t": "Danke.", "zu": ""}, {"t": "Reden wir über den Himmel.", "zu": "wahl"}]},
+		{"t": "Reden wir gleich über den Himmel.", "wenn": ["evakuiert"], "zu": "wahl"}, {"t": "Ich warne sie und komme zurück.", "zu": ""}]},
+	"buch": {"t": "Nimm es. Ich kenne es auswendig. Es ist kein gutes Buch.", "do": ["einmal:buch:gib:protokoll:1"], "a": [{"t": "Danke.", "zu": ""}, {"t": "Reden wir über den Himmel.", "wenn": ["evakuiert"], "zu": "wahl"}]},
 	"wahl": {"t": "Es gibt nur wenige Wege, und jeder kostet etwas. Sag mir, was du willst. Danach gibt es kein Zurück.", "a": [
 		{"t": "Schalte den Schirm ab. Sie sollen die Sonne sehen.", "zu": "sicher_auf"},
 		{"t": "Wir öffnen ihn langsam. Juno zählt am Netz mit, ich steuere den Schwarm.", "wenn": ["juno_heim"], "probe": ["hacken", 45], "zu": "sicher_langsam", "nein": "langsam_nein"},

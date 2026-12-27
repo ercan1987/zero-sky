@@ -3049,5 +3049,32 @@
 "sek": 4.9,
 "versuche": 1,
 "gehoert": "Nichts zu holen, das ist ja nicht einmal gelogen, abgemacht."
+},
+"4bf252108813": {
+"wer": "zange",
+"guete": 0.004,
+"fehler": 0.004,
+"stimme": 0.82,
+"sek": 20.0,
+"versuche": 1,
+"gehoert": "Gar nicht. Das kocht dir den Anzug weich und dich gleich mit. Es sei denn, du schirmst ihn ab. Kupferdraht, Schaltkreise und ein Spiegelkern. Das Letzte ist das Problem. So was steckt in Dingern, die mal im All waren. Am Brandenburger Tor ist einer runtergekommen, habe ich gehört. Die Krabben haben ihn auch gehört."
+},
+"cf91aa771b0c": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 12.0,
+"versuche": 1,
+"gehoert": "Nein, 200 Leute stehen am Alex draußen und wissen von nichts. Ich habe einmal auf einen Knopf gedrückt, ohne vorher zu fragen. Geh zu eurer Wartin. Wenn alle unter einem Dach sind, reden wir weiter."
+},
+"845175645e68": {
+"wer": "krause",
+"guete": 0.146,
+"fehler": 0.146,
+"stimme": 0.73,
+"sek": 17.5,
+"versuche": 3,
+"gehoert": "Das ist Lohre, Endstation Zoo, da hab ich je wartet, zwei Umläufe lang bis See einsteigt und die Hunderter hat noch Licht? Natürlich hat See Licht, ich hab ja nie abgeschlossen. Hier, nimm meine Nadel, 25 Jahre unfallfrei, pass auf, dass er zu bleibt."
 }
 }

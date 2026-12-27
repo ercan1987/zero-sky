@@ -224,6 +224,9 @@ var QUESTS := {
 	"kuppel": ["Licht für die Kuppel", {
 		1: "Drei Wachdrohnen vom Teufelsberg haben Eddas Landeplattform besetzt. Zerstören, oder über den Laderegler an den Solarpaneelen abschalten.",
 		9: "Die Plattform der Kuppelgärtner ist frei."}],
+	"guertel": ["Der Störgürtel", {
+		1: "Um den Teufelsberg liegt ein Störfeld, das jeden Motor abwürgt und jeden Anzug kocht. Du brauchst eine Kennung: Juno kann das Signal lesen, und Opa Krause behauptet, er wüsste noch eine. Und du brauchst einen abgeschirmten Anzug. Den baust du in der Tasche an der Werkbank, aber dafür fehlt ein Spiegelkern. Einer soll am Brandenburger Tor liegen, bei den Krabben. Andere stecken in Antennen und in allem, was im All war.",
+		9: "Der Gürtel lässt dich durch."}],
 	"warnung": ["Alle in die Kugel", {
 		1: "Wenn der Himmel aufreißt, kommen Sturm und ein Licht, das niemand mehr gewohnt ist. Überzeuge Hatice, die Leute in die Kugel zu holen.",
 		9: "Der Alex zieht in die Kugel."}],
@@ -273,13 +276,15 @@ func _init() -> void:
 		for q in c.get("NEBEN", {}): QUESTS[q] = c.NEBEN[q]; NEBEN[q] = o
 		for i in c.FIGUREN:
 			if c.FIGUREN[i].has("feind"): FEINDGRUPPEN[c.FIGUREN[i].grp] = o
-	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
+	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FIGUREN.merge(Spree.FIGUREN); LADEN.merge(Spree.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
 	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
 	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
 	_alex(); _folgen(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Der grosse Alexanderplatz (siehe alexander.gd)
 func _alex() -> void:
+	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE)
+	for t in Ausbau.TOVE: GEGENSTAENDE[t] = {"n": Ausbau.TOVE[t][0], "art": "tove", "wert": 0, "txt": Ausbau.TOVE[t][2]}
 	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
 	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"

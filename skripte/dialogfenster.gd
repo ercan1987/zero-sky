@@ -22,6 +22,7 @@ func _ready() -> void:
 	var por := id
 	if id == "wache": por = "hai"
 	if Reise.EREIGNIS.has(id): por = Reise.EREIGNIS[id].get("por", "-")
+	if Spree.D.has(id): por = Spree.EREIGNIS.get(id, {}).get("por", "-")
 	if figur and figur.daten.has("por") and id != "wache": por = figur.daten.por
 	if ResourceLoader.exists(Daten.bild("res://portraits/" + por)):
 		var p := Stil.bild(Daten.bild("res://portraits/" + por), 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p)
@@ -33,6 +34,9 @@ func _ready() -> void:
 		var c: Dictionary = Daten.stadt(Spiel.ort); u = c.STADT.n
 		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(str(c.DIALOGDINGE.find_key(id)).get_slice("/", str(c.DIALOGDINGE.find_key(id)).count("/")), ""))
 	if Reise.EREIGNIS.has(id): n = Reise.EREIGNIS[id].n; u = Reise.EREIGNIS[id].u
+	if Spree.FUNDE.has(id): n = Spree.FUNDE[id][0]; u = Spree.FUNDE[id][1]
+	elif Spree.EREIGNIS.has(id): n = Spree.EREIGNIS[id].n; u = Spree.EREIGNIS[id].u
+	elif id == "e_guertel": n = "Der Störgürtel"; u = "Hier hört das Wasser auf"
 	var hk := HBoxContainer.new(); hk.add_theme_constant_override("separation", 14); v.add_child(hk)
 	hk.add_child(Stil.text(n, 32, Stil.SALZ, Stil.schwer))
 	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul)
@@ -59,7 +63,7 @@ func gehe_zu(k: String) -> void:
 		_a.add_child(b)
 
 func _text(t: String) -> String:
-	t = Reise.text(t)
+	t = Spree.text(Reise.text(t))
 	if t.contains("@nah"): t = t.replace("@nah", {"kira": ["Ich bin noch hier, oder? Das ist meine Antwort. Frag nicht noch mal, sonst wird es peinlich.", "Müde. Aber die gute Sorte müde.", "Ich sehe dir zu. Mal sehen, was ich sehe.", "Frag mich, wenn ich nicht mehr wütend bin."],
 		"zehn": ["ICH HABE HEUTE KEIN EINZIGES MAL GEWARTET. ICH HABE NACHGEZÄHLT.", "GUT. ICH HABE ZWEI NEUE LIEDER.", "ICH LERNE NOCH, WORAN MAN DAS MERKT.", "ICH VERSTEHE IHRE LETZTEN ENTSCHEIDUNGEN NICHT. ICH MÖCHTE SIE GERN VERSTEHEN."],
 		"pip": ["Glänzend! Ich habe seit Tagen niemandem etwas berechnet, und es tut nicht einmal weh.", "Fabelhaft. Mir ist nur ein wenig zu viel Himmel.", "Der Hof tagt noch.", "Ich habe schon mit üblen Leuten verkehrt. Ich war meistens der übelste. Zurzeit bin ich mir da nicht sicher."]}.get(id, ["", "", "", ""])[Reise.NAH.map(func(z): return z[1]).find(Reise.naehe_wort(id))])

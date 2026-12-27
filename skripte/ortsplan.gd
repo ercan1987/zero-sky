@@ -13,6 +13,8 @@ static func bekannt(o: String, n: String) -> bool: return Spiel.f("war_%s_%s" % 
 
 static func neu(h: Node) -> Ortsplan:
 	var f := Ortsplan.new(); f.haupt = h; var k: Karte = h.karte; f.baue(Daten.ORTE[k.ort].n, Vector2(BREIT + 60, 700))
+	if Spiel.kapitel == 1: # Stadt und Umgebung sind zwei Karten
+		var rk := Stil.knopf("Reisekarte von Berlin", func(): h.fahre(true)); rk.size_flags_vertical = SIZE_SHRINK_CENTER; var kopf := f.inhalt.get_child(0); kopf.add_child(rk); kopf.move_child(rk, 1)
 	var m := BREIT / k.stadt.masse.x; var flaeche := Control.new(); flaeche.custom_minimum_size = k.stadt.masse * m; flaeche.clip_contents = true; f.inhalt.add_child(flaeche)
 	var b := TextureRect.new(); b.texture = k.stadt.vorschau; b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; b.size = k.stadt.masse * m; b.modulate = Color(.82, .88, .95); flaeche.add_child(b)
 	var auf: Array = [] # Orte mit offenen Auftraegen
@@ -33,7 +35,7 @@ static func neu(h: Node) -> Ortsplan:
 		var p := k.strippe.position * m; var t := Time.get_ticks_msec() * .001
 		z.draw_circle(p, 7, Stil.KORALLE); z.draw_arc(p, 10 + 6 * fposmod(t, 1.0), 0, TAU, 32, Color(Stil.KORALLE, 1 - fposmod(t, 1.0)), 2.5, true))
 	var u := Timer.new(); u.wait_time = .04; u.autostart = true; u.timeout.connect(z.queue_redraw); f.add_child(u)
-	f.inhalt.add_child(Stil.text("Rot: hier bist du. Gelb: hier wartet ein Auftrag. Wo du schon warst, kommst du mit einem Klick wieder hin. " + ("In andere Viertel fährt dein Boot im Hafen." if Spiel.kapitel == 1 else "In andere Städte fliegt der Kormoran, unten am Steg."), 20, Stil.GRAU, Stil.schrift, true))
+	f.inhalt.add_child(Stil.text("Rot: hier bist du. Gelb: hier wartet ein Auftrag. Wo du schon warst, kommst du mit einem Klick wieder hin. " + ("Aus dem Hafen fährt dein Boot über die Reisekarte." if Spiel.kapitel == 1 else "In andere Städte fliegt der Kormoran, unten am Steg."), 20, Stil.GRAU, Stil.schrift, true))
 	return f
 
 static func _orte(k: Karte) -> Array:

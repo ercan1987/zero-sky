@@ -41,6 +41,13 @@ var wut := {}
 var schleicht := false
 ## 1 = Berlin, 2 = die Welt
 var kapitel := 1
+## Ausgebaute Teile (siehe ausbau.gd), was schon aufgehoben ist und die Zahl, aus der sich die Fundstellen ergeben
+var ausbau := {}
+var funde := {}
+var keim := 0
+## Reisekarte von Berlin: wo das Boot liegt und welche Felder schon zu sehen sind (0/1 je Feld)
+var boot: Array = []
+var aufgedeckt := ""
 var flugzeit := 0
 ## Zwischenlandung auf dem Wrack: wer dort ist und wohin es danach geht
 var see := ""
@@ -55,6 +62,7 @@ func neu() -> void:
 	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; ruestung = ""
 	flaggen = {}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
+	ausbau = {}; funde = {}; keim = randi() % 100000; boot = []; aufgedeckt = ""
 	hp = max_hp()
 
 func f(n: String) -> bool:
@@ -70,11 +78,12 @@ func hat(ding: String, n := 1) -> bool:
 func neben(t: String) -> bool: return t in talente and not f("mild_" + t)
 
 func max_hp() -> int:
-	return 26 + int(attr.kraft) * 4 + (stufe - 1) * 6 + (14 if "zaeh" in talente else 0) - (8 if neben("schattenhaut") else 0) - (10 if neben("nanoblut") else 0)
+	return 26 + int(attr.kraft) * 4 + (stufe - 1) * 6 + (14 if "zaeh" in talente else 0) - (8 if neben("schattenhaut") else 0) - (10 if neben("nanoblut") else 0) + [0, 8, 16, 26][Ausbau.stufe("filter")]
 
 func max_ap() -> int:
 	var a := 6 + int(attr.flink) / 2
 	if "wache" in talente: a += 1
+	a += [0, 1, 1, 2][Ausbau.stufe("gelenke")]
 	if neben("ballast"): a -= 1
 	if "adrenalin" in talente and hp * 2 < max_hp(): a += 2
 	if "bein" in wunden: a -= 2
@@ -86,10 +95,10 @@ func schutz() -> int:
 	if ruestung != "": r = int(Daten.GEGENSTAENDE[ruestung].rs)
 	if "salzhaut" in talente: r += 2
 	if "ballast" in talente: r += 3
-	return r
+	return r + Ausbau.stufe("platten")
 
 func ausweichen() -> int:
-	return int(attr.flink) * 2
+	return int(attr.flink) * 2 + (8 if Ausbau.stufe("gelenke") > 1 else 0)
 
 ## Schwelle eines Schlosses fuer dich
 func schloss(n: int) -> int: return n - (15 if "klettfinger" in talente else 0)
@@ -112,6 +121,8 @@ func fert(id: String) -> int:
 	for m in FERT_MOD: if m in talente and (neben(m) or int(FERT_MOD[m].get(id, 0)) > 0): g += int(FERT_MOD[m].get(id, 0))
 	if "kopf" in wunden and id in ["hacken", "mechanik", "schiessen"]: g -= 12
 	if "arm" in wunden and id in ["schiessen", "nahkampf"]: g -= 12
+	if id == "hacken": g += [0, 5, 12, 20][Ausbau.stufe("schirm")]
+	if id == "schiessen": g += [0, 4, 10, 10][Ausbau.stufe("visier")]
 	return clampi(g, 1, 120)
 
 const FERT_MOD := {"schattenhaut": {"schleichen": 25}, "eisenlunge": {"schleichen": -12}, "kaltauge": {"reden": -10}, "traumauge": {"hacken": 20}, "hydraulik": {"mechanik": -12}, "spiegelhaut": {"schleichen": -25}, "zweitstimme": {"handeln": -12}, "klettfinger": {"schiessen": -8}, "totmann": {"schiessen": -6, "nahkampf": -6}}
@@ -241,6 +252,13 @@ func wirke(liste: Array) -> void:
 			"tat": tu(t[1])
 			"mild": flaggen["mild_" + t[1]] = true; meldung.emit("%s eingestellt: keine Nebenwirkung mehr" % Daten.IMPLANTATE[t[1]][0], Stil.WASSER)
 			"nah": mag(t[1], int(t[2]))
+			"tove": Ausbau.finde_tove(t[1])
+			"schaden": hp = maxi(1, hp - int(t[1])); Ton.fx("treffer_fleisch", -6); meldung.emit("−%s Lebenspunkte" % t[1], Stil.KORALLE)
+			"sicht": Spree.vorbereiten(); Spree.decke_auf(Vector2(float(t[1]), float(t[2])), float(t[3])); meldung.emit("Deine Karte ist größer geworden.", Stil.WASSER)
+			"treibe":
+				var q := Vector2(boot[0], boot[1]) + Vector2.from_angle(randf() * TAU) * randf_range(260, 520); q = q.clamp(Vector2(60, 60), Spree.MASSE - Vector2(60, 60))
+				if q.distance_to(Spree.LAGE.teufelsberg) < Spree.GUERTEL + 60: q = Spree.LAGE.teufelsberg + Vector2(Spree.GUERTEL + 200, -120)
+				boot = [q.x, q.y]; Spree.decke_auf(q, 150); zeit_vergeht(2)
 			"wunde": verwunde(t[1])
 			"zeit": zeit_vergeht(int(t[1]))
 			"beitritt": tritt_bei(t[1] if t.size() > 1 else "kira")
@@ -378,7 +396,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 # --- Speichern ----------------------------------------------------------------
 ## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
 var aussehen := {}
-const FELDER := ["aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
+const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -402,7 +420,7 @@ func _hole_alten_stand() -> void:
 
 const ALTES_AUSSEHEN := {"kleidung": "erde", "haltung": {}, "alter": 41.0, "frisur": 2, "bart": 2, "haarfarbe": 0, "auge": 0, "hut": "brille", "verband": ["verbandarm"], "brand": [1], "dreck": 1.0}
 func laden() -> Vector2i:
-	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}
+	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:
@@ -411,8 +429,13 @@ func laden() -> Vector2i:
 			if alt is int: set(k, int(d[k]))
 			else: set(k, d[k])
 	for k in attr: attr[k] = int(attr[k])
+	for k in ausbau: ausbau[k] = int(ausbau[k])
+	for o in funde: funde[o] = funde[o].map(func(n): return int(n) if n is float else n)
+	if keim == 0: keim = 1 + randi() % 100000
 	if not aussehen.has("kleidung"): aussehen = ALTES_AUSSEHEN.merged(aussehen, true) # begonnen, bevor die Hauptfigur vom Mars kam
 	if f("begleiter") and not "kira" in team: team.append("kira") # Spielstaende von frueher
+	if f("horcher_getroffen"): flaggen["war_teufelsberg"] = true
+	if kapitel == 1 and f("hatice_getroffen") and not d.has("aufgedeckt"): for o in ["quadriga", "kuppel", "oberbaum", "teufelsberg"]: flaggen["weiss_" + o] = true
 	var z := Vector2i(int(d.zelle[0]), int(d.zelle[1]))
 	if _zieh_um(): z = Vector2i(-1, -1)
 	geaendert.emit()
@@ -434,3 +457,19 @@ func _zieh_um() -> bool:
 		if ort in alt: ort = o; neu = true
 		flaggen[o + "_umgezogen"] = true
 	return neu
+
+# --- Berlin auf dem Wasser ---------------------------------------------------------------
+## Der Stoerguertel um den Teufelsberg laesst nur durch, wer eine Kennung und einen abgeschirmten Anzug hat
+func kennung() -> bool: return f("losung") or hat("chip") or f("drohnen_aus")
+func guertel_frei() -> bool: return f("war_teufelsberg") or (kennung() and Ausbau.stufe("schirm") > 0)
+
+## Kapitel 2 im Titel erst, wenn Berlin einmal entschieden wurde
+const BERLIN_FERTIG := "user://zero_sky_berlin_fertig"
+func welt_offen() -> bool:
+	if FileAccess.file_exists(BERLIN_FERTIG): return true
+	if not gibt_stand(): return false
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
+	return d is Dictionary and int(d.get("kapitel", 1)) == 2
+func merke_berlin() -> void:
+	var h := FileAccess.open(BERLIN_FERTIG, FileAccess.WRITE)
+	if h: h.store_string("1"); h.close()

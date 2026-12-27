@@ -7,7 +7,7 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
+	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
@@ -19,7 +19,7 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -120,7 +120,7 @@ func kaempfe() -> void:
 			if await bot_kampf(): siege += 1; rest += Spiel.hp
 			await w(.2)
 			if fall[0] == "kuppel" and Spiel.hp > 0: pruef(Spiel.quest("kuppel") == 9, "Kuppel frei")
-			H._raeume(); await w(3.0); H._raeume()
+			H._raeume(); await w(5.5); H._raeume()
 		print("KAMPF ", fall[0], " ", fall[1], " Stufe ", fall[2], ": ", siege, "/6 Siege, Rest-Leben im Schnitt ", rest / maxi(1, siege))
 
 func _figur(m: String) -> Figur:
@@ -188,7 +188,7 @@ func angriffe() -> void:
 	var t := 0.0
 	while H.karte.kampf.am_zug != L and t < 9: await w(.1); t += .1
 	while H.karte.kampf.beschaeftigt: await w(.1)
-	L.zelle = H.karte.marken["exit"]; H.karte.kampf.lege_ab(); await w(.2); pruef(H.fenster is Seekarte and not H.karte.kampf.aktiv, "Flucht mit dem Boot"); H.schliesse()
+	L.zelle = H.karte.marken["exit"]; H.karte.kampf.lege_ab(); await w(.2); pruef(is_instance_valid(H.fahrt) and not H.karte.kampf.aktiv, "Flucht mit dem Boot"); H.an_land()
 
 func nach(o: String) -> void:
 	await H.reise(o); await w(.6)
@@ -228,9 +228,9 @@ func enden() -> void:
 	await nach("teufelsberg")
 	print("Stufe ", Spiel.stufe, " Stunden ", Spiel.stunden, " Watt ", Spiel.geld)
 	await reden("horcher", ["Reden wir", "Wir öffnen", "Ja. Tausend"]); await w(3); await ende("langsam")
-	start(); H.reise_an("teufelsberg"); await w(.5); Spiel.flaggen["losung"] = true; H.karte.aktualisiere_feinde()
+	start(); H.reise_an("teufelsberg"); await w(.5); Spiel.flaggen["losung"] = true; Spiel.flaggen["evakuiert"] = true; H.karte.aktualisiere_feinde()
 	await reden("horcher", ["Was ist der Schirm", "Reden wir", "Schalte den", "Ja. Schalte"]); await w(3); await ende("auf")
-	start({"kraft": 3, "flink": 4, "auge": 4, "kopf": 7, "stimme": 7}, ["mechanik", "reden"], "feinmech"); Spiel.gib("spule"); Spiel.flaggen["losung"] = true
+	start({"kraft": 3, "flink": 4, "auge": 4, "kopf": 7, "stimme": 7}, ["mechanik", "reden"], "feinmech"); Spiel.gib("spule"); Spiel.flaggen["losung"] = true; Spiel.flaggen["evakuiert"] = true
 	H.reise_an("teufelsberg"); await w(.5)
 	await reden("horcher", ["Was ist der Schirm", "Reden wir", "Wir halten", "Ja. Der Himmel"]); await w(3); await ende("zu")
 	start(); H.reise_an("alex"); await w(.5); Spiel.stunden = 5
@@ -257,7 +257,7 @@ func bilder() -> void:
 	await reden("hatice", ["Nein. Ich", "Kann niemand"]); await w(2.5); await foto("dialog"); H.schliesse()
 	Spiel.gib("nagler"); Spiel.gib("naegel", 40); Spiel.gib("kette"); Spiel.gib("tran", 2); Spiel.gib("folie", 2); Spiel.ausruesten("nagler"); H.karte.kleide_an()
 	H.oeffne(Tasche.neu(H)); await w(.3); await foto("tasche"); Spiel.punkte = 9; Spiel.talent_offen = 1; H.oeffne(Bogen.neu(H)); await w(.3); await foto("bogen")
-	H.seekarte(); await w(.2); H.fenster._waehle("oberbaum"); await w(.3); await foto("stadtplan"); H.schliesse()
+	H.fahre(); await w(.2); H.fahrt._waehle("oberbaum"); await w(.3); await foto("reisekarte"); H.an_land()
 	Spiel.flaggen["begleiter"] = true; Spiel.team = ["kira"]; H.reise_an("kuppel"); await w(.5); _setze("edda", Vector2i(1, 2)); await w(2); await foto("kuppel"); Spiel.quests["kuppel"] = 1
 	for o in [["quadriga", "krabbe1", "", "normal"], ["oberbaum", "vesna", "haie", "normal"], ["teufelsberg", "drohne2", "", "hacken"]]:
 		Spiel.hp = Spiel.max_hp(); if o[0] == "oberbaum": Spiel.flaggen["bruecke_frei"] = true
@@ -955,3 +955,111 @@ func mars() -> void:
 	await reden("kapsel", ["Logbuch"]); await foto("log"); H.schliesse(); await reden("kapsel", ["Nachrichten"]); await foto("ada"); H.schliesse(); await w(.3)
 	print("Auftraege danach ", Spiel.quest("crew"), Spiel.quest("erde"))
 	await w(.5); await foto("kapsel_nah")
+
+# --- Reisekarte, Rechtsklick, Sammeln, Huerden ---------------------------------------------
+func _faehrt(bis: float) -> void:
+	var t := 0.0
+	while is_instance_valid(H.fahrt) and H.fahrt.ziel.x >= 0 and not H.offen() and t < bis: await w(.1); t += .1
+
+func spree() -> void:
+	start({"kraft": 6, "flink": 6, "auge": 6, "kopf": 6, "stimme": 6}); Spiel.bonus = {"mechanik": 40, "hacken": 40, "reden": 40, "schleichen": 40, "heilen": 30}; H.reise_an("alex"); await w(.6)
+	H.seekarte(); await w(.2); pruef(not is_instance_valid(H.fahrt), "Boot gesperrt vor Hatice")
+	print("Fundstuecke alex ", H.karte.funde.size(), " davon Tove ", H.karte.funde.filter(func(f): return Ausbau.TOVE.has(f.ding)).size()); pruef(H.karte.funde.size() > 60, "Fundstuecke")
+	for f in H.karte.funde: pruef(H.karte.begehbar(f.zelle) and H.karte.erreichbar(H.karte.strippe.zelle, f.zelle), "Fund unerreichbar %s" % f.ding)
+	# aufheben, speichern, wiederkommen
+	var vorher: int = H.karte.funde.size(); var e: Fund = H.karte.funde[-1]; H.karte.strippe.zelle = e.zelle; H.karte._verberge(true); H.karte._haus_wechsel(); H.karte._verberge(true); H.karte._hebe_auf(); pruef(H.karte.funde.size() < vorher, "aufgehoben")
+	var rest: int = H.karte.funde.size(); Spiel.speichern(H.karte.strippe.zelle); Spiel.laden(); H.reise_an("alex"); await w(.4); pruef(H.karte.funde.size() == rest, "Funde bleiben weg: %d statt %d" % [H.karte.funde.size(), rest])
+	# alles ansehen
+	for o in ["alex", "quadriga", "kuppel", "oberbaum", "teufelsberg", "tokio", "tokio_unten" if Karte.DINGE.has("tokio_unten") else "newyork_coney"]:
+		if o in ["tokio", "newyork_coney"]: Spiel.kapitel = 2
+		H.reise_an(o); await w(.3); var K: Karte = H.karte; var n := 0
+		for f in K.figuren: Blick.figur(K, f); n += Blick.taten(K, f, f.zelle, H.hud).size()
+		for m in K.dinge: var t := Blick.ding(K, m); pruef(t[2] != "", "Text fehlt %s/%s" % [o, m]); n += Blick.taten(K, m, K.dinge[m].kern, H.hud).size()
+		for i in 400: var z := Vector2i(randi() % K.N, randi() % K.N); var t := Blick.feld(K, z); pruef(t[2] != "" or t[1] != "" or t[0] != "", "Feld leer"); Blick.taten(K, null, z, H.hud)
+		for f in K.funde.slice(0, 3): H.hud.blicke(f, f.zelle)
+		H.hud.blicke(K.figuren[-1], K.figuren[-1].zelle); await w(.2); pruef(is_instance_valid(H.hud._blick), "Menue offen"); H.hud.blick_zu(); print("angesehen ", o, " ", n, " Taten, Funde ", K.funde.size())
+	Spiel.kapitel = 1
+	# stehlen
+	H.reise_an("alex"); await w(.3); var g0 := 0; var ertappt := 0
+	for f in H.karte.figuren.duplicate():
+		if Blick.stehlbar(H.karte, f):
+			H.karte.strippe.zelle = H.karte.freie_zelle(f.zelle); var g := Spiel.geld; Blick.stiehl(H.karte, f); if Spiel.geld > g: g0 += 1
+			elif f.angst: ertappt += 1
+		if H.karte.kampf.aktiv: H.karte.kampf.schnell = true; break
+	print("gestohlen ", g0, ", ertappt ", ertappt); H._raeume(); await w(4); H._raeume()
+	# Werkbank
+	start(); for m in Ausbau.MATERIAL: Spiel.gib(m, 200, true)
+	Spiel.gib("nagler", 1, true); var hp := Spiel.max_hp(); var ap := Spiel.max_ap()
+	for t in Ausbau.TEILE.keys() + ["w_nagler"]: for i in 3: pruef(Ausbau.baue(t), "baut " + t)
+	pruef(not Ausbau.baue("filter") and Spiel.max_hp() == hp + 26 + (Spiel.stufe - 1) * 6 and Spiel.max_ap() == ap + 2 and Spiel.schutz() == 3, "Wirkung der Teile")
+	Spiel.speichern(); Spiel.laden(); pruef(Ausbau.stufe("motor") == 3, "Ausbau gespeichert")
+	# alle Funde und Begegnungen einmal durchklicken
+	for id: String in Spree.D:
+		for runde in 5:
+			start({"kraft": 6, "flink": 6, "auge": 6, "kopf": 6, "stimme": 6}); Spiel.flaggen["hatice_getroffen"] = true; Spiel.gib("fisch", 1, true); Spiel.gib("zelle", 3, true); Spiel.gib("gewebe", 3, true); Spiel.gib("wasser", 1, true)
+			for s in Daten.FERTIGKEITEN: Spiel.bonus[s] = [0, 40][runde % 2]
+			if runde == 0: H.reise_an("quadriga"); await w(.1)
+			elif H.karte == null or H.karte.ort == "see": H.reise_an("quadriga"); await w(.1)
+			if not is_instance_valid(H.fahrt): H.fahre()
+			H.karten_ereignis(id); await get_tree().process_frame; var sch := 0
+			while H.fenster is Dialogfenster and sch < 14: var k: Array = H.fenster._a.get_children(); if k.is_empty(): pruef(false, "Sackgasse %s/%s" % [id, H.fenster.knoten]); break
+			else: k.pick_random().pressed.emit(); sch += 1; await get_tree().process_frame
+			await w(.3); if H.fenster is Handel: H.schliesse()
+			var t := 0.0
+			while (H.karte == null or H.blende.color.a > .01) and t < 40: await w(.2); t += .2
+			if H.karte.ort == "see": await w(3); pruef(H.karte.kampf.aktiv or Spiel.see == "krabben", "Kampf auf dem Wrack " + id); if runde == 1: H.karte.kampf.schnell = true; await bot_kampf()
+			H._raeume(); await w(.1); H.reise_an("quadriga"); await w(.1)
+	# Fahren, Entdecken, Guertel
+	start(); H.reise_an("alex"); await w(.4); Spiel.flaggen["hatice_getroffen"] = true; H.seekarte(); await w(.2); pruef(is_instance_valid(H.fahrt), "Reisekarte offen"); H.fahrt.tempo_echt = 1.0
+	pruef(not H.fahrt.orte().has("teufelsberg") and not H.fahrt.orte().has("oberbaum"), "Unbekanntes bleibt verborgen")
+	var st := Spiel.stunden; H.fahrt.fahre_nach(Vector2(1310, 1055)); await _faehrt(60); pruef(Spiel.stunden < st, "Zeit vergeht"); print("Fahrt kostete ", st - Spiel.stunden, " h, bekannt: ", H.fahrt.orte().keys()); pruef(H.fahrt.orte().has("quadriga"), "Brandenburger Tor entdeckt")
+	H.fahrt._waehle("quadriga"); H.fahrt._los(); await _faehrt(60); await w(3); pruef(H.karte.ort == "quadriga" and not is_instance_valid(H.fahrt), "gelandet"); pruef(H.karte.funde.any(func(f): return f.ding == "spiegelkern"), "Spiegelkern liegt da")
+	H.fahre(); H.fahrt.fahre_nach(Spree.LAGE.teufelsberg); await _faehrt(90); await w(.3); pruef(H.fenster is Dialogfenster and H.fenster.id == "e_guertel", "Guertel meldet sich")
+	while H.fenster is Dialogfenster: H.fenster._a.get_child(H.fenster._a.get_child_count() - 1).pressed.emit(); await get_tree().process_frame
+	await w(.3); H.fahrt._waehle("teufelsberg"); H.fahrt._los(); await _faehrt(60); await w(.3); pruef(is_instance_valid(H.fahrt) and Spiel.quest("guertel") == 1, "Guertel haelt")
+	Spiel.flaggen["losung"] = true; Spiel.gib("spiegelkern", 1, true); Spiel.gib("draht", 9, true); Spiel.gib("schaltung", 9, true); pruef(Ausbau.baue("schirm"), "Schirm gebaut"); H.fahrt._waehle("teufelsberg"); H.fahrt._los(); await _faehrt(60); await w(4); pruef(H.karte.ort == "teufelsberg", "Guertel laesst durch"); print("Stunden uebrig ", Spiel.stunden)
+	H.ruhige_fluege = false; H.fahre(); var beg := 0
+	for z in [Vector2(2800, 700), Vector2(600, 500), Vector2(2900, 1500), Vector2(1000, 1500)]:
+		Spiel.stunden = 150; H.fahrt.fahre_nach(z); var t := 0.0
+		while is_instance_valid(H.fahrt) and H.fahrt.ziel.x >= 0 and t < 120:
+			if H.fenster is Dialogfenster: beg += 1; H.schliesse()
+			await w(.1); t += .1
+	print("Begegnungen auf vier langen Fahrten: ", beg); H.ruhige_fluege = true
+	Spiel.stunden = 2; H.fahrt.fahre_nach(Vector2(2800, 700)); await w(6); pruef(H.fenster is Schlussbilder, "zu spaet auf dem Wasser")
+
+func spreebilder() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/bilder"); H.ruhige_fluege = true
+	start(); H.reise_an("alex"); await w(1.4)
+	Spiel.flaggen["hatice_getroffen"] = true; _setze("zange", Vector2i(3, 2)); await w(1.5); H.hud.blicke(_figur("zange"), _figur("zange").zelle); await w(.5); await foto("blick_zange")
+	H.hud.blicke("kiste_a", Vector2i.ZERO); await w(.4); await foto("blick_kiste"); H.hud.blick_zu(); _setze("uhr", Vector2i(2, 3)); H.karte.zeige_alles = true; await w(1.2); await foto("funde"); H.karte.zeige_alles = false
+	for m in Ausbau.MATERIAL: Spiel.gib(m, 5, true)
+	Spiel.gib("nagler", 1, true); Spiel.gib("haken", 1, true); Spiel.gib("tran", 2, true); Spiel.gib("kette", 1, true); Ausbau.baue("filter"); for t in ["t_muschel", "t_kern", "t_hase"]: Ausbau.finde_tove(t)
+	for b in ["inhalt", "werkbank", "tove"]: H.oeffne(Tasche.neu(H, b)); await w(.4); await foto("tasche_" + b)
+	H.schliesse(); H.plan(); await w(.5); await foto("ortsplan"); H.schliesse(); H.titel(); await w(2.5); await foto("titel"); H.reise_an("alex"); await w(1.0); Spiel.quests["juno"] = 1; H.fahre(); await w(.8); await foto("karte_start"); H.fahrt.fahre_nach(Vector2(1240, 900)); await w(4.5); await foto("karte_fahrt"); H.fahrt.halt()
+	Spree.decke_auf(Vector2(1500, 900), 900); Spree.decke_auf(Vector2(500, 1100), 500); Spiel.flaggen["weiss_teufelsberg"] = true; H.fahrt.frisch(); H.fahrt.zoom = .5; H.fahrt._frei = false; H.fahrt._waehle("teufelsberg"); await w(1.0); await foto("karte_weit")
+	H.karten_ereignis("f_kranich"); await w(2.2); await foto("ereignis"); H.schliesse(); H.an_land()
+	# Kampf mit Gegnern ausserhalb des Bildes
+	H.reise_an("oberbaum"); await w(.6); Spiel.flaggen["bruecke_frei"] = true; _setze("vesna", Vector2i(4, 0)); H.karte.kampf.beginne("haie"); var t := 0.0
+	while H.karte.kampf.am_zug != H.karte.strippe and t < 25: await w(.2); t += .2
+	await w(1.0); await foto("kampf_pfeile")
+
+## Fluechtende Gegner mit echten Laufwegen: Niemand darf im Bild unsichtbar werden
+func flucht() -> void:
+	Engine.time_scale = 3.0; var weg_im_bild := 0; var gelaufen := 0
+	for o in [["alex", "kauf1", "puppen"], ["alex", "hotel1", "spaeher"], ["oberbaum", "vesna", "haie"]]:
+		start(); Spiel.hp = 400; Spiel.attr.kraft = 10; Spiel.stufe = 20; Spiel.hp = Spiel.max_hp(); Spiel.gib("harpune2", 1, true); Spiel.gib("bolzen", 99, true); Spiel.ausruesten("harpune2"); Spiel.bonus["schiessen"] = 90
+		H.reise_an(o[0]); await w(1); _setze(o[1], Vector2i(2, 2)); await w(1); var K: Karte = H.karte; K.kampf.beginne(o[2]); var t := 0.0; var war := {}
+		for f in K.figuren: if f.feindlich and int(f.daten.get("mut", 999)) < 999: f.hp = int(f.hp_max * .4); f.daten = f.daten.duplicate(); f.daten.mut = 5
+		var sicht_ := func():
+			for f in K.figuren:
+				if f == K.strippe or f.tot: continue
+				var da: bool = f.visible and f.modulate.a > .5; var im: bool = K.im_bild(f.position, -20)
+				if war.has(f) and war[f][0] and not da and war[f][1] and im and not f.verborgen: weg_im_bild += 1; print("   VERSCHWUNDEN im Bild: ", f.marke, " ", f.zelle)
+				if K.kampf.kaempft(f) and not da and f.modulate.a < .05: weg_im_bild += 1; print("   Kaempfer unsichtbar: ", f.marke)
+				war[f] = [da, im]
+		while t < 60 and is_instance_valid(K) and (K.kampf.aktiv or t < 8 or not K._fort.is_empty()):
+			if K.kampf.aktiv and K.kampf.am_zug == K.strippe and not K.kampf.beschaeftigt: K.kampf.beende_zug()
+			gelaufen = maxi(gelaufen, K._fort.size()); sicht_.call(); await w(.1); t += .1
+		print("Flucht ", o, ": Kampf aus nach ", t, " s, noch da ", K.figuren.filter(func(f): return f.angst and f.visible).size(), ", unterwegs hoechstens ", gelaufen)
+		H._raeume(); await w(6); H._raeume()
+	pruef(weg_im_bild == 0, "%d mal im Bild verschwunden" % weg_im_bild)

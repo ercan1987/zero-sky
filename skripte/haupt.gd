@@ -5,6 +5,7 @@ var karte: Karte
 var ui := CanvasLayer.new()
 var hud: Hud
 var fenster: Control
+var fahrt: Fahrkarte   # die Reisekarte von Berlin, solange man auf dem Wasser ist
 var blende := ColorRect.new()
 var _nach: Array = []
 var _wort := Stil.text("Einen Moment …", 26, Stil.GRAU)
@@ -35,7 +36,7 @@ func schliesse() -> void:
 		if karte: Ton.fx("fenster_zu", -10)
 		fenster.queue_free()
 	fenster = null
-	if karte: karte.gesperrt = false
+	if karte: karte.gesperrt = is_instance_valid(fahrt)
 
 func offen() -> bool:
 	return is_instance_valid(fenster)
@@ -43,6 +44,8 @@ func offen() -> bool:
 func _raeume() -> void:
 	schliesse(); Ton.klang("")
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	if is_instance_valid(fahrt): fahrt.queue_free()
+	fahrt = null
 	if karte: karte.queue_free(); karte = null
 	hud.visible = false
 
@@ -95,6 +98,7 @@ func beginne_welt(offen_: bool) -> void:
 
 ## Direkteinstieg ohne Berlin: erfahrene Strippe mit Ausruestung und Kira
 func starte_welt() -> void:
+	Spiel.gib("draht", 12, true); Spiel.gib("gewebe", 8, true); Spiel.gib("keramik", 8, true); Spiel.gib("schaltung", 6, true); Spiel.gib("zelle", 6, true)
 	await _zu()
 	for k in ["juno_frei", "juno_heim", "juno_code", "wissen_himmel", "begleiter", "kira_getroffen", "evakuiert", "dach_dicht"]: Spiel.flaggen[k] = true
 	Spiel.team = ["kira"]
@@ -155,6 +159,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	karte.hinweis.connect(func(t): hud.melde(t))
 	karte.betreten.connect(func(h): _betreten(o, h))
 	karte.kampf.beendet.connect(_kampfende)
+	Spiel.flaggen["war_" + o] = true
 	hud.binde(karte); hud.visible = true; Spiel.speichern(karte.strippe.zelle)
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
 	if karte.stadt and Spiel.kapitel == 2 and not Spiel.f(o + "_gross"): Spiel.flaggen[o + "_gross"] = true; hud.melde("%s ist groß. Der Plan oben rechts (Taste M) zeigt dir, was du schon kennst." % Daten.ORTE[o].n, Stil.SENF)
@@ -201,9 +206,49 @@ func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
 
 func seekarte() -> void:
 	if karte.kampf.aktiv: return
+	if Spiel.kapitel == 1:
+		if karte.ort == "alex" and not Spiel.f("hatice_getroffen") and not Spiel.wut.has("alex"): hud.melde("Das Boot liegt an einer Kette. Am Schloss hängt ein Schild: »Nur auf Wort von Hatice.« Sie wartet im Foyer des Fernsehturms.", Stil.SENF); Ton.fx("schloss_zu"); return
+		fahre(); return
 	if karte.ort == "see": await _zu(); reise_an(Spiel.flugziel); return
-	var s: Control = Seekarte.new() if Spiel.kapitel == 1 else Weltkarte.new()
-	s.haupt = self; oeffne(s)
+	var s := Weltkarte.new(); s.haupt = self; oeffne(s)
+
+# --- Unterwegs in Berlin ------------------------------------------------------------------
+func fahre(nur_schauen := false) -> void:
+	schliesse(); hud.blick_zu()
+	if is_instance_valid(fahrt): fahrt.queue_free()
+	if Spree.LAGE.has(karte.ort): Spiel.boot = [Spree.LAGE[karte.ort].x, Spree.LAGE[karte.ort].y]
+	fahrt = Fahrkarte.new(); fahrt.haupt = self; fahrt.nur_schauen = nur_schauen; ui.add_child(fahrt); ui.move_child(fahrt, hud.get_index() + 1)
+	karte.gesperrt = true; hud.visible = false; Ton.fx("fenster_auf", -9)
+
+func an_land() -> void:
+	if not is_instance_valid(fahrt): return
+	fahrt.queue_free(); fahrt = null; karte.gesperrt = false; hud.visible = true; hud.frisch(); Ton.musik(Daten.ORTE[karte.ort].musik)
+
+func lande(o: String) -> void:
+	if karte and karte.ort == o: an_land(); return
+	if o == "alex": await _braucht(o)
+	await _zu(); reise_an(o)
+
+func zu_spaet() -> void: schluss("spaet")
+
+## Etwas passiert auf dem Wasser: Fundort oder Begegnung
+func karten_ereignis(id: String) -> void:
+	if id in ["e_raeuber", "e_krabben", "f_flak", "f_flugfeld"]: Pakete.hole("see", self, func(_mb): pass) # koennte zum Kampf werden
+	var d := Dialogfenster.new(); d.haupt = self; d.setup(id, null); _nach = []; oeffne(d)
+	await d.vorbei
+	var l := _nach; _nach = []; schliesse()
+	for a in l:
+		match a[0]:
+			"laden":
+				oeffne(Handel.neu(self, a[1]))
+				while offen(): await get_tree().process_frame
+			"ende": schluss(a[1]); return
+			"see":
+				await _zu(); await _braucht("see"); Spiel.see = a[1]; Spiel.tote.erase("see"); Spiel.leichen.erase("see"); Spiel.flaggen.erase("beute_weg"); Spiel.flaggen.erase("beute_feind")
+				for k in Reise.TRUHE: Spiel.kisten.erase("see/" + k)
+				if a[1] == "seil": Spiel.flaggen["beute_feind"] = true
+				reise_an("see"); return
+	if is_instance_valid(fahrt): fahrt.frisch()
 
 func reise(o: String) -> void:
 	if o == "alex": await _braucht(o)
@@ -251,6 +296,8 @@ func _begegnung(e: String, ziel: String) -> String:
 
 func _kampfende(sieg: bool) -> void:
 	if sieg:
+		var fi: int = [0, 0, 6, 14][Ausbau.stufe("filter")]
+		if fi > 0 and Spiel.hp > 0: Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + fi); Spiel.geaendert.emit()
 		hud.melde("Der Kampf ist vorbei."); karte.aktualisiere_feinde()
 		if Spiel.wut.has(karte.heim):
 			hud.melde("%s vergisst das nicht. %s" % [Daten.GRUPPEN[karte.heim], "Es gab Tote. Hier redet niemand mehr mit dir." if int(Spiel.wut[karte.heim].tote) > 0 else "Bleib eine Weile weg, bis sich alle beruhigt haben."], Stil.SENF)
@@ -262,7 +309,7 @@ func _kampfende(sieg: bool) -> void:
 func schluss(art: String) -> void:
 	if Spiel.f("ende_da"): return
 	Spiel.flaggen["ende_da"] = true
-	if art != "welt": Spiel.setze_quest("zaehler", 9)
+	if art != "welt": Spiel.setze_quest("zaehler", 9); Spiel.merke_berlin()
 	await _zu(1.0)
 	if art == "welt": # die Schlussbilder brauchen alle Staedte
 		_weltkarte_allein(); (fenster as Weltkarte)._b.disabled = true
@@ -283,9 +330,12 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.pressed or e.echo or karte == null: return
 	if fenster is Dialogfenster: return
 	if fenster is Schlussbilder or fenster is Niederlage: return
+	if is_instance_valid(fahrt) and not e.keycode in [KEY_ESCAPE, KEY_I, KEY_C, KEY_J, KEY_M]: return
 	match e.keycode:
 		KEY_ESCAPE:
 			if offen(): schliesse()
+			elif is_instance_valid(fahrt): if fahrt._land.visible: an_land()
+			elif is_instance_valid(hud._blick): hud.blick_zu()
 			elif karte.zielen: karte.ziele_an(false)
 			else: oeffne(Menue.neu(self))
 		KEY_I: _umschalten("Tasche", func(): return Tasche.neu(self))
@@ -300,8 +350,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
 		KEY_3: if not offen(): hud.waehle_art("laehmen")
 		KEY_4: if not offen(): hud.waehle_art("hacken")
+		KEY_M when is_instance_valid(fahrt): if fahrt._land.visible: an_land()
 		KEY_M when karte.stadt: plan()
-		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen dein Boot am Steg benutzen." if Spiel.kapitel == 1 else "Zum Reisen den Kormoran am Anleger benutzen.")
+		KEY_M when Spiel.kapitel == 1: if not offen() and not karte.kampf.aktiv: fahre(true)
+		KEY_M: if not offen() and not karte.kampf.aktiv: hud.melde("Zum Reisen den Kormoran am Anleger benutzen.")
 		KEY_TAB: hud.umsehen()
 
 ## Plan der grossen Stadt
