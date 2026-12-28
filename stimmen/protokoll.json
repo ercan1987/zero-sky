@@ -4264,5 +4264,122 @@
 "sek": 16.9,
 "versuche": 1,
 "gehoert": "Guten Abend. Verzeihen Sie, dass ich über Ihr eigenes Funke-Rät spreche. Ich möchte Ihnen etwas anbieten und ich möchte, dass Sie dabei sitzen. In einem Hangar bei Kuru steht ein Schiff, der Storch. Er ist als einziges Ihrer drei Schiffe heil heruntergekommen. Er fliegt."
+},
+"3c3fb348028a": {
+"wer": "intendantin",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.86,
+"sek": 16.4,
+"versuche": 1,
+"gehoert": "Da sind sie wieder. Diesmal ohne Glocke, wir haben uns beim letzten Mal ein wenig geschämt. Trinken sie. Ich halte sie nicht fest, ich möchte ihnen nur etwas anbieten und dazu wollte ich ihr Gesicht sehen. In einem Hangar bei Kuro steht ein Schiff. Der Storch, er fliegt."
+},
+"28f61bfd4865": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 19.5,
+"versuche": 1,
+"gehoert": "Ein Platz, ein Kasten lebende Erde und Tiefhall lebt. Das war doch Ihr Auftrag? Die Ansteckung lässt sich behandeln, wir haben hier Mittel, die Berlin nicht hat. Ich brauche dafür nur, was ihre Juno auf ihr Papier gezeichnet hat. 10 Kurven, 10 Orte, ich finde sie ohnehin. Mit ihnen geht es nur sanfter."
+},
+"c2ff4e6401c2": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 13.7,
+"versuche": 1,
+"gehoert": "Ich setze sie auf Stühle. Bequeme Stühle. Sie werden atmen und dadurch leben 80 Millionen. Sie dürfen mich dafür verachten. Das tun alle, die ich je gemocht habe. Nur rechnen sie es vorher bitte einmal nach."
+},
+"7a1778a0d520": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Das hatte ich gehofft und ich hatte gehofft, dass sie es nicht sagen, beides seltsam. Dann also auf die lange Art, schlafen sie gut und ziehen sie sich etwas über, auf dem Wasser wird es kühl."
+},
+"8222f1cc4667": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 12.8,
+"versuche": 1,
+"gehoert": "Reykjavík. Lima. Perth. Danke, ich schicke noch heute jemanden los. Sie klingen erleichtert, das ist verständlich. Das Schiff wartet auf sie, sobald ich die ersten drei habe."
+},
+"912a4fd27b91": {
+"wer": "pult",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 15.8,
+"versuche": 2,
+"gehoert": "Hier Station 9. Hier lebt noch jemand. Bitte kommen. Er sagt es mit dem Rücken zu dir sehr höflich ins Leere. Hinter dem Turm sind acht Leute für eine Minute leise, weil sie ihm zuhören. Das ist die Minute. Der Hebel liegt vor dir."
+},
+"a910eaed04a8": {
+"wer": "pult",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 13.8,
+"versuche": 2,
+"gehoert": "Ein Knarren. Er hört auf zu sprechen, ohne sich umzudrehen. Ich habe 17.000 Tage lang auf jedes Geräusch gehorcht, sagt er. Du hast eins gemacht. Er klingt nicht böse, eher, als hätte er sich gefreut."
+},
+"1091b33badda": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 16.8,
+"versuche": 2,
+"gehoert": "Vier Pferde, eine Frau und kein Wagen mehr. Zwischen den Hufen glänzt etwas, das nicht aus Kupfer ist. Ein Spiegelkern faust groß in einem abgestürzten Satelliten. Du streckst die Hand aus. Der Satellit atmet aus."
+},
+"fd6de249f13b": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.9,
+"sek": 8.1,
+"versuche": 2,
+"gehoert": "Sie sitzt noch da, die Beine untergeschlagen, groß wie ein Bus. Der Spiegel auf ihrem Rücken dreht sich ganz langsam mit dir mit."
+},
+"2eeb3c457c10": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 17.5,
+"versuche": 2,
+"gehoert": "Es ist ein Panzer. Darunter sitzt eine Krabbe, so alt, dass auf ihr andere Krabben wohnen. Und unter ihrem Bauch, glimmt es warm und orange. Eier, 200 vielleicht. Der Kern hält sie warm. Er ist die letzte Heizung der Stadt, die nie jemand abgestellt hat."
+},
+"32f6c4626bba": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.6,
+"versuche": 2,
+"gehoert": "Die Bolzen sind festgerostet, seit bevor es dich gab, einer quietscht, der Spiegel bleibt stehen, dann dreht er sich weiter."
+},
+"e192d13214c0": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 11.6,
+"versuche": 2,
+"gehoert": "Sie hat dir nichts getan. Sie sitzt nur. Und was auf ihren Spiegel trifft, kommt zurück. An den Beinen ist sie verwundbar, wie jeder, der lange gesessen hat."
+},
+"ea8a2aa632fe": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 8.5,
+"versuche": 2,
+"gehoert": "Acht Beine strecken sich, eins nach dem anderen und du bist auf einmal sehr klein. Sie macht kein Geräusch. Das übernimmt das Brandenburger Tor."
 }
 }

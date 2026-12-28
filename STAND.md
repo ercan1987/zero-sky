@@ -49,8 +49,9 @@ Die Losung für den Teufelsberg gibt es jetzt auch aus drei Notizen am Alex.
 Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untätig ist), Bilder `bot -- suchbilder [ort]`.
 
 ## Als Nächstes (Wünsche vom 28.12.)
-1. Inventarfenster, in dem man die Figur anzieht und bewaffnet, Rüstung an der Figur sichtbar.
-2. Konzept Kampfsystem (Balance, Stufen, Talente, Rüstungsarten, Waffenarten) erst vorlegen, nach Freigabe bauen.
+1. Konzept „Zero Sky: Inventar und Kampfsystem“ liegt vor (28.12.): https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve – **wartet auf Freigabe**, fünf Entscheidungen stehen ganz oben. Vorher nichts davon bauen.
+2. Nach der Freigabe in dieser Reihenfolge, jeder Schritt einzeln online: Inventarfenster mit Plätzen → Schadensarten und Rüstungen (auch für Gegner) → Waffenarten und Wurfsachen → Talente, Implantate nur noch als Fund/Kauf → Rüstungsteile an der Figur sichtbar.
+3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz). Danach `test/stimmen.tscn`, FASSUNG 23, bauen.
 
 ## Tests
 `godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
