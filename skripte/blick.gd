@@ -93,6 +93,7 @@ static func figur(k: Karte, f: Figur) -> Array:
 		elif wucht < ich * .45: z.append("Gegen dich hätte %s keine Chance." % ("das" if tier else "so jemand"))
 		elif wucht < ich: z.append("Das könntest du gewinnen, aber es würde wehtun.")
 		else: z.append("Leg dich hier besser nicht an, jedenfalls nicht so, wie du gerade dastehst.")
+	if Tracht.rat(f) != "" and not f.daten.get("kind", false): z.append(Tracht.rat(f))
 	if not tier and Spiel.fert("heilen") >= 34 and not f.daten.get("kind", false): z.append(HUSTEN[_fest(f, 4)])
 	if stehlbar(k, f) and Spiel.fert("schleichen") >= 34: z.append(["In der Manteltasche klappert etwas.", "Die rechte Tasche hängt schwerer als die linke.", "Ein Beutel am Gürtel, nur mit einem Knoten."][_fest(f, 3)])
 	return [f.anzeigename(), u, " ".join(z)]

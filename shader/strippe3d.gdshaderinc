@@ -10,6 +10,8 @@ uniform float bild_b = 0.0;
 uniform float misch = 0.0;
 uniform float statur = 0.0;
 uniform float groesse = 1.0;
+uniform float ohne_tank = 9.0;     // unter Kleidung verschwindet der Tornister des Anzugs
+uniform vec3 versatz = vec3(0.0);  // Rucksack ueber dickem Panzer
 uniform vec3 kopf = vec3(0.0);
 uniform int kopfknochen = 0;
 uniform sampler2D bild : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -46,6 +48,7 @@ uniform float bias_ = 0.35;
 uniform vec4 blitz = vec4(0.0);    // Ort des Muendungsfeuers, Staerke
 uniform vec3 blitzfarbe = vec3(1.0);
 uniform float hell = 1.0;
+uniform float verschleiss = 0.0;   // Kleidung und Panzer: Kratzer, Staub und Gewebe, gerechnet aus der Lage am Koerper
 varying highp vec3 wn;
 varying highp vec3 wp;
 varying highp vec3 np;
@@ -88,7 +91,8 @@ void vertex() {
 			VERTEX = (inverse(MODELVIEW_MATRIX) * vp).xyz;
 		} else {
 			if (am_kopf) { p += anker(form_d, CUSTOM1).xyz; n = normalize(n + anker(form_n, CUSTOM1).xyz); }
-			vec4 q = CUSTOM0; p += (vec3(mod(q.z, 4096.0), floor(q.z / 4096.0), q.w) / 4095.0 * 0.1 - 0.05) * statur;
+			if ((np.y > ohne_tank && np.z > 0.20) || np.y > ohne_tank + 0.045) weg = 1.0;
+			vec4 q = CUSTOM0; p += versatz; p += (vec3(mod(q.z, 4096.0), floor(q.z / 4096.0), q.w) / 4095.0 * 0.1 - 0.05) * statur;
 			vec3 ix = vec3(mod(q.x, 256.0), mod(floor(q.x / 256.0), 256.0), floor(q.x / 65536.0)), w = vec3(mod(q.y, 256.0), mod(floor(q.y / 256.0), 256.0), floor(q.y / 65536.0)) / 255.0;
 			M = gelenkm(int(ix.x + 0.5)) * w.x; if (w.y > 0.001) M += gelenkm(int(ix.y + 0.5)) * w.y; if (w.z > 0.001) M += gelenkm(int(ix.z + 0.5)) * w.z;
 			VERTEX = g3((M * vec4(p, 1.0)).xyz) * groesse; NORMAL = g3(normalize(mat3(M) * n));
@@ -105,6 +109,9 @@ float licht_da(vec3 p, vec3 n, float weich, vec2 fc) {
 	return s / 12.0;
 }
 vec3 ls(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+float zu3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float ra3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(zu3(i), zu3(i + vec3(1, 0, 0)), f.x), mix(zu3(i + vec3(0, 1, 0)), zu3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(zu3(i + vec3(0, 0, 1)), zu3(i + vec3(1, 0, 1)), f.x), mix(zu3(i + vec3(0, 1, 1)), zu3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float fb3(vec3 p) { return ra3(p) * 0.5 + ra3(p * 2.1 + 7.0) * 0.28 + ra3(p * 4.3 + 3.0) * 0.22; }
 float lum(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 // Der Browser-Renderer schickt die Farbe am Ende durch sRGB->linear (Naeherung)->sRGB. Das hier hebt den Fehler in den Tiefen auf.
 vec3 aus(vec3 c) { c = clamp(c, 0.0, 1.0); vec3 z = pow((c + 0.055) / 1.055, vec3(2.4)), x = c + 0.012; for (int i = 0; i < 3; i++) x -= (x * (x * (x * 0.305306011 + 0.682171111) + 0.012522878) - z) / (x * (x * 0.915918 + 1.364342) + 0.012522878); return clamp(x, 0.0, 1.0); }
@@ -126,7 +133,18 @@ void fragment() {
 			vec4 t = texture(bild, UV); if (t.a < 0.5) discard; c = ls(t.rgb);
 			vec3 dx = dFdx(wp), dy = dFdy(wp); vec2 u = vec2(UV.x, -UV.y), ux = dFdx(u), uy = dFdy(u); vec3 px_ = cross(dy, n), py_ = cross(n, dx); vec3 T = px_ * ux.x + py_ * uy.x, B = px_ * ux.y + py_ * uy.y; float im = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
 			vec3 m = texture(relief, UV).xyz * 2.0 - 1.0; if (dot(n, v) < 0.0) { n = -n; } n = normalize(T * im * m.x * 1.3 + B * im * m.y * 1.3 + n * max(m.z, 0.2));
-		} else if (art == 1) { c = ls(COLOR.rgb); if (me > 1.5) { glut = 2.6; me = 0.0; } }
+		} else if (art == 1) { c = ls(COLOR.rgb); if (me > 1.5) { glut = 2.6; me = 0.0; }
+			else if (verschleiss > 0.0 && ra > 0.15) {
+				vec3 q = np + 5.0; float fe = clamp(1.0 - length(dFdx(np)) / 0.006, 0.0, 1.0), ho = 0.0; float grob = fb3(q * 16.0), feinr = fb3(q * 88.0 + 0.03 * grob), lauf = fb3(vec3(q.x * 70.0, q.y * 70.0, q.z * 7.0));
+				if (ra > 0.80) { // Stoff
+					float w = sin(q.x * 1100.0 + q.y * 700.0) * sin(q.z * 1250.0); c *= mix(1.0, 0.86 + 0.24 * w, fe * 0.8); ho = w * 0.0004 * fe; c *= 0.72 + 0.56 * feinr; c = mix(c, vec3(0.045, 0.036, 0.028), smoothstep(0.50, 0.74, grob) * 0.62 * verschleiss); c = mix(c, c * 1.5 + 0.02, smoothstep(0.62, 0.8, feinr) * 0.25);
+				} else { // Lack und Metall: abgeplatzt, zerkratzt, Laufspuren
+					float ab = smoothstep(0.50, 0.60, grob) * smoothstep(0.605, 0.655, feinr * 0.55 + grob * 0.45 + (1.0 - ao) * 0.32), kr = smoothstep(0.80, 0.86, ra3(vec3(q.x * 34.0 + q.z * 190.0, q.y * 30.0, q.z * 34.0 - q.x * 160.0))) * step(0.45, grob);
+					vec3 nackt = mix(vec3(0.15, 0.145, 0.14), vec3(0.16, 0.065, 0.028), smoothstep(0.42, 0.62, lauf)); float weg_ = max(ab, kr * 0.7) * verschleiss * (me > 0.6 ? 0.45 : 0.92); c = mix(c * (0.80 + 0.36 * lauf), nackt, weg_); ho = -weg_ * 0.0012 + feinr * 0.0010; me = max(me, weg_ * 0.45); ra = mix(clamp(ra + (feinr - 0.5) * 0.35, 0.16, 1.0), 0.55, weg_);
+					float dr = smoothstep(0.38, 0.80, lauf * 0.50 + fb3(q * 7.0) * 0.62); c = mix(c, vec3(0.050, 0.040, 0.030), dr * 0.66 * verschleiss); ra = mix(ra, 0.85, dr * 0.7); me *= 1.0 - dr * 0.5;
+				}
+				vec3 dx = dFdx(wp), dy = dFdy(wp); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float de = dot(dx, r1); vec3 gr = sign(de) * (dFdx(ho) * r1 + dFdy(ho) * r2); n = normalize(abs(de) * n - gr * fe);
+			} }
 		else if (art == 2) {
 			c = ls(mix(texture(bild, UV).rgb, texture(bild2, UV).rgb, bild_misch)); float g = lum(sqrt(c)); c *= hautton; vec3 e1 = texture(ebene1, UV).rgb, e2 = texture(ebene2, UV).rgb * brand, e3 = texture(ebene3, UV).rgb * narben; float hf = lum(hautton) * 0.8 + 0.2;
 			c = mix(vec3(lum(c)), c, 0.80) * 0.94; c = mix(c, c * vec3(1.05, 0.52, 0.42), e1.g * rotton);

@@ -48,12 +48,18 @@ Regeln: Rot heißt, ein lebender Anwohner im selben Haus (draußen im Umkreis) h
 Die Losung für den Teufelsberg gibt es jetzt auch aus drei Notizen am Alex.
 Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untätig ist), Bilder `bot -- suchbilder [ort]`.
 
-## Als Nächstes (Wünsche vom 28.12.)
-1. Konzept „Zero Sky: Inventar und Kampfsystem“ liegt vor (28.12.): https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve – **wartet auf Freigabe**, fünf Entscheidungen stehen ganz oben. Vorher nichts davon bauen.
-2. Nach der Freigabe in dieser Reihenfolge, jeder Schritt einzeln online: Inventarfenster mit Plätzen → Schadensarten und Rüstungen (auch für Gegner) → Waffenarten und Wurfsachen → Talente, Implantate nur noch als Fund/Kauf → Rüstungsteile an der Figur sichtbar.
-3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz). Danach `test/stimmen.tscn`, FASSUNG 23, bauen.
+## Anziehen, Schadensarten, Inventar (Fassung 23)
+- `skripte/tracht.gd`: sechs Plätze (Kopf, Gesicht, Körper, Arme, Beine, Rücken), 28 Kleidungsstücke, vier Bauarten mit Satzvorteil ab drei Teilen, vier Schadensarten (Hieb, Durchschlag, Hitze, Strom), Traglast, Panzerung der Gegner, Händlerware, Beute. `Spiel.tracht`, `Spiel.waffe2`, `Spiel.guertel` (Tasten 5 bis 7), Q tauscht die Hände.
+- `skripte/inventar.gd` ist das Fenster (Ziehen, Klick, Rechtsklick), `skripte/guertelknopf.gd` der Gürtel in der Leiste. Marsanzug ist immer darunter (Schutz 1/1/2/2).
+- An der Figur sichtbar: `werkzeuge/figuren/ruestung.py` (Hüllen um die echte Figur) + `ruestung_teile.py` (die Stücke) → `werkzeuge/tracht_import.gd` → `strippe3d/t/*.res`; Bilder für die Tasche: `test/kleider.tscn -- symbole`, dann `werkzeuge/symbole.py /tmp/sym`. Kratzer und Schmutz rechnet der Shader (`verschleiss`). Im Browser kommt alles als Paket `kleider.stadt` nach.
+- Bosse haben dafür mehr Leben und Schaden: `Daten.BOSS_MASS`, gemessen mit `bot.tscn -- bosse <gruppe>`.
+
+## Als Nächstes
+1. Konzept „Zero Sky: Inventar und Kampfsystem“ ist am 28.12.2026 freigegeben (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve), einzige Änderung: Aufstieg endet bei **Stufe 50**, jede dritte Stufe ein Talent (16 von 45). Schritte 1, 2 und 5 sind gebaut.
+2. Offen: Schritt 3 Waffenarten mit besonderen Angriffen, Wurfsachen, Umbauten, Schusswaffen auf drei Viertel des Nahkampfs. Schritt 4 Stufen bis 50, drei Talentbäume, Implantate nur noch als Fund, Kauf oder Belohnung.
+3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz, 161 Sätze fehlen). Danach `test/stimmen.tscn`, bauen.
 
 ## Tests
-`godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
+`godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
 
 Weitere Notizen: `KONZEPT_MARS.md` (Hauptfigur), `werkzeuge/stimmen/NEUE_STIMMEN.md` (Sprachausgabe), `werkzeuge/figuren/LIESMICH.md`, `werkzeuge/stadt/LIESMICH.md`.

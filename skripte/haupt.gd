@@ -167,7 +167,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	hud.ortsschild(Daten.ORTE[o].n, Daten.ORTE[o].u)
 	if karte.stadt and Spiel.kapitel == 2 and not Spiel.f(o + "_gross"): Spiel.flaggen[o + "_gross"] = true; hud.melde("%s ist groß. Der Plan oben rechts (Taste M) zeigt dir, was du schon kennst." % Daten.ORTE[o].n, Stil.SENF)
 	if Spiel.kapitel == 2: _hole_viertel(karte.heim)
-	Pakete.hole_sterben(Ton)
+	_hole_nach()
 	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Der Boden ist weich und schmatzt. Neben dir liegt deine Kapsel. Die Frau, die dich abgeschnitten hat, heißt Hatice und wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
 	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
 	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o); Crew.hinweis(self, o)
@@ -226,6 +226,12 @@ func _akt(w: String) -> void:
 func beende(art: String) -> void:
 	if Akt4.chor_noetig(art): Akt4.beginne(self, art); return
 	schluss(art)
+
+func _hole_nach() -> void:
+	if not Pakete.kleider_da():
+		await Pakete.hole_kleider(Ton)
+		if is_instance_valid(karte) and is_instance_valid(karte.strippe): karte.strippe.kleide()
+	Pakete.hole_sterben(Ton)
 
 func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
 	oeffne(Beutefenster.neu(self, titel_, beute, geld, k))
@@ -384,6 +390,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
 		KEY_3: if not offen(): hud.waehle_art("laehmen")
 		KEY_4: if not offen(): hud.waehle_art("hacken")
+		KEY_5, KEY_6, KEY_7: if not offen(): hud.greife_guertel(e.keycode - KEY_5)
 		KEY_M when is_instance_valid(fahrt): if fahrt._land.visible: an_land()
 		KEY_M when karte.stadt: plan()
 		KEY_M when Spiel.kapitel == 1: if not offen() and not karte.kampf.aktiv: fahre(true)

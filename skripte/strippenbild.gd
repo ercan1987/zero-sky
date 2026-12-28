@@ -15,7 +15,7 @@ func _ready() -> void:
 	m.schattenfeld(Vector3(0, .85, 0), 3.0)
 
 func kleide() -> void:
-	m.zeige(Spiel.aussehen, Spiel.talente); _merk = []; _hole()
+	m.trage(Spiel.tracht); m.zeige(Spiel.aussehen, Spiel.talente); _merk = []; _hole()
 
 static var blind := false      # nur fuer lange Testlaeufe ohne Grafikkarte
 func _hole() -> void:

@@ -4381,5 +4381,239 @@
 "sek": 8.5,
 "versuche": 2,
 "gehoert": "Acht Beine strecken sich, eins nach dem anderen und du bist auf einmal sehr klein. Sie macht kein Geräusch. Das übernimmt das Brandenburger Tor."
+},
+"0561f0922138": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 8.4,
+"versuche": 1,
+"gehoert": "Lima liegt seit 2049 unter Wasser. Das macht nichts. Man lügt für Menschen, die man mag, das spricht für sie."
+},
+"dfe484c04284": {
+"wer": "intendantin",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Danke. Ich weiß, was das gekostet hat, ich habe es selbst einmal bezahlt. Ihr Platz ist reserviert, kommen Sie, wenn Sie soweit sind und grüßen Sie niemanden von mir, das wäre jetzt geschmacklos."
+},
+"a200d377fa6b": {
+"wer": "krause",
+"guete": 0.07,
+"fehler": 0.07,
+"stimme": 0.74,
+"sek": 14.6,
+"versuche": 1,
+"gehoert": "Danach ist mir der Himmel uffen Bus je fallen junger Mensch. Das zählt nicht als Unfall, hab ich nach je lesen, höhere jeweilte, die Nadel darf ich behalten. Willste was wissen? Ich putz die jeden Mäuen? Ist ja sonst keiner mehr im Dienst."
+},
+"fd2482cba9ac": {
+"wer": "krause",
+"guete": 0.024,
+"fehler": 0.024,
+"stimme": 0.76,
+"sek": 4.0,
+"versuche": 1,
+"gehoert": "Der Bus fährt nicht mehr Junge, vorn rechts ist frei."
+},
+"57b69df4b7c9": {
+"wer": "lore",
+"guete": 0.08,
+"fehler": 0.08,
+"stimme": 0.72,
+"sek": 15.3,
+"versuche": 1,
+"gehoert": "Ich kenne dich nicht. Aber du sagst seinen Namen, als hättest du ihn gestern gesehen. Der Anzug lässt mich nicht los, Kind. Am Rücken sind zwei Hebel. Ich habe 46 Jahre lang gewusst, dass da zwei Hebel sind, ich komme nur nicht hin."
+},
+"f03477fef146": {
+"wer": "krause",
+"guete": 0.095,
+"fehler": 0.095,
+"stimme": 0.78,
+"sek": 11.4,
+"versuche": 2,
+"gehoert": "Hundert Tage sitzen, Uffenknob drücken, auf der Uhr kieken. Na, hör mal, das ist ja Busfahren. Gibt's auch eine Mütze dazu? Nee, lass, ich hab ja meine."
+},
+"403a46e70f31": {
+"wer": "krause",
+"guete": 0.157,
+"fehler": 0.157,
+"stimme": 0.76,
+"sek": 19.4,
+"versuche": 3,
+"gehoert": "Sie sitzt vorn rechts, sie hat je fragt, ob ich noch immer so ruckartig anfahre. Ich hab je sagt Lohre, der Motor ist seit 48 Jahren aus, da hat sie je lacht. Dr. Foss sagt, in paar Wochen. Ich hab 46 Jahre je wartet, da nehm ich doch in paar Wochen. Was glaubst du?"
+},
+"c48de03f31b0": {
+"wer": "lore",
+"guete": 0.154,
+"fehler": 0.154,
+"stimme": 0.73,
+"sek": 7.9,
+"versuche": 3,
+"gehoert": "Ich bin 79. Ich habe nicht vor, daran etwas zu ändern. Ich möchte nur vorher noch einmal vorn sitzen."
+},
+"89f6d1046e30": {
+"wer": "lore",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 3.5,
+"versuche": 1,
+"gehoert": "Heinz, du hast ja immer noch keinen Kaffee getrunken."
+},
+"2bcb85fa8419": {
+"wer": "kalle",
+"guete": 0.064,
+"fehler": 0.064,
+"stimme": 0.84,
+"sek": 13.3,
+"versuche": 1,
+"gehoert": "Dit globst du nicht. Drei warme Mahlzeiten und ein Bett und jeden Morien frisch je bügelt. Und ich hab die ganze Zeit nur an stulles verkuckelte Nudeln je dacht. Bist du? Bist du meinetwegen hier? Nee? Oder?"
+},
+"24a73ecfcef0": {
+"wer": "kalle",
+"guete": 0.092,
+"fehler": 0.092,
+"stimme": 0.89,
+"sek": 14.5,
+"versuche": 1,
+"gehoert": "Also, Ich kenne mich hier aus. Der Koffer mit dem roten Kreuz ist offen und die Weißen können nücht sehen, die horchen nur, wenn der rennt, haben sie dich. Ich komm mit. Ich kann zwar nücht, aber ich kann laut sein."
+},
+"8bdef673ef69": {
+"wer": "kalle",
+"guete": 0.062,
+"fehler": 0.062,
+"stimme": 0.8,
+"sek": 3.7,
+"versuche": 1,
+"gehoert": "Sach, wenn ich schreien soll. Ich hab mir schon was überlegt."
+},
+"8edb6ad7ae57": {
+"wer": "kalle",
+"guete": 0.011,
+"fehler": 0.011,
+"stimme": 0.84,
+"sek": 15.1,
+"versuche": 1,
+"gehoert": "Wenn man ihn leer macht, muss man ihn sauber machen. Und wenn man ihn sauber macht, sieht man den Boden. Ich will den Boden nicht sehen. Da ist was eingebrannt vom ersten Tag. Mein Kollege hatte dann noch gewürzt. Nimm dir. Geht aufs Haus."
+},
+"d08d9de15646": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.7,
+"sek": 13.6,
+"versuche": 1,
+"gehoert": "Der Weiße sitzt auf einem der Stühle, die Hände auf den Knien, der Helm offen. Hier drinnen muss er nicht suchen. Aus dem Kragen sieht eine sehr alte Frau zur Decke und bewegt die Lippen. Es ist ein Lied. Es geht um einen Bus."
+},
+"d1397738b3a8": {
+"wer": "abholer",
+"guete": 0.019,
+"fehler": 0.019,
+"stimme": 0.63,
+"sek": 18.2,
+"versuche": 1,
+"gehoert": "Vorne rechts sagt sie, ohne den Kopf zu drehen, da zieht es nicht so, du findest die zwei Hebel am Rücken und der Anzug geht auf wie ein Schrank, sie wiegt fast nichts. Du setzt sie in den Kormoran, vorn rechts und legst dir eine Decke um. Als du gehst, summt sie den dritten Fers."
+},
+"6c5b6c7a12e2": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.71,
+"sek": 5.2,
+"versuche": 1,
+"gehoert": "Eins, von elf. Drei Nächte sind vorbei. Bitte ruhig atmen."
+},
+"5849f2b25d6e": {
+"wer": "abholer",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 11.0,
+"versuche": 1,
+"gehoert": "Vermerkt. Die Intendantin lässt fragen, ob sie ihre Angelegenheiten geordnet haben. Sie sagt, sie wartet gern. Sie sagt, sie hat noch nie erlebt, dass jemand darauf zurückkommt."
+},
+"b896372bf980": {
+"wer": "ada",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 18.6,
+"versuche": 1,
+"gehoert": "Diese hier spielt der Rechner erst ab, wenn du huste, wenn deine Werte sich ändern. Dann weißt du jetzt etwas, das ich dir hätte sagen müssen. Ich habe zwölf Jahre lang am Empfänger gesessen. Es war nicht still. Jede Nacht um neun hat ein Mann gesprochen. Er hat meinen Namen nicht gewusst. Ich habe seinen gewusst."
+},
+"e07200c53e08": {
+"wer": "ada",
+"guete": 0.004,
+"fehler": 0.004,
+"stimme": 0.81,
+"sek": 18.8,
+"versuche": 1,
+"gehoert": "Der Rat hat gesagt, wenn wir antworten, wollen sie zu uns. Alle. Ich habe das aufgeschrieben und abgehäftet. Und dann habe ich dich großgezogen und dir vom Alex erzählt, als stünde er noch. Er stand ja noch. Das war das einzige, was ich mich getraut habe, dir die Wahrheit zu sagen und es Märchen zu nennen."
+},
+"0cc1fe2bef50": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.8,
+"sek": 12.9,
+"versuche": 1,
+"gehoert": "Großmutter, die ist so groß wie der Bus. Die hat einen Satelliten auf. Wenn man auf den schießt, schießt er zurück. Aber sie ist nicht böse, die friert bloß. Die sitzt da, weil es da warm ist. Und sie mag Fisch."
+},
+"76bf5aea33a9": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.7,
+"sek": 8.5,
+"versuche": 1,
+"gehoert": "Zum Beispiel vier Energiezellen in eine Decke gewickelt, das macht meine Tante mit meinem Bett, dann denkt man die ganze Nacht, da ist jemand."
+},
+"2c37e9d2feca": {
+"wer": "milo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 11.5,
+"versuche": 1,
+"gehoert": "Hab ich nicht. Na gut, ich hab ein Geheimversteck in einem Auto. Da wachsen drei Radieschen. Wenn du es findest, darfst du reingucken, aber nur gucken. Und wenn du was da lässt, sag ich nicht, dass ich es weiß."
+},
+"381cdb0195c3": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 15.7,
+"versuche": 1,
+"gehoert": "Der Kratzer. Den habe ich gemacht, da war ich elf. Wer? Nein, sag es nicht. Wer ein Fernrohr 48 Jahre lang putzt, dem will ich nicht mehr böse sein. Ich stelle es aufs Dach und jeder, der hindurch sieht, muss mir erzählen, was er sieht."
+},
+"d820594b7baa": {
+"wer": "addo",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.72,
+"sek": 19.1,
+"versuche": 1,
+"gehoert": "Eine Brille macht alles ein bisschen deutlicher, eine Lupe macht eine einzige Sache sehr deutlich. In meinem Alter muss man sich entscheiden, mein Kind. Übrigens, wer in fremden Regalen liest, soll auch die Unterseiten der Stühle lesen. Die Leute schreiben das Wichtigste immer dahin, wo sie selbst nicht hinsehen müssen."
+},
+"fc4a9a7848fa": {
+"wer": "gaertner",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 9.4,
+"versuche": 1,
+"gehoert": "Hier schläft keiner von uns, nachts summt es, unter dem hintersten Beet. Edda sagt, das sind die Rohre. Aber Rohre summen nicht meinen Namen."
+},
+"fb554f88cf56": {
+"wer": "hatice",
+"guete": 0.005,
+"fehler": 0.005,
+"stimme": 0.75,
+"sek": 14.9,
+"versuche": 1,
+"gehoert": "Das hören wir seit deinem Absturz. Ich dachte, es ist eine Aufzeichnung. Eine Aufzeichnung holt keine Luft. Bolle hat es angepeilt, südlich der Siegesäule, wo die Spree am tiefsten ist. Fahr nicht hin, wollte ich sagen. Dann habe ich mir überlegt, was ich täte."
 }
 }

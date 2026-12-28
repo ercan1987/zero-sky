@@ -57,4 +57,5 @@ func _notification(w: int) -> void:
 static func portraet(gr: float, a := {}, impl: Variant = null) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(gr, gr); c.clip_contents = true; c.mouse_filter = MOUSE_FILTER_IGNORE
 	var h := TextureRect.new(); h.texture = load("res://strippe3d/hinten.png"); h.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; h.set_anchors_and_offsets_preset(PRESET_FULL_RECT); h.mouse_filter = MOUSE_FILTER_IGNORE; c.add_child(h)
-	var b := Strippenblick.new(); b.still = true; b.drehbar = false; b.mouse_filter = MOUSE_FILTER_IGNORE; b.m.zeige(Spiel.aussehen if a.is_empty() else a, Spiel.talente if impl == null else impl); b._dreh = -.30; b.nah(.94); b.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.add_child(b); return c
+	var b := Strippenblick.new(); b.still = true; b.drehbar = false; b.mouse_filter = MOUSE_FILTER_IGNORE; if a.is_empty(): b.m.trage(Spiel.tracht)
+	b.m.zeige(Spiel.aussehen if a.is_empty() else a, Spiel.talente if impl == null else impl); b._dreh = -.30; b.nah(.94); b.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.add_child(b); return c

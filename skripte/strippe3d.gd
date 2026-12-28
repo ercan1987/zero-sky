@@ -137,36 +137,62 @@ func _regler(k: String, w: float) -> void:
 		var r: Dictionary = D.regler[k + s]; var I: PackedInt32Array = r.i; var d: PackedVector3Array = r.d; var n: PackedVector3Array = r.n; var f := b - a
 		for i in I.size(): var j := I[i]; _form[j] += d[i] * f; _formn[j] += n[i] * f
 
+const ZU := ["kupferhelm", "exohelm"]     # darunter sieht man vom Kopf nichts mehr
+## So viel weiter hinten sitzt der Rucksack ueber dicken Panzern
+const DICK := {"taucher": .035, "bastion": .045, "panzer3": .055, "kette": .02, "tauchanzug": .014, "oelzeug": .012, "mantel": .012}
+static var _netze := {}
+func _lade_tracht(d: String) -> bool:
+	if _teile.has("tr_" + d): return true
+	var pf := "res://strippe3d/t/%s_%s.res" % [_g, d]
+	if not _netze.has(pf):
+		if not ResourceLoader.exists(pf): return false # Paket noch unterwegs
+		_netze[pf] = load(pf)
+	for i in _teil("tr_" + d, _netze[pf], 1): i.material_override.set_shader_parameter("verschleiss", 1.0)
+	return true
+
 const HUETE := {"muetze": .088, "kapitaen": .088, "kopftuch": .080}
 ## Aussehen anwenden: nur was sich aendert, wird neu gerechnet
+var _impl: Variant = ""
 func zeige(a: Dictionary, impl: Variant = "") -> void:
+	_impl = impl
 	aus = Aussehen.voll(a); _lade(aus.g)
 	for k: String in Aussehen.GESICHT_ALLE: _regler(k, float(aus.gesicht.get(k, 0.0)))
 	_regler("alter", clampf((float(aus.alter) - 41.0) / (33.0 if aus.alter > 41 else 19.0), -1, 1)); _regler("afrika", 1.0 if aus.herkunft == "af" else 0.0); _regler("asien", 1.0 if aus.herkunft == "as" else 0.0)
 	_fd.update(Image.create_from_data(160, 120, false, Image.FORMAT_RGBF, _form.to_byte_array())); _fn.update(Image.create_from_data(160, 120, false, Image.FORMAT_RGBF, _formn.to_byte_array()))
 	setze("statur", float(aus.statur)); setze("groesse", lerpf(.945, 1.055, float(aus.groesse)))
-	var anzug: bool = aus.kleidung == "anzug"; var hut: String = "" if anzug else aus.hut; var an := ["haut_0", "haut_1", "auge", "braue%d" % int(aus.braue)]
+	var anzug: bool = aus.kleidung == "anzug" or _tracht.values().any(func(x): return x != ""); var hut: String = "" if anzug else aus.hut; var an := ["haut_0", "haut_1", "auge", "braue%d" % int(aus.braue)]
 	if anzug: an += ["mars_a", "mars_v"]
 	else: an += ["hose_a", "mantel_a", "fransen_v", "schuhe_a", "schuhe_v", "handschuh_a", "zeug_a", "zeug_v"]
 	if aus.flicken and not anzug: an += ["flicken_a", "flicken_v"]
 	if aus.schal and not anzug: an.append("schal_a")
 	_drehung.position.y = SOHLE if anzug else 0.0
 	if _haltung != aus.haltung: _haltung = aus.haltung.duplicate(); _hbild = {}; setze("knochen", _knochen(waffe))
+	var zu := false; var kap := false; var ohne := false # Flaschen und Taschen auf dem Ruecken steckten sonst durch den Stoff
+	if anzug:
+		var ko: String = _tracht.get("kopf", ""); zu = ko in ZU; ohne = _tracht.get("koerper", "") != "" or _tracht.get("ruecken", "") != ""
+		kap = ko != "" and not zu; var dick: String = _tracht.get("koerper", "")
+		for p: String in _tracht:
+			var d: String = _tracht[p]
+			if d == "" or (p == "gesicht" and zu): continue
+			if _lade_tracht(d): an.append("tr_" + d)
+			if p == "ruecken" and _teile.has("tr_" + d): for i in _teile["tr_" + d]: i.material_override.set_shader_parameter("versatz", Vector3(0, float(DICK.get(dick, 0.0)), 0))
+	if ohne: an.erase("mars_v")
+	for i in _teile.get("mars_a", []): i.material_override.set_shader_parameter("ohne_tank", ({"m": .114, "w": .082}[_g]) if ohne else 9.0)
 	if hut != "": an += [hut + "_a", hut + "_v"]
 	for v: String in aus.verband: if not (anzug and v == "verbandarm"): an.append(v + "_v")
 	for x in (impl if impl is Array else [impl]): an.append("impl_%s_v" % x)
 	an.append("waffe_%s_v" % waffe)
-	var fr := int(aus.frisur); var glatze := fr == 0
+	var fr := 0 if zu else int(aus.frisur); var glatze := fr == 0
 	if not glatze: an += ["haar_kurz", "haar_frisur%d" % fr]
 	if fr == 5: an.append("frisur5_v")
-	if int(aus.bart) > 0: an.append("haar_bart%d" % int(aus.bart))
+	if int(aus.bart) > 0 and not zu: an.append("haar_bart%d" % int(aus.bart))
 	for n: String in _teile: for i in _teile[n]: i.visible = n in an
 	var hf: Color = Color(Aussehen.HAARFARBEN[int(aus.haarfarbe)][1]).srgb_to_linear(); setze("haarfarbe", Vector3(hf.r, hf.g, hf.b))
 	# Gefaerbt wird nur, was lang genug ist: Brauen und Stoppeln bleiben, wie sie wachsen
 	var natur := hf if int(aus.haarfarbe) < 8 else Color(Aussehen.HAARFARBEN[1][1]).srgb_to_linear(); var nv := Vector3(natur.r, natur.g, natur.b); setze("brauenfarbe", nv); setze("bartfarbe", nv if int(aus.bart) == 1 else Vector3(hf.r, hf.g, hf.b))
 	if _teile.has("haar_bart1"): for i in _teile["haar_bart1"]: i.material_override.set_shader_parameter("haarfarbe", nv)
 	setze("grau", clampf((float(aus.alter) - 38) / 60.0, 0, .55) if int(aus.haarfarbe) < 6 else 0.0)
-	setze("haar_hut", HUETE.get(hut, 9.0)); setze("haarboden", 0.0 if glatze else (.72 if fr < 3 else .90)); setze("haar_dicke", 1.75 if fr > 2 else 1.35); setze("bartboden", [0.0, .42, .5, .12, .12, .5][int(aus.bart)])
+	setze("haar_hut", .035 if kap else HUETE.get(hut, 9.0)); setze("haarboden", 0.0 if glatze else (.72 if fr < 3 else .90)); setze("haar_dicke", 1.75 if fr > 2 else 1.35); setze("bartboden", [0.0, .42, .5, .12, .12, .5][int(aus.bart)])
 	var jung: bool = aus.alter < 41; var h := "%s_haut_%s_" % [aus.g, aus.herkunft]; var ht: Array = Aussehen.HAUT[aus.herkunft][int(aus.ton)]
 	for n in ["haut_0", "haut_1"]: for i in _teile[n]:
 		var m: ShaderMaterial = i.material_override; m.set_shader_parameter("bild", tex(h + "m")); m.set_shader_parameter("bild2", tex(h + ("y" if jung else "o"))); m.set_shader_parameter("bild_misch", clampf((41.0 - aus.alter) / 16.0 if jung else (aus.alter - 41.0) / 24.0, 0, 1)); m.set_shader_parameter("hautton", Vector3(ht[0], ht[1], ht[2]))
@@ -174,6 +200,13 @@ func zeige(a: Dictionary, impl: Variant = "") -> void:
 	for i in _teile["auge"]: i.material_override.set_shader_parameter("bild", tex("auge_" + Aussehen.AUGEN[int(aus.auge)][0]))
 	_faerbe(["mantel_a", "fransen_v"], Aussehen.MANTEL[int(aus.mantel)][1]); _faerbe(["hose_a"], Aussehen.HOSE[int(aus.hose)][1]); _faerbe(["schal_a", "muetze_a", "muetze_v", "kopftuch_a", "kapitaen_a"], Aussehen.SCHAL[int(aus.tuch)][1])
 	neu_schatten()
+
+## Was die Figur ueber dem Anzug traegt. Die Teile liegen in einer eigenen Datei und werden erst geladen, wenn etwas davon an ist
+var _tracht := {}
+func trage(t: Dictionary) -> void:
+	if t == _tracht: return
+	_tracht = t.duplicate()
+	if D: zeige(aus, _impl)
 
 func _faerbe(l: Array, f: String) -> void:
 	var c := Color(f).srgb_to_linear() if f != "" else Color.WHITE; var m := maxf(c.r, maxf(c.g, c.b)); var v := Vector4(c.r / m, c.g / m, c.b / m, .82 if f != "" else 0.0) if f != "" else Vector4(1, 1, 1, 0)

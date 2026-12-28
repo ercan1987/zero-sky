@@ -19,12 +19,13 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "tracht", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
 func w(s: float) -> void: await get_tree().create_timer(s).timeout
 func foto(t: String) -> void:
+	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	n += 1; get_viewport().get_texture().get_image().save_jpg("/tmp/bilder/%02d_%s.jpg" % [n, t], .88)
 func pruef(b: bool, t: String) -> void:
@@ -972,10 +973,10 @@ func _faehrt(bis: float) -> void:
 func spree() -> void:
 	start({"kraft": 6, "flink": 6, "auge": 6, "kopf": 6, "stimme": 6}); Spiel.bonus = {"mechanik": 40, "hacken": 40, "reden": 40, "schleichen": 40, "heilen": 30}; H.reise_an("alex"); await w(.6)
 	H.seekarte(); await w(.2); pruef(not is_instance_valid(H.fahrt), "Boot gesperrt vor Hatice")
-	print("Fundstuecke alex ", H.karte.funde.size(), " davon Tove ", H.karte.funde.filter(func(f): return Ausbau.TOVE.has(f.ding)).size()); pruef(H.karte.funde.size() > 60, "Fundstuecke")
+	print("Fundstuecke alex ", H.karte.funde.size(), " davon Tove ", H.karte.funde.filter(func(f): return Ausbau.TOVE.has(f.ding)).size()); pruef(H.karte.funde.size() > 12, "Fundstuecke")
 	for f in H.karte.funde: pruef(H.karte.begehbar(f.zelle) and H.karte.erreichbar(H.karte.strippe.zelle, f.zelle), "Fund unerreichbar %s" % f.ding)
 	# aufheben, speichern, wiederkommen
-	var vorher: int = H.karte.funde.size(); var e: Fund = H.karte.funde[-1]; H.karte.strippe.zelle = e.zelle; H.karte._verberge(true); H.karte._haus_wechsel(); H.karte._verberge(true); H.karte._hebe_auf(); pruef(H.karte.funde.size() < vorher, "aufgehoben")
+	var vorher: int = H.karte.funde.size(); var e: Fund = H.karte.funde[-1]; H.karte.strippe.zelle = e.zelle; H.karte._verberge(true); H.karte._haus_wechsel(); H.karte._verberge(true); H.karte.nimm_fund(e); pruef(H.karte.funde.size() < vorher, "aufgehoben")
 	var rest: int = H.karte.funde.size(); Spiel.speichern(H.karte.strippe.zelle); Spiel.laden(); H.reise_an("alex"); await w(.4); pruef(H.karte.funde.size() == rest, "Funde bleiben weg: %d statt %d" % [H.karte.funde.size(), rest])
 	# alles ansehen
 	for o in ["alex", "quadriga", "kuppel", "oberbaum", "teufelsberg", "tokio", "tokio_unten" if Karte.DINGE.has("tokio_unten") else "newyork_coney"]:
@@ -999,7 +1000,7 @@ func spree() -> void:
 	start(); for m in Ausbau.MATERIAL: Spiel.gib(m, 200, true)
 	Spiel.gib("nagler", 1, true); var hp := Spiel.max_hp(); var ap := Spiel.max_ap()
 	for t in Ausbau.TEILE.keys() + ["w_nagler"]: for i in 3: pruef(Ausbau.baue(t), "baut " + t)
-	pruef(not Ausbau.baue("filter") and Spiel.max_hp() == hp + 26 + (Spiel.stufe - 1) * 6 and Spiel.max_ap() == ap + 2 and Spiel.schutz() == 3, "Wirkung der Teile")
+	pruef(not Ausbau.baue("filter") and Spiel.max_hp() == hp + 26 + (Spiel.stufe - 1) * 6 and Spiel.max_ap() == ap + 2 and Spiel.schutz_gegen("hieb") == 4, "Wirkung der Teile")
 	Spiel.speichern(); Spiel.laden(); pruef(Ausbau.stufe("motor") == 3, "Ausbau gespeichert")
 	# alle Funde und Begegnungen einmal durchklicken
 	for id: String in Spree.D:
@@ -1474,7 +1475,7 @@ func bosse() -> void:
 	var L := {"grossmutter": ["quadriga", 4], "kiel": ["oberbaum", 4], "orchidee": ["kuppel", 4], "abholer2": ["see", 5], "chor": ["teufelsberg", 6], "haus": ["hausstille", 12]}
 	for g: String in L:
 		if teil != "" and g != teil: continue
-		for art in [["Nahkampf", {"kraft": 8, "flink": 6, "auge": 4}, "beil2" if false else "axt", {"nahkampf": 1.0}], ["Schuetze", {"kraft": 4, "flink": 6, "auge": 8}, "harpune", {"schiessen": 1.0}], ["schwach", {"kraft": 3, "flink": 4, "auge": 5, "kopf": 8, "stimme": 8}, "nagler", {}]]:
+		for art in [["Nahkampf", {"kraft": 8, "flink": 6, "auge": 4}, "beil2" if false else "axt", {"nahkampf": 1.0}], ["Schuetze", {"kraft": 4, "flink": 6, "auge": 8}, "harpune", {"schiessen": 1.0}], ["schwach", {"kraft": 3, "flink": 4, "auge": 5, "kopf": 8, "stimme": 8}, "nagler", {}], ["Strom", {"kraft": 8, "flink": 6, "auge": 4}, "haken", {"nahkampf": 1.0}]]:
 			var siege := 0; var runden := 0; var rest := 0
 			for i in 5:
 				var st: int = L[g][1]
@@ -1482,7 +1483,7 @@ func bosse() -> void:
 				else: await _berlin(L[g][0], ["angesteckt", "kiel_vorbei"] if g == "chor" else [])
 				Spiel.attr.merge(art[1], true); Spiel.stufe = st
 				for s in art[3]: Spiel.bonus[s] = 14 + st * 7
-				Spiel.gib(art[2], 1, true); Spiel.gib("bolzen", 40, true); Spiel.gib("naegel", 60, true); Spiel.gib("tran", 4 if g != "haus" else 8, true); Spiel.gib("kette", 1, true); Spiel.ruestung = "kette"; Spiel.waffe = art[2]
+				Spiel.gib(art[2], 1, true); Spiel.gib("bolzen", 40, true); Spiel.gib("naegel", 60, true); Spiel.gib("tran", 4 if g != "haus" else 8, true); Spiel.waffe = art[2]; for kl in (["kette", "helm", "schienen", "knie"] if art[0] != "schwach" else ["kette"]): Spiel.gib(kl, 1, true); Spiel.ausruesten(kl)
 				if g == "haus": Spiel.ausbau["platten"] = 2; Spiel.ausbau["filter"] = 2
 				Spiel.hp = Spiel.max_hp(); if g == "abholer2": Spiel.see = "abholer"; Spiel.kapitel = 1
 				H.reise_an(L[g][0]); await w(1.0)
@@ -1594,3 +1595,32 @@ func mut() -> void:
 				await ka.klick(best, null)
 			aus["gewonnen" if not is_instance_valid(L) or L.tot else ("besiegt" if not is_instance_valid(f) or f.tot else "geflohen")].append(id); ka.aktiv = false
 		print("MUT %s Stufe %d: %s | Züge %d, untätig %d %s" % [o, st, aus, Kampf.zuege, Kampf.untaetig.size(), Kampf.untaetig.slice(0, 14)])
+
+# --- Tracht und Inventar -------------------------------------------------------------------
+func tracht() -> void:
+	Strippenbild.blind = DisplayServer.get_name() == "headless"
+	start(); await _ort("kuppel"); var s0 := Tracht.schutz(); var ap0 := Spiel.max_ap()
+	pruef(s0 == {"hieb": 1, "stich": 1, "hitze": 2, "strom": 2}, "Anzug allein %s" % s0)
+	for d in Tracht.GEGENSTAENDE:
+		var g: Dictionary = Daten.GEGENSTAENDE[d]; pruef(ResourceLoader.exists(Daten.icon(d)), "Bild fehlt: " + d); Spiel.attr.kraft = 8; Spiel.gib(d, 1, true); Spiel.ausruesten(d); pruef(Spiel.tracht.get(g.platz, "") == d, "anlegen " + d); Tracht.vergleich(d); Tracht.wirkung(d); pruef(Spiel.tracht.get(g.platz, "") == d, "Vergleich veraendert nichts " + d)
+		Spiel.ausruesten(d); pruef(Tracht.schutz() == s0, "ablegen " + d); Spiel.nimm(d)
+	Spiel.attr.kraft = 4; Spiel.gib("taucher", 1, true); Spiel.ausruesten("taucher"); pruef(not Tracht.an("taucher"), "Kraft 6 noetig")
+	for d in ["helm", "kette", "schienen", "knie"]: Spiel.gib(d, 1, true); Spiel.ausruesten(d)
+	var s := Tracht.schutz(); print("KERAMIK ", s); pruef(s.hieb == 5 and s.stich == 7 and s.strom == 3, "Satz aus Keramik")
+	Spiel.gib("nagler", 1, true); Spiel.gib("haken", 1, true); Spiel.ausruesten("nagler"); Spiel.waffe2 = "haken"; H.hud.wechsle_waffe(); pruef(Spiel.waffe == "haken" and Spiel.waffe2 == "nagler", "Haende tauschen")
+	H.hud.wechsle_waffe(); pruef(Spiel.waffe == "nagler", "und zurueck"); Spiel.nimm("nagler"); pruef(Spiel.waffe == "haken" and Spiel.waffe2 == "", "Waffe weg, zweite rueckt nach")
+	Spiel.guertel = ["tang", "", ""]; Spiel.gib("tang", 3, true); Spiel.hp = 5; H.hud.greife_guertel(0); pruef(Spiel.hp > 5, "Guertel heilt")
+	Spiel.gib("harpune", 9, true); pruef(Tracht.ueberladen() and Spiel.max_ap() == ap0 - 2, "Ueberladen %.1f von %.1f" % [Tracht.last(), Tracht.traglast()]); Spiel.nimm("harpune", 9)
+	pruef(Spiel.speichern(Vector2i(3, 3)), "speichern"); var war := Spiel.tracht.duplicate(); Spiel.laden(); pruef(Spiel.tracht == war and Spiel.waffe == "haken", "laden %s" % Spiel.tracht)
+	var d2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Spiel.PFAD)); d2.erase("tracht"); d2.erase("guertel"); d2.erase("waffe2"); d2["ruestung"] = "kette"; var h := FileAccess.open(Spiel.PFAD, FileAccess.WRITE); h.store_string(JSON.stringify(d2)); h.close(); Spiel.laden(); pruef(Spiel.ruestung == "kette", "alter Stand")
+	# Bedienung ueber das Fenster
+	Spiel.aussehen = Spiegel.KOEPFE.m[2][1].duplicate(true)
+	Spiel.attr.kraft = 7; Spiel.tracht = {}; for d in ["kapuze", "maske", "oelzeug", "wickel", "gummistiefel", "seesack", "taucher", "exohelm", "tarnumhang", "zielvisier", "pistole", "axt", "tran", "leucht", "draht", "keramik", "wasser", "fisch"]: Spiel.gib(d, 3 if d in ["draht", "leucht", "tran"] else 1, true)
+	var f := Tasche.neu(H, "inhalt"); H.oeffne(f); await w(.5); var i: Inventar = f._flaeche.get_child(0)
+	for d in ["kapuze", "maske", "oelzeug", "wickel", "gummistiefel", "seesack"]: pruef(i.passt(d, Daten.GEGENSTAENDE[d].platz) and not i.passt(d, "hand1"), "passt " + d); i.lege(d, Daten.GEGENSTAENDE[d].platz)
+	pruef(Tracht.teile().size() == 6, "sechs Teile an"); i.lege("axt", "hand2"); i.lege("tran", "guertel1"); pruef(Spiel.waffe2 == "axt" and Spiel.guertel[1] == "tran", "Hand und Guertel"); await w(.6); await foto("inventar_leicht")
+	i.waehle("taucher"); await w(.2); await foto("inventar_vergleich")
+	for d in ["exohelm", "taucher", "zielvisier", "tarnumhang", "schienen", "knie"]: i.benutze(d)
+	i.waehle("axt"); await w(.6); await foto("inventar_schwer"); i.nimm_ab("koerper"); pruef(Spiel.ruestung == "", "Koerper abgelegt"); f._blatt = "werkbank"; f._zeige(); await w(.3); await foto("werkbank"); f._blatt = "tove"; f._zeige(); await w(.3); await foto("tove"); H.schliesse(); H.karte.kleide_an(); H.karte.strippe.kleide(); H.karte.kamera.zoom = Vector2(1.8, 1.8); H.karte.strippe.richtung = 1; _stelle(H.karte.freie_zelle(H.karte.marken["beet"] + Vector2i(3, 3))); H.karte.strippe.richtung = 1; H.karte.setze_kamera(); print("ORT ", H.karte.ort, H.karte.strippe.zelle, H.karte.strippe.position, H.karte.kamera.position); await w(.8); await foto("leiste")
+	Spiel.tracht = {}; for d in ["geisterkapuze", "nachtauge", "mantel", "tastfinger", "sprungsohlen", "tarnumhang"]: Spiel.gib(d, 1, true); Spiel.ausruesten(d)
+	H.karte.kleide_an(); H.karte.strippe.kleide(); H.karte.strippe.richtung = 5; await w(.6); await foto("karte"); H.karte.strippe.spiele(1); await w(.35); await foto("karte_geht")

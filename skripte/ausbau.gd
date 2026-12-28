@@ -29,6 +29,9 @@ const TEILE := {
 }
 const WAFFENPREIS := [{"keramik": 2, "schaltung": 1, "draht": 2}, {"keramik": 4, "schaltung": 3, "draht": 4}, {"keramik": 7, "schaltung": 5, "draht": 7}]
 
+const BAU_AUS := {"leicht": {"gewebe": 3}, "mittel": {"keramik": 3, "gewebe": 1}, "schwer": {"keramik": 3, "schaltung": 2, "zelle": 1}, "tiefsee": {"gewebe": 2, "keramik": 2}}
+static func zerlegt(d: String) -> Dictionary: return ZERLEGT[d] if ZERLEGT.has(d) else (BAU_AUS[Tracht.GEGENSTAENDE[d].bau] if Tracht.GEGENSTAENDE.has(d) else {})
+
 static func stufe(t: String) -> int: return int(Spiel.ausbau.get(t, 0))
 
 ## Preis der naechsten Stufe, leer = fertig ausgebaut
@@ -49,9 +52,10 @@ static func baue(t: String) -> bool:
 	Spiel.geaendert.emit(); return true
 
 static func zerlege(d: String) -> void:
-	if not ZERLEGT.has(d) or not Spiel.hat(d): return
+	if zerlegt(d).is_empty() or not Spiel.hat(d): return
+	var aus := zerlegt(d)
 	Spiel.nimm(d); Ton.fx("treffer_blech", -8)
-	for m in ZERLEGT[d]: Spiel.gib(m, ZERLEGT[d][m])
+	for m in aus: Spiel.gib(m, aus[m])
 
 static func boot(t: String) -> float:
 	match t:

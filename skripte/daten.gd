@@ -62,7 +62,7 @@ var GEGENSTAENDE := {
 	"pistole": {"n": "Thermopistole", "art": "waffe", "s": [7, 12], "ap": 4, "rw": 8, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 3, "wert": 130, "ton": "leucht", "txt": "Setzt Ziele drei Runden lang in Brand. Auch im Regen."},
 	"klinge2": {"n": "Monoklinge", "art": "waffe", "s": [9, 15], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 190, "ton": "treffer", "txt": "Ein Molekül breit. Die Scheide ist das Teure daran."},
 	"haken2": {"n": "Blitzlanze", "art": "waffe", "s": [12, 20], "ap": 3, "rw": 2, "f": "nahkampf", "spr": 2, "wert": 230, "ton": "blitz", "txt": "Was in London vom Blitzableiter übrig blieb. Zwei Meter Argument."},
-	"beil2": {"n": "Plasmabeil", "art": "waffe", "s": [18, 30], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 320, "ton": "blech", "txt": "Schneidet Stahl wie Brot. Brot schneidet es zu schnell."},
+	"beil2": {"n": "Plasmabeil", "art": "waffe", "typ": "hitze", "s": [18, 30], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 320, "ton": "blech", "txt": "Schneidet Stahl wie Brot. Brot schneidet es zu schnell."},
 	"nagler2": {"n": "Doppelnadler", "art": "waffe", "s": [9, 16], "ap": 3, "rw": 10, "f": "schiessen", "spr": 7, "mun": "naegel", "wert": 260, "ton": "nagler", "txt": "Zwei Läufe, ein Abzug. Taucher setzen damit Pfeiler."},
 	"harpune2": {"n": "Gaußharpune", "art": "waffe", "s": [24, 38], "ap": 5, "rw": 15, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 420, "ton": "harpune", "txt": "Man hört sie erst, wenn sie schon da war."},
 	"pistole2": {"n": "Magmapistole", "art": "waffe", "s": [12, 19], "ap": 4, "rw": 9, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 4, "wert": 300, "ton": "leucht", "txt": "Setzt Ziele vier Runden lang in Brand. Nicht in die Tasche stecken, solange sie leuchtet."},
@@ -75,13 +75,8 @@ var GEGENSTAENDE := {
 	"wasser": {"n": "Filterwasser", "art": "heilung", "heil": 12, "wert": 18, "txt": "Heilt 12 Punkte. Überall Wasser, und das hier kann man trinken."},
 	"erde": {"n": "Eine Handvoll Erde", "art": "quest", "wert": 0, "ico": "schrott", "txt": "Schwarz, krümelig, riecht nach Regen. Zwei Würmer, einer heißt Norbert. Für Tiefhall."},
 	"vogelbuch": {"n": "Vogelbuch", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "»Heimische Vögel«, 1987. Auf Seite 40 der Kranich, auf 112 die Schwalbe, auf 118 der Storch. Vorn steht: Gehört Ada Lindow. Bitte zurückgeben."},
-	"oelzeug": {"n": "Signaljacke", "art": "ruestung", "rs": 1, "wert": 30, "txt": "Schutz 1. Orange, damit man dich im Nebel findet."},
-	"kette": {"n": "Keramikweste", "art": "ruestung", "rs": 3, "wert": 120, "txt": "Schutz 3. Hat schon jemandem gehört, der sie nicht mehr braucht."},
-	"taucher": {"n": "Exopanzer", "art": "ruestung", "rs": 5, "wert": 260, "minus": 1, "txt": "Schutz 5, kostet 1 Aktionspunkt pro Runde."},
 	"tee": {"n": "Heißer Tee", "art": "heilung", "heil": 20, "wert": 14, "ico": "wasser", "txt": "Heilt 20 Punkte. Heiß, süß und aus einem echten Glas."},
 	"brot": {"n": "Warmes Brot", "art": "heilung", "heil": 28, "wert": 20, "ico": "fisch", "txt": "Heilt 28 Punkte. Oder jemandes Laune."},
-	"mantel": {"n": "Carbonmantel", "art": "ruestung", "rs": 4, "wert": 240, "ico": "kette", "txt": "Schutz 4. Leicht, schwarz, reisetauglich."},
-	"panzer3": {"n": "Tiefseepanzer", "art": "ruestung", "rs": 7, "wert": 480, "minus": 1, "ico": "taucher", "txt": "Schutz 7, kostet 1 Aktionspunkt pro Runde. Gebaut für vier Kilometer Wasser."},
 	"kassenbuch": {"n": "Kassenbuch der Obergeschoss AG", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Jedes Stockwerk steht dreimal darin, mit drei verschiedenen Namen."},
 	"dichtung": {"n": "Pumpendichtung", "art": "quest", "wert": 0, "ico": "spule", "txt": "Ein Gummiring, so groß wie ein Steuerrad. Passt nur an eine Pumpe der Welt."},
 	"brief": {"n": "Alter Brief", "art": "quest", "wert": 0, "ico": "protokoll", "txt": "Nie abgeschickt. Die Ts stehen schräg."},
@@ -171,9 +166,9 @@ var LADEN := {
 }
 
 var KISTEN := {
-	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1]]},
-	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["tang", 2]], "geld": 25},
-	"alex/kiste_c": {"n": "Koffer hinter der Schule", "drin": [["fisch", 2], ["schrott", 1]]},
+	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1], ["wickel", 1]]},
+	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["tang", 2], ["helm", 1]], "geld": 25},
+	"alex/kiste_c": {"n": "Koffer hinter der Schule", "drin": [["fisch", 2], ["schrott", 1], ["gummistiefel", 1]]},
 	"quadriga/folie": {"n": "Rollen vom Fährwrack", "drin": [["folie", 2]]},
 	"quadriga/kiste_a": {"n": "Frachtkoffer der Linie", "drin": [["bolzen", 6], ["tran", 1]], "geld": 20},
 	"quadriga/kiste_b": {"n": "Koffer mit Codeschloss", "schloss": 45, "drin": [["pistole", 1], ["leucht", 6]], "geld": 30},
@@ -280,17 +275,19 @@ func _init() -> void:
 	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FIGUREN.merge(Spree.FIGUREN); LADEN.merge(Spree.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
 	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
 	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
-	_alex(); _folgen(); _akte(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
+	_alex(); _folgen(); _akte(); Tracht.fuelle(LADEN); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Der grosse Alexanderplatz (siehe alexander.gd)
 func _alex() -> void:
-	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE)
+	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE); GEGENSTAENDE.merge(Tracht.gegenstaende())
 	for t in Ausbau.TOVE: GEGENSTAENDE[t] = {"n": Ausbau.TOVE[t][0], "art": "tove", "wert": 0, "txt": Ausbau.TOVE[t][2]}
 	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); GEGENSTAENDE.merge(Nachlass.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
 	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"
 
 ## Akt 2 bis 4, die Mannschaft und Haus Stille
+## Seit man sich Teil fuer Teil anzieht, halten die Grossen mehr aus und schlagen haerter zu: [Leben, Schaden]
+const BOSS_MASS := {"grossmutter": [1.5, 1.45], "kiel": [1.55, 1.4], "kielhai": [1.15, 1.25], "abholer_zwei": [1.9, 1.55], "drohne_ida": [1.35, 1.4], "lampe": [1.5, 1.0], "anzug": [1.35, 1.35], "pfeife": [1.35, 1.0]}
 func _akte() -> void:
 	FIGUREN.merge(Alexander.AKTLEUTE); FIGUREN.merge(Crew.figuren()); FIGUREN.merge(Haus.FIGUREN)
 	for m in [Akt2, Akt3, Akt4, Haus]: QUESTS.merge(m.QUESTS)
@@ -299,6 +296,10 @@ func _akte() -> void:
 	for i in Crew.REIHE: START[i] = [[[i + "_geholt", i + "_vomstuhl"], "haus2"], [[i + "_geholt"], "haus"]] + Crew.start(i)
 	ORTE["hausstille"] = Haus.ORT.duplicate(); ORTE.hausstille.pos = karte_punkt(Haus.ORT.lage); GRUPPEN["hausstille"] = "Haus Stille"
 	KISTEN.merge(Haus.KISTEN); FORT.merge(Haus.FORT); GAST["hausstille"] = Haus.GAST
+	for i: String in BOSS_MASS:
+		if not FIGUREN.has(i): continue
+		var f: Dictionary = FIGUREN[i].duplicate(true); var m: Array = BOSS_MASS[i]; f.hp = int(f.hp * m[0]); if f.has("s"): f.s = [int(f.s[0] * m[1]), int(f.s[1] * m[1])]
+		FIGUREN[i] = f
 	GAST.get_or_add("alex", {})["anselm"] = ["anselm", ["anselm_mit"]]
 	for o in Crew.PLATZ: var i: String = Crew.PLATZ[o][0]; GAST.get_or_add(o, {})["crew_" + i] = [i, ["!" + i + "_geholt", "!" + i + "_heil", "!" + i + "_tot"]]
 

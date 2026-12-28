@@ -642,7 +642,7 @@ func _process(dt: float) -> void:
 		_dt = .12; _faerbe_dinge(); if not _fort.is_empty(): _raeume_fluechtige()
 		if stadt: _verberge(); _merke_platz(); _raeume_dinge()
 	if kampf.aktiv or strippe == null: return
-	strippe.geschw = 2.6 if Spiel.schleicht else (5.8 if stadt else 4.6) # in der grossen Stadt geht es zuegiger
+	strippe.geschw = 2.6 if Spiel.schleicht or Tracht.ueberladen() else (5.8 if stadt else 4.6) # in der grossen Stadt geht es zuegiger
 	for b in gefolge:
 		if b.tot or b.laeuft() or abstand(b.zelle, strippe.zelle) <= 3.2: continue
 		var z := freie_zelle(strippe.zelle, b.zelle)

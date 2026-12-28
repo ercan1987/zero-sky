@@ -10,7 +10,7 @@ func _init() -> void:
 		var c: Dictionary = Umland.stadt(o)
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
-	summe += _stimmen("berlin"); summe += _alex(); summe += _sterben()
+	summe += _stimmen("berlin"); summe += _alex(); summe += _sterben(); summe += _kleider()
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	summe += _paket("hausstille", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	for b in ["pip_0", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
@@ -75,6 +75,12 @@ func _sterben() -> int:
 		_pack(k, "res://figuren/" + f.replace(".webp", ".json")); _pack(k, "res://figuren/" + f + ".import"); n += 1
 		for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
 	k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print("Sterben ", gr / 1024, " KB, ", n, " Figuren"); return gr
+
+## Alles zum Anziehen als 3D-Modell
+func _kleider() -> int:
+	var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/kleider.stadt"); k.pck_start(ziel); var n := 0
+	for f in DirAccess.get_files_at("res://strippe3d/t"): _pack(k, "res://strippe3d/t/" + f); n += 1
+	k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print("Kleider ", gr / 1024, " KB, ", n, " Dateien"); return gr
 
 ## Alle Aufnahmen einer Stadt in einem Paket
 func _stimmen(o: String) -> int:

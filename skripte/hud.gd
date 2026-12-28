@@ -11,6 +11,7 @@ var _heil: Aktionsknopf
 var _schl: Aktionsknopf
 var _zeig: Aktionsknopf
 var _ende: Aktionsknopf
+var _guertel: Array = []
 var _plan: Aktionsknopf
 var _pegel: Control
 var _tage: Label
@@ -25,18 +26,20 @@ func _ready() -> void:
 	_log = VBoxContainer.new(); _log.position = Vector2(26, 22); _log.custom_minimum_size.x = 560; _log.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_log)
 	_leiste = Schild.neu(14); _leiste.anchor_left = .5; _leiste.anchor_right = .5; _leiste.anchor_top = 1; _leiste.anchor_bottom = 1
 	add_child(_leiste)
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); _leiste.add_child(h)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); _leiste.add_child(h)
 	_pegel = Control.new(); _pegel.custom_minimum_size = Vector2(164, 116); _pegel.draw.connect(_male_pegel.bind(_pegel)); h.add_child(_pegel); Spiel.geaendert.connect(_pegel.queue_redraw)
 	_waffe = Waffenkarte.new(); _waffe.hud = self; _waffe.pressed.connect(func(): Ton.fx("klick", -10)); _waffe.pressed.connect(ziele); h.add_child(_waffe)
 	var g := _raster(h, 2)
 	for a: String in Kampf.ARTEN:
-		var b := Aktionsknopf.neu(a, Kampf.ARTEN[a][0], str(_arten.size() + 1), func(): waehle_art(a), Vector2(126, 54)); b.farbe = Stil.KORALLE; _arten[a] = b; g.add_child(b)
+		var b := Aktionsknopf.neu(a, Kampf.ARTEN[a][0], str(_arten.size() + 1), func(): waehle_art(a), Vector2(114, 54)); b.farbe = Stil.KORALLE; _arten[a] = b; g.add_child(b)
 	_arten.normal.tooltip_text = "Normaler Angriff zu den Kosten der Waffe"; _arten.gezielt.tooltip_text = "Rumpf, Beine, Arme oder Kopf: jede Zone wirkt anders. +2 AP"; _arten.laehmen.tooltip_text = "−10 % Treffer, +1 AP. Das Ziel verliert 3 AP"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate"
 	var v := _raster(h, 1)
-	_wechsel = Aktionsknopf.neu("wechseln", "Waffe", "Q", wechsle_waffe, Vector2(138, 54)); _wechsel.tooltip_text = "Nächste Waffe aus der Tasche. Im Kampf 1 AP"; v.add_child(_wechsel)
+	_wechsel = Aktionsknopf.neu("wechseln", "Waffe", "Q", wechsle_waffe, Vector2(138, 54)); _wechsel.tooltip_text = "Wechselt zwischen deinen beiden Händen. Ist die zweite leer, kommt die nächste Waffe aus der Tasche. Im Kampf 1 AP"; v.add_child(_wechsel)
 	_heil = Aktionsknopf.neu("heilen", "Heilen", "H", heile, Vector2(138, 54)); _heil.tooltip_text = "Benutzt das passende Heilmittel aus der Tasche. Im Kampf 2 AP"; v.add_child(_heil)
+	var gv := VBoxContainer.new(); gv.add_theme_constant_override("separation", 7); h.add_child(gv)
+	for i in 3: var gk := Guertelknopf.neu(self, i); gv.add_child(gk); _guertel.append(gk)
 	var t := ColorRect.new(); t.color = Color(Stil.WASSER, .22); t.custom_minimum_size = Vector2(2, 0); t.mouse_filter = MOUSE_FILTER_IGNORE; h.add_child(t)
-	var m := _raster(h, 3); var gr := Vector2(128, 54)
+	var m := _raster(h, 3); var gr := Vector2(125, 54)
 	m.add_child(Aktionsknopf.neu("tasche", "Tasche", "I", func(): haupt._umschalten("Tasche", func(): return Tasche.neu(haupt)), gr))
 	m.add_child(Aktionsknopf.neu("werte", "Werte", "C", func(): haupt._umschalten("Bogen", func(): return Bogen.neu(haupt)), gr))
 	m.add_child(Aktionsknopf.neu("auftrag", "Aufträge", "J", func(): haupt._umschalten("Journal", func(): return Journal.neu(haupt)), gr))
@@ -72,8 +75,8 @@ func frisch() -> void:
 	for a in _arten:
 		_arten[a].disabled = not dran; _arten[a].an = k.art == a
 		_arten[a].setze(Kampf.ARTEN[a][0], "%d AP" % (Kampf.HACK_AP if a == "hacken" else Kampf.waffe_ap() + int(Kampf.ARTEN[a][1])))
-	var w := _waffen(); _wechsel.disabled = not dran or w.size() < 2
-	_wechsel.setze("Waffe", "%d dabei" % (w.size() - 1))
+	var w := _waffen(); _wechsel.disabled = not dran or w.size() < 2; for gk in _guertel: gk.frisch(dran)
+	_wechsel.setze("Wechseln", Daten.GEGENSTAENDE[Spiel.waffe2].n if Spiel.waffe2 != "" else "%d dabei" % (w.size() - 1))
 	var hm := _heilmittel(); _heil.disabled = not dran or hm == "" or Spiel.hp >= Spiel.max_hp()
 	_heil.setze("Heilen", "%d dabei" % _heilzahl())
 	_schl.disabled = k.aktiv; _schl.an = Spiel.schleicht; _zeig.an = karte.zeige_alles
@@ -152,7 +155,8 @@ func wechsle_waffe() -> void:
 	if w.size() < 2: return
 	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
 	if k.aktiv and karte.strippe.ap < 1: melde("Zu wenig Aktionspunkte (1 nötig)."); return
-	Spiel.waffe = w[(w.find(Spiel.waffe) + 1) % w.size()]
+	if Spiel.waffe2 != "": var a := Spiel.waffe; Spiel.waffe = Spiel.waffe2; Spiel.waffe2 = "" if a == "faust" else a
+	else: Spiel.waffe = w[(w.find(Spiel.waffe) + 1) % w.size()]
 	karte.kleide_an(); Ton.fx("klick"); k.waffenwechsel(); Spiel.geaendert.emit()
 
 func _heilzahl() -> int:
@@ -175,6 +179,16 @@ func heile() -> void:
 	var d := _heilmittel()
 	if d == "" or Spiel.hp >= Spiel.max_hp(): return
 	if karte.kampf.aktiv: karte.kampf.heile_im_kampf(d)
+	else: Spiel.heile(d)
+
+## Was am Guertel haengt, ist ohne Tasche zur Hand
+func greife_guertel(i: int) -> void:
+	var d: String = Spiel.guertel[i]; var k := karte.kampf
+	if d == "": haupt._umschalten("Tasche", func(): return Tasche.neu(haupt, "inhalt")); return
+	if not Spiel.hat(d): melde("Kein %s mehr." % Daten.GEGENSTAENDE[d].n); return
+	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
+	if Spiel.hp >= Spiel.max_hp() and Spiel.wunden.is_empty(): melde("Du hast noch alle Lebenspunkte."); return
+	if k.aktiv: k.heile_im_kampf(d)
 	else: Spiel.heile(d)
 
 # --- Meldungen -------------------------------------------------------------------
@@ -307,7 +321,7 @@ func _male_pegel(c: Control) -> void:
 		var an := q * 10 > i; c.draw_rect(Rect2(9, 101 - i * 9.8, 42, 7), Color(fa, minf(1, q * 10 - i) * .9 + .1) if an else Color(1, 1, 1, .06))
 	c.draw_string(Stil.eng_fett, Vector2(70, 42), str(Spiel.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Stil.SALZ if q > .3 else Stil.KORALLE)
 	c.draw_string(Stil.eng, Vector2(71, 64), "von %d Leben" % mx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.GRAU)
-	c.draw_string(Stil.eng, Vector2(71, 86), "Schutz %d" % Spiel.schutz(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.GRAU)
+	c.draw_string(Stil.eng, Vector2(71, 86), "Überladen" if Tracht.ueberladen() else "Schutz %d" % Spiel.schutz(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Stil.KORALLE if Tracht.ueberladen() else Stil.GRAU)
 	c.draw_string(Stil.eng_fett, Vector2(71, 110), "%d Watt" % Spiel.geld, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Stil.SENF)
 	for i in Spiel.wunden.size(): c.draw_circle(Vector2(152 - i * 15, 96), 5, Stil.KORALLE)
 

@@ -31,7 +31,7 @@ func _draw() -> void:
 	if zeichen != "":
 		draw_set_transform(Vector2(10, size.y / 2 - 13)); zeichne(self, zeichen, c if not an else Color.WHITE); draw_set_transform(Vector2.ZERO); x = 41
 	var y := size.y / 2 + (7.0 if unter == "" else -1.0)
-	draw_string(Stil.eng_fett, Vector2(x, y), titel, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 4, 21, tf)
+	draw_string(Stil.eng_fett, Vector2(x, y), titel, HORIZONTAL_ALIGNMENT_LEFT, -1, 21 if titel.length() < 10 else 20, tf)
 	if unter != "": draw_string(Stil.eng, Vector2(x, y + 19), unter, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 4, 17, Color(c, .95))
 	if taste != "":
 		var b := Stil.eng.get_string_size(taste, 0, -1, 15).x; draw_string(Stil.eng, Vector2(size.x - b - 7, 15), taste, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Stil.GRAU if not disabled else Color("3c4853"))

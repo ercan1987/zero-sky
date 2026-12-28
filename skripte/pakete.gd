@@ -1,6 +1,6 @@
 class_name Pakete extends RefCounted
 ## Jede Stadt der Welt liegt in einem eigenen Datenpaket. Im Browser wird es erst bei der Anreise geladen, im Editor ist alles schon da.
-const FASSUNG := "22"
+const FASSUNG := "23"
 const ERSATZ := "https://ercan1987.github.io/zero-sky/"
 
 static func da(o: String) -> bool:
@@ -29,6 +29,12 @@ static func hole_sterben(knoten: Node) -> void:
 	_laeuft["sterben"] = true; await _lade("sterben", knoten, func(_mb): pass); _laeuft.erase("sterben"); Figur.sterben_da()
 static func sterben_da() -> bool: return FileAccess.file_exists("res://figuren/hai_5_t.json")
 
+## Kleidung und Ruestung an der Figur kommen ebenfalls nach
+static func hole_kleider(knoten: Node) -> void:
+	if kleider_da() or _laeuft.has("kleider"): return
+	_laeuft["kleider"] = true; await _lade("kleider", knoten, func(_mb): pass); _laeuft.erase("kleider")
+static func kleider_da() -> bool: return ResourceLoader.exists("res://strippe3d/t/m_helm.res")
+
 static func stimmen_da() -> bool: return FileAccess.file_exists("res://stimmen/berlin/da.txt")
 
 static func _lade(o: String, knoten: Node, fortschritt: Callable) -> bool:
@@ -43,4 +49,4 @@ static func _lade(o: String, knoten: Node, fortschritt: Callable) -> bool:
 		fortschritt.call(float(JavaScriptBridge.eval("window.zsLade || 0", true)) if OS.has_feature("web") else r.get_downloaded_bytes() / 1048576.0)
 		await knoten.get_tree().process_frame
 	r.queue_free()
-	return fertig[1] and ProjectSettings.load_resource_pack(ziel, false) and (stimmen_da() if o == "stimmen_berlin" else (sterben_da() if o == "sterben" else da(o)))
+	return fertig[1] and ProjectSettings.load_resource_pack(ziel, false) and (stimmen_da() if o == "stimmen_berlin" else (sterben_da() if o == "sterben" else (kleider_da() if o == "kleider" else da(o))))

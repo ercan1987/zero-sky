@@ -7,13 +7,13 @@ const INHALT := {
 	"regal": [52, 1, 0, [["watt", 3, 9, 4], ["draht", 1, 1, 3], ["gewebe", 1, 2, 3], ["schaltung", 1, 1, 2], ["muenze", 1, 1, 1], ["naegel", 3, 8, 3], ["tang", 1, 1, 1], ["essen", 1, 1, 2]]],
 	"buecherregal": [60, 1, 0, [["watt", 3, 9, 4], ["gewebe", 1, 1, 2], ["muenze", 1, 1, 2], ["schaltung", 1, 1, 1], ["tang", 1, 1, 1]]],
 	"buecher": [60, 1, 0, [["watt", 3, 8, 3], ["muenze", 1, 1, 1], ["gewebe", 1, 1, 2]]],
-	"schrank": [28, 2, 30, [["gewebe", 1, 2, 5], ["watt", 5, 16, 4], ["tang", 1, 1, 3], ["keramik", 1, 1, 2], ["leucht", 1, 3, 2], ["oelzeug", 1, 1, 1], ["muenze", 1, 1, 1]]],
+	"schrank": [28, 2, 30, [["gewebe", 1, 2, 5], ["watt", 5, 16, 4], ["tang", 1, 1, 3], ["keramik", 1, 1, 2], ["leucht", 1, 3, 2], ["oelzeug", 1, 1, 1], ["muenze", 1, 1, 1], ["kapuze", 1, 1, 1], ["gummistiefel", 1, 1, 1], ["seesack", 1, 1, 1]]],
 	"kueche": [25, 2, 0, [["essen", 1, 2, 8], ["wasser", 1, 1, 3], ["messer", 1, 1, 1], ["watt", 2, 7, 2], ["keramik", 1, 1, 1]]],
 	"theke": [30, 2, 12, [["watt", 8, 24, 6], ["essen", 1, 1, 4], ["muenze", 1, 1, 1], ["leucht", 1, 2, 1], ["zelle", 1, 1, 1]]],
 	"garkueche": [15, 1, 0, [["essen", 1, 2, 9], ["watt", 5, 14, 3]]],
 	"stand": [22, 2, 0, [["essen", 1, 2, 5], ["watt", 5, 15, 4], ["draht", 1, 2, 2], ["zelle", 1, 1, 1], ["naegel", 4, 9, 2], ["gewebe", 1, 1, 2]]],
-	"kiste": [24, 2, 22, [["naegel", 4, 12, 4], ["bolzen", 1, 3, 3], ["draht", 1, 2, 3], ["keramik", 1, 1, 3], ["zelle", 1, 1, 2], ["schrott", 1, 1, 2], ["leucht", 1, 3, 2], ["tang", 1, 1, 1]]],
-	"container": [22, 2, 30, [["keramik", 1, 2, 4], ["draht", 1, 3, 4], ["zelle", 1, 2, 3], ["schrott", 1, 1, 2], ["bolzen", 2, 5, 2], ["gewebe", 1, 2, 3]]],
+	"kiste": [24, 2, 22, [["naegel", 4, 12, 4], ["bolzen", 1, 3, 3], ["draht", 1, 2, 3], ["keramik", 1, 1, 3], ["zelle", 1, 1, 2], ["schrott", 1, 1, 2], ["leucht", 1, 3, 2], ["tang", 1, 1, 1], ["wickel", 1, 1, 1], ["helm", 1, 1, 1]]],
+	"container": [22, 2, 30, [["keramik", 1, 2, 4], ["draht", 1, 3, 4], ["zelle", 1, 2, 3], ["schrott", 1, 1, 2], ["bolzen", 2, 5, 2], ["gewebe", 1, 2, 3], ["schienen", 1, 1, 1]]],
 	"fass": [62, 1, 0, [["wasser", 1, 1, 2], ["draht", 1, 1, 2], ["gewebe", 1, 1, 2], ["fisch", 1, 1, 1]]],
 	"muell": [38, 1, 0, [["draht", 1, 1, 4], ["gewebe", 1, 1, 4], ["schrott", 1, 1, 1], ["watt", 1, 4, 3], ["naegel", 1, 4, 2]]],
 	"haufen": [35, 2, 0, [["draht", 1, 2, 4], ["schaltung", 1, 1, 3], ["schrott", 1, 1, 3], ["keramik", 1, 1, 2], ["zelle", 1, 1, 1]]],
@@ -29,9 +29,9 @@ const INHALT := {
 	"pult": [32, 1, 25, [["schaltung", 1, 2, 4], ["zelle", 1, 1, 3], ["draht", 1, 2, 3], ["schrott", 1, 1, 2]]], "kasten": [30, 1, 45, [["schaltung", 1, 1, 4], ["draht", 1, 3, 5], ["zelle", 1, 1, 3]]], "server": [20, 2, 55, [["schaltung", 1, 3, 5], ["schrott", 1, 2, 3], ["zelle", 1, 1, 2]]],
 	"automat": [20, 1, 100, [["essen", 1, 2, 5], ["wasser", 1, 1, 3], ["watt", 6, 18, 3]]], "spielautomat": [35, 1, 100, [["watt", 4, 20, 5], ["schaltung", 1, 1, 2]]],
 	"briefkasten": [45, 1, 60, [["watt", 3, 12, 3], ["muenze", 1, 1, 2]]], "zeitung": [70, 1, 0, [["muenze", 1, 1, 1], ["watt", 1, 3, 2]]], "telefon": [50, 1, 0, [["muenze", 1, 2, 3], ["draht", 1, 1, 2]]],
-	"boot": [45, 1, 0, [["fisch", 1, 1, 2], ["draht", 1, 1, 2], ["gewebe", 1, 2, 3], ["bolzen", 1, 2, 2], ["watt", 2, 8, 2]]], "wrack": [35, 2, 0, [["keramik", 1, 2, 3], ["draht", 1, 2, 3], ["bolzen", 1, 4, 2], ["muenze", 1, 1, 1]]],
-	"zelt": [35, 1, 0, [["tang", 1, 1, 2], ["gewebe", 1, 1, 3], ["essen", 1, 1, 3], ["watt", 2, 9, 3]]], "huette": [28, 2, 15, [["tang", 1, 1, 2], ["gewebe", 1, 2, 3], ["essen", 1, 1, 3], ["watt", 3, 12, 3], ["draht", 1, 1, 2]]],
-	"roboter": [30, 1, 0, [["schaltung", 1, 1, 4], ["zelle", 1, 1, 3], ["keramik", 1, 1, 2]]], "waesche": [40, 1, 0, [["gewebe", 1, 2, 5]]], "korb": [55, 1, 0, [["watt", 1, 3, 3], ["gewebe", 1, 1, 2]]]}
+	"boot": [45, 1, 0, [["fisch", 1, 1, 2], ["draht", 1, 1, 2], ["gewebe", 1, 2, 3], ["bolzen", 1, 2, 2], ["watt", 2, 8, 2]]], "wrack": [35, 2, 0, [["bleischuhe", 1, 1, 1], ["keramik", 1, 2, 3], ["draht", 1, 2, 3], ["bolzen", 1, 4, 2], ["muenze", 1, 1, 1]]],
+	"zelt": [35, 1, 0, [["tang", 1, 1, 2], ["gewebe", 1, 1, 3], ["essen", 1, 1, 3], ["watt", 2, 9, 3]]], "huette": [28, 2, 15, [["maske", 1, 1, 1], ["tang", 1, 1, 2], ["gewebe", 1, 2, 3], ["essen", 1, 1, 3], ["watt", 3, 12, 3], ["draht", 1, 1, 2]]],
+	"roboter": [30, 1, 0, [["knie", 1, 1, 1], ["schaltung", 1, 1, 4], ["zelle", 1, 1, 3], ["keramik", 1, 1, 2]]], "waesche": [40, 1, 0, [["gewebe", 1, 2, 5]]], "korb": [55, 1, 0, [["watt", 1, 3, 3], ["gewebe", 1, 1, 2]]]}
 
 const ESSEN := {"alex": ["fisch", "brot", "tee"]}
 ## Womit man es aufmacht, je Art. Sonst "Durchsuchen"

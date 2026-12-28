@@ -177,10 +177,10 @@ func _zug(f: Figur) -> void:
 	if f.gelaehmt > 0: f.ap = maxi(1, f.ap - f.gelaehmt); f.gelaehmt = 0
 	if f.zonen.get("auge", 0) > 0: f.zonen.auge -= 1
 	if f == karte.strippe and "nanoblut" in Spiel.talente and Spiel.hp < Spiel.max_hp(): f.hp = mini(f.hp + 3, f.hp_max); Spiel.hp = f.hp; Spiel.geaendert.emit(); karte.schwebetext(f.position, "+3", Stil.WASSER, 24)
-	if feuer.has(f.zelle): f.brennt = maxi(f.brennt, 2)
+	if feuer.has(f.zelle) and not (f == karte.strippe and Tracht.satz("tiefsee")): f.brennt = maxi(f.brennt, 2)
 	elif f.brennt > 0 and karte.wert(f.zelle) == 2: f.brennt = 0; karte.schwebetext(f.position, "Gelöscht", Stil.WASSER, 24)
 	if f.brennt > 0:
-		f.brennt -= 1; _schade(f, 6 if feuer.has(f.zelle) else 4, null, false, "Feuer")
+		f.brennt -= 1; _schade(f, maxi(1, (6 if feuer.has(f.zelle) else 4) - (Spiel.schutz_gegen("hitze") / 3 if f == karte.strippe else 0)), null, false, "Feuer")
 		await _warte(.35)
 		if f.tot or not aktiv: return
 	if f == karte.strippe:
@@ -249,7 +249,7 @@ func _felder(f: Figur, ap: int) -> Dictionary:
 			var n := z + Vector2i(i, j)
 			if not karte.begehbar(n) or belegt.has(n): continue
 			if i != 0 and j != 0 and not (karte.begehbar(z + Vector2i(i, 0)) and karte.begehbar(z + Vector2i(0, j))): continue
-			var k: int = akt[0] + (2 if karte.wert(n) == 2 and not (f == karte.strippe and "seebeine" in Spiel.talente) and f.id != "krabbe" else 1) * (2 if f.zonen.has("bein") else 1) + (4 if feuer.has(n) and f != karte.strippe else 0)
+			var k: int = akt[0] + (2 if karte.wert(n) == 2 and not (f == karte.strippe and ("seebeine" in Spiel.talente or Tracht.mod("nass") > 0)) and f.id != "krabbe" else 1) * (2 if f.zonen.has("bein") else 1) + (4 if feuer.has(n) and f != karte.strippe else 0)
 			if k > ap: continue
 			if not kosten.has(n) or k < kosten[n]: kosten[n] = k; _vor[n] = z; offen.append([k, n])
 	return kosten
@@ -363,11 +363,11 @@ func greife_an(z: Figur) -> void:
 		return
 	if w.has("mun"): Spiel.nimm(w.mun, 1)
 	var s := randi_range(w.s[0], w.s[1])
-	if w.f == "nahkampf": s += Spiel.wert("kraft") / 2 + (4 if "hydraulik" in Spiel.talente else 0)
+	if w.f == "nahkampf": s += Spiel.wert("kraft") / 2 + (4 if "hydraulik" in Spiel.talente else 0) + Tracht.mod("wucht")
 	if zone == "rumpf" and art == "gezielt": s = int(s * 1.25)
 	var wb := Ausbau.stufe("w_" + Spiel.waffe); s = int(s * (1.0 + .12 * wb)) + wb
 	var zo := zone if art == "gezielt" else ""; zone = ""
-	await _schlag(karte.strippe, z, chance(karte.strippe, z), s, int(w.rw) > 2, w.ton, art == "laehmen", int(w.get("brand", 0)), 4 + int(Spiel.attr.auge) + (15 if "kaltauge" in Spiel.talente else 0) + (8 if Ausbau.stufe("visier") > 2 else 0) + (28 if zo == "auge" else (10 if zo != "" else 0)), zo)
+	await _schlag(karte.strippe, z, chance(karte.strippe, z), s, int(w.rw) > 2, w.ton, art == "laehmen", int(w.get("brand", 0)), 4 + int(Spiel.attr.auge) + (15 if "kaltauge" in Spiel.talente else 0) + (8 if Ausbau.stufe("visier") > 2 else 0) + Tracht.mod("krit") + (28 if zo == "auge" else (10 if zo != "" else 0)), zo)
 	beschaeftigt = false
 	if aktiv and not _feinde_da(): am_zug = null; return
 	if aktiv: _berechne(); zug_gewechselt.emit()
@@ -396,22 +396,24 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 	if fern and Bosse.spiegelt(z, zo):
 		Ton.fx("daneben", -2, 1.2, z.position); karte.schwebetext(z.position, "Zurückgeworfen!", Stil.SENF, 28); karte.strahl(z.position + Vector2(0, -150), v.position + Vector2(0, -70), Color(1, .95, .7)); await _warte(.35)
 		if v.anim == 2: v.spiele(0)
-		_schade(v, maxi(2, s / 2 - (Spiel.schutz() if v == karte.strippe else 0)), z, false); await _warte(.3)
+		_schade(v, maxi(2, s / 2 - (Spiel.schutz_gegen(Tracht.art_von(ton, fern, Spiel.waffe)) if v == karte.strippe else 0)), z, false); await _warte(.3)
 		if v == karte.strippe and not v.has_meta("spiegelrat"): v.set_meta("spiegelrat", true); karte.hinweis.emit("Was den Spiegel trifft, kommt zurück. Gezielt auf die Beine, oder den Spiegel selbst zerbrechen.")
 		return
 	if randi() % 100 < c:
 		var k := randi() % 100 < krit
-		if k: s = int(s * 1.75)
-		var rs := Spiel.schutz() if z == karte.strippe else int(z.daten.get("rs", 0))
-		if z.daten.has("boss"): var sf := Boss.schutz(self, v, z, zo) if z.daten.boss == "abholer" else Bosse.schutz(self, v, z, zo); rs = sf[0]; s = int(s * sf[1])
+		if k and z == karte.strippe and randi() % 100 < Tracht.mod("kopfschutz"): k = false; karte.schwebetext(z.position + Vector2(0, 34), "Der Helm hält", Stil.WASSER, 22)
+		if k and not (z == karte.strippe and Tracht.satz("schwer")): s = int(s * 1.75)
+		var ar := Tracht.art_von(ton, fern, Spiel.waffe if v == karte.strippe else str(v.daten.get("waffe", "")))
+		var rs := Spiel.schutz_gegen(ar) if z == karte.strippe else Tracht.panzer(z, ar)
+		if z.daten.has("boss"): var sf := Boss.schutz(self, v, z, zo) if z.daten.boss == "abholer" else Bosse.schutz(self, v, z, zo); rs = Tracht.panzer(z, ar, sf[0]) if sf[0] > 0 and sf[0] < 50 else sf[0]; s = int(s * sf[1])
 		if fern and ton == "harpune": rs = rs / 2
 		s = maxi(1, s - rs)
 		if not fern: Ton.fx(_nahklang(v, ton), -3, 1.0, z.position)
 		var stoff := Wesen.art(z.id)
 		Ton.fx("treffer_blech" if stoff in ["maschine", "falke"] else ("treffer_kaefer" if stoff in ["krabbe", "kaefer"] else "treffer_fleisch"), -4 if fern or k else -8, 1.0, z.position)
 		if k and stoff != "maschine": Ton.fx("platsch", -6, 1.0, z.position)
-		if lahm: z.gelaehmt = 3; karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −3 AP", Stil.WASSER, 22)
-		if brand > 0: z.brennt = brand
+		if lahm: z.gelaehmt = 1 if z == karte.strippe and Tracht.mod("stand") > 0 else 3; karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −3 AP", Stil.WASSER, 22)
+		if brand > 0 and not (z == karte.strippe and Tracht.satz("tiefsee")): z.brennt = brand
 		if v == karte.strippe and not fern and "kielholer" in Spiel.talente: z.gelaehmt += 1
 		if z.daten.has("boss") and zo != "":
 			if z.daten.boss == "abholer": Boss.getroffen(self, z, zo)
@@ -496,6 +498,7 @@ func _stirb(z: Figur, von: Figur = null, hart := false, was := "") -> void:
 	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"] or z.daten.get("wer", false): Spiel.person_tot(z.id)
 	for b in z.daten.get("beute", []):
 		if randf() < b[2]: z.beute.append([b[0], b[1]])
+	var kl := Tracht.abgelegt(z); if kl != "": z.beute.append([kl, 1])
 	if Spiel.f(z.id + "_tot"): for b in Nachlass.jetzt(z.id): z.beute.append(b.duplicate())
 	if Spiel.stumme().size() > stumm.size(): Spiel.pruefe_auftraege(stumm)
 	if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
@@ -658,7 +661,7 @@ func _wirft(f: Figur, ziele: Array) -> bool:
 	for z: Figur in ziele:
 		if Karte.abstand(f.zelle, z.zelle) > 8 or not karte.sicht(f.zelle, z.zelle): continue
 		f.set_meta("geworfen", runde); f.ap -= 3; _geschossen = true; karte.schwebetext(f.position, ["Fang!", "Hier, du Mistkerl!", "Ein Stein!"].pick_random(), Stil.SENF, 22)
-		await _schlag(f, z, clampi(int(f.daten.get("fert", 40)) - 6 - int(Spiel.ausweichen() * .5 if z == karte.strippe else 0), 15, 70), randi_range(1, 4) + (Spiel.schutz() / 2 if z == karte.strippe else 0), true, "wurf"); return true
+		await _schlag(f, z, clampi(int(f.daten.get("fert", 40)) - 6 - int(Spiel.ausweichen() * .5 if z == karte.strippe else 0), 15, 70), randi_range(1, 4) + (Spiel.schutz_gegen("hieb") / 2 if z == karte.strippe else 0), true, "wurf"); return true
 	return false
 
 ## Flutet vom Ziel aus ueber alle begehbaren Felder und nennt das erreichbare Feld, das dem Ziel auf dem echten Weg am naechsten liegt. Andere Kaempfer versperren so niemandem mehr den Weg
@@ -742,7 +745,7 @@ func explodiere(fa: Figur) -> void:
 		if d > KNALL: continue
 		if f.daten.has("fass"): get_tree().create_timer(.18).timeout.connect(func(): if is_instance_valid(f): explodiere(f)); continue
 		if f == karte.strippe and not aktiv: f.hp = Spiel.hp; f.hp_max = Spiel.max_hp()
-		opfer.append(f); f.brennt = 2; _schade(f, maxi(3, int(randi_range(15, 24) * (1.0 - d / 6.0)) - (Spiel.schutz() if f == karte.strippe else int(f.daten.get("rs", 0)))), null, false, "die Explosion")
+		opfer.append(f); f.brennt = 2; _schade(f, maxi(3, int(randi_range(15, 24) * (1.0 - d / 6.0)) - (Spiel.schutz_gegen("hitze") if f == karte.strippe else Tracht.panzer(f, "hitze"))), null, false, "die Explosion")
 	for j in range(-2, 3): for i in range(-2, 3):
 		var z := fa.zelle + Vector2i(i, j)
 		if Vector2(i, j).length() < 2.1 and karte.begehbar(z) and karte.wert(z) != 2 and (absi(i) + absi(j) < 2 or randf() < .65): feuer[z] = 3
@@ -764,7 +767,7 @@ func _strom(von: Vector2i, s: int, ausser: Figur) -> void:
 	for f in karte.figuren:
 		if f == ausser or f.tot or f.phantom or f.daten.has("fass") or not netz.has(f.zelle) or f.daten.get("kind", false): continue
 		if not (f in reihe): continue
-		f.gelaehmt = maxi(f.gelaehmt, 1); _schade(f, s, null, false, "Strom im Wasser")
+		f.gelaehmt = maxi(f.gelaehmt, 1); _schade(f, maxi(1, s - (Spiel.schutz_gegen("strom") if f == karte.strippe else 0)), null, false, "Strom im Wasser")
 
 func heile_im_kampf(ding: String) -> void:
 	if am_zug != karte.strippe or beschaeftigt: return

@@ -29,13 +29,14 @@ func _zeige() -> void:
 		n = mini(n, e[1])
 		var b := zeile(e[0], n, str(p * n), func(): _kauf(e, p * n, n)); b.disabled = Spiel.geld < p * n; b.tooltip_text = _info(e[0]); _l.add_child(b)
 	for d: String in Spiel.inv:
-		if Daten.GEGENSTAENDE[d].wert == 0 or d == Spiel.waffe or d == Spiel.ruestung: continue
+		if Daten.GEGENSTAENDE[d].wert == 0 or (int(Spiel.inv[d]) < 2 and (d in [Spiel.waffe, Spiel.waffe2] or Tracht.an(d))): continue
 		var p := Spiel.preis(d, false)
 		var b := zeile(d, int(Spiel.inv[d]), str(p), func(): _verkauf(d, p)); b.tooltip_text = _info(d); _r.add_child(b)
 
 static func _info(d: String) -> String:
 	var g: Dictionary = Daten.GEGENSTAENDE[d]; var t: String = g.get("txt", "")
 	if g.art == "waffe": t = "Schaden %d bis %d, %d AP, Reichweite %d\n%s" % [g.s[0], g.s[1], g.ap, g.rw, t]
+	if g.art == "ruestung": t = "%s, %s. %s\n%s" % [Tracht.PLAETZE[g.platz], Tracht.BAU[g.bau], ", ".join(Tracht.vergleich(d).map(func(x): return "%s %d → %d" % x)), t]
 	return t
 
 func _kauf(e: Array, p: int, n: int) -> void:

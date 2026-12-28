@@ -23,7 +23,13 @@ var hp := 42
 var geld := 40
 var inv := {}
 var waffe := "messer"
-var ruestung := ""
+## Was die Figur anhat: Platz -> Gegenstand (siehe Tracht). "ruestung" ist der Koerper
+var tracht := {}
+var ruestung: String:
+	get: return tracht.get("koerper", "")
+	set(v): tracht["koerper"] = v
+var waffe2 := ""
+var guertel: Array = ["", "", ""]
 var flaggen := {}
 var quests := {}
 var kisten := {}
@@ -66,7 +72,7 @@ var taten: Array = []
 
 func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
-	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; ruestung = ""
+	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; tracht = {}; waffe2 = ""; guertel = ["tang", "wasser", ""]
 	flaggen = {"akt1": true}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
 	ausbau = {}; funde = {}; keim = randi() % 100000; boot = []; aufgedeckt = ""
@@ -99,18 +105,15 @@ func max_ap() -> int:
 	if neben("ballast"): a -= 1
 	if "adrenalin" in talente and hp * 2 < max_hp(): a += 2
 	if "bein" in wunden: a -= 2
-	if ruestung != "": a -= int(Daten.GEGENSTAENDE[ruestung].get("minus", 0))
+	a += Tracht.mod("ap") - (2 if Tracht.ueberladen() else 0)
 	return maxi(a, 3)
 
 func schutz() -> int:
-	var r := 0
-	if ruestung != "": r = int(Daten.GEGENSTAENDE[ruestung].rs)
-	if "salzhaut" in talente: r += 2
-	if "ballast" in talente: r += 3
-	return r + Ausbau.stufe("platten")
+	var s := Tracht.schutz(); return roundi((s.hieb + s.stich + s.hitze + s.strom) / 4.0)
+func schutz_gegen(a: String) -> int: return Tracht.schutz()[a]
 
 func ausweichen() -> int:
-	return int(attr.flink) * 2 + (8 if Ausbau.stufe("gelenke") > 1 else 0)
+	return int(attr.flink) * 2 + (8 if Ausbau.stufe("gelenke") > 1 else 0) + Tracht.mod("ausweichen") + (6 if Tracht.satz("leicht") else 0)
 
 ## Schwelle eines Schlosses fuer dich
 func schloss(n: int) -> int: return n - (15 if "klettfinger" in talente else 0)
@@ -135,6 +138,7 @@ func fert(id: String) -> int:
 	if "arm" in wunden and id in ["schiessen", "nahkampf"]: g -= 12
 	if id == "hacken": g += [0, 5, 12, 20][Ausbau.stufe("schirm")]
 	if id == "schiessen": g += [0, 4, 10, 10][Ausbau.stufe("visier")]
+	g += Tracht.mod(id)
 	return clampi(g, 1, 120)
 
 const FERT_MOD := {"schattenhaut": {"schleichen": 25}, "eisenlunge": {"schleichen": -12}, "kaltauge": {"reden": -10}, "traumauge": {"hacken": 20}, "hydraulik": {"mechanik": -12}, "spiegelhaut": {"schleichen": -25}, "zweitstimme": {"handeln": -12}, "klettfinger": {"schiessen": -8}, "totmann": {"schiessen": -6, "nahkampf": -6}}
@@ -174,14 +178,24 @@ func nimm(ding: String, n := 1) -> void:
 	inv[ding] = int(inv.get(ding, 0)) - n
 	if inv[ding] <= 0:
 		inv.erase(ding)
-		if waffe == ding: waffe = "faust"
-		if ruestung == ding: ruestung = ""
+		if waffe == ding: waffe = waffe2 if waffe2 != "" else "faust"; waffe2 = ""
+		if waffe2 == ding: waffe2 = ""
+		for p in tracht: if tracht[p] == ding: tracht[p] = ""
 	geaendert.emit()
 
 func ausruesten(ding: String) -> void:
 	var g: Dictionary = Daten.GEGENSTAENDE[ding]
-	if g.art == "waffe": waffe = "faust" if waffe == ding else ding
-	elif g.art == "ruestung": ruestung = "" if ruestung == ding else ding
+	if g.art == "waffe":
+		if waffe == ding: waffe = "faust"
+		else:
+			if waffe2 == ding: waffe2 = "" if waffe == "faust" else waffe
+			waffe = ding
+	elif g.art == "ruestung":
+		var p: String = g.platz
+		if tracht.get(p, "") == ding: tracht[p] = ""
+		elif not Tracht.kraft_da(ding): meldung.emit("%s: Dafür brauchst du Kraft %d." % [g.n, int(g.kraft)], Stil.KORALLE); Ton.fx("fehler", -8); return
+		else: tracht[p] = ding
+		hp = mini(hp, max_hp())
 	Ton.fx("nachladen" if g.has("mun") and waffe == ding else "nehmen"); geaendert.emit()
 
 func heile(ding: String) -> int:
@@ -265,7 +279,7 @@ func wirke(liste: Array) -> void:
 			"ruhe":
 				hp = max_hp(); wunden = []; team_hp = {}; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
-			"rausch": rauschen = clampi(rauschen + int(t[1]), 0, 100)
+			"rausch": rauschen = clampi(rauschen + (int(t[1]) if int(t[1]) <= 0 or Tracht.mod("rausch") == 0 else maxi(1, int(t[1]) * (100 + Tracht.mod("rausch")) / 100)), 0, 100)
 			"akt": aktion.emit("akt", t[1] + ":" + t[2])
 			"station": entscheide(t[1])
 			"aufbrechen":
@@ -448,7 +462,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 # --- Speichern ----------------------------------------------------------------
 ## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
 var aussehen := {}
-const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen", "moebel", "reste", "ertappt", "notizen"]
+const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "waffe2", "tracht", "guertel", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen", "moebel", "reste", "ertappt", "notizen"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -472,7 +486,7 @@ func _hole_alten_stand() -> void:
 
 const ALTES_AUSSEHEN := {"kleidung": "erde", "haltung": {}, "alter": 41.0, "frisur": 2, "bart": 2, "haarfarbe": 0, "auge": 0, "hut": "brille", "verband": ["verbandarm"], "brand": [1], "dreck": 1.0}
 func laden() -> Vector2i:
-	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
+	tracht = {}; waffe2 = ""; guertel = ["tang", "wasser", ""]; wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:
@@ -480,6 +494,7 @@ func laden() -> Vector2i:
 			var alt = get(k)
 			if alt is int: set(k, int(d[k]))
 			else: set(k, d[k])
+	if not d.has("tracht") and d.get("ruestung", "") != "": tracht = {"koerper": d.ruestung} # Spielstaende von frueher kannten nur eine Ruestung
 	for k in attr: attr[k] = int(attr[k])
 	for k in ["nacht_an", "abholer_feind", "n_blind", "n_hinterhalt"]: flaggen.erase(k) # mitten in der Nacht gespeichert: Der Abend beginnt noch einmal
 	for k in ausbau: ausbau[k] = int(ausbau[k])
