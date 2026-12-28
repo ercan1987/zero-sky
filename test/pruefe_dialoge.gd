@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var fehler := 0
 	var gesetzt := {}; var gefragt := {}
-	var bekannt := ["nacht", "blitz", "set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "aufbrechen", "ruf", "tat", "nah", "wunde", "zeit", "see", "mild", "los", "tove", "schaden", "sicht", "treibe", "rausch", "akt"]
+	var bekannt := ["nacht", "blitz", "set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "aufbrechen", "ruf", "tat", "nah", "wunde", "zeit", "see", "mild", "einbau", "los", "tove", "schaden", "sicht", "treibe", "rausch", "akt"]
 	for id in Dialoge.D:
 		for k in Dialoge.D[id]:
 			var n: Dictionary = Dialoge.D[id][k]

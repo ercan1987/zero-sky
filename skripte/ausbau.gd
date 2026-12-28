@@ -90,9 +90,9 @@ static func finde_tove(t: String) -> void:
 	Spiel.meldung.emit("»%s«" % TOVE[t][1], Stil.SALZ); Spiel.gib_xp(40)
 	if n == 1: Spiel.meldung.emit("Toves Fragen stehen jetzt in deiner Tasche unter »Für Tove«.", Stil.WASSER)
 	match n:
-		4: Spiel.talent_offen += 1; Spiel.meldung.emit("Vier Antworten für Tove. Du weißt wieder, wofür du das machst: ein Implantat frei (Taste C).", Stil.SENF)
+		4: Spiel.lern_offen += 1; Spiel.meldung.emit("Vier Antworten für Tove. Du weißt wieder, wofür du das machst: ein Talent frei (Taste C).", Stil.SENF)
 		8: Spiel.attr_offen += 1; Spiel.meldung.emit("Acht Antworten für Tove: ein Attributpunkt frei (Taste C).", Stil.SENF)
-		12: Spiel.attr_offen += 1; Spiel.talent_offen += 1; Spiel.meldung.emit("Alle zwölf. Tove wird tagelang nicht schlafen: ein Attributpunkt und ein Implantat frei (Taste C).", Stil.SENF)
+		12: Spiel.attr_offen += 1; Spiel.lern_offen += 1; Spiel.meldung.emit("Alle zwölf. Tove wird tagelang nicht schlafen: ein Attributpunkt und ein Talent frei (Taste C).", Stil.SENF)
 	Spiel.geaendert.emit()
 
 # --- Was herumliegt ----------------------------------------------------------------------

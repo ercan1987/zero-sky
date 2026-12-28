@@ -41,7 +41,7 @@ func _ready() -> void:
 	var t := ColorRect.new(); t.color = Color(Stil.WASSER, .22); t.custom_minimum_size = Vector2(2, 0); t.mouse_filter = MOUSE_FILTER_IGNORE; h.add_child(t)
 	var m := _raster(h, 3); var gr := Vector2(125, 54)
 	m.add_child(Aktionsknopf.neu("tasche", "Tasche", "I", func(): haupt._umschalten("Tasche", func(): return Tasche.neu(haupt)), gr))
-	m.add_child(Aktionsknopf.neu("werte", "Werte", "C", func(): haupt._umschalten("Bogen", func(): return Bogen.neu(haupt)), gr))
+	_wknopf = Aktionsknopf.neu("werte", "Werte", "C", func(): haupt._umschalten("Bogen", func(): return Bogen.neu(haupt)), gr); m.add_child(_wknopf)
 	m.add_child(Aktionsknopf.neu("auftrag", "Aufträge", "J", func(): haupt._umschalten("Journal", func(): return Journal.neu(haupt)), gr))
 	_schl = Aktionsknopf.neu("schleichen", "Schleichen", "S", schleichen, gr); m.add_child(_schl)
 	_zeig = Aktionsknopf.neu("zeigen", "Umsehen", "Tab", umsehen, gr); _zeig.tooltip_text = "Zeigt alle Dinge und Personen mit Namen"; m.add_child(_zeig)
@@ -56,6 +56,7 @@ func _ready() -> void:
 	_tag = Stil.text("", 23, Stil.SALZ, Stil.eng_fett); _tag.add_theme_stylebox_override("normal", Stil.kasten(Color(Stil.TINTE, .92), 5, 12, 5)); _tag.mouse_filter = MOUSE_FILTER_IGNORE; add_child(_tag); _tag.visible = false
 	Spiel.meldung.connect(melde); Spiel.geaendert.connect(frisch)
 
+var _wknopf: Aktionsknopf
 func _raster(h: Control, n: int) -> GridContainer:
 	var g := GridContainer.new(); g.columns = n; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); h.add_child(g); return g
 
@@ -71,10 +72,10 @@ func binde(k: Karte) -> void:
 func frisch() -> void:
 	if karte == null or not is_instance_valid(karte): return
 	var k := karte.kampf; var dran := not k.aktiv or (k.am_zug == karte.strippe)
-	_waffe.frisch(); _pegel.queue_redraw()
+	_waffe.frisch(); _pegel.queue_redraw(); var offen := Spiel.punkte + Spiel.attr_offen + Spiel.lern_offen; _wknopf.farbe = Stil.SENF if offen > 0 else Stil.WASSER; _wknopf.setze("Werte", "Talent frei" if Spiel.lern_offen > 0 else ("%d frei" % offen if offen > 0 else ""))
 	for a in _arten:
 		_arten[a].disabled = not dran; _arten[a].an = k.art == a
-		_arten[a].setze(Waffen.zug()[0] if a == "spezial" else Kampf.ARTEN[a][0], "%d AP" % (Kampf.HACK_AP if a == "hacken" else Kampf.waffe_ap() + int(Kampf.aufschlag(a)[0])))
+		_arten[a].setze(Waffen.zug()[0] if a == "spezial" else Kampf.ARTEN[a][0], "%d AP" % (Kampf.hack_ap() if a == "hacken" else Kampf.waffe_ap() + int(Kampf.aufschlag(a)[0])))
 	var zu := Waffen.zug(); _arten.spezial.zeichen = "zug_" + Waffen.fam(); _arten.spezial.tooltip_text = "%s: %s.\n+%d AP%s" % [zu[0], zu[3], zu[1], ", %d %% Treffer" % zu[2] if zu[2] != 0 else ""]
 	var w := _waffen(); _wechsel.disabled = not dran or w.size() < 2; for gk in _guertel: gk.frisch(dran)
 	_wechsel.setze("Wechseln", Daten.GEGENSTAENDE[Spiel.waffe2].n if Spiel.waffe2 != "" else "%d dabei" % (w.size() - 1))
@@ -155,7 +156,7 @@ func wechsle_waffe() -> void:
 	var k := karte.kampf; var w := _waffen()
 	if w.size() < 2: return
 	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
-	if k.aktiv and karte.strippe.ap < 1: melde("Zu wenig Aktionspunkte (1 nötig)."); return
+	if k.aktiv and karte.strippe.ap < 1 and not Talente.hat("finger"): melde("Zu wenig Aktionspunkte (1 nötig)."); return
 	if Spiel.waffe2 != "": var a := Spiel.waffe; Spiel.waffe = Spiel.waffe2; Spiel.waffe2 = "" if a == "faust" else a
 	else: Spiel.waffe = w[(w.find(Spiel.waffe) + 1) % w.size()]
 	karte.kleide_an(); Ton.fx("klick"); k.waffenwechsel(); Spiel.geaendert.emit()
@@ -198,7 +199,7 @@ func nimm_wurf(d: String) -> void:
 	var k := karte.kampf
 	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
 	if k.wurf == d: k.wurf = ""; karte.ziele_an(false); frisch(); return
-	if k.aktiv and karte.strippe.ap < Waffen.WURF_AP: melde("Zu wenig Aktionspunkte (%d nötig)." % Waffen.WURF_AP); return
+	if k.aktiv and karte.strippe.ap < Waffen.wurf_ap(): melde("Zu wenig Aktionspunkte (%d nötig)." % Waffen.wurf_ap()); return
 	k.wurf = d; Ton.fx("nehmen"); karte.ziele_an(true); melde("%s in der Hand. Klick wirft, Rechtsklick steckt sie weg." % Daten.GEGENSTAENDE[d].n if d != "fangnetz" else "Fangnetz in der Hand. Klick wirft, Rechtsklick steckt es weg."); frisch()
 
 # --- Meldungen -------------------------------------------------------------------
@@ -241,7 +242,7 @@ func _figurtext(s: Figur) -> String:
 	if s.daten.get("kind", false): return t + "\nNein. Nicht auf ein Kind."
 	var g := k.warum_nicht(s)
 	t += "\n%d / %d Leben\n" % [s.hp, s.hp_max]
-	if k.wurf != "": return t + ("%s werfen · %d AP" % [Daten.GEGENSTAENDE[k.wurf].n, Waffen.WURF_AP] if k.wurf_reicht(s.zelle) else "Zu weit weg zum Werfen")
+	if k.wurf != "": return t + ("%s werfen · %d AP" % [Daten.GEGENSTAENDE[k.wurf].n, Waffen.wurf_ap()] if k.wurf_reicht(s.zelle) else "Zu weit weg zum Werfen")
 	if g == "": t += "%d %% Treffer · %d AP" % [k.chance(karte.strippe, s), k.angriff_ap()]
 	elif not k.aktiv and not g.begins_with("Keine Mun"): t += "Du gehst erst näher heran"
 	else: t += g

@@ -204,11 +204,13 @@ var D := {
 		{"t": "Was ist Aschelunge?", "zu": "rauschen"},
 		{"t": "Flick mich zusammen. (15 Watt)", "wenn": ["geld:15"], "zu": "geflickt"},
 		{"t": "Was hast du auf Lager?", "zu": "", "do": ["laden:linh"]},
+		{"t": "Setz mir ein Implantat ein. Oder nimm eins heraus.", "zu": "", "do": ["einbau:linh"]},
 		{"t": "Was macht Sonnenlicht mit Menschen?", "zu": "licht"},
 		{"t": "Auf Wiedersehen.", "zu": ""}]},
 	"wieder": {"t": "Wer blutet, und in welcher Farbe?", "a": [
 		{"t": "Ich. (15 Watt)", "wenn": ["geld:15"], "zu": "geflickt"},
 		{"t": "Was hast du auf Lager?", "zu": "", "do": ["laden:linh"]},
+		{"t": "Setz mir ein Implantat ein. Oder nimm eins heraus.", "zu": "", "do": ["einbau:linh"]},
 		{"t": "Was macht Sonnenlicht mit Menschen?", "wenn": ["!licht"], "zu": "licht"},
 		{"t": "Was ist Aschelunge?", "wenn": ["!rauschen_bekannt"], "zu": "rauschen"},
 		{"t": "Kannst du mir etwas beibringen?", "wenn": ["!gelernt"], "zu": "lehre"},

@@ -65,7 +65,7 @@ static func kraft_da(d: String) -> bool: return Spiel.wert("kraft") >= int(GEGEN
 ## Schutz der Figur je Schadensart. grund = was Implantate und Brustplatten dazugeben
 static func schutz() -> Dictionary:
 	var r := {}; var i := 0
-	var mehr := (2 if "salzhaut" in Spiel.talente else 0) + (3 if "ballast" in Spiel.talente else 0) + Ausbau.stufe("platten") + (1 if satz("mittel") else 0)
+	var mehr := (2 if "salzhaut" in Spiel.talente else 0) + (3 if "ballast" in Spiel.talente else 0) + Ausbau.stufe("platten") + (1 if satz("mittel") else 0) + (2 if Talente.hat("narben") else 0)
 	for a in ARTEN:
 		var n: int = ANZUG[a] + mehr
 		for d: String in teile(): n += int(GEGENSTAENDE[d].v[i])
@@ -112,7 +112,7 @@ static func last() -> float:
 	for d: String in Spiel.inv: s += gewicht(d) * int(Spiel.inv[d])
 	for d: String in teile(): s -= gewicht(d) * .5 # am Koerper traegt es sich halb so schwer
 	return s
-static func traglast() -> float: return 25.0 + 5.0 * Spiel.wert("kraft") + mod("last")
+static func traglast() -> float: return 25.0 + 5.0 * Spiel.wert("kraft") + mod("last") + (30.0 if Talente.hat("packesel") else 0.0)
 static func ueberladen() -> bool: return last() > traglast() + .05
 
 # --- Schadensarten --------------------------------------------------------------------------

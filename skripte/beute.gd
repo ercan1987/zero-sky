@@ -87,8 +87,9 @@ static func inhalt(k: Karte, m: Dictionary) -> Array:
 	var a := akte(k, m)
 	if a.has("r"): return a.r
 	var r := RandomNumberGenerator.new(); r.seed = _z(k, m, 1); var i: Array = INHALT[m.art]
-	if r.randi_range(0, 99) < int(i[0]) and schloss(k, m) == 0: return []
-	return _wuerfle(k, m.art, r, int(i[1]) + (1 if schloss(k, m) > 0 and int(i[2]) < 100 else 0))
+	var na := Talente.hat("spuernase")
+	if r.randi_range(0, 99) < int(i[0]) / (2 if na else 1) and schloss(k, m) == 0: return []
+	return _wuerfle(k, m.art, r, int(i[1]) + (1 if schloss(k, m) > 0 and int(i[2]) < 100 else 0) + (1 if na else 0))
 
 static func schloss(k: Karte, m: Dictionary) -> int:
 	if akte(k, m).get("auf", false): return 0
@@ -105,7 +106,9 @@ static func schatz(k: Karte, m: Dictionary) -> Array:
 	if g == "kabel": return [["draht", r.randi_range(2, 4)]]
 	if g == "safe":
 		var w: Array = [["watt", r.randi_range(45, 90) + stufe_ort(k) * 3]]; w.append([["tran", 2], ["leucht", 8], ["bolzen", 8], ["schaltung", 4], ["zelle", 4]][r.randi_range(0, 4)]); if r.randi_range(0, 99) < 22: w.append(["spiegelkern", 1] if Spiel.kapitel == 2 else ["schaltung", 3])
-		w.append([["muenze", 2], ["tang", 2], ["keramik", 3]][r.randi_range(0, 2)]); return w
+		w.append([["muenze", 2], ["tang", 2], ["keramik", 3]][r.randi_range(0, 2)])
+		if r.randi_range(0, 99) < 12: w.append(["i_" + str(Implantate.WERT.keys()[r.randi_range(0, Implantate.WERT.size() - 1)]), 1])
+		return w
 	return [[["watt", r.randi_range(14, 32)], ["tang", 1], ["leucht", 4], ["bolzen", 4], ["muenze", 2], ["zelle", 2], ["schaltung", 2]][r.randi_range(0, 6)]]
 
 # --- Wem es gehoert ---------------------------------------------------------------------------
@@ -150,6 +153,7 @@ static func bemerkt(k: Karte, f: Figur, wo := Vector2i(-1, -1)) -> int:
 	elif schraeg < 1.15: c = 104.0 - s * .5 - d * 4.0 - (1.0 - hell) * 24
 	elif schraeg < 1.9: c = 62.0 - s * .55 - d * 4.0 - (1.0 - hell) * 14
 	else: c = 22.0 - s * .3 - d * 4.0
+	if Spiel.schleicht and schraeg >= 1.9 and Talente.hat("sohlen"): return 0
 	if "klettfinger" in Spiel.talente: c -= 14
 	return clampi(int(c), 0 if schraeg > 1.9 or d > 8 else 2, 98)
 

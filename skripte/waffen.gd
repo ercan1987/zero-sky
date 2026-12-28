@@ -21,6 +21,8 @@ const GEGENSTAENDE := {
 }
 const REICH := 7
 const WURF_AP := 3
+static func reich() -> int: return REICH + (2 if Talente.hat("werfer") else 0)
+static func wurf_ap() -> int: return WURF_AP - (1 if Talente.hat("finger") else 0)
 const WURFTEXT := {"rauchdose": "Rauch für drei Runden: Schüsse hinein und heraus treffen kaum", "brandflasche": "Setzt den Boden drei Runden in Brand", "schockkugel": "Raubt 3 Aktionspunkte, läuft durch Wasser weiter", "nagelbombe": "Viel Schaden im Umkreis, schwach gegen Keramik", "fangnetz": "Hält eine Person zwei Runden fest"}
 ## Selbst bauen an der Werkbank: ergibt zwei Stueck
 const REZEPTE := {"rauchdose": {"gewebe": 2, "zelle": 1}, "brandflasche": {"gewebe": 2, "draht": 1}, "schockkugel": {"zelle": 2, "draht": 1}, "nagelbombe": {"keramik": 1, "zelle": 1, "draht": 2}, "fangnetz": {"draht": 3}}

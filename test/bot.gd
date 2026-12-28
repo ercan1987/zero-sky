@@ -7,7 +7,7 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "nachtbilder", "stadt", "tod", "film", "waffenbilder"]: Engine.time_scale = 8.0; Strippenbild.blind = true
+	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "nachtbilder", "stadt", "tod", "film", "waffenbilder", "talentbilder"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
@@ -19,8 +19,10 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
+	elif modus in ["talente", "talentbilder"]: await talente()
 	elif modus in ["waffen", "waffenbilder"]: await waffen()
 	elif modus == "messen": await messen()
+	elif modus == "bandenkampf": await bandenkampf()
 	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "tracht", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
@@ -1002,7 +1004,7 @@ func spree() -> void:
 	start(); for m in Ausbau.MATERIAL: Spiel.gib(m, 200, true)
 	Spiel.gib("nagler", 1, true); var hp := Spiel.max_hp(); var ap := Spiel.max_ap()
 	for t in Ausbau.TEILE.keys() + ["w_nagler"]: for i in 3: pruef(Ausbau.baue(t), "baut " + t)
-	pruef(not Ausbau.baue("filter") and Spiel.max_hp() == hp + 26 + (Spiel.stufe - 1) * 6 and Spiel.max_ap() == ap + 2 and Spiel.schutz_gegen("hieb") == 4, "Wirkung der Teile")
+	pruef(not Ausbau.baue("filter") and Spiel.max_hp() == hp + 26 + (Spiel.stufe - 1) * 4 and Spiel.max_ap() == ap + 2 and Spiel.schutz_gegen("hieb") == 4, "Wirkung der Teile")
 	Spiel.speichern(); Spiel.laden(); pruef(Ausbau.stufe("motor") == 3, "Ausbau gespeichert")
 	# alle Funde und Begegnungen einmal durchklicken
 	for id: String in Spree.D:
@@ -1372,6 +1374,7 @@ func klug(k: Kampf) -> bool: # auch ohne Wissen spielbar, aber so geht es gut
 	while is_instance_valid(karte) and k.aktiv:
 		r += 1; if r > 9000: pruef(false, "Kampf %s haengt, Runde %d, am Zug %s, Feinde %s" % [k.gruppe, k.runde, k.am_zug.id if k.am_zug else "-", k.reihe.filter(func(f): return is_instance_valid(f) and f.feindlich and not f.tot).map(func(f): return [f.marke, f.hp, f.zelle])]); k.aktiv = false; return false
 		await get_tree().process_frame
+		if not is_instance_valid(k) or not is_instance_valid(L): return false
 		if k.am_zug != L or k.beschaeftigt or L.tot: continue
 		var z: Array = k.reihe.filter(func(f): return is_instance_valid(f) and f.feindlich and not f.tot and not f.angst)
 		var zid: String = Bosse.ZIELE.get(k.gruppe, ""); if zid != "": z = karte.figuren.filter(func(f): return f.id == zid and not f.tot)
@@ -1474,17 +1477,20 @@ func aktbilder() -> void:
 ## Wie schwer sind die grossen Kaempfe fuer eine Figur, wie man sie dort wirklich hat?
 func bosse() -> void:
 	var nur := OS.get_cmdline_user_args(); var teil: String = nur[1] if nur.size() > 1 else ""
-	var L := {"grossmutter": ["quadriga", 4], "kiel": ["oberbaum", 4], "orchidee": ["kuppel", 4], "abholer2": ["see", 5], "chor": ["teufelsberg", 6], "haus": ["hausstille", 12]}
+	var L := {"grossmutter": ["quadriga", 10], "kiel": ["oberbaum", 10], "orchidee": ["kuppel", 10], "abholer2": ["see", 14], "chor": ["teufelsberg", 16], "haus": ["hausstille", 34]}
 	for g: String in L:
 		if teil != "" and g != teil: continue
-		for art in [["Nahkampf", {"kraft": 8, "flink": 6, "auge": 4}, "beil2" if false else "axt", {"nahkampf": 1.0}], ["Schuetze", {"kraft": 4, "flink": 6, "auge": 8}, "harpune", {"schiessen": 1.0}], ["schwach", {"kraft": 3, "flink": 4, "auge": 5, "kopf": 8, "stimme": 8}, "nagler", {}], ["Strom", {"kraft": 8, "flink": 6, "auge": 4}, "haken", {"nahkampf": 1.0}]]:
+		var hoch: bool = L[g][1] > 25; var talk := ["haut", "wucht", "magen", "stand", "narben", "gegen", "atem", "schwach", "unbeugsam", "henker", "dauerlauf"]; var tals := ["haut", "korn", "ruhig", "magen", "narben", "atem", "ecke", "schwach", "bolzen", "unbeugsam", "henker"]
+		for art in [["Nahkampf", {"kraft": 8, "flink": 6, "auge": 4}, "klinge2" if hoch else "axt", "nahkampf", talk], ["Schuetze", {"kraft": 4, "flink": 6, "auge": 8}, "harpune2" if hoch else "harpune", "schiessen", tals], ["schwach", {"kraft": 3, "flink": 4, "auge": 5, "kopf": 8, "stimme": 8}, "nagler", "", ["sohlen", "feilscher", "name", "dietrich"]]]:
 			var siege := 0; var runden := 0; var rest := 0
-			for i in 5:
+			for i in 6:
 				var st: int = L[g][1]
 				if g == "haus": await _welt(["cass_da", "cass_mit", "ragna_da", "ragna_mit"])
 				else: await _berlin(L[g][0], ["angesteckt", "kiel_vorbei"] if g == "chor" else [])
 				Spiel.attr.merge(art[1], true); Spiel.stufe = st
-				for s in art[3]: Spiel.bonus[s] = 14 + st * 7
+				if art[3] != "": Spiel.bonus[art[3]] = 16 + mini(60, st * 4)
+				Spiel.gelernt = art[4].slice(0, st / 3)
+				if hoch and art[3] != "": Spiel.talente = ["windleser", "salzhaut", "zaeh"]; Spiel.ausbau["w_" + art[2]] = 2
 				Spiel.gib(art[2], 1, true); Spiel.gib("bolzen", 40, true); Spiel.gib("naegel", 60, true); Spiel.gib("tran", 4 if g != "haus" else 8, true); Spiel.waffe = art[2]; for kl in (["kette", "helm", "schienen", "knie"] if art[0] != "schwach" else ["kette"]): Spiel.gib(kl, 1, true); Spiel.ausruesten(kl)
 				if g == "haus": Spiel.ausbau["platten"] = 2; Spiel.ausbau["filter"] = 2
 				Spiel.hp = Spiel.max_hp(); if g == "abholer2": Spiel.see = "abholer"; Spiel.kapitel = 1
@@ -1495,7 +1501,7 @@ func bosse() -> void:
 				k.schnell = true; var sieg := await klug(k); runden += k.runde; if sieg and not H.karte.strippe.tot: siege += 1; rest += Spiel.hp
 				if k.beendet.is_connected(H._kampfende): pass
 				H._raeume(); await w(4.0); H.schliesse()
-			print("QUOTE ", g, " ", art[0], ": ", siege, "/5, Runden ", runden / 5, ", Leben uebrig ", rest / maxi(1, siege))
+			print("QUOTE ", g, " ", art[0], ": ", siege, "/6, Runden ", runden / 6, ", Leben uebrig ", rest / maxi(1, siege))
 
 
 # --- Durchsuchen, Untersuchen, Stehlen -------------------------------------------------------
@@ -1740,3 +1746,80 @@ func messen() -> void:
 					runden += r
 				t += " | rs%d %s %4.1f R  −%.1f AP %2d%%" % [rs, "sp" if sp else "no", float(runden) / n, float(weg) / runden, treff / maxi(1, ang)]
 			print("MESSUNG ", t)
+
+
+# --- Stufen, Talente, Implantate ------------------------------------------------------------
+func _lern(t: String) -> void: if not t in Spiel.gelernt: Spiel.gelernt.append(t)
+
+func talente() -> void:
+	pruef(Talente.DATEN.size() == 45, "45 Talente"); for b in Talente.BAEUME: pruef(Talente.DATEN.values().filter(func(d): return d[0] == b).size() == 15, "15 je Baum")
+	for t in Daten.TALENTE.keys() + Daten.IMPLANTATE.keys():
+		pruef(Daten.GEGENSTAENDE.has("i_" + t) and ResourceLoader.exists("res://icons/i_%s.png" % t), "Implantat " + t); pruef(Implantate.WARE.keys().any(func(h): return t in Implantate.WARE[h] and Daten.LADEN.has(h)), "nirgends zu kaufen: " + t)
+	for h in Implantate.WARE: pruef(Daten.LADEN.has(h), "kein Laden: " + h)
+	for i in Talente.VERSCHWEIGT: if not Dialoge.D.has(i): print("KEIN GESPRAECH ", i)
+	# Aufstieg
+	welt_start({"kraft": 5, "flink": 6, "auge": 5, "kopf": 4, "stimme": 5}, ["schiessen", "nahkampf"], "windleser"); Spiel.gelernt = []; Spiel.lern_offen = 0; Spiel.punkte = 0; Spiel.attr_offen = 0; Spiel.stufe = 1; Spiel.xp = 0; Spiel.gib_xp(Spiel.xp_bis(49) + 500)
+	pruef(Spiel.stufe == 50 and Spiel.lern_offen == 16 and Spiel.attr_offen == 10 and Spiel.punkte == 490, "Stufe 50: %d %d %d %d" % [Spiel.stufe, Spiel.lern_offen, Spiel.attr_offen, Spiel.punkte]); Spiel.gib_xp(90000); pruef(Spiel.stufe == 50, "Schluss bei 50"); print("Leben auf 50: ", Spiel.max_hp())
+	Spiel.stufe = 3; Spiel.lern_offen = 1; pruef(not Talente.lernbar("atem") and Talente.lernbar("haut"), "Rang"); var hp0 := Spiel.max_hp(); Talente.lerne("haut"); pruef(Spiel.max_hp() == hp0 + 8 and Spiel.lern_offen == 0 and not Talente.lernbar("magen"), "lernen")
+	# Wirkungen ohne Kampf
+	Spiel.stufe = 30; Spiel.gelernt = []; var a := [Spiel.max_ap(), Tracht.traglast(), Spiel.schutz_gegen("hieb"), Spiel.schloss(50), Spiel.preis("helm", true), Spiel.preis("helm", false), Spiel.fert("reden"), Waffen.wurf_ap(), Waffen.reich(), Kampf.hack_ap()]
+	for t in ["dauerlauf", "packesel", "narben", "dietrich", "feilscher", "kenner", "finger", "werfer", "hintertuer"]: _lern(t)
+	var b := [Spiel.max_ap(), Tracht.traglast(), Spiel.schutz_gegen("hieb"), Spiel.schloss(50), Spiel.preis("helm", true), Spiel.preis("helm", false), Spiel.fert("reden"), Waffen.wurf_ap(), Waffen.reich(), Kampf.hack_ap()]
+	pruef(b[0] == a[0] + 1 and b[1] == a[1] + 30 and b[2] == a[2] + 2 and b[3] == a[3] - 12 and b[4] < a[4] and b[5] > a[5] and b[6] == a[6] + 8 and b[7] == 2 and b[8] == 9 and b[9] == 3, "Wirkungen %s %s" % [a, b])
+	Spiel.rauschen = 10; Spiel.wirke(["rausch:9"]); var r1 := Spiel.rauschen; _lern("lunge"); Spiel.rauschen = 10; Spiel.wirke(["rausch:9"]); pruef(Spiel.rauschen < r1 and Spiel.rauschen > 10, "Lunge")
+	# Implantate
+	Spiel.talente = ["windleser"]; Spiel.gib("i_zaeh", 1); Spiel.gib("i_wache", 1); Spiel.geld = 100; hp0 = Spiel.max_hp(); Spiel.hp = hp0; Implantate.setze_ein("zaeh", true); pruef("zaeh" in Spiel.talente and Spiel.max_hp() == hp0 + 14 and Spiel.geld == 60 and not Spiel.hat("i_zaeh"), "Einbau bei der Aerztin")
+	Spiel.bonus["heilen"] = 0; Spiel.wunden = []; Implantate.setze_ein("wache"); pruef("wache" in Spiel.talente and Spiel.hp < Spiel.max_hp() and Spiel.wunden.size() == 1, "selbst eingesetzt"); Implantate.nimm_heraus("wache"); pruef(not "wache" in Spiel.talente and Spiel.hat("i_wache") and Spiel.geld == 20, "heraus"); Spiel.talente = ["a", "b", "c", "d"]; pruef(not Implantate.geht("wache"), "voll"); Spiel.talente = ["windleser"]
+	Spiel.flaggen["gm_vorbei"] = true; Implantate.lohn(); Implantate.lohn(); pruef(int(Spiel.inv.get("i_hydraulik", 0)) == 1, "Lohn einmal")
+	# Alter Spielstand
+	Spiel.speichern(); var pf: String = Spiel.PFAD; var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pf)); d.erase("gelernt"); d.erase("lern_offen"); d.stufe = 9; d.xp = 5000; d.talent_offen = 1; d.punkte = 3; d.attr_offen = 0; d.hp = 500; var ff := FileAccess.open(pf, FileAccess.WRITE); ff.store_string(JSON.stringify(d)); ff.close()
+	Spiel.laden(); pruef(Spiel.stufe == 13 and Spiel.lern_offen == 5 and Spiel.hp == Spiel.max_hp() and Spiel.attr_offen == 1, "alter Stand: Stufe %d, %d Talente, %d Attribute" % [Spiel.stufe, Spiel.lern_offen, Spiel.attr_offen]); Spiel.speichern(); Spiel.laden(); pruef(Spiel.stufe == 13 and Spiel.lern_offen == 5, "nur einmal umgestellt")
+	# Kampf
+	welt_start({"kraft": 7, "flink": 6, "auge": 7, "kopf": 5, "stimme": 5}, [], "windleser"); Spiel.stufe = 30; Spiel.gelernt = []; H.reise_an("newyork"); await w(.6); var K: Karte = H.karte; var k := K.kampf; k.schnell = true; H.schliesse(); K.gesperrt = false; var L := K.strippe
+	var opfer: Array = K.figuren.filter(func(f): return f.daten.get("grp", "") == "makler" and not f.daten.get("wer", false)); var q: Figur = opfer[0]; var ur := q.hp_max; Spiel.hp = Spiel.max_hp(); _stelle(q.zelle + Vector2i(1, 0)); for t in ["antritt", "voraus", "atem"]: _lern(t)
+	k.provoziere(q); await _dran(); pruef(k.aktiv, "Kampf"); print("Gegner ", ur, " -> ", q.hp_max, " Schaden ", q.daten.s); pruef(q.hp_max == int(ur * (1.0 + .036 * 15)), "waechst mit"); pruef(L.ap == Spiel.max_ap() + 2 - Kampf.waffe_ap(), "Antritt %d" % L.ap)
+	for f in k.reihe.duplicate(): if f != L and f != q: k.reihe.erase(f)
+	q.hp_max = 9000; q.hp = 9000; q.daten.s = [1, 1]; L.ap = 1; k._berechne(); pruef(L.ap == 5, "Zweiter Atem"); L.ap = 1; k._berechne(); pruef(L.ap == 1, "nur einmal")
+	var hau := func(s := 20) -> int: var v := q.hp; q.brennt = 0; await k._schlag(L, q, 100, s, false, "treffer", false, 0, 0); return v - q.hp
+	var n0: int = await hau.call(); _lern("schwach"); q.daten.rs = 6; var n1: int = await hau.call(); Spiel.gelernt.erase("schwach"); var n2: int = await hau.call(); pruef(n1 == n2 + 3, "Schwachstelle %d %d" % [n1, n2]); _lern("erster"); k._einmal = {}; var n3: int = await hau.call(); pruef(n3 > n2 + 8, "Erster Eindruck %d" % n3); Spiel.gelernt.erase("erster")
+	_lern("henker"); q.hp = 2000; var n4: int = await hau.call(); pruef(n4 > n2 + 6, "Kurzer Prozess"); q.hp = 9000; Spiel.gelernt.erase("henker"); _lern("doppelt"); var dz := 0
+	for i in 60: if await hau.call() > n2 + 5: dz += 1
+	pruef(dz > 4 and dz < 30, "Doppelschlag %d von 60" % dz); Spiel.gelernt.erase("doppelt"); _lern("gegen"); var vg := q.hp; q.zelle = L.zelle + Vector2i(1, 0); await k._schlag(q, L, 0, 5, false, "treffer"); pruef(q.hp < vg, "Gegenschlag")
+	_lern("unbeugsam"); L.hp = 10; L.hp_max = 100; k._schade(L, 6, q, false); pruef(L.hp == 7, "Unbeugsam %d" % L.hp); _lern("aufstehen"); L.hp = 5; k._schade(L, 60, q, false); pruef(L.hp == 25 and not L.tot, "Noch nicht"); L.hp = Spiel.max_hp(); L.hp_max = L.hp; Spiel.hp = L.hp
+	_lern("feldarzt"); Spiel.gib("tang", 3, true); L.ap = 5; Spiel.hp -= 20; L.zonen["blut"] = [2, 3]; k.heile_im_kampf("tang"); pruef(L.ap == 4 and not L.zonen.has("blut"), "Feldarzt")
+	_lern("kaltstart"); Spiel.bonus["hacken"] = 90; for i in 8: L.ap = 9; k.art = "hacken"; await k._hacke(q); if q.gelaehmt > 9: break
+	pruef(q.gelaehmt == 99, "Kaltstart"); k.art = "normal"
+	_lern("rausch"); _lern("wuchs"); L.ap = 4; Spiel.hp = 30; L.hp = 30; q.hp = 1; await k.greife_an(q) if false else k._schade(q, 5, L, false); pruef(L.ap == 7, "Im Fluss"); k._pruefe_ende(); pruef(Spiel.hp > 30, "Nachwachsen %d" % Spiel.hp); await w(.5)
+	# Drohne uebernehmen
+	H._raeume(); await _berlin("kuppel", [], {}, {"kraft": 5, "flink": 5, "auge": 5, "kopf": 8, "stimme": 5}); K = H.karte; k = K.kampf; k.schnell = true; L = K.strippe; Spiel.gelernt = ["netz"]; Spiel.bonus["hacken"] = 90; Spiel.stufe = 30; Spiel.hp = Spiel.max_hp(); H.schliesse(); K.gesperrt = false
+	var dr: Array = K.figuren.filter(func(f): return Wesen.art(f.id) == "maschine" and not f.tot and not f.daten.has("fass") and not f.daten.has("boss"))
+	if dr.is_empty(): pruef(false, "keine Drohne")
+	else:
+		q = dr[0]; _stelle(q.zelle + Vector2i(2, 1)); k.provoziere(q); await _dran(); q.hp = 900; q.hp_max = 900
+		for i in 12: if not q.has_meta("netz") and k.aktiv: await _dran(); L.ap = 9; k.art = "hacken"; await k._hacke(q)
+		pruef(q.has_meta("netz") and q.ist_begleiter and not q.feindlich, "Stimme im Netz"); k.art = "normal"
+		for f in k.reihe.duplicate(): if f.feindlich and not f.tot: k._schade(f, 5000, L, false)
+		k._pruefe_ende(); pruef(q.tot and not k.aktiv, "danach brennt sie durch")
+	# Bilder
+	await w(.5); H._raeume(); await _ort("alex"); Spiel.stufe = 21; Spiel.xp = 12000; Spiel.gelernt = ["haut", "wucht", "sohlen", "gegen", "kenner"]; Spiel.lern_offen = 2; Spiel.punkte = 14; Spiel.attr_offen = 1; Spiel.talente = ["windleser", "zaeh", "kaltauge"]; Spiel.gib("i_nanoblut", 1, true); Spiel.gib("i_wache", 1, true); Spiel.geld = 300; Spiel.hp = Spiel.max_hp(); H.hud.frisch(); await w(.4); await foto("leiste")
+	var f := Bogen.neu(H); H.oeffne(f); await w(.4); await foto("talente"); f._wahl = "atem"; f._zeige(); await w(.2); await foto("talente_wahl"); Bogen._blatt = "werte"; f._zeige(); await w(.4); await foto("werte"); Bogen._blatt = "implantate"; f._zeige(); await w(.4); await foto("implantate"); H.schliesse()
+	H.oeffne(Einbau.neu(H, "linh")); await w(.4); await foto("einbau"); H.schliesse(); H.oeffne(Handel.neu(H, "linh")); await w(.3); await foto("handel"); H.schliesse(); H.rede("hatice", K.figuren[0] if false else null); await w(.6); await foto("kenner"); H.schliesse()
+	var ta := Tasche.neu(H, "inhalt"); H.oeffne(ta); await w(.4); (ta._flaeche.get_child(0) as Inventar).waehle("i_nanoblut"); await w(.4); await foto("tasche_implantat"); H.schliesse()
+
+
+## Banden in der Welt auf Stufe 15, 30 und 45 mit dem, was man dann hat
+func bandenkampf() -> void:
+	var talk := ["haut", "wucht", "magen", "stand", "erster", "narben", "gegen", "atem", "schwach", "unbeugsam", "henker", "dauerlauf", "berg", "rausch", "doppelt"]; var tals := ["haut", "korn", "ruhig", "magen", "erster", "narben", "atem", "ecke", "schwach", "bolzen", "unbeugsam", "henker", "rausch", "dauerlauf", "meister"]
+	for st in ([15, 30, 45] if OS.get_cmdline_user_args().size() < 2 else [int(OS.get_cmdline_user_args()[1])]): for nah in [true, false]:
+		for o in [["newyork", "makler"], ["shanghai", "pfaender"]]:
+			var siege := 0; var runden := 0; var rest := 0; var n := 0
+			for i in 4:
+				var plus: int = st / 5; welt_start({"kraft": mini(10, 7 + plus / 2) if nah else 4, "flink": mini(10, 5 + plus / 2), "auge": 4 if nah else mini(10, 7 + plus / 2), "kopf": 4, "stimme": 4}, [], "windleser"); H._raeume(); H.reise_an(o[0]); await w(.8)
+				Spiel.stufe = st; Spiel.gelernt = (talk if nah else tals).slice(0, st / 3); Spiel.bonus["nahkampf" if nah else "schiessen"] = mini(70, 16 + st * 3); Spiel.talente = ["windleser", "salzhaut", "zaeh"].slice(0, 1 + st / 15)
+				var wa: String = (["axt", "hammer", "klinge2"] if nah else ["harpune", "streuer", "nagler2"])[st / 15 - 1]; for d in [wa] + ([["kette", "helm", "schienen", "knie"], ["kette", "helm", "schienen", "knie"], ["exohelm", "exofaust", "exobeine", "bastion"]][st / 15 - 1]): Spiel.gib(d, 1, true); if d != wa: Spiel.ausruesten(d)
+				Spiel.waffe = wa; Spiel.ausbau["w_" + wa] = st / 15 - 1; Spiel.ausbau["platten"] = st / 15 - 1; for m in ["naegel", "bolzen"]: Spiel.gib(m, 90, true)
+				Spiel.gib("tran", 3, true); Spiel.hp = Spiel.max_hp(); H.schliesse(); H.karte.gesperrt = false; var K: Karte = H.karte; var fl: Array = K.figuren.filter(func(f): return f.daten.get("grp", "") == o[1] and not f.tot and not f.aus); if fl.is_empty(): print("keine ", o); break
+				_stelle(fl[0].zelle + Vector2i(5, 3)); var k := K.kampf; k.schnell = true; k.beginne(o[1]); if not k.aktiv: k.provoziere(fl[0])
+				n = k.reihe.filter(func(f): return f.feindlich).size(); var sieg := await klug(k); if is_instance_valid(k): runden += k.runde
+				if sieg: siege += 1; rest += 100 * Spiel.hp / Spiel.max_hp()
+			print("WELT St.%d %s %s: %d/4 Siege, %.1f Runden, Rest %d %%, %d Gegner" % [st, "nah " if nah else "fern", o[0], siege, runden / 4.0, rest / maxi(1, siege), n])

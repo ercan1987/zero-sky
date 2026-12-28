@@ -33,7 +33,7 @@ func _inhalt() -> void:
 	if _wahl != "" and not Spiel.inv.has(_wahl): _wahl = ""
 	_flaeche.add_child(Inventar.neu(self))
 
-static func _rang(d: String) -> int: return ["waffe", "wurf", "munition", "ruestung", "heilung", "material", "quest", "kram"].find(Daten.GEGENSTAENDE[d].art) * 100 + (Ausbau.MATERIAL.find(d) if d in Ausbau.MATERIAL else 0)
+static func _rang(d: String) -> int: return ["waffe", "wurf", "munition", "implantat", "ruestung", "heilung", "material", "quest", "kram"].find(Daten.GEGENSTAENDE[d].art) * 100 + (Ausbau.MATERIAL.find(d) if d in Ausbau.MATERIAL else 0)
 
 # --- Werkbank ----------------------------------------------------------------------------
 func _werkbank() -> void:

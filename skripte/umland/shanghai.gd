@@ -99,6 +99,7 @@ const D := {
 		{"t": "Was passiert hier eigentlich?", "wenn": ["quest:sh_garten:0"], "zu": "hier"},
 		{"t": "Ich habe Ihre Kartei gelesen. Die roten Punkte.", "wenn": ["kartei_gelesen"], "zu": "rot"},
 		{"t": "Können Sie ein Implantat einstellen?", "zu": "einstellen"},
+		{"t": "Setzen Sie mir eins ein? Oder nehmen eins heraus?", "zu": "", "do": ["einbau:lin"]},
 		{"t": "Können Sie mich behandeln? (heilt vollständig)", "zu": "ruhe"},
 		{"t": "Nichts. Es ist schön hier.", "zu": ""}]},
 	"ruhe": {"t": "Trinken Sie das. Legen Sie sich unter den Bambus. Wenn Sie aufwachen, ist es entweder besser oder Mittwoch.", "do": ["ruhe"], "a": [{"t": "(Unter den Bambus legen.)", "zu": ""}]},
@@ -121,12 +122,15 @@ const D := {
 	"stumm": {"t": "Das ist genau der Satz. Ich sage ihn mir auch. Er wird nicht leichter, er wird nur kürzer. … Wenn Sie wollen, stelle ich Ihnen eins Ihrer Implantate umsonst ein. Ich weiß nicht, wie man sich sonst bedankt für so etwas.", "do": ["set:garten_stumm", "set:garten_fertig", "quest:sh_garten:9", "tat:sh_stumm", "ruf:-4", "geld:180", "xp:60"], "a": [{"t": "(Das Geld nehmen.)", "zu": ""}]},
 	"danach": {"t": "Heute wurde Herr Mo abgeholt. Sie hatten einen kleinen Bagger dabei. Schuhe, bitte.", "a": [
 		{"t": "Können Sie ein Implantat einstellen?", "zu": "einstellen"},
+		{"t": "Setzen Sie mir eins ein? Oder nehmen eins heraus?", "zu": "", "do": ["einbau:lin"]},
 		{"t": "Können Sie mich behandeln? (heilt vollständig)", "zu": "ruhe"}, {"t": "Möge er in Frieden ruhen.", "zu": ""}]},
 	"bereut": {"t": "Ich darf noch operieren. Einer steht immer daneben. Das ist gut. Das hätte immer so sein sollen.", "a": [
 		{"t": "Können Sie ein Implantat einstellen?", "zu": "einstellen"},
+		{"t": "Setzen Sie mir eins ein? Oder nehmen eins heraus?", "zu": "", "do": ["einbau:lin"]},
 		{"t": "Können Sie mich behandeln? (heilt vollständig)", "zu": "ruhe"}, {"t": "Bis bald.", "zu": ""}]},
 	"komplize": {"t": "Es sind wieder dreißig. Bett neun ist neu. Er hat niemanden, sagt er. … Schuhe, bitte.", "a": [
 		{"t": "Können Sie ein Implantat einstellen?", "zu": "einstellen"},
+		{"t": "Setzen Sie mir eins ein? Oder nehmen eins heraus?", "zu": "", "do": ["einbau:lin"]},
 		{"t": "Können Sie mich behandeln? (heilt vollständig)", "zu": "ruhe"}, {"t": "(Gehen.)", "zu": ""}]}},
 "tao": {
 	"erst": {"t": "Nicht auf das Blaue treten, das ist noch der Himmel. Doch, von da darfst du. Tao. Ich würde dir die Hand geben, aber das ist eine längere Geschichte. Nimm den Fuß.", "do": ["set:tao_getroffen"], "a": [

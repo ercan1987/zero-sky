@@ -65,12 +65,21 @@ Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untä
 - Balance: `bot.tscn -- messen` misst Runden bis zum Sieg je Waffe gegen Übungsgegner. Bosse sind mit voller Keramik noch zu leicht, das kommt mit den Stufen.
 - Stürzt Godot unter xvfb mit „signal 4“ ab: `rm -rf ~/.cache/mesa_shader_cache*` (Speicher von einem anderen Prozessor).
 
+## Stufen, Talente, Implantate (Fassung 25)
+- **Stufen** bis 50 (`Spiel.HOECHSTE`, `xp_bis` = 24s²+76s, zusammen rund 61.000 Erfahrung; gründliches Spielen aller Städte reicht dafür). Je Stufe 8 + Cortex/2 Punkte und 4 Leben (ab 20 nur 3), jede dritte ein Talent, jede fünfte ein Attributpunkt.
+- **Talente**: `skripte/talente.gd`, drei Bäume (Körper, Klinge und Schuss, Kopf) mit je 6 frühen, 5 mittleren und 4 späten. Gelernt in `Spiel.gelernt`, frei in `Spiel.lern_offen`. Wirkung wird dort abgefragt, wo sie passiert (`Talente.hat("…")` in kampf, spiel, tracht, waffen, beute, blick). Einmal je Kampf: `Kampf._einmal`. Menschenkenner: `VERSCHWEIGT` und `folge()`.
+- **Implantate**: `skripte/implantate.gd`. Ding „i_<Kennung>“ in der Tasche, eingesetzt in `Spiel.talente` (alter Name). Bei Dr. Voss oder Dr. Lin (`einbau.gd`, Dialogwirkung „einbau:<wer>“) oder selbst mit Risiko. Plätze 3 + Kraft/3. Quellen: Händler (`WARE`), Verdienst (`LOHN`), selten Tresore. Das erste sucht man sich weiter beim Figurenbau aus.
+- **Gegner wachsen mit** (`Kampf._staerke`, einmal je Figur): Berlin bis Stufe 24, Welt ab Stufe 15, Haus Stille ab 22.
+- Fenster: `bogen.gd` (Taste C) mit Werte, Talente, Implantate. Alte Spielstände werden beim Laden umgestellt (`Spiel.laden`).
+- Messwerte: `bot.tscn -- bosse <name>` und `-- bandenkampf [15|30|45]`. Passend ausgerüstet gewinnt man gegen Großmutter und Kiel 4 bis 5 von 6, gegen den zweiten Abholer immer, im Haus Stille leise fast immer und laut fast nie. Unpassend ausgerüstet fast nie.
+- Bilder: `werkzeuge/figuren/implantat_teile.py`, dann `kleider.tscn -- waffensymbole i`, danach `strippe3d/t/*_w_i_*` löschen.
+
 ## Als Nächstes
-1. Konzept „Zero Sky: Inventar und Kampfsystem“ ist am 28.12.2026 freigegeben (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve), einzige Änderung: Aufstieg endet bei **Stufe 50**, jede dritte Stufe ein Talent (16 von 45). Schritte 1, 2 und 5 sind gebaut.
-2. Schritt 3 (Waffenarten, Wurfsachen, Umbauten) ist in Fassung 24. Offen: Schritt 4 Stufen bis 50, drei Talentbäume, Implantate nur noch als Fund, Kauf oder Belohnung.
-3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz, 148 Sätze fehlen). Danach `test/stimmen.tscn`, bauen.
+1. Das Konzept „Zero Sky: Inventar und Kampfsystem“ (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve) ist vollständig gebaut (Fassungen 23 bis 25).
+2. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz). Danach `test/stimmen.tscn`, bauen.
+3. Der zweite Abholer ist für gut Ausgerüstete noch zu leicht.
 
 ## Tests
-`godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, `waffen` (Bilder: `waffenbilder`) alle Waffen und Wurfsachen, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
+`godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, `waffen` (Bilder: `waffenbilder`) alle Waffen und Wurfsachen, `talente` (Bilder: `talentbilder`) Stufen, Talente und Implantate, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
 
 Weitere Notizen: `KONZEPT_MARS.md` (Hauptfigur), `werkzeuge/stimmen/NEUE_STIMMEN.md` (Sprachausgabe), `werkzeuge/figuren/LIESMICH.md`, `werkzeuge/stadt/LIESMICH.md`.

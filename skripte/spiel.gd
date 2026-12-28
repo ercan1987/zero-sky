@@ -12,11 +12,14 @@ var rufname := "Strippe"
 var attr := {"kraft": 4, "flink": 4, "auge": 4, "kopf": 4, "stimme": 4}
 var bonus := {}
 var talente: Array = []
+## Gelernte Talente (siehe Talente) und wie viele noch zu waehlen sind
+var gelernt: Array = []
+var lern_offen := 0
 var stufe := 1
 var xp := 0
 var punkte := 0
 var talent_offen := 0
-## Alle vier Stufen ein Attributpunkt
+## Alle fuenf Stufen ein Attributpunkt
 var attr_offen := 0
 var wunden: Array = []
 var hp := 42
@@ -71,7 +74,7 @@ var ruf := {}
 var taten: Array = []
 
 func neu() -> void:
-	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
+	bonus = {}; talente = []; gelernt = []; lern_offen = 0; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
 	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; tracht = {}; waffe2 = ""; guertel = ["tang", "wasser", ""]
 	flaggen = {"akt1": true}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
 	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
@@ -96,7 +99,7 @@ func hat(ding: String, n := 1) -> bool:
 func neben(t: String) -> bool: return t in talente and not f("mild_" + t)
 
 func max_hp() -> int:
-	return 26 + int(attr.kraft) * 4 + (stufe - 1) * 6 + (14 if "zaeh" in talente else 0) - (8 if neben("schattenhaut") else 0) - (10 if neben("nanoblut") else 0) + [0, 8, 16, 26][Ausbau.stufe("filter")]
+	return 26 + int(attr.kraft) * 4 + (mini(stufe, 20) - 1) * 4 + maxi(0, stufe - 20) * 3 + Talente.leben() + (14 if "zaeh" in talente else 0) - (8 if neben("schattenhaut") else 0) - (10 if neben("nanoblut") else 0) + [0, 8, 16, 26][Ausbau.stufe("filter")]
 
 func max_ap() -> int:
 	var a := 6 + int(attr.flink) / 2
@@ -105,7 +108,8 @@ func max_ap() -> int:
 	if neben("ballast"): a -= 1
 	if "adrenalin" in talente and hp * 2 < max_hp(): a += 2
 	if "bein" in wunden: a -= 2
-	a += Tracht.mod("ap") - (2 if Tracht.ueberladen() else 0)
+	if Talente.hat("dauerlauf"): a += 1
+	a += (maxi(0, Tracht.mod("ap")) if Talente.hat("berg") else Tracht.mod("ap")) - (2 if Tracht.ueberladen() else 0)
 	return maxi(a, 3)
 
 func schutz() -> int:
@@ -113,10 +117,10 @@ func schutz() -> int:
 func schutz_gegen(a: String) -> int: return Tracht.schutz()[a]
 
 func ausweichen() -> int:
-	return int(attr.flink) * 2 + (8 if Ausbau.stufe("gelenke") > 1 else 0) + Tracht.mod("ausweichen") + (6 if Tracht.satz("leicht") else 0)
+	return int(attr.flink) * 2 + (8 if Ausbau.stufe("gelenke") > 1 else 0) + (maxi(0, Tracht.mod("ausweichen")) if Talente.hat("berg") else Tracht.mod("ausweichen")) + (6 if Tracht.satz("leicht") else 0)
 
 ## Schwelle eines Schlosses fuer dich
-func schloss(n: int) -> int: return n - (15 if "klettfinger" in talente else 0)
+func schloss(n: int) -> int: return n - (15 if "klettfinger" in talente else 0) - (12 if Talente.hat("dietrich") else 0)
 
 func fert(id: String) -> int:
 	var a := attr
@@ -132,6 +136,7 @@ func fert(id: String) -> int:
 		"hacken": g = 8 + a.kopf * 4 + a.auge
 	g += int(bonus.get(id, 0))
 	if "taktgefuehl" in talente and id in ["reden", "handeln"]: g += 15
+	if id == "reden" and Talente.hat("kenner"): g += 8
 	if "feinmech" in talente and id in ["mechanik", "hacken"]: g += 15
 	for m in FERT_MOD: if m in talente and (neben(m) or int(FERT_MOD[m].get(id, 0)) > 0): g += int(FERT_MOD[m].get(id, 0))
 	if "kopf" in wunden and id in ["hacken", "mechanik", "schiessen"]: g -= 12
@@ -150,18 +155,21 @@ func verwunde(w: String) -> void:
 	wunden.append(w); meldung.emit("%s: %s. Arzt, Schlaf oder Klarsaft helfen." % WUNDEN[w], Stil.KORALLE); geaendert.emit()
 
 func xp_bis(s: int) -> int:
-	return 100 * s * (s + 1) / 2
+	return 24 * s * s + 76 * s
+const HOECHSTE := 50
+
+## Was eine Stufe bringt
+func _steige() -> void:
+	stufe += 1; punkte += 8 + int(attr.kopf) / 2 + (3 if Talente.hat("schueler") else 0)
+	if stufe % 3 == 0: lern_offen += 1
+	if stufe % 5 == 0: attr_offen += 1
 
 func gib_xp(n: int) -> void:
 	xp += n
 	meldung.emit("+%d Erfahrung" % n, Stil.WASSER)
-	while xp >= xp_bis(stufe):
-		stufe += 1
-		punkte += 12 + int(attr.kopf)
-		if stufe % 2 == 0: talent_offen += 1
-		if stufe % 4 == 0: attr_offen += 1
-		hp = mini(hp + 12, max_hp())
-		meldung.emit("Stufe %d erreicht. Punkte verteilen: Taste C" % stufe, Stil.SENF)
+	while stufe < HOECHSTE and xp >= xp_bis(stufe):
+		_steige(); hp = mini(hp + 8, max_hp())
+		meldung.emit("Stufe %d erreicht. %s: Taste C" % [stufe, "Ein neues Talent wartet" if stufe % 3 == 0 else "Punkte verteilen"], Stil.SENF)
 		Ton.fx("stufe")
 	geaendert.emit()
 
@@ -201,6 +209,7 @@ func ausruesten(ding: String) -> void:
 func heile(ding: String) -> int:
 	var g: Dictionary = Daten.GEGENSTAENDE[ding]
 	var n := int(g.heil * (1.0 + fert("heilen") / 100.0)) if ding == "tang" else int(g.heil)
+	if Talente.hat("magen"): n = int(n * 1.25)
 	if neben("adrenalin"): n = int(n * .75)
 	if not wunden.is_empty() and (ding == "tran" or (ding == "tang" and fert("heilen") >= 50)): meldung.emit("%s: versorgt." % WUNDEN[wunden.pop_back()][0], Stil.WASSER)
 	var vor := hp
@@ -213,6 +222,7 @@ func preis(ding: String, kauf: bool) -> int:
 	var h := clampf(fert("handeln") / 100.0, 0, 1)
 	if kapitel == 2: w *= marktlage(ding) * (1.0 - ansehen(Daten.heimat(ort)) * (.0025 if kauf else -.0015))
 	if kauf and "marktader" in talente: w *= .84
+	if Talente.hat("feilscher"): w *= .9 if kauf else 1.1
 	return maxi(1, int(round(w * (1.35 - .35 * h)))) if kauf else maxi(1, int(w * (.4 + .35 * h)))
 
 ## Wo der Himmel offen ist, waechst wieder etwas; wo der Schirm haelt, gibt es Strom und Munition
@@ -247,7 +257,7 @@ func pruefe(bed: Array) -> bool:
 	return true
 
 func probe(p: Array) -> bool:
-	return wert(p[0]) >= int(p[1])
+	return wert(p[0]) + (12 if int(p[1]) > 10 and Daten.FERTIGKEITEN.has(p[0]) and Talente.hat("legende") else 0) >= int(p[1])
 
 func wert(id: String) -> int:
 	if id == "rauschen": return rauschen
@@ -279,6 +289,7 @@ func wirke(liste: Array) -> void:
 			"ruhe":
 				hp = max_hp(); wunden = []; team_hp = {}; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
+			"rausch" when int(t[1]) > 1 and Talente.hat("lunge") and not t.size() > 2: wirke(["rausch:%d:x" % maxi(1, int(t[1]) * 2 / 3)])
 			"rausch": rauschen = clampi(rauschen + (int(t[1]) if int(t[1]) <= 0 or Tracht.mod("rausch") == 0 else maxi(1, int(t[1]) * (100 + Tracht.mod("rausch")) / 100)), 0, 100)
 			"akt": aktion.emit("akt", t[1] + ":" + t[2])
 			"station": entscheide(t[1])
@@ -286,6 +297,7 @@ func wirke(liste: Array) -> void:
 				var hier := Daten.heimat(ort); flaggen[hier + "_gewalt"] = true; aendere_ruf(hier, -15); setze_quest(hier, 2)
 			"ruf": aendere_ruf(Daten.heimat(ort) if t.size() < 3 else t[1], int(t[-1]))
 			"tat": tu(t[1])
+			"einbau": aktion.emit("einbau", t[1])
 			"mild": flaggen["mild_" + t[1]] = true; meldung.emit("%s eingestellt: keine Nebenwirkung mehr" % Daten.IMPLANTATE[t[1]][0], Stil.WASSER)
 			"nah": mag(t[1], int(t[2]))
 			"tove": Ausbau.finde_tove(t[1])
@@ -312,7 +324,7 @@ func _merke_taten() -> void:
 # --- Begleiter --------------------------------------------------------------------------
 const TEAM := {"kira": ["begleiter", 46], "zehn": ["mit_zehn", 78], "pip": ["mit_pip", 50]}
 
-func team_max(id: String) -> int: return int(TEAM[id][1]) + (stufe - 1) * 5
+func team_max(id: String) -> int: return int((int(TEAM[id][1]) + (stufe - 1) * 5) * (1.25 if Talente.hat("anfuehrer") else 1.0))
 func team_leben(id: String) -> int: return clampi(int(team_hp.get(id, team_max(id))), 1, team_max(id))
 
 ## Naehe zu einem Begleiter aendern. Wer zu oft enttaeuscht wird, geht
@@ -375,6 +387,7 @@ const RUFWORTE := [[60, "Man singt über dich"], [30, "Geschätzt"], [10, "Gern 
 func aendere_ruf(o: String, n: int) -> void:
 	if kapitel != 2 or not Daten.STAEDTE.has(o) or n == 0: return
 	if n > 0 and neben("marktader"): n = ceili(n * .75)
+	if n > 0 and Talente.hat("name"): n = ceili(n * 1.5)
 	ruf[o] = clampi(int(ruf.get(o, 0)) + n, -100, 100)
 	meldung.emit("Ruf in %s %+d  (%s)" % [Daten.ORTE[o].n, n, rufwort(o)], Stil.WASSER if n > 0 else Stil.KORALLE)
 
@@ -462,7 +475,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 # --- Speichern ----------------------------------------------------------------
 ## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
 var aussehen := {}
-const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "waffe2", "tracht", "guertel", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen", "moebel", "reste", "ertappt", "notizen"]
+const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "gelernt", "lern_offen", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "waffe2", "tracht", "guertel", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen", "moebel", "reste", "ertappt", "notizen"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -486,7 +499,7 @@ func _hole_alten_stand() -> void:
 
 const ALTES_AUSSEHEN := {"kleidung": "erde", "haltung": {}, "alter": 41.0, "frisur": 2, "bart": 2, "haarfarbe": 0, "auge": 0, "hut": "brille", "verband": ["verbandarm"], "brand": [1], "dreck": 1.0}
 func laden() -> Vector2i:
-	tracht = {}; waffe2 = ""; guertel = ["tang", "wasser", ""]; wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
+	gelernt = []; lern_offen = 0; tracht = {}; waffe2 = ""; guertel = ["tang", "wasser", ""]; wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:
@@ -496,6 +509,9 @@ func laden() -> Vector2i:
 			else: set(k, d[k])
 	if not d.has("tracht") and d.get("ruestung", "") != "": tracht = {"koerper": d.ruestung} # Spielstaende von frueher kannten nur eine Ruestung
 	for k in attr: attr[k] = int(attr[k])
+	if not d.has("gelernt"): # Spielstaende von frueher: neue Stufen, Talente statt Implantate beim Aufstieg
+		lern_offen = stufe / 3 + talent_offen; talent_offen = 0
+		while stufe < HOECHSTE and xp >= xp_bis(stufe): _steige()
 	for k in ["nacht_an", "abholer_feind", "n_blind", "n_hinterhalt"]: flaggen.erase(k) # mitten in der Nacht gespeichert: Der Abend beginnt noch einmal
 	for k in ausbau: ausbau[k] = int(ausbau[k])
 	for o in funde: funde[o] = funde[o].map(func(n): return int(n) if n is float else n)
@@ -509,6 +525,7 @@ func laden() -> Vector2i:
 	var z := Vector2i(int(d.zelle[0]), int(d.zelle[1]))
 	if _zieh_um(): z = Vector2i(-1, -1)
 	pruefe_auftraege([])
+	hp = clampi(hp, 1, max_hp())
 	geaendert.emit()
 	return z
 

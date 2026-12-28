@@ -15,6 +15,8 @@ var _t: Label
 var _a: VBoxContainer
 var _zeit := 0.0
 var _zweite := false
+var _g: Label   # was ein Menschenkenner dazu denkt
+func _baum() -> Dictionary: return Dialoge.D[id]
 
 func setup(i: String, f: Figur) -> void:
 	id = i; figur = f
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_n = Stil.text(n, 32, Stil.SALZ, Stil.schwer); hk.add_child(_n)
 	var ul := Stil.text(u, 22, Stil.WASSER); ul.size_flags_vertical = SIZE_SHRINK_CENTER; hk.add_child(ul); _u = ul; _nu = [n, u]
 	_t = Stil.text("", 25, Stil.SALZ, Stil.schrift, true); _t.custom_minimum_size = Vector2(840, 110); v.add_child(_t)
+	_g = Stil.text("", 20, Stil.SENF, Stil.schrift, true); _g.visible = false; v.add_child(_g)
 	_a = VBoxContainer.new(); _a.add_theme_constant_override("separation", 6); v.add_child(_a)
 	gehe_zu(anfang if anfang != "" else Dialoge.start_knoten(id))
 
@@ -62,7 +65,7 @@ func gehe_zu(k: String) -> void:
 	if _bild: # manche Saetze sagt jemand anderes
 		var b: String = Daten.bild("res://portraits/" + str(d.get("bild", _por))); _bild.visible = ResourceLoader.exists(b)
 		if _bild.visible: _bild.texture = load(b)
-	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0; Ton.sprich(d.get("wer", id), _t.text)
+	_t.text = _text(d.t); _t.visible_ratio = 0; _zeit = 0; var ged := Talente.gedanke(d.get("wer", figur.id if figur else id)); _g.text = "Menschenkenner: " + ged; _g.visible = ged != ""; Ton.sprich(d.get("wer", id), _t.text)
 	Fenster.leere(_a)
 	var i := 0
 	for a: Dictionary in d.a:
@@ -74,6 +77,7 @@ func gehe_zu(k: String) -> void:
 			ok = Spiel.probe(a.probe); tx += "  [%s %d/%d]" % [Spiel.wertname(a.probe[0]), Spiel.wert(a.probe[0]), a.probe[1]]
 		var b := Stil.knopf(tx, func(): antworte(a), 23); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if a.has("probe"): b.add_theme_color_override("font_color", Stil.WASSER if ok else Color("f3a48c"))
+		if a.has("probe") and not ok and Talente.hat("kenner"): b.text += "  · Misslingen: " + Talente.folge(_baum(), a)
 		_a.add_child(b)
 
 static func sprecher(wer: String, sonst: Array) -> Array:

@@ -238,7 +238,7 @@ static func stehlbar(k: Karte, f: Figur) -> bool:
 
 static func chance(k: Karte, f: Figur) -> int:
 	var hin := Vector2(k.strippe.zelle - f.zelle).angle(); var blickt := absf(angle_difference(hin, f.richtung * PI / 4)) < 1.2
-	return clampi(18 + int(Spiel.fert("schleichen") * .85) - int(f.daten.get("flink", 4)) * 3 - (14 if blickt else 0) + (12 if Spiel.schleicht else 0) + (15 if "klettfinger" in Spiel.talente else 0), 4, 92)
+	return clampi(18 + int(Spiel.fert("schleichen") * .85) - int(f.daten.get("flink", 4)) * 3 - (14 if blickt else (-25 if Spiel.schleicht and Talente.hat("sohlen") else 0)) + (12 if Spiel.schleicht else 0) + (15 if "klettfinger" in Spiel.talente else 0), 4, 92)
 
 static func stiehl(k: Karte, f: Figur) -> void:
 	if not stehlbar(k, f): return

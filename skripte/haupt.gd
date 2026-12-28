@@ -103,7 +103,7 @@ func starte_welt() -> void:
 	await _zu()
 	for k in ["juno_frei", "juno_heim", "juno_code", "wissen_himmel", "begleiter", "kira_getroffen", "evakuiert", "dach_dicht"]: Spiel.flaggen[k] = true
 	Spiel.team = ["kira"]
-	Spiel.gib_xp(1050); Spiel.geld = 260; Spiel.inv = {"messer": 1, "haken": 1, "nagler": 1, "harpune": 1, "naegel": 60, "bolzen": 14, "kette": 1, "tang": 4, "tran": 3, "schrott": 2}
+	Spiel.gib_xp(Spiel.xp_bis(14)); Spiel.geld = 260; Spiel.inv = {"messer": 1, "haken": 1, "nagler": 1, "harpune": 1, "naegel": 60, "bolzen": 14, "kette": 1, "tang": 4, "tran": 3, "schrott": 2}
 	Spiel.waffe = "nagler"; Spiel.ruestung = "kette"; Spiel.hp = Spiel.max_hp()
 	beginne_welt(true)
 
@@ -202,6 +202,7 @@ func _erledige() -> void:
 	for a in l:
 		match a[0]:
 			"laden": oeffne(Handel.neu(self, a[1]))
+			"einbau": oeffne(Einbau.neu(self, a[1]))
 			"kampf": karte.kampf.beginne(a[1])
 			"nacht": Nacht.tu(self, a[1])
 			"beitritt": karte.hole_begleiter(a[1]); hud.melde("%s begleitet dich." % Daten.FIGUREN[a[1]].n)
@@ -213,6 +214,7 @@ func _erledige() -> void:
 			"sagt":
 				var wer: String = a[1].get_slice("|", 0); hud.melde("%s: »%s«" % [Daten.FIGUREN[wer].n, a[1].get_slice("|", 1)], Stil.SALZ)
 			"himmel": if karte: karte.himmel(a[1])
+	Implantate.lohn()
 	if karte: karte.aktualisiere_feinde()
 
 func _akt(w: String) -> void:

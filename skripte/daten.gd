@@ -275,11 +275,11 @@ func _init() -> void:
 	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FIGUREN.merge(Spree.FIGUREN); LADEN.merge(Spree.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
 	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
 	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
-	_alex(); _folgen(); _akte(); Tracht.fuelle(LADEN); Waffen.fuelle(LADEN); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
+	_alex(); _folgen(); _akte(); Tracht.fuelle(LADEN); Waffen.fuelle(LADEN); Implantate.fuelle(LADEN); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Der grosse Alexanderplatz (siehe alexander.gd)
 func _alex() -> void:
-	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE); GEGENSTAENDE.merge(Tracht.gegenstaende()); GEGENSTAENDE.merge(Waffen.GEGENSTAENDE)
+	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE); GEGENSTAENDE.merge(Tracht.gegenstaende()); GEGENSTAENDE.merge(Waffen.GEGENSTAENDE); GEGENSTAENDE.merge(Implantate.gegenstaende())
 	for t in Ausbau.TOVE: GEGENSTAENDE[t] = {"n": Ausbau.TOVE[t][0], "art": "tove", "wert": 0, "txt": Ausbau.TOVE[t][2]}
 	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); GEGENSTAENDE.merge(Nachlass.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
@@ -287,7 +287,7 @@ func _alex() -> void:
 
 ## Akt 2 bis 4, die Mannschaft und Haus Stille
 ## Seit man sich Teil fuer Teil anzieht, halten die Grossen mehr aus und schlagen haerter zu: [Leben, Schaden]
-const BOSS_MASS := {"grossmutter": [1.5, 1.45], "kiel": [1.55, 1.4], "kielhai": [1.15, 1.25], "abholer_zwei": [1.9, 1.55], "drohne_ida": [1.35, 1.4], "lampe": [1.5, 1.0], "anzug": [1.35, 1.35], "pfeife": [1.35, 1.0]}
+const BOSS_MASS := {"grossmutter": [1.5, 1.45], "kiel": [1.55, 1.22], "kielhai": [1.15, 1.25], "abholer_zwei": [1.9, 1.55], "drohne_ida": [1.35, 1.4], "lampe": [1.5, 1.0], "anzug": [1.3, 1.1], "pfeife": [1.35, 1.0]}
 func _akte() -> void:
 	FIGUREN.merge(Alexander.AKTLEUTE); FIGUREN.merge(Crew.figuren()); FIGUREN.merge(Haus.FIGUREN)
 	for m in [Akt2, Akt3, Akt4, Haus]: QUESTS.merge(m.QUESTS)

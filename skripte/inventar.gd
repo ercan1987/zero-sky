@@ -1,6 +1,6 @@
 class_name Inventar extends HBoxContainer
 ## Anziehen und bewaffnen: links die Tasche, in der Mitte die Figur mit ihren Plaetzen, rechts Werte und das gewaehlte Ding.
-const FILTER := {"alles": ["Alles", []], "waffen": ["Waffen", ["waffe", "wurf", "munition"]], "kleidung": ["Kleidung", ["ruestung"]], "heilung": ["Heilung", ["heilung"]], "rest": ["Sonstiges", ["material", "quest", "kram", "tove"]]}
+const FILTER := {"alles": ["Alles", []], "waffen": ["Waffen", ["waffe", "wurf", "munition"]], "kleidung": ["Kleidung", ["ruestung"]], "heilung": ["Heilung", ["heilung"]], "rest": ["Sonstiges", ["implantat", "material", "quest", "kram", "tove"]]}
 static var _filter := "alles"
 var t: Tasche
 var wahl := ""
@@ -146,7 +146,7 @@ func _zeige_ding() -> void:
 	if wahl == "": _ding.add_child(Stil.text("Wähle etwas aus oder zieh es auf die Figur. Rechtsklick legt es sofort an oder ab.", 21, Stil.GRAU, null, true)); return
 	var d: Dictionary = Daten.GEGENSTAENDE[wahl]; var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); _ding.add_child(h); h.add_child(Stil.bild(Daten.icon(wahl), 92))
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(v); v.add_child(Stil.text(d.n, 27, Stil.SALZ, Stil.fett, true))
-	var kg := Tracht.gewicht(wahl); var u: String = {"waffe": "Waffe", "wurf": "Zum Werfen", "munition": "Munition", "heilung": "Heilmittel", "material": "Material", "quest": "Für einen Auftrag", "tove": "Für Tove"}.get(d.art, "Allerlei")
+	var kg := Tracht.gewicht(wahl); var u: String = {"waffe": "Waffe", "wurf": "Zum Werfen", "munition": "Munition", "heilung": "Heilmittel", "material": "Material", "quest": "Für einen Auftrag", "implantat": "Implantat", "tove": "Für Tove"}.get(d.art, "Allerlei")
 	if d.art == "ruestung": u = "%s, %s" % [Tracht.PLAETZE[d.platz], Tracht.BAU[d.bau].to_lower()]
 	v.add_child(Stil.text(u + ("" if kg <= 0 else "  ·  %s kg" % (("%.2f" if kg < .1 else "%.1f") % kg).replace(".", ",")), 19, Stil.GRAU))
 	match d.art:
@@ -164,7 +164,7 @@ func _zeige_ding() -> void:
 				for x in ver: var l := Stil.text("%s  %d → %d" % x, 20, Color("6fe08a") if x[2] > x[1] else Stil.KORALLE.lightened(.2), Stil.eng_fett); l.custom_minimum_size.x = 180; g.add_child(l)
 		"wurf":
 			if d.has("s"): _ding.add_child(Stil.text("Schaden %d bis %d (%s)" % [d.s[0], d.s[1], Tracht.ARTNAME[d.typ]], 21, Tracht.ARTFARBE[d.typ]))
-			_ding.add_child(Stil.text(Waffen.WURFTEXT[wahl] + ".", 20, Stil.WASSER, null, true)); _ding.add_child(Stil.text("%d Aktionspunkte  ·  %d Felder weit" % [Waffen.WURF_AP, Waffen.REICH], 20, Stil.SALZ))
+			_ding.add_child(Stil.text(Waffen.WURFTEXT[wahl] + ".", 20, Stil.WASSER, null, true)); _ding.add_child(Stil.text("%d Aktionspunkte  ·  %d Felder weit" % [Waffen.wurf_ap(), Waffen.reich()], 20, Stil.SALZ))
 		"heilung": _ding.add_child(Stil.text("Heilt %d Lebenspunkte" % int(d.heil), 21, Stil.WASSER))
 	_ding.add_child(Stil.text(d.get("txt", ""), 20, Color("c9d5df"), Stil.schrift, true))
 	var kr := HFlowContainer.new(); kr.add_theme_constant_override("h_separation", 8); kr.add_theme_constant_override("v_separation", 8); _ding.add_child(kr); var dran: bool = not k.aktiv or k.am_zug == t.haupt.karte.strippe
@@ -184,6 +184,10 @@ func _zeige_ding() -> void:
 			_knopf(kr, "Werfen", dran, func(): benutze(wahl))
 			if wahl in Spiel.guertel: _knopf(kr, "Vom Gürtel nehmen", true, func(): nimm_ab("guertel%d" % Spiel.guertel.find(wahl)))
 			else: _knopf(kr, "An den Gürtel", true, func(): lege(wahl, "guertel%d" % maxi(0, Spiel.guertel.find(""))))
+		"implantat":
+			var im: String = wahl.substr(2); var drin: bool = im in Spiel.talente
+			_ding.add_child(Stil.text("Schon eingebaut." if drin else ("Dein Körper verträgt nicht mehr als %d Implantate." % Implantate.platz() if Implantate.voll() else "Eine Ärztin setzt es für %d Watt ein. Selbst kostet es dich ein Drittel Leben%s." % [Implantate.KOSTEN, "" if Spiel.fert("heilen") >= 45 else ", und ohne Heilen 45 verletzt du dich"]), 19, Stil.SENF, null, true))
+			_knopf(kr, "Selbst einsetzen", Implantate.geht(im) and not t.haupt.karte.kampf.aktiv, func(): Implantate.setze_ein(im); t.haupt.karte.strippe.kleide(); t._zeige())
 		"material": _knopf(kr, "Zur Werkbank", true, func(): t._blatt = "werkbank"; t._zeige())
 	if not Ausbau.zerlegt(wahl).is_empty() and not k.aktiv and not (traegt(wahl) and int(Spiel.inv[wahl]) < 2):
 		var aus: Dictionary = Ausbau.zerlegt(wahl); var z := _knopf(kr, "Zerlegen", true, func(): Ausbau.zerlege(wahl); _angezogen()); z.tooltip_text = "Gibt " + ", ".join(aus.keys().map(func(m): return "%d %s" % [aus[m], Daten.GEGENSTAENDE[m].n]))

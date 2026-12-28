@@ -50,7 +50,7 @@ func _zeige() -> void:
 			_zeige(), 20)
 		_marke(k, an); b.add_child(k)
 	var c := VBoxContainer.new(); c.custom_minimum_size.x = 400; c.add_theme_constant_override("separation", 5); _r.add_child(c)
-	c.add_child(Stil.text("Implantat  ·  eins wählen", 26, Stil.SENF if _tal == "" else Stil.SALZ, Stil.fett))
+	c.add_child(Stil.text("Dein erstes Implantat", 26, Stil.SENF if _tal == "" else Stil.SALZ, Stil.fett))
 	for id: String in Daten.TALENTE:
 		var k := Stil.knopf("%s: %s" % Daten.TALENTE[id], func(): _tal = id; _zeige(); _blick.nah(0.0 if id in ["seebeine", "zaeh", "kielholer"] else .72), 19); _marke(k, id == _tal); c.add_child(k)
 	_los.disabled = _rest > 0 or _spez.size() < 2 or _tal == ""

@@ -49,8 +49,9 @@ func waffen(g: String) -> void:
 func waffensymbole() -> void:
 	DirAccess.make_dir_recursive_absolute("/tmp/sym"); var v := SubViewport.new(); v.size = Vector2i(1000, 1000); v.transparent_bg = true; v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v)
 	var m := Strippe3D.new(); v.add_child(m); var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.cull_mask = 1; c.near = .05; c.far = 9; v.add_child(c); m.zeige(Spiegel.KOEPFE.m[0][1], ""); m.setze_waffe("haken", "messer"); m.setze_bild(0)
-	for d: String in Strippe3D.EIGENE + Waffen.REZEPTE.keys() + ["haken", "axt", "nagler", "harpune", "pistole"]:
-		var tn := "tr_w_" + d if d in Strippe3D.EIGENE or d in Waffen.REZEPTE else "waffe_%s_v" % Strippe3D.WAFFEN[int(Daten.GEGENSTAENDE[d].spr)]
+	var nur: Array = Implantate.WERT.keys().map(func(t): return "i_" + t).filter(func(d): return ResourceLoader.exists("res://strippe3d/t/m_w_%s.res" % d)) if OS.get_cmdline_user_args().size() > 1 else Strippe3D.EIGENE + Waffen.REZEPTE.keys() + ["haken", "axt", "nagler", "harpune", "pistole"]
+	for d: String in nur:
+		var tn := "tr_w_" + d if d in Strippe3D.EIGENE or d in Waffen.REZEPTE or d.begins_with("i_") else "waffe_%s_v" % Strippe3D.WAFFEN[int(Daten.GEGENSTAENDE[d].spr)]
 		if tn.begins_with("tr_") and not m._lade_tracht("w_" + d): print("ERROR fehlt ", d); continue
 		for n in m._teile: for i in m._teile[n]: i.visible = n == tn
 		m._teile[tn][0].material_override.set_shader_parameter("verschleiss", .5); m.setze("knochen", m.bildtex(m.D.bewegung["haken"].m)); m.drehe(0)
@@ -69,7 +70,7 @@ func waffensymbole() -> void:
 			for i in range(0, Q.size(), 5): var e: Vector3 = Q[i] - mi; e -= a * a.dot(e); s += e * e.dot(b)
 			b = s.normalized()
 		if (a.y < 0) != (d in ["brandflasche", "rauchdose", "nagelbombe", "schockkugel"]): a = -a
-		var blick := a.cross(b).normalized(); if d in Waffen.REZEPTE or d in ["schlagring", "schockfaust", "kolbenfaust"]: blick = (blick + b * .5 + a * .35).normalized()
+		var blick := a.cross(b).normalized(); if d in Waffen.REZEPTE or d.begins_with("i_") or d in ["schlagring", "schockfaust", "kolbenfaust"]: blick = (blick + b * .5 + a * .35).normalized()
 		if blick.dot(Vector3(0, 0, 1)) < 0 and not d in Waffen.REZEPTE: blick = -blick
 		var auf := (a + b * (1.0 if b.y > 0 else -1.0) * (.8 if not d in Waffen.REZEPTE else .25)).normalized(); auf = (auf - blick * blick.dot(auf)).normalized(); var weit := 0.0; var re := auf.cross(blick)
 		var lo := Vector2(9, 9); var hi := -lo
