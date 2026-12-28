@@ -67,6 +67,15 @@ static func zeichne(k: CanvasItem, z: String, c: Color) -> void:
 		"umsehen": k.draw_arc(Vector2(11, 11), 7.5, 0, TAU, 28, c, w, true); k.draw_line(Vector2(16.5, 16.5), Vector2(23, 23), c, 3.2, true)
 		"normal": k.draw_line(Vector2(5, 21), Vector2(21, 5), c, 3, true); k.draw_line(Vector2(5, 13), Vector2(13, 21), c, w, true)
 		"gezielt": k.draw_arc(Vector2(13, 13), 9, 0, TAU, 28, c, w, true); k.draw_arc(Vector2(13, 13), 4, 0, TAU, 18, c, w, true); k.draw_circle(Vector2(13, 13), 1.6, c)
-		"laehmen": k.draw_polyline([Vector2(15, 2), Vector2(6, 14), Vector2(13, 14), Vector2(10, 24), Vector2(20, 11), Vector2(13, 11), Vector2(15, 2)], c, w, true)
+		"zug_stange", "spezial": k.draw_polyline([Vector2(15, 2), Vector2(6, 14), Vector2(13, 14), Vector2(10, 24), Vector2(20, 11), Vector2(13, 11), Vector2(15, 2)], c, w, true)
+		"zug_faust": k.draw_line(Vector2(3, 23), Vector2(23, 23), c, w, true); k.draw_circle(Vector2(6, 18), 3, c); k.draw_line(Vector2(9, 18), Vector2(22, 18), c, 3, true); k.draw_line(Vector2(13, 3), Vector2(13, 12), c, w, true); k.draw_polyline([Vector2(9, 8), Vector2(13, 13), Vector2(17, 8)], c, w, true)
+		"zug_klinge":
+			for i in 3: k.draw_line(Vector2(5 + i * 6, 4), Vector2(11 + i * 6, 16), c, w, true)
+			k.draw_circle(Vector2(8, 22), 2.4, c); k.draw_circle(Vector2(16, 21), 1.7, c)
+		"zug_axt": k.draw_polyline([Vector2(5, 4), Vector2(21, 4), Vector2(21, 14), Vector2(13, 23), Vector2(5, 14), Vector2(5, 4)], c, w, true); k.draw_polyline([Vector2(14, 1), Vector2(10, 10), Vector2(16, 13), Vector2(12, 23)], c, w, true)
+		"zug_nadler":
+			for i in 3: k.draw_line(Vector2(3, 6 + i * 7), Vector2(16, 6 + i * 7), c, w, true); k.draw_polyline([Vector2(17, 3 + i * 7), Vector2(22, 6 + i * 7), Vector2(17, 9 + i * 7)], c, w, true)
+		"zug_harpune": k.draw_line(Vector2(23, 5), Vector2(12, 5), c, w, true); k.draw_arc(Vector2(12, 12), 7, PI * .5, PI * 1.5, 14, c, w, true); k.draw_line(Vector2(12, 19), Vector2(17, 19), c, w, true); k.draw_polyline([Vector2(18, 13), Vector2(23, 19), Vector2(15, 24)], c, w, true)
+		"zug_pistole": k.draw_polyline([Vector2(13, 2), Vector2(19, 11), Vector2(20, 17), Vector2(13, 24), Vector2(6, 17), Vector2(8, 11), Vector2(11, 13), Vector2(13, 2)], c, w, true); k.draw_line(Vector2(13, 16), Vector2(13, 21), c, w, true)
 		"hacken":
 			k.draw_polyline([Vector2(9, 6), Vector2(3, 13), Vector2(9, 20)], c, w, true); k.draw_polyline([Vector2(17, 6), Vector2(23, 13), Vector2(17, 20)], c, w, true); k.draw_line(Vector2(15, 4), Vector2(11, 22), c, w, true)

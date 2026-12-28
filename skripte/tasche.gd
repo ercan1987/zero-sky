@@ -33,7 +33,7 @@ func _inhalt() -> void:
 	if _wahl != "" and not Spiel.inv.has(_wahl): _wahl = ""
 	_flaeche.add_child(Inventar.neu(self))
 
-static func _rang(d: String) -> int: return ["waffe", "munition", "ruestung", "heilung", "material", "quest", "kram"].find(Daten.GEGENSTAENDE[d].art) * 100 + (Ausbau.MATERIAL.find(d) if d in Ausbau.MATERIAL else 0)
+static func _rang(d: String) -> int: return ["waffe", "wurf", "munition", "ruestung", "heilung", "material", "quest", "kram"].find(Daten.GEGENSTAENDE[d].art) * 100 + (Ausbau.MATERIAL.find(d) if d in Ausbau.MATERIAL else 0)
 
 # --- Werkbank ----------------------------------------------------------------------------
 func _werkbank() -> void:
@@ -42,12 +42,38 @@ func _werkbank() -> void:
 		var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Stil.kasten(Color(Stil.TINTE, .75), 5, 8, 2)); p.tooltip_text = Daten.GEGENSTAENDE[d].txt; m.add_child(p); var h := HBoxContainer.new(); h.mouse_filter = MOUSE_FILTER_IGNORE; p.add_child(h); h.add_child(Stil.bild(Daten.icon(d), 46))
 		var t := Stil.text("%s\n%d" % [Daten.GEGENSTAENDE[d].n, int(Spiel.inv.get(d, 0))], 19, Stil.SALZ if Spiel.hat(d) else Stil.GRAU, Stil.eng_fett); t.custom_minimum_size.x = 98; h.add_child(t)
 	var ro := rolle(Vector2(1440, 600)); _flaeche.add_child(ro.get_parent())
-	for gr in [["anzug", "Dein Anzug"], ["waffe", "Deine Waffen"], ["boot", "Dein Boot"]]:
+	for gr in [["anzug", "Dein Anzug"], ["waffe", "Deine Waffen"], ["wurf", "Zum Werfen, immer zwei Stück"], ["boot", "Dein Boot"]]:
 		if gr[0] == "boot" and Spiel.kapitel != 1: continue
 		ro.add_child(Stil.text(gr[1], 25, Stil.WASSER, Stil.fett)); var l: Array = Ausbau.TEILE.keys().filter(func(t): return Ausbau.TEILE[t][1] == gr[0])
 		if gr[0] == "waffe": l = Spiel.inv.keys().filter(func(d): return Daten.GEGENSTAENDE[d].art == "waffe").map(func(d): return "w_" + d)
-		for t: String in l: ro.add_child(_teil(t))
+		if gr[0] == "waffe": l.sort_custom(func(a, b): return _nah(a.substr(2)) < _nah(b.substr(2)))
+		if gr[0] == "wurf": for d: String in Waffen.REZEPTE: ro.add_child(_wurf(d))
+		for t: String in l:
+			ro.add_child(_teil(t)); if gr[0] == "waffe": ro.add_child(_umbau(t.substr(2)))
 	if haupt.karte.kampf.aktiv: _flaeche.add_child(Stil.text("Im Kampf hast du dafür keine Hand frei.", 20, Stil.KORALLE))
+
+func _preis(h: Control, preis: Dictionary) -> void:
+	for d: String in preis:
+		var e := HBoxContainer.new(); e.add_theme_constant_override("separation", 2); e.tooltip_text = Daten.GEGENSTAENDE[d].n; e.mouse_filter = MOUSE_FILTER_STOP; e.add_child(Stil.bild(Daten.icon(d), 34)); var da := int(Spiel.inv.get(d, 0))
+		var z := Stil.text("%d/%d" % [da, preis[d]], 20, Stil.WASSER if da >= preis[d] else Stil.KORALLE.lightened(.25), Stil.eng_fett); z.size_flags_vertical = SIZE_SHRINK_CENTER; e.add_child(z); h.add_child(e)
+
+func _wurf(d: String) -> Control:
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Stil.kasten(Color(Stil.EMAILLE_HELL, .55), 6, 14, 5)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); p.add_child(h); h.add_child(Stil.bild(Daten.icon(d), 46))
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(v); v.add_child(Stil.text("%s   %d dabei" % [Daten.GEGENSTAENDE[d].n, int(Spiel.inv.get(d, 0))], 22, Stil.SALZ, Stil.fett)); v.add_child(Stil.text(Waffen.WURFTEXT[d], 18, Color("b9c7d3"), null, true))
+	_preis(h, Waffen.REZEPTE[d]); var b := Stil.knopf("Basteln", func(): Waffen.bastle(d); _zeige(), 21); b.custom_minimum_size.x = 96; b.size_flags_vertical = SIZE_SHRINK_CENTER; b.disabled = not Waffen.baubar(d) or haupt.karte.kampf.aktiv; h.add_child(b); return p
+
+## Umbau: eins von beiden, spaeter tauschbar
+func _umbau(d: String) -> Control:
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); var l := Stil.text("Umbau", 19, Stil.GRAU); l.custom_minimum_size.x = 80; l.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(l); var hat := false
+	for u: String in ["a", "b"]:
+		var e: Array = Waffen.UMBAU[Waffen.fam(d)][u]; var an := Waffen.umbau(u, d); hat = hat or an
+		var b := Stil.knopf("%s%s: %s" % ["✓ " if an else "", e[0], e[1]], func(): Waffen.baue_um(d, u); _zeige(), 19); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.size_flags_horizontal = SIZE_EXPAND_FILL; b.clip_text = true; b.tooltip_text = "%s: %s" % e; b.disabled = not Waffen.umbaubar(d, u) or haupt.karte.kampf.aktiv
+		if an: b.add_theme_stylebox_override("disabled", Stil.kasten(Stil.WASSER.darkened(.55))); b.add_theme_color_override("font_disabled_color", Stil.SALZ)
+		h.add_child(b)
+	_preis(h, Waffen.UMBAUPREIS); var c := Control.new(); c.custom_minimum_size.x = 8; h.add_child(c); return h
+
+## Was in der Hand ist, steht oben
+static func _nah(d: String) -> int: return 0 if d == Spiel.waffe else (1 if d == Spiel.waffe2 else 2 + Waffen.FAM.keys().find(d))
 
 func _teil(t: String) -> Control:
 	var s := Ausbau.stufe(t); var w := t.begins_with("w_"); var preis := Ausbau.preis(t); var name_: String = Daten.GEGENSTAENDE[t.substr(2)].n if w else Ausbau.TEILE[t][0]

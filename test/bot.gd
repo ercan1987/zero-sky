@@ -7,7 +7,7 @@ var fehler := 0
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if a.size() > 0: modus = a[0]
-	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "nachtbilder", "stadt", "tod", "film"]: Engine.time_scale = 8.0; Strippenbild.blind = true
+	if not modus in ["bilder", "mars", "schau", "weltbilder", "tokiobilder", "taktikbilder", "reisebilder", "umlandbilder", "spreebilder", "nachtbilder", "stadt", "tod", "film", "waffenbilder"]: Engine.time_scale = 8.0; Strippenbild.blind = true
 	H = load("res://szenen/haupt.tscn").instantiate(); add_child(H)
 	await w(.6); H.ruhige_fluege = true
 	if modus == "bilder": await bilder()
@@ -19,6 +19,8 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
+	elif modus in ["waffen", "waffenbilder"]: await waffen()
+	elif modus == "messen": await messen()
 	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "tracht", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
@@ -1624,3 +1626,117 @@ func tracht() -> void:
 	i.waehle("axt"); await w(.6); await foto("inventar_schwer"); i.nimm_ab("koerper"); pruef(Spiel.ruestung == "", "Koerper abgelegt"); f._blatt = "werkbank"; f._zeige(); await w(.3); await foto("werkbank"); f._blatt = "tove"; f._zeige(); await w(.3); await foto("tove"); H.schliesse(); H.karte.kleide_an(); H.karte.strippe.kleide(); H.karte.kamera.zoom = Vector2(1.8, 1.8); H.karte.strippe.richtung = 1; _stelle(H.karte.freie_zelle(H.karte.marken["beet"] + Vector2i(3, 3))); H.karte.strippe.richtung = 1; H.karte.setze_kamera(); print("ORT ", H.karte.ort, H.karte.strippe.zelle, H.karte.strippe.position, H.karte.kamera.position); await w(.8); await foto("leiste")
 	Spiel.tracht = {}; for d in ["geisterkapuze", "nachtauge", "mantel", "tastfinger", "sprungsohlen", "tarnumhang"]: Spiel.gib(d, 1, true); Spiel.ausruesten(d)
 	H.karte.kleide_an(); H.karte.strippe.kleide(); H.karte.strippe.richtung = 5; await w(.6); await foto("karte"); H.karte.strippe.spiele(1); await w(.35); await foto("karte_geht")
+
+
+# --- Waffenarten, Wurfsachen, Umbauten ------------------------------------------------------
+func _dran() -> void:
+	var k: Kampf = H.karte.kampf; var t := 0
+	while k.aktiv and not (k.am_zug == H.karte.strippe and not k.beschaeftigt) and t < 4000: t += 1; await get_tree().process_frame
+
+func waffen() -> void:
+	for d in Waffen.FAM: pruef(Daten.GEGENSTAENDE.has(d), "Waffe " + d); pruef(d == "faust" or ResourceLoader.exists("res://icons/%s.png" % d), "Bild fehlt: " + d)
+	for d in Daten.GEGENSTAENDE: if Daten.GEGENSTAENDE[d].art == "waffe": pruef(Waffen.FAM.has(d), "ohne Art: " + d); pruef(d == "faust" or not Ausbau.zerlegt(d).is_empty(), "zerlegen " + d)
+	for d in Waffen.REZEPTE: pruef(ResourceLoader.exists("res://icons/%s.png" % d), "Bild fehlt: " + d)
+	for h in Waffen.WARE: if not Daten.LADEN.has(h): print("OHNE LADEN: ", h)
+	welt_start({"kraft": 7, "flink": 6, "auge": 7, "kopf": 5, "stimme": 5}, ["schiessen", "nahkampf"], "windleser"); H.reise_an("newyork"); await w(.6); var K: Karte = H.karte; var k := K.kampf; k.schnell = true; H.schliesse(); K.gesperrt = false
+	var L := K.strippe; var opfer: Array = K.figuren.filter(func(f): return f.daten.get("grp", "") == "makler" and not f.daten.get("wer", false)); var q: Figur = opfer[0]; var q2: Figur = opfer[1]
+	for f in opfer: f.hp = 9000; f.hp_max = 9000; f.daten = f.daten.duplicate(true); f.daten.s = [1, 1]
+	Spiel.hp = Spiel.max_hp(); _stelle(q.zelle + Vector2i(1, 0)); Spiel.gib("naegel", 200, true); Spiel.gib("bolzen", 200, true); Spiel.gib("leucht", 200, true)
+	k.provoziere(q); await _dran(); pruef(k.aktiv, "Kampf laeuft")
+	var frei := func(z: Vector2i, a: int, b: int) -> Vector2i:
+		for r in range(a, b + 1): for v in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+			var c: Vector2i = z + v * r; if K.begehbar(c) and K.wert(c) == 0 and K.sicht(c, z) and (K.figur_auf(c) == null or K.figur_auf(c) == q): return c
+		return z
+	# Jede Waffe: normaler und besonderer Angriff
+	for d: String in Waffen.FAM:
+		var fam := Waffen.fam(d); if d != "faust": Spiel.gib(d, 1, true)
+		Spiel.waffe = d; Spiel.bonus["schiessen"] = 80; Spiel.bonus["nahkampf"] = 80; var weit := 4 if Daten.GEGENSTAENDE[d].f == "schiessen" else 1
+		q.zelle = frei.call(L.zelle, weit, weit + 1); q.position = K.mitte(q.zelle); q.rolle = ""; var wirkt := false
+		for i in 14:
+			if not k.aktiv: break
+			await _dran(); L.ap = 12; Spiel.hp = Spiel.max_hp(); L.hp = Spiel.hp; q.hp = 9000; q.gelaehmt = 0; q.zonen = {}; k.feuer = {}; q.brennt = 0; k.art = "spezial"; k.wegvorschau = []; q.zelle = frei.call(L.zelle, weit, weit + 1); q.position = K.mitte(q.zelle)
+			var warum := k.warum_nicht(q); if warum != "": print("  ", d, " geht nicht: ", warum, " ", Karte.abstand(L.zelle, q.zelle)); continue
+			var ap := L.ap; var mun := int(Spiel.inv.get(Daten.GEGENSTAENDE[d].get("mun", ""), 0)); var vz := q.zelle; await k.greife_an(q)
+			if i == 0: pruef(ap - L.ap == Kampf.waffe_ap() + int(Waffen.zug()[1]), "%s kostet %d AP" % [d, ap - L.ap]); if mun > 0: pruef(mun - int(Spiel.inv.get(Daten.GEGENSTAENDE[d].mun, 0)) == {"nadler": 3, "pistole": 2, "harpune": 1}[fam], "%s Munition" % d)
+			match fam:
+				"faust": wirkt = q.gelaehmt >= 4 and q.zonen.has("liegt")
+				"klinge": wirkt = q.zonen.has("blut")
+				"stange": wirkt = q.gelaehmt >= 3
+				"axt": wirkt = int(q.zonen.get("spalt", 0)) >= 3
+				"nadler": wirkt = q.hp < 9000 - int(Daten.GEGENSTAENDE[d].s[0])
+				"harpune": wirkt = q.gelaehmt >= 2 and Karte.abstand(L.zelle, q.zelle) < Karte.abstand(L.zelle, vz) and Karte.abstand(L.zelle, q.zelle) < 2.9
+				"pistole": wirkt = k.feuer.size() > 1
+			if wirkt: break
+			if fam == "harpune": print("  H ", L.zelle, " ", vz, " -> ", q.zelle, " l ", q.gelaehmt, " hp ", q.hp, " ", K.linie(vz, L.zelle))
+		pruef(wirkt, "Besonderer Angriff wirkt: " + d)
+	# Von hinten, aus dem Schleichen
+	Spiel.waffe = "messer"; q.zonen = {}; q.richtung = 0; L.zelle = q.zelle + Vector2i(-1, 0); pruef(k.von_hinten(L, q) == 2.0, "von hinten"); L.zelle = q.zelle + Vector2i(1, 0); pruef(k.von_hinten(L, q) == 1.0, "von vorn"); k._hinterhalt = true; pruef(k.von_hinten(L, q) == 3.0, "Hinterhalt"); k._hinterhalt = false
+	# Umbauten
+	for d in Waffen.UMBAUPREIS: Spiel.gib(d, 400, true)
+	for d: String in Waffen.FAM:
+		if d == "faust": continue
+		for u in ["a", "b"]: Waffen.baue_um(d, u); pruef(Waffen.umbau(u, d), "Umbau %s %s" % [d, u]); Spiel.waffe = d; Waffen.akt(); Waffen.schaden(); k.wirkung(); k.angriff_ap(); H.hud.frisch(); pruef(not Waffen.umbaubar(d, u), "zweimal geht nicht")
+	Spiel.waffe = "haken"; Waffen.baue_um("haken", "a"); pruef(int(Waffen.akt().rw) == 3, "Verlaengerung")
+	# Werfen
+	for d in Waffen.REZEPTE: Spiel.gib(d, 30, true)
+	for d: String in Waffen.REZEPTE:
+		var wirkt := false
+		for i in 12:
+			await _dran(); if not k.aktiv: break
+			for f in opfer: if is_instance_valid(f): f.hp = 9000
+			L.ap = 10; Spiel.hp = Spiel.max_hp(); L.hp = Spiel.hp; k.feuer = {}; k.rauch = {}; q.gelaehmt = 0; q.brennt = 0; q.zonen = {}; q.zelle = frei.call(L.zelle, 4, 6); q.position = K.mitte(q.zelle); var war := int(Spiel.inv[d]); await k.wirf(d, q.zelle)
+			if int(Spiel.inv.get(d, 0)) != war - 1: print("  nicht geworfen ", d, " ", k.wurf_reicht(q.zelle), " ", L.ap); continue
+			match d:
+				"rauchdose": wirkt = k.rauch.size() > 6 and k.im_rauch(L.zelle, q.zelle)
+				"brandflasche": wirkt = k.feuer.size() > 2 and q.brennt > 0
+				"schockkugel": wirkt = q.gelaehmt >= 3 and q.hp < 9000
+				"nagelbombe": wirkt = q.hp < 8996
+				"fangnetz": wirkt = q.zonen.has("netz")
+			if wirkt: break
+		pruef(wirkt, "Wurf wirkt: " + d)
+	await _dran(); q.zelle = frei.call(L.zelle, 4, 6); q.position = K.mitte(q.zelle); q.zonen["netz"] = 2; pruef(k._erreichbar(q).size() <= 1 if k.has_method("_erreichbar") else true, "Netz haelt")
+	k.schnell = false; Spiel.guertel = ["nagelbombe", "rauchdose", "tang"]; Spiel.waffe = "saebel"; K.kleide_an(); H.hud.frisch(); Spiel.hp = Spiel.max_hp(); await w(.5); await foto("kampf"); await k.wirf("rauchdose", q.zelle); await _dran(); await w(.4); await foto("rauch"); L.ap = 9; await k.wirf("brandflasche", q.zelle); await _dran(); await w(.4); await foto("brand")
+	k.aktiv = false; k.am_zug = null; K.kampf.zug_gewechselt.emit(); H._raeume(); await _ort("alex"); Spiel.attr.kraft = 9
+	for d in Waffen.FAM: if d != "faust": Spiel.gib(d, 1, true)
+	for d in Waffen.REZEPTE: Spiel.gib(d, 3, true)
+	for d in Ausbau.MATERIAL: Spiel.gib(d, 9, true)
+	var f := Tasche.neu(H, "inhalt"); H.oeffne(f); await w(.4); var i: Inventar = f._flaeche.get_child(0); i.lege("nagelbombe", "guertel0"); pruef(Spiel.guertel[0] == "nagelbombe", "Wurf am Guertel"); i.waehle("saebel"); i.benutze("saebel"); pruef(Spiel.waffe == "saebel", "angelegt"); await w(.5); await foto("inventar_waffe"); i.waehle("nagelbombe"); await w(.3); await foto("inventar_wurf")
+	f._blatt = "werkbank"; f._zeige(); await w(.3); await foto("werkbank"); var zug: ScrollContainer = f.find_children("*", "ScrollContainer", true, false)[0]; zug.scroll_vertical = 640; await w(.2); await foto("werkbank2"); zug.scroll_vertical = 3400; await w(.2); await foto("werkbank3"); var vor := int(Spiel.inv.rauchdose); Waffen.bastle("rauchdose"); pruef(int(Spiel.inv.rauchdose) == vor + 2, "basteln"); H.schliesse()
+	H.hud.greife_guertel(0); pruef(H.karte.kampf.wurf == "nagelbombe" and H.karte.zielen, "Wurf in der Hand"); H.hud.greife_guertel(0); pruef(H.karte.kampf.wurf == "", "weggesteckt")
+
+## Welche Waffe leistet was? Ein Gegner nach dem anderen, gleiche Figur: Runden bis zum Sieg und wie viele AP der Gegner dabei verliert
+func messen() -> void:
+	welt_start({"kraft": 7, "flink": 6, "auge": 7, "kopf": 5, "stimme": 5}, [], "windleser"); H.reise_an("newyork"); await w(.6); var K: Karte = H.karte; var k := K.kampf; k.schnell = true; H.schliesse(); K.gesperrt = false; Engine.max_fps = 0
+	var L := K.strippe; var opfer: Array = K.figuren.filter(func(f): return f.daten.get("grp", "") == "makler" and not f.daten.get("wer", false)); var q: Figur = opfer[0]; q.daten = q.daten.duplicate(true); q.daten.s = [1, 1]; q.hp = 9000; q.hp_max = 9000; _stelle(q.zelle + Vector2i(1, 0)); k.provoziere(q); await _dran()
+	for f in k.reihe.duplicate(): if f != L and f != q: k.reihe.erase(f)
+	k.am_zug = L; var wo := q.zelle; k.set_process(false)
+	for lage in [[["schlagring", "messer", "haken", "axt", "nagler", "gummiharpune", "zuender"], 4, 42, [0, 2]], [["schockfaust", "saebel", "gabel", "hammer", "streuer", "harpune", "pistole"], 10, 75, [2, 4]], [["kolbenfaust", "klinge2", "haken2", "beil2", "nagler2", "harpune2", "pistole2"], 20, 130, [3, 6]]]:
+		for d: String in lage[0]:
+			var g: Dictionary = Daten.GEGENSTAENDE[d]; var nah: bool = g.f == "nahkampf"; Spiel.attr = {"kraft": 7 if nah else 4, "flink": 6, "auge": 5 if nah else 8, "kopf": 5, "stimme": 4}; Spiel.stufe = lage[1]; Spiel.bonus = {"nahkampf" if nah else "schiessen": 14 + mini(12, lage[1]) * 5}
+			Spiel.inv[d] = 1; Spiel.waffe = d; var weit := 5 if not nah else 1; var t := "%-13s" % d
+			for rs in lage[3]: for sp in [false, true]:
+				var runden := 0; var weg := 0; var n := 24; var treff := 0; var ang := 0
+				for i in n:
+					q.hp = lage[2]; q.hp_max = lage[2]; q.daten.rs = rs; q.daten.boss = false; q.daten.erase("boss"); q.zonen = {}; q.brennt = 0; q.gelaehmt = 0; k.feuer = {}
+					var r := 0
+					while q.hp > 0 and r < 40:
+						r += 1; L.ap = Spiel.max_ap(); L.zonen = {}; Spiel.hp = Spiel.max_hp(); L.hp = Spiel.hp
+						while q.hp > 0:
+							var x := K.freie_zelle(wo + Vector2i(weit, 0)); L.zelle = x; q.zelle = wo; L.position = K.mitte(x); q.position = K.mitte(wo); q.richtung = 0 if nah else 4; for m in ["naegel", "bolzen", "leucht"]: Spiel.inv[m] = 99
+							k.art = "normal"; k.zone = ""
+							if sp:
+								var fam := Waffen.fam(d); if {"faust": not q.zonen.has("liegt") and not q.zonen.has("fest"), "klinge": not q.zonen.has("blut"), "stange": q.gelaehmt < 3, "axt": int(q.zonen.get("spalt", 0)) < 3, "nadler": true, "harpune": q.gelaehmt < 2, "pistole": q.brennt < 1}[fam] and L.ap >= Kampf.waffe_ap() + int(Kampf.aufschlag("spezial")[0]): k.art = "spezial"
+							if L.ap < k.angriff_ap(): break
+							L.ap -= k.angriff_ap(); ang += 1; var c := k.chance(L, q); treff += c; var wa := Waffen.akt(); var hp := q.hp; var s := randi_range(wa.s[0], wa.s[1]) + k.wucht(wa); if c == 0: print("WEIT ", d, " ", Karte.abstand(L.zelle, q.zelle))
+							q.hp = 900 + hp
+							if k.art == "spezial" and Waffen.fam(d) == "nadler":
+								for z in 3: s = int((randi_range(wa.s[0], wa.s[1]) + k.wucht(wa)) * .75); await k._schlag(L, q, k.chance(L, q), s, true, wa.ton, false, 0, 12, "", k.wirkung())
+							else: await k._schlag(L, q, k.chance(L, q), s, not nah, wa.ton, k.art == "spezial" and Waffen.fam(d) == "stange", int(wa.get("brand", 0)), 4 + int(Spiel.attr.auge), "", k.wirkung())
+							q.hp -= 900
+						weg += mini(q.gelaehmt, 7); q.gelaehmt = 0; q.zonen.erase("fest"); if q.zonen.has("liegt"): q.zonen.erase("liegt"); q.zonen["fest"] = true
+						if q.zonen.has("blut"): q.hp -= int(q.zonen.blut[1]); q.zonen.blut[0] -= 1; if q.zonen.blut[0] <= 0: q.zonen.erase("blut")
+						if q.brennt > 0: q.hp -= 6 if k.feuer.size() > 0 else 4; q.brennt -= 1
+						k.feuer = {}
+					runden += r
+				t += " | rs%d %s %4.1f R  −%.1f AP %2d%%" % [rs, "sp" if sp else "no", float(runden) / n, float(weg) / runden, treff / maxi(1, ang)]
+			print("MESSUNG ", t)

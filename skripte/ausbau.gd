@@ -14,7 +14,7 @@ const GEGENSTAENDE := {
 const STREU := [["draht", 1, 2, 26], ["gewebe", 1, 2, 22], ["zelle", 1, 1, 16], ["keramik", 1, 1, 16], ["schaltung", 1, 1, 13], ["watt", 4, 14, 9]]
 ## Was beim Zerlegen herauskommt
 const ZERLEGT := {"schrott": {"schaltung": 1, "draht": 1}, "messer": {"keramik": 1, "zelle": 1}, "haken": {"draht": 3, "zelle": 2}, "axt": {"keramik": 3, "zelle": 2}, "nagler": {"draht": 2, "schaltung": 2, "zelle": 1}, "harpune": {"draht": 4, "schaltung": 2, "zelle": 2},
-	"pistole": {"zelle": 3, "keramik": 2}, "oelzeug": {"gewebe": 3}, "kette": {"keramik": 4, "gewebe": 1}, "taucher": {"keramik": 5, "schaltung": 2, "zelle": 2}, "mantel": {"gewebe": 4, "keramik": 2}, "muenze": {"draht": 1}}
+	"pistole": {"zelle": 3, "keramik": 2}, "oelzeug": {"gewebe": 3}, "kette": {"keramik": 4, "gewebe": 1}, "taucher": {"keramik": 5, "schaltung": 2, "zelle": 2}, "mantel": {"gewebe": 4, "keramik": 2}, "klinge2": {"zelle": 3, "schaltung": 2, "keramik": 2}, "haken2": {"draht": 6, "zelle": 3, "schaltung": 1}, "beil2": {"keramik": 5, "zelle": 4}, "nagler2": {"draht": 4, "schaltung": 4, "zelle": 2}, "harpune2": {"draht": 7, "schaltung": 4, "zelle": 2}, "pistole2": {"zelle": 5, "keramik": 3, "schaltung": 1}, "schlagring": {"keramik": 1}, "schockfaust": {"draht": 2, "zelle": 2}, "kolbenfaust": {"keramik": 4, "zelle": 3, "draht": 2}, "saebel": {"keramik": 2, "zelle": 1, "draht": 1}, "gabel": {"draht": 4, "zelle": 2, "keramik": 1}, "hammer": {"keramik": 5, "draht": 1}, "streuer": {"draht": 3, "schaltung": 2, "keramik": 1}, "gummiharpune": {"draht": 2, "gewebe": 1}, "zuender": {"zelle": 2, "keramik": 1}, "muenze": {"draht": 1}}
 
 ## Teile: Name, Gruppe, Stufen [Wirkung, Preis]
 const TEILE := {

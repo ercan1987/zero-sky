@@ -22,7 +22,7 @@ func _hole() -> void:
 	if not blind: render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func waffe(spr: int) -> void:
-	m.setze_waffe(Strippe3D.WAFFEN.get(spr, "haken")); _merk = []
+	m.setze_waffe(Strippe3D.WAFFEN.get(spr, "haken"), Spiel.waffe); _merk = []
 
 func stelle(anim: int, bild: int, richtung: int) -> void:
 	var n := [anim, bild, richtung]

@@ -105,6 +105,7 @@ const GEWICHT := {"messer": 1.0, "haken": 3.0, "axt": 5.0, "nagler": 4.0, "harpu
 static func gewicht(d: String) -> float:
 	if GEGENSTAENDE.has(d): return float(GEGENSTAENDE[d].gew)
 	if GEWICHT.has(d): return GEWICHT[d]
+	if Waffen.GEGENSTAENDE.has(d): return float(Waffen.GEGENSTAENDE[d].gew)
 	return {"waffe": 3.0, "munition": .05, "heilung": .3, "material": .1, "kram": .2}.get(Daten.GEGENSTAENDE.get(d, {}).get("art", ""), 0.0)
 static func last() -> float:
 	var s := 0.0
@@ -117,7 +118,7 @@ static func ueberladen() -> bool: return last() > traglast() + .05
 # --- Schadensarten --------------------------------------------------------------------------
 const TON := {"treffer": "hieb", "blech": "hieb", "nagler": "stich", "harpune": "stich", "leucht": "hitze", "blitz": "strom", "boje": "strom", "wurf": "hieb"}
 static func art_von(ton: String, fern: bool, waffe := "") -> String:
-	var g: Dictionary = Daten.GEGENSTAENDE.get(waffe, {})
+	var g: Dictionary = Waffen.akt(waffe) if waffe == Spiel.waffe and waffe != "" else Daten.GEGENSTAENDE.get(waffe, {})
 	if g.has("typ"): return g.typ
 	return "stich" if fern and ton in ["blech", "treffer"] else TON.get(ton, "hieb")
 
@@ -131,7 +132,7 @@ static func panzer_bau(f: Figur) -> String:
 const PANZER := {"": [0, 0, 0, 0], "leicht": [0, -1, 0, 1], "mittel": [0, 1, 0, -2], "schwer": [1, 1, -1, -4], "tiefsee": [0, 0, 3, -4], "chitin": [2, 0, 0, -3], "maschine": [0, 2, -2, -3]}
 static func panzer(f: Figur, a: String, rs := -1) -> int:
 	if rs < 0: rs = int(f.daten.get("rs", 0))
-	return maxi(0, rs + int(PANZER[panzer_bau(f)][ARTEN.find(a)]))
+	return maxi(0, rs + int(PANZER[panzer_bau(f)][ARTEN.find(a)]) - int(f.zonen.get("spalt", 0)))
 const RAT := {"leicht": "Trägt Stoff und Folie. Strom schluckt das, Nadeln nicht.", "mittel": "Trägt Keramik. Nadeln prallen ab, Strom geht durch.", "schwer": "Steckt in schwerem Metall. Klingen und Nadeln kannst du vergessen, Strom nicht.", "tiefsee": "Steckt in einem Taucherpanzer. Feuer ist dem egal, Strom nicht.", "chitin": "Der Panzer hält Klingen aus. Strom findet trotzdem hinein.", "maschine": "Blech und Kabel. Nadeln bleiben stecken, Hitze und Strom tun weh."}
 ## Wo es was zu kaufen gibt, zusaetzlich zur Ware der Leute
 const WARE := {"zange": ["helm", "schienen", "zielvisier", "taucher"], "linh": ["maske"], "mettke": ["gummistiefel", "tauchanzug", "kupferhelm", "bleischuhe", "seesack"], "rosa": ["kapuze", "wickel"], "kalle": ["gummistiefel"], "edda": ["maske", "tarnumhang"],
@@ -146,6 +147,7 @@ static func fuelle(laden: Dictionary) -> void:
 const RESTE := {"": ["kapuze", "wickel", "gummistiefel"], "leicht": ["kapuze", "wickel", "tarnumhang", "seesack", "oelzeug"], "mittel": ["helm", "schienen", "knie", "zielvisier", "kette"], "schwer": ["exohelm", "exofaust", "exobeine"], "tiefsee": ["bleischuhe", "kupferhelm"]}
 static func abgelegt(f: Figur) -> String:
 	if Wesen.art(f.id) != "mensch" or f.daten.has("boss"): return ""
+	if randf() < .10: return (["rauchdose", "brandflasche", "schockkugel", "fangnetz"] if Spiel.kapitel == 1 else Waffen.REZEPTE.keys()).pick_random()
 	var b := panzer_bau(f); return RESTE[b].pick_random() if randf() < (.05 if b == "" else .28) else ""
 
 static func rat(f: Figur) -> String: return RAT.get(panzer_bau(f), "")

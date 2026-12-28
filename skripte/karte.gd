@@ -151,7 +151,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	_truemmer = Truemmer.new(); _truemmer.menge = .5 if stand > 0 else 0.0; add_child(_truemmer); _setze_himmel(stand)
 	_ebene.y_sort_enabled = true; add_child(_ebene)
 	add_child(_oben)
-	var fl := Flammen.new(); fl.karte = self; add_child(fl)
+	var fl := Flammen.new(); fl.karte = self; add_child(fl); var ra := Rauch.new(); ra.karte = self; add_child(ra)
 	kampf = Kampf.new(); kampf.karte = self; add_child(kampf)
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
 	_bevoelkere(marken[tor] if marken.has(tor) else start)
@@ -494,6 +494,12 @@ func strahl(a: Vector2, b: Vector2, c: Color) -> void:
 	var l := Line2D.new(); l.width = 5; l.default_color = c; l.z_index = 40; l.points = [a, a.lerp(b, .5) + Vector2(0, -40), b]; l.joint_mode = Line2D.LINE_JOINT_ROUND
 	_oben.add_child(l); var tw := l.create_tween(); tw.tween_property(l, "modulate:a", 0.0, .6); tw.tween_callback(l.queue_free)
 
+## Wirft das Bild eines Dings im Bogen von a nach b
+func wurfbahn(a: Vector2, b: Vector2, bild: String) -> void:
+	var s := Sprite2D.new(); s.texture = load(bild); s.scale = Vector2.ONE * 34.0 / maxf(1, s.texture.get_width()); s.z_index = 45; s.position = a; _oben.add_child(s)
+	var d := clampf(a.distance_to(b) / 900.0, .28, .7); var h := 60.0 + a.distance_to(b) * .22; var tw := s.create_tween()
+	tw.tween_method(func(t: float): s.position = a.lerp(b, t) + Vector2(0, -h * 4 * t * (1 - t)); s.rotation = t * 11, 0.0, 1.0, d); await tw.finished; s.queue_free()
+
 func blitzfeld(zellen: Array) -> void:
 	for z: Vector2i in zellen:
 		var l := Line2D.new(); l.width = 2.5; l.default_color = Color(.6, 1, 1); l.z_index = 40; var p := mitte(z)
@@ -524,7 +530,7 @@ func gruppe(f: Figur) -> String:
 
 ## Wie gefaehrlich wirkst du gerade?
 func drohung() -> float:
-	var s: Array = Daten.GEGENSTAENDE[Spiel.waffe].s
+	var s: Array = Waffen.schaden()
 	return 10.0 + minf(Spiel.stufe, 12) * 2.2 + (s[0] + s[1]) * .45 + 5 * gefolge.size() + 6 * mini(int(Spiel.wut.get(heim, {}).get("tote", 0)), 4)
 
 ## Kampf (true) oder Flucht (false): Mut, eigene Staerke und Freunde in der Naehe gegen deine Bedrohung
@@ -872,7 +878,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			var p := get_global_mouse_position()
 			blick_zu.emit(); schwebt = _unter_maus(p); klick(p)
-		elif e.button_index == MOUSE_BUTTON_RIGHT and zielen: ziele_an(false)
+		elif e.button_index == MOUSE_BUTTON_RIGHT and (zielen or kampf.wurf != ""): kampf.wurf = ""; ziele_an(false)
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			var p := get_global_mouse_position(); var w = _unter_maus(p)
 			if w == null: # beim Ansehen zaehlen auch leere Taschen und man selbst
@@ -921,6 +927,14 @@ func beschreibe(f: Figur) -> String:
 	return "%s, %s (%s)" % [f.anzeigename(), f.daten.get("u", ""), z]
 
 func klick(p: Vector2) -> void:
+	if kampf.wurf != "" and not kampf.aktiv:
+		if schwebt is Figur and not schwebt.tot:
+			var z: Figur = schwebt; var d := kampf.wurf
+			if z.daten.get("kind", false): hinweis.emit("Nein. Nicht auf ein Kind."); Ton.fx("fehler", -10); return
+			if not kampf.wurf_reicht(z.zelle): hinweis.emit("So weit wirfst du nicht."); return
+			kampf.wurf = ""; ziele_an(false); kampf._erstwurf = d; kampf.provoziere(z); if not kampf.aktiv: kampf._erstwurf = ""
+		return
+	if kampf.wurf != "": ziele_an(false); kampf.klick(zelle_bei(p), schwebt); return
 	if zielen:
 		if schwebt is Figur and not schwebt.tot:
 			var z: Figur = schwebt; ziele_an(false); greife_person_an(z)

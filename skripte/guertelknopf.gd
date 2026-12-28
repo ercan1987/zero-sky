@@ -13,11 +13,12 @@ static func neu(h: Hud, i: int) -> Guertelknopf:
 func frisch(dran: bool) -> void:
 	var d: String = Spiel.guertel[nr]; disabled = not dran
 	_b.texture = load(Daten.icon(d)) if d != "" else null; _b.modulate.a = 1.0 if d != "" and Spiel.hat(d) else .25
-	tooltip_text = "Gürtel leer. In der Tasche ein Heilmittel auswählen und an den Gürtel hängen." if d == "" else "%s: %s" % [Daten.GEGENSTAENDE[d].n, Daten.GEGENSTAENDE[d].get("txt", "")]; queue_redraw()
+	tooltip_text = "Gürtel leer. In der Tasche ein Heilmittel oder etwas zum Werfen auswählen und an den Gürtel hängen." if d == "" else "%s: %s" % [Daten.GEGENSTAENDE[d].n, Daten.GEGENSTAENDE[d].get("txt", "")]; queue_redraw()
 
 func _draw() -> void:
 	var g := Stil.EMAILLE_HELL if not disabled else Color("121a24")
 	if is_hovered() and not disabled: g = g.lightened(.10)
+	if Spiel.guertel[nr] != "" and is_instance_valid(hud.karte) and hud.karte.kampf.wurf == Spiel.guertel[nr]: g = Stil.KORALLE.darkened(.45)
 	draw_style_box(Stil.kasten(g, 4), Rect2(Vector2.ZERO, size)); var d: String = Spiel.guertel[nr]
 	if d == "": draw_string(Stil.eng, Vector2(12, 23), "Gürtel", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(Stil.GRAU, .6))
 	else: draw_string(Stil.eng_fett, Vector2(38, 25), str(int(Spiel.inv.get(d, 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Stil.SALZ if Spiel.hat(d) else Color("5d6c78"))

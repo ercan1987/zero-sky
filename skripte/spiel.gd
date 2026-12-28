@@ -127,7 +127,7 @@ func fert(id: String) -> int:
 		"reden": g = 8 + a.stimme * 5
 		"mechanik": g = 8 + a.kopf * 5
 		"heilen": g = 8 + a.kopf * 3 + a.auge * 2
-		"schleichen": g = 8 + a.flink * 5
+		"schleichen": g = 8 + a.flink * 5 + (8 if waffe != "faust" and Waffen.fam(waffe) == "klinge" and Waffen.umbau("b", waffe) else 0)
 		"handeln": g = 8 + a.stimme * 3 + a.kopf * 2
 		"hacken": g = 8 + a.kopf * 4 + a.auge
 	g += int(bonus.get(id, 0))

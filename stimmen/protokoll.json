@@ -4678,5 +4678,59 @@
 "sek": 15.5,
 "versuche": 1,
 "gehoert": "40 Liter Wasser am Tag, nur für diese zwei Hände. Es gibt Leute, die nennen das Verschwendung. Die kommen dann mit einer offenen Wunde und nennen es anders. Zeigen sie ihre. Gut, sie waschen sich auch. Nehmen sie das hier mit."
+},
+"b75aff8cc2d4": {
+"wer": "linh",
+"guete": 0.126,
+"fehler": 0.126,
+"stimme": 0.81,
+"sek": 13.9,
+"versuche": 3,
+"gehoert": "In ein geschlossenes Loch mit 2400 Leuten, die noch nie eine Erkältung hatten? Du weißt die Antwort, du wolltest nur, dass sie jemand anderes sagt. Es tut mir leid. Setz dich. Der Stuhl ist sauber."
+},
+"80e42c06d1d1": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 2.6,
+"versuche": 1,
+"gehoert": "Du bist schnell. Sie hat mehr Beine."
+},
+"2af2fba39d09": {
+"wer": "tor",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.86,
+"sek": 13.1,
+"versuche": 1,
+"gehoert": "Du liegst hinter einem kupfernden Pferd und hältst den Atem an. Sie tastet über den Stein, findet deinen Fußabdruck und deckt ihn zu, als könnte er sich erkälten. Dann setzt sie sich wieder."
+},
+"88f757ea313a": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 15.2,
+"versuche": 1,
+"gehoert": "200 Jahre hat sie da oben gestanden. Jetzt fällt sie vier Pferde, eine Göttin und sechs Tonnen Kupfer. Als der Staub sich legt, bewegt sich unter den Pferden noch ein Bein, es schiebt die Eier zusammen, dann bewegt es sich nicht mehr."
+},
+"0570d691cbbd": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 14.5,
+"versuche": 1,
+"gehoert": "Drei Umdrehungen, vier, fünf. Der Kern liegt warm in deiner Hand. Sie hat nichts gemerkt. Erst als du am Boot bist, hörst du sie. Es ist kein Schrei. Es klingt, als würde jemand in einer leeren Wohnung Schubladen aufziehen."
+},
+"51cd974d0428": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 12.5,
+"versuche": 1,
+"gehoert": "Sie riecht ihn bevor du fertig bist, ein Bein, noch eins, und dann geht sie an dir vorbei, so vorsichtig, wie nur sehr große Tiere gehen. Du hast ungefähr so lange wie drei Fische reichen."
 }
 }

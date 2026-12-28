@@ -31,8 +31,8 @@ func _ready() -> void:
 	_waffe = Waffenkarte.new(); _waffe.hud = self; _waffe.pressed.connect(func(): Ton.fx("klick", -10)); _waffe.pressed.connect(ziele); h.add_child(_waffe)
 	var g := _raster(h, 2)
 	for a: String in Kampf.ARTEN:
-		var b := Aktionsknopf.neu(a, Kampf.ARTEN[a][0], str(_arten.size() + 1), func(): waehle_art(a), Vector2(114, 54)); b.farbe = Stil.KORALLE; _arten[a] = b; g.add_child(b)
-	_arten.normal.tooltip_text = "Normaler Angriff zu den Kosten der Waffe"; _arten.gezielt.tooltip_text = "Rumpf, Beine, Arme oder Kopf: jede Zone wirkt anders. +2 AP"; _arten.laehmen.tooltip_text = "−10 % Treffer, +1 AP. Das Ziel verliert 3 AP"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate"
+		var b := Aktionsknopf.neu(a, Kampf.ARTEN[a][0], str(_arten.size() + 1), func(): waehle_art(a), Vector2(122, 54)); b.farbe = Stil.KORALLE; _arten[a] = b; g.add_child(b)
+	_arten.normal.tooltip_text = "Normaler Angriff zu den Kosten der Waffe"; _arten.gezielt.tooltip_text = "Rumpf, Beine, Arme oder Kopf: jede Zone wirkt anders. +2 AP"; _arten.hacken.tooltip_text = "4 AP, braucht keine Waffe. Überlastet Drohnen und Implantate"
 	var v := _raster(h, 1)
 	_wechsel = Aktionsknopf.neu("wechseln", "Waffe", "Q", wechsle_waffe, Vector2(138, 54)); _wechsel.tooltip_text = "Wechselt zwischen deinen beiden Händen. Ist die zweite leer, kommt die nächste Waffe aus der Tasche. Im Kampf 1 AP"; v.add_child(_wechsel)
 	_heil = Aktionsknopf.neu("heilen", "Heilen", "H", heile, Vector2(138, 54)); _heil.tooltip_text = "Benutzt das passende Heilmittel aus der Tasche. Im Kampf 2 AP"; v.add_child(_heil)
@@ -74,7 +74,8 @@ func frisch() -> void:
 	_waffe.frisch(); _pegel.queue_redraw()
 	for a in _arten:
 		_arten[a].disabled = not dran; _arten[a].an = k.art == a
-		_arten[a].setze(Kampf.ARTEN[a][0], "%d AP" % (Kampf.HACK_AP if a == "hacken" else Kampf.waffe_ap() + int(Kampf.ARTEN[a][1])))
+		_arten[a].setze(Waffen.zug()[0] if a == "spezial" else Kampf.ARTEN[a][0], "%d AP" % (Kampf.HACK_AP if a == "hacken" else Kampf.waffe_ap() + int(Kampf.aufschlag(a)[0])))
+	var zu := Waffen.zug(); _arten.spezial.zeichen = "zug_" + Waffen.fam(); _arten.spezial.tooltip_text = "%s: %s.\n+%d AP%s" % [zu[0], zu[3], zu[1], ", %d %% Treffer" % zu[2] if zu[2] != 0 else ""]
 	var w := _waffen(); _wechsel.disabled = not dran or w.size() < 2; for gk in _guertel: gk.frisch(dran)
 	_wechsel.setze("Wechseln", Daten.GEGENSTAENDE[Spiel.waffe2].n if Spiel.waffe2 != "" else "%d dabei" % (w.size() - 1))
 	var hm := _heilmittel(); _heil.disabled = not dran or hm == "" or Spiel.hp >= Spiel.max_hp()
@@ -98,12 +99,12 @@ func _mittig() -> void:
 ## Waffe anklicken: Zielmodus an oder aus
 func ziele() -> void:
 	if karte.kampf.aktiv and (karte.kampf.am_zug != karte.strippe or karte.kampf.beschaeftigt): return
-	karte.ziele_an(not karte.zielen)
+	karte.kampf.wurf = ""; karte.ziele_an(not karte.zielen)
 
 func waehle_art(a: String) -> void:
 	var k := karte.kampf
 	if k.aktiv and k.am_zug != karte.strippe: return
-	k.art = a; Ton.fx("klick", -10)
+	k.art = a; k.wurf = ""; Ton.fx("klick", -10)
 	if not k.aktiv: karte.ziele_an(true)
 	frisch()
 
@@ -187,9 +188,18 @@ func greife_guertel(i: int) -> void:
 	if d == "": haupt._umschalten("Tasche", func(): return Tasche.neu(haupt, "inhalt")); return
 	if not Spiel.hat(d): melde("Kein %s mehr." % Daten.GEGENSTAENDE[d].n); return
 	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
+	if Daten.GEGENSTAENDE[d].art == "wurf": nimm_wurf(d); return
 	if Spiel.hp >= Spiel.max_hp() and Spiel.wunden.is_empty(): melde("Du hast noch alle Lebenspunkte."); return
 	if k.aktiv: k.heile_im_kampf(d)
 	else: Spiel.heile(d)
+
+## Etwas zum Werfen in die Hand nehmen: danach ein Feld oder jemanden anklicken. Noch einmal steckt es wieder weg
+func nimm_wurf(d: String) -> void:
+	var k := karte.kampf
+	if k.aktiv and (k.am_zug != karte.strippe or k.beschaeftigt): return
+	if k.wurf == d: k.wurf = ""; karte.ziele_an(false); frisch(); return
+	if k.aktiv and karte.strippe.ap < Waffen.WURF_AP: melde("Zu wenig Aktionspunkte (%d nötig)." % Waffen.WURF_AP); return
+	k.wurf = d; Ton.fx("nehmen"); karte.ziele_an(true); melde("%s in der Hand. Klick wirft, Rechtsklick steckt sie weg." % Daten.GEGENSTAENDE[d].n if d != "fangnetz" else "Fangnetz in der Hand. Klick wirft, Rechtsklick steckt es weg."); frisch()
 
 # --- Meldungen -------------------------------------------------------------------
 func melde(t: String, c := Stil.SALZ) -> void:
@@ -231,6 +241,7 @@ func _figurtext(s: Figur) -> String:
 	if s.daten.get("kind", false): return t + "\nNein. Nicht auf ein Kind."
 	var g := k.warum_nicht(s)
 	t += "\n%d / %d Leben\n" % [s.hp, s.hp_max]
+	if k.wurf != "": return t + ("%s werfen · %d AP" % [Daten.GEGENSTAENDE[k.wurf].n, Waffen.WURF_AP] if k.wurf_reicht(s.zelle) else "Zu weit weg zum Werfen")
 	if g == "": t += "%d %% Treffer · %d AP" % [k.chance(karte.strippe, s), k.angriff_ap()]
 	elif not k.aktiv and not g.begins_with("Keine Mun"): t += "Du gehst erst näher heran"
 	else: t += g
@@ -240,10 +251,12 @@ func _figurtext(s: Figur) -> String:
 		if n > 0: t += "\n%d %s helfen" % [n, "würde" if n == 1 else "würden"]
 	elif s.flieht: t += "\nFlieht"
 	if s.rolle != "" and s.feindlich: t += "\n" + str(s.daten.u)
-	for zo in s.zonen: if zo != "auge" or s.zonen.auge > 0: t += "\n" + {"arm": "Arm getroffen", "bein": "Lahm", "auge": "Geblendet", "schlauch": "Schlauch gekappt", "lampe": "Lampe zerschlagen", "flasche": "Flasche leck"}.get(zo, zo)
+	for zo in s.zonen: if zo != "auge" or s.zonen.auge > 0: t += "\n" + {"arm": "Arm getroffen", "bein": "Lahm", "auge": "Geblendet", "schlauch": "Schlauch gekappt", "lampe": "Lampe zerschlagen", "flasche": "Flasche leck", "blut": "Blutet", "liegt": "Am Boden", "netz": "Im Netz", "entw": "Ohne Waffe", "fest": "Steht fest", "spalt": "Rüstung −%d" % int(s.zonen.get("spalt", 0))}.get(zo, zo)
+	if g == "" and Waffen.fam() == "klinge" and k.art != "hacken" and k.von_hinten(karte.strippe, s) > 1.0: t += "\nVon hinten: doppelter Schaden"
+	if g == "" and k.art != "hacken" and k.im_rauch(karte.strippe.zelle, s.zelle) and Daten.GEGENSTAENDE[Spiel.waffe].f == "schiessen": t += "\nRauch −38 %"
 	if s.feindlich and karte.wert(s.zelle) == 2: t += "\nSteht im Wasser"
 	var wi := k.windwert(karte.strippe.zelle, s.zelle) if k.aktiv else 0
-	if g == "" and k.art != "hacken" and int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2:
+	if g == "" and k.art != "hacken" and Daten.GEGENSTAENDE[Spiel.waffe].f == "schiessen":
 		if wi != 0: t += "\nWind %+d %%" % wi
 		if k.deckung(karte.strippe.zelle, s.zelle): t += "\nDeckung −18 %"
 	return t

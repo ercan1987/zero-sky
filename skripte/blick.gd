@@ -88,7 +88,7 @@ static func figur(k: Karte, f: Figur) -> Array:
 	else:
 		var w: String = f.daten.get("waffe", "faust")
 		if not tier and w != "faust": z.append("Trägt: %s." % Daten.GEGENSTAENDE[w].n)
-		var s: Array = f.daten.get("s", [2, 5]); var wucht: float = float(f.hp_max) * (s[0] + s[1]) / 2.0; var du: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]; var ich: float = float(Spiel.hp + Spiel.schutz() * 6) * (du.s[0] + du.s[1]) / 2.0 * 1.35
+		var s: Array = f.daten.get("s", [2, 5]); var wucht: float = float(f.hp_max) * (s[0] + s[1]) / 2.0; var du: Dictionary = Waffen.akt(); var ich: float = float(Spiel.hp + Spiel.schutz() * 6) * (du.s[0] + du.s[1]) / 2.0 * 1.35
 		if f.id == "kira" and not f.feindlich: z.append("Auf deiner Seite.")
 		elif wucht < ich * .45: z.append("Gegen dich hätte %s keine Chance." % ("das" if tier else "so jemand"))
 		elif wucht < ich: z.append("Das könntest du gewinnen, aber es würde wehtun.")

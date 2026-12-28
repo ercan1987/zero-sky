@@ -35,7 +35,8 @@ func _zeige() -> void:
 
 static func _info(d: String) -> String:
 	var g: Dictionary = Daten.GEGENSTAENDE[d]; var t: String = g.get("txt", "")
-	if g.art == "waffe": t = "Schaden %d bis %d, %d AP, Reichweite %d\n%s" % [g.s[0], g.s[1], g.ap, g.rw, t]
+	if g.art == "waffe": t = "%s. Schaden %d bis %d, %d AP, Reichweite %d\n%s.\n%s" % [Waffen.ART[Waffen.fam(d)].n, g.s[0], g.s[1], g.ap, g.rw, Waffen.ART[Waffen.fam(d)].immer, t]
+	if g.art == "wurf": t = "%s.\n%s" % [Waffen.WURFTEXT[d], t]
 	if g.art == "ruestung": t = "%s, %s. %s\n%s" % [Tracht.PLAETZE[g.platz], Tracht.BAU[g.bau], ", ".join(Tracht.vergleich(d).map(func(x): return "%s %d → %d" % x)), t]
 	return t
 

@@ -7,7 +7,7 @@ signal beendet(sieg: bool)
 signal zonenwahl(ziel: Figur)
 
 const WIND := ["O", "SO", "S", "SW", "W", "NW", "N", "NO"]
-const ARTEN := {"normal": ["Normal", 0, 0], "gezielt": ["Gezielt", 2, 0], "laehmen": ["Lähmen", 1, -10], "hacken": ["Hacken", 0, 0]}
+const ARTEN := {"normal": ["Normal", 0, 0], "gezielt": ["Gezielt", 2, 0], "spezial": ["Spezial", 1, -10], "hacken": ["Hacken", 0, 0]}
 ## Koerperzonen fuer gezielte Angriffe: Name, Aufschlag auf die Trefferchance, Wirkung
 const ZONEN := {
 	"rumpf": ["Rumpf", 20, "Ein Viertel mehr Schaden"],
@@ -36,6 +36,11 @@ var schnell := false
 var zone := ""
 ## Brennende Felder: {zelle: Runden}
 var feuer := {}
+## Rauch: {zelle: Runden}
+var rauch := {}
+var _hinterhalt := false   # Erstschlag aus dem Schleichen
+## Was gerade zum Werfen in der Hand liegt
+var wurf := ""
 ## Felder in Laufweite, auf denen Schuetzen dich schlechter treffen
 var schutzfelder := {}
 var _totmann := false
@@ -44,10 +49,17 @@ static var zuege := 0
 static var untaetig: Array = []
 var _geschossen := false
 var _erst: Figur   # Ziel des Erstschlags
+var _erstwurf := ""
 var _schreck: Figur  # wer angegriffen wurde; alle anderen brauchen in Runde 1 einen Moment
 
 static func waffe_ap() -> int:
-	return int(Daten.GEGENSTAENDE[Spiel.waffe].ap)
+	return int(Waffen.akt().ap)
+
+## Aufschlag der Angriffsart: AP und Trefferchance. Der besondere Angriff haengt an der Waffe
+static func aufschlag(a: String) -> Array:
+	if a == "spezial": var z := Waffen.zug(); return [0 if Waffen.fam() == "axt" and Waffen.umbau("a") else z[1], z[2]]
+	if a == "gezielt" and Waffen.fam() == "harpune" and Waffen.umbau("a"): return [1, 0]
+	return [ARTEN[a][1], ARTEN[a][2]]
 
 ## Du greifst jemanden an, der dir nichts getan hat
 func provoziere(z: Figur) -> void:
@@ -127,6 +139,7 @@ func beginne(g: String, erst: Figur = null) -> void:
 		f.weg.clear()
 		if not f.tot: f.position = karte.mitte(f.zelle); f._aktualisiere(); f.spiele(0)
 	karte.strippe.hp = Spiel.hp; karte.strippe.hp_max = Spiel.max_hp(); karte.strippe.brennt = 0; karte.strippe.gelaehmt = 0
+	_hinterhalt = erst != null and Spiel.schleicht; rauch = {}
 	Spiel.schleicht = false
 	reihe = [karte.strippe]
 	for f in karte.gefolge: if not duell and not g.begins_with("ring") and not f.tot: reihe.append(f)
@@ -155,6 +168,8 @@ func _laufe() -> void:
 			Bosse.runde(self); if _pruefe_ende(): return
 		for q in feuer.keys():
 			feuer[q] -= 1; if feuer[q] <= 0: feuer.erase(q)
+		for q in rauch.keys():
+			rauch[q] -= 1; if rauch[q] <= 0: rauch.erase(q)
 		_verstaerkung()
 		for f in reihe.duplicate():
 			if not aktiv: return
@@ -176,6 +191,15 @@ func _zug(f: Figur) -> void:
 	if _schreck and runde == 1 and f != karte.strippe and not f.ist_begleiter and f != _schreck: f.ap = f.ap / 2
 	if f.gelaehmt > 0: f.ap = maxi(1, f.ap - f.gelaehmt); f.gelaehmt = 0
 	if f.zonen.get("auge", 0) > 0: f.zonen.auge -= 1
+	if f.zonen.has("fest"): f.zonen.erase("fest")
+	if f.zonen.has("liegt"): f.zonen.erase("liegt"); f.zonen["fest"] = true; karte.schwebetext(f.position, "Rappelt sich auf", Stil.GRAU, 22)
+	if f.zonen.has("netz"):
+		f.zonen.netz -= 1; if f.zonen.netz <= 0: f.zonen.erase("netz"); karte.schwebetext(f.position, "Befreit sich", Stil.GRAU, 22)
+	if f.zonen.has("blut"):
+		var bl: Array = f.zonen.blut; bl[0] -= 1; if bl[0] <= 0: f.zonen.erase("blut")
+		if not schnell: karte.blut.treffer(f, f.position, .35)
+		_schade(f, bl[1], null, false, "Blutung"); await _warte(.3)
+		if f.tot or not aktiv: return
 	if f == karte.strippe and "nanoblut" in Spiel.talente and Spiel.hp < Spiel.max_hp(): f.hp = mini(f.hp + 3, f.hp_max); Spiel.hp = f.hp; Spiel.geaendert.emit(); karte.schwebetext(f.position, "+3", Stil.WASSER, 24)
 	if feuer.has(f.zelle) and not (f == karte.strippe and Tracht.satz("tiefsee")): f.brennt = maxi(f.brennt, 2)
 	elif f.brennt > 0 and karte.wert(f.zelle) == 2: f.brennt = 0; karte.schwebetext(f.position, "Gelöscht", Stil.WASSER, 24)
@@ -189,7 +213,8 @@ func _zug(f: Figur) -> void:
 		Ton.fx("zug", -6)
 		if _erst:
 			var z := _erst; _erst = null
-			if not z.tot: greife_an(z)
+			if _erstwurf != "": var ew := _erstwurf; _erstwurf = ""; wirf(ew, z.zelle)
+			elif not z.tot: greife_an(z)
 		while aktiv and am_zug == f and not f.tot: await get_tree().process_frame
 	else:
 		beschaeftigt = true; _geschossen = false; zug_gewechselt.emit()
@@ -204,7 +229,7 @@ func _warte(s: float) -> void:
 
 func beende_zug() -> void:
 	if aktiv and am_zug == karte.strippe and not beschaeftigt:
-		am_zug = null; reichweite = {}; wegvorschau = []
+		am_zug = null; reichweite = {}; wegvorschau = []; wurf = ""
 
 ## Nur noch Fluechtende uebrig: laufen lassen
 ## Nimmt gerade am Kampf teil und muss deshalb zu sehen sein
@@ -233,6 +258,7 @@ func lege_ab() -> void:
 # --- Laufweite -----------------------------------------------------------------------
 func _felder(f: Figur, ap: int) -> Dictionary:
 	var kosten := {f.zelle: 0}; _vor = {}
+	if f.zonen.has("netz"): return kosten
 	var offen: Array = [[0, f.zelle]]
 	var belegt := {}
 	for g in karte.figuren:
@@ -275,11 +301,12 @@ func maus(z: Vector2i) -> void:
 
 func klick(z: Vector2i, ziel: Variant) -> void:
 	if am_zug != karte.strippe or beschaeftigt: return
+	if wurf != "": wirf(wurf, ziel.zelle if ziel is Figur else z); return
 	if ziel is Figur and not ziel.tot:
 		if ziel.feindlich or ziel.daten.has("fass"): greife_an(ziel)
 		else: karte.hinweis.emit(karte.beschreibe(ziel))
 		return
-	if reichweite.has(z):
+	if reichweite.has(z) and wurf == "":
 		var k: int = reichweite[z]; var p := _weg(z)
 		if p.is_empty(): return
 		beschaeftigt = true; wegvorschau = []; karte.strippe.geschw = 5.5; karte._folge = true
@@ -306,7 +333,7 @@ func deckung(a: Vector2i, b: Vector2i) -> bool:
 	return false
 
 func angriff_ap() -> int:
-	return HACK_AP if art == "hacken" else waffe_ap() + int(ARTEN[art][1])
+	return HACK_AP if art == "hacken" else waffe_ap() + int(aufschlag(art)[0])
 
 func chance(v: Figur, z: Figur) -> int:
 	var d := Karte.abstand(v.zelle, z.zelle)
@@ -314,29 +341,37 @@ func chance(v: Figur, z: Figur) -> int:
 	if v == karte.strippe and art == "hacken":
 		return 0 if d > HACK_RW or not karte.sicht(v.zelle, z.zelle) else int(clampf(18 + Spiel.fert("hacken") + (10 if int(z.daten.get("hack", 0)) == 2 else 0) - d * 2, 5, 95))
 	if v == karte.strippe:
-		var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
-		fern = int(w.rw) > 2
-		c = 22 + Spiel.fert(w.f) + int(Spiel.attr.auge) * 2 + int(ARTEN[art][2]) + 4 * Ausbau.stufe("w_" + Spiel.waffe)
+		var w := Waffen.akt()
+		fern = _fernwaffe(w)
+		c = 22 + Spiel.fert(w.f) + int(Spiel.attr.auge) * 2 + int(aufschlag(art)[1]) + (10 if Waffen.fam() == "nadler" and Waffen.umbau("a") else (8 if Waffen.fam() == "axt" and Waffen.umbau("a") else 0)) + 4 * Ausbau.stufe("w_" + Spiel.waffe)
 		if art == "gezielt": c += int(zonen_von(z).get(zone if zone != "" else "rumpf", ZONEN.rumpf)[1])
 		if d > int(w.rw) + .5: return 0
 	else:
 		var rw := int(v.daten.get("rw", Daten.GEGENSTAENDE[v.daten.get("waffe", "faust")].rw))
-		fern = rw > 2; c = 8 + float(v.daten.fert) - (25 if v.zonen.get("auge", 0) > 0 else 0) - (10 if v.zonen.has("arm") else 0)
+		fern = rw > 2; c = 8 + float(v.daten.fert) - (99 if v.zonen.has("netz") and not fern else 0) - (25 if v.zonen.get("auge", 0) > 0 else 0) - (10 if v.zonen.has("arm") else 0)
 		if d > rw + .5: return 0
 	if fern:
 		if not karte.sicht(v.zelle, z.zelle): return 0
 		c -= maxf(0, d - 3) * 3.2; c += windwert(v.zelle, z.zelle)
 		if deckung(v.zelle, z.zelle): c -= 18
 		if d < 1.6: c -= 12
+		if im_rauch(v.zelle, z.zelle): c -= 38
 	c -= Spiel.ausweichen() if z == karte.strippe else int(z.daten.get("aus", 0))
+	if z.zonen.has("liegt") or z.zonen.has("netz"): c += 20
 	return int(clampf(c, 5, 95))
+
+static func _fernwaffe(w: Dictionary) -> bool: return w.f == "schiessen"
+
+func im_rauch(a: Vector2i, b: Vector2i) -> bool:
+	if rauch.is_empty(): return false
+	return rauch.has(a) or rauch.has(b) or karte.linie(a, b).any(func(q): return rauch.has(q))
 
 func warum_nicht(z: Figur) -> String:
 	if z.daten.has("fass") and art == "hacken": return "Ein Fass hat kein Netz."
-	var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
+	var w := Waffen.akt()
 	if karte.strippe.ap < angriff_ap(): return "Zu wenig Aktionspunkte (%d nötig)." % angriff_ap()
 	if art == "hacken": return "" if chance(karte.strippe, z) > 0 else "Kein Signal."
-	if w.has("mun") and not Spiel.hat(w.mun): return "Keine Munition: %s." % Daten.GEGENSTAENDE[w.mun].n
+	if w.has("mun") and not Spiel.hat(w.mun, _schuss()): return "Keine Munition: %s." % Daten.GEGENSTAENDE[w.mun].n
 	if Karte.abstand(karte.strippe.zelle, z.zelle) > int(w.rw) + .5: return "Außer Reichweite."
 	if chance(karte.strippe, z) == 0: return "Keine freie Schusslinie."
 	return ""
@@ -352,7 +387,7 @@ func greife_an(z: Figur) -> void:
 	if art == "gezielt" and zone == "":
 		if schnell or z.daten.has("fass") or z.daten.is_empty(): zone = "rumpf"
 		else: zonenwahl.emit(z); return
-	var w: Dictionary = Daten.GEGENSTAENDE[Spiel.waffe]
+	var w := Waffen.akt()
 	beschaeftigt = true; wegvorschau = []
 	karte.strippe.ap -= angriff_ap()
 	if art == "hacken":
@@ -361,19 +396,19 @@ func greife_an(z: Figur) -> void:
 		if aktiv and not _feinde_da(): am_zug = null; return
 		if aktiv: _berechne(); zug_gewechselt.emit()
 		return
-	if w.has("mun"): Spiel.nimm(w.mun, 1)
-	var s := randi_range(w.s[0], w.s[1])
-	if w.f == "nahkampf": s += Spiel.wert("kraft") / 2 + (4 if "hydraulik" in Spiel.talente else 0) + Tracht.mod("wucht")
+	if w.has("mun"): Spiel.nimm(w.mun, _schuss())
+	if art == "spezial" and Waffen.fam() == "nadler": await _dauerfeuer(z); return
+	var s := randi_range(w.s[0], w.s[1]) + wucht(w)
 	if zone == "rumpf" and art == "gezielt": s = int(s * 1.25)
 	var wb := Ausbau.stufe("w_" + Spiel.waffe); s = int(s * (1.0 + .12 * wb)) + wb
 	var zo := zone if art == "gezielt" else ""; zone = ""
-	await _schlag(karte.strippe, z, chance(karte.strippe, z), s, int(w.rw) > 2, w.ton, art == "laehmen", int(w.get("brand", 0)), 4 + int(Spiel.attr.auge) + (15 if "kaltauge" in Spiel.talente else 0) + (8 if Ausbau.stufe("visier") > 2 else 0) + Tracht.mod("krit") + (28 if zo == "auge" else (10 if zo != "" else 0)), zo)
+	await _schlag(karte.strippe, z, chance(karte.strippe, z), s, _fernwaffe(w), w.ton, art == "spezial" and Waffen.fam() == "stange", int(w.get("brand", 0)), 4 + int(Spiel.attr.auge) + (15 if "kaltauge" in Spiel.talente else 0) + (8 if Ausbau.stufe("visier") > 2 else 0) + Tracht.mod("krit") + (28 if zo == "auge" else (10 if zo != "" else 0)), zo, wirkung())
 	beschaeftigt = false
 	if aktiv and not _feinde_da(): am_zug = null; return
 	if aktiv: _berechne(); zug_gewechselt.emit()
 
-func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm := false, brand := 0, krit := 5, zo := "") -> void:
-	_still = 0
+func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm := false, brand := 0, krit := 5, zo := "", wirk := {}) -> void:
+	_still = 0; var hinten := 1.0 if fern or z.daten.has("fass") else von_hinten(v, z)
 	v.blicke(z.zelle); v.spiele(2)
 	await _warte(.22 if not fern else .24)
 	if fern:
@@ -388,7 +423,7 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		if v.anim == 2: v.spiele(0)
 		return
 	if z.daten.has("fass"):
-		if randi() % 100 < c: explodiere(z)
+		if randi() % 100 < c: explodiere(z); _hinterhalt = false
 		else: Ton.fx("daneben", -4, 1.0, z.position); karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
 		await _warte(.5)
 		if v.anim == 2: v.spiele(0)
@@ -407,12 +442,14 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		var rs := Spiel.schutz_gegen(ar) if z == karte.strippe else Tracht.panzer(z, ar)
 		if z.daten.has("boss"): var sf := Boss.schutz(self, v, z, zo) if z.daten.boss == "abholer" else Bosse.schutz(self, v, z, zo); rs = Tracht.panzer(z, ar, sf[0]) if sf[0] > 0 and sf[0] < 50 else sf[0]; s = int(s * sf[1])
 		if fern and ton == "harpune": rs = rs / 2
+		if v == karte.strippe and hinten > 1.0 and wirk.get("fam", "") == "klinge": s = int(s * hinten); karte.schwebetext(z.position + Vector2(0, -46), "Aus dem Schatten" if hinten > 2.5 else "Von hinten", Stil.SENF, 24)
+		elif v == karte.strippe and _hinterhalt: s = int(s * 1.4)
 		s = maxi(1, s - rs)
 		if not fern: Ton.fx(_nahklang(v, ton), -3, 1.0, z.position)
 		var stoff := Wesen.art(z.id)
 		Ton.fx("treffer_blech" if stoff in ["maschine", "falke"] else ("treffer_kaefer" if stoff in ["krabbe", "kaefer"] else "treffer_fleisch"), -4 if fern or k else -8, 1.0, z.position)
 		if k and stoff != "maschine": Ton.fx("platsch", -6, 1.0, z.position)
-		if lahm: z.gelaehmt = 1 if z == karte.strippe and Tracht.mod("stand") > 0 else 3; karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −3 AP", Stil.WASSER, 22)
+		if lahm: z.gelaehmt = 1 if z == karte.strippe and Tracht.mod("stand") > 0 else (5 if v == karte.strippe and Waffen.umbau("b") else 3); karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −%d AP" % z.gelaehmt, Stil.WASSER, 22)
 		if brand > 0 and not (z == karte.strippe and Tracht.satz("tiefsee")): z.brennt = brand
 		if v == karte.strippe and not fern and "kielholer" in Spiel.talente: z.gelaehmt += 1
 		if z.daten.has("boss") and zo != "":
@@ -423,11 +460,15 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 			z.zonen[zo] = true
 		elif zo == "auge": z.zonen["auge"] = 2; karte.schwebetext(z.position + Vector2(0, 30), "Geblendet", Stil.WASSER, 22)
 		var nass := ton == "blitz" and karte.wert(z.zelle) == 2; var stelle := z.zelle
+		_wirke(v, z, s, k, wirk)
 		_schade(z, s, v, k)
+		if wirk.has("zieh") and is_instance_valid(z) and not z.tot: await _einholen(v, z)
 		if nass: _strom(stelle, maxi(3, s / 2), z)
 	else:
 		if fern: Ton.fx("daneben", -4, 1.0, z.position)
 		karte.schwebetext(z.position, "Daneben", Stil.GRAU, 24)
+	if v == karte.strippe: _hinterhalt = false
+	if is_instance_valid(z) and not z.tot and not fern and z.gelaehmt < 4: z.blicke(v.zelle)
 	await _warte(.42)
 	if v.anim == 2: v.spiele(0)
 	if z.anim == 3: z.spiele(0)
@@ -441,7 +482,7 @@ func _nahklang(v: Figur, ton: String) -> String:
 	if ton == "blitz": return "hieb_schock"
 	if ton == "blech": return "hieb_axt"
 	var w: String = Spiel.waffe if v == karte.strippe else str(v.daten.get("waffe", "faust"))
-	return "hieb_klinge" if w in ["messer", "klinge2"] else "hieb_faust"
+	return "hieb_klinge" if Waffen.FAM.get(w, "") == "klinge" else "hieb_faust"
 
 ## Hacken: Drohnen brennen durch, Implantate setzen aus
 func _hacke(z: Figur) -> void:
@@ -615,6 +656,7 @@ func _ki_gewoehnlich(f: Figur) -> void:
 		var w: Dictionary = Daten.GEGENSTAENDE[f.daten.get("waffe", "faust")]
 		var kosten := int(f.daten.get("wap", w.ap)); var sch: Array = f.daten.get("s", w.s); var rw := int(f.daten.get("rw", w.rw))
 		if await _rolle(f, ziele): continue
+		if await _wirft_was(f, ziele): continue
 		if rw > 2 and f.ap >= kosten and not f.ist_begleiter:
 			var fa := _lohnendes_fass(f, ziele)
 			if fa: f.ap -= kosten; _geschossen = true; await _schlag(f, fa, chance(f, fa), 1, true, f.daten.get("ton", w.ton)); if karte.strippe.tot or not _feinde_da(): return
@@ -768,6 +810,152 @@ func _strom(von: Vector2i, s: int, ausser: Figur) -> void:
 		if f == ausser or f.tot or f.phantom or f.daten.has("fass") or not netz.has(f.zelle) or f.daten.get("kind", false): continue
 		if not (f in reihe): continue
 		f.gelaehmt = maxi(f.gelaehmt, 1); _schade(f, maxi(1, s - (Spiel.schutz_gegen("strom") if f == karte.strippe else 0)), null, false, "Strom im Wasser")
+
+# --- Waffenarten ---------------------------------------------------------------------------
+## Muskeln fuer den Nahkampf, ein gutes Auge fuer Schusswaffen
+func wucht(w: Dictionary) -> int:
+	return Spiel.wert("kraft") / 2 + (4 if "hydraulik" in Spiel.talente else 0) + Tracht.mod("wucht") if w.f == "nahkampf" else int(Spiel.attr.auge) / 2
+
+## So viel Munition braucht der gewaehlte Angriff
+func _schuss() -> int:
+	if art != "spezial": return 1
+	return {"nadler": 4 if Waffen.umbau("b") else 3, "pistole": 2}.get(Waffen.fam(), 1)
+
+## Was der Treffer ausser Schaden noch tut
+func wirkung() -> Dictionary:
+	var f := Waffen.fam(); var sp := art == "spezial"; var r := {"fam": f}
+	match f:
+		"faust":
+			if sp: r["um"] = true
+			r["entw"] = true
+			if Waffen.umbau("b"): r["ap"] = 1
+		"klinge": if sp: r["blut"] = [4 if Waffen.umbau("a") else 3, 5 if Waffen.umbau("a") else 3]
+		"stange": if not sp: r["ap"] = 1
+		"axt": r["spalt"] = (3 if sp else 1) * (2 if Waffen.umbau("b") else 1)
+		"harpune": if sp: r["zieh"] = true
+		"pistole": if sp: r["flamme"] = true
+	return r
+
+func _wirke(v: Figur, z: Figur, s: int, krit: bool, w: Dictionary) -> void:
+	if w.is_empty(): return
+	var gross: bool = z.daten.has("boss"); var wo := z.position + Vector2(0, 30); var a := Wesen.art(z.id)
+	if w.has("ap") and z.gelaehmt < 2: z.gelaehmt += int(w.ap)
+	if w.has("blut") and a != "maschine" and a != "falke":
+		z.zonen["blut"] = [w.blut[0], int(w.blut[1]) + s / 6]; karte.schwebetext(wo, "Blutet", Stil.KORALLE, 22)
+	if w.has("spalt") and Tracht.panzer(z, "hieb") > 0:
+		z.zonen["spalt"] = mini(int(z.zonen.get("spalt", 0)) + int(w.spalt), 4 if gross else 12); karte.schwebetext(wo, "Rüstung −%d" % int(w.spalt), Stil.SENF, 22)
+	if w.has("um") and z.zonen.has("fest"): z.gelaehmt = maxi(z.gelaehmt, 1); karte.schwebetext(wo, "Steht fest", Stil.GRAU, 22)
+	elif w.has("um") and not gross: z.gelaehmt = maxi(z.gelaehmt, 4); z.zonen["liegt"] = true; karte.schwebetext(wo, "Am Boden", Stil.WASSER, 24)
+	elif w.has("um"): z.gelaehmt = maxi(z.gelaehmt, 2); karte.schwebetext(wo, "Wankt", Stil.WASSER, 24)
+	if w.has("entw") and a == "mensch" and not gross and not z.zonen.has("entw") and str(z.daten.get("waffe", "faust")) != "faust" and (krit or w.has("um") and randi() % 2 == 0): _entwaffne(z)
+	if w.has("flamme"):
+		for j in range(-1, 2): for i in range(-1, 2):
+			var q := z.zelle + Vector2i(i, j); if karte.begehbar(q) and karte.wert(q) != 2 and q != v.zelle: feuer[q] = 2
+
+func _entwaffne(z: Figur) -> void:
+	z.zonen["entw"] = true; z.daten = z.daten.duplicate(true); var g: Dictionary = Daten.GEGENSTAENDE.faust; var alt: Array = z.daten.get("s", g.s)
+	z.daten.waffe = "faust"; z.daten.s = [maxi(1, int(alt[0] * .5)), maxi(3, int(alt[1] * .5))]; z.daten.rw = 1; z.daten.wap = 2; z.daten.ton = "treffer"
+	karte.schwebetext(z.position + Vector2(0, 52), "Entwaffnet", Stil.WASSER, 24); Ton.fx("treffer_blech", -10, 1.2, z.position)
+
+## Klingen von hinten: doppelt, als Erstschlag aus dem Schleichen dreifach
+func von_hinten(v: Figur, z: Figur) -> float:
+	if v != karte.strippe or z.daten.has("boss"): return 1.0
+	if _hinterhalt: return 3.0
+	var hin := Vector2(v.zelle - z.zelle); if hin == Vector2.ZERO: return 1.0
+	return 2.0 if absf(angle_difference(hin.angle(), z.richtung * PI / 4)) > 1.9 or z.zonen.has("liegt") else 1.0
+
+func _dauerfeuer(z: Figur) -> void:
+	var w := Waffen.akt(); var n := _schuss(); var L := karte.strippe
+	var l: Array = reihe.filter(func(g): return is_instance_valid(g) and g.feindlich and not g.tot and g != z and Karte.abstand(g.zelle, z.zelle) < 3.6 and karte.sicht(L.zelle, g.zelle)); l.push_front(z)
+	for i in n:
+		if not aktiv or L.tot: break
+		l = l.filter(func(g): return is_instance_valid(g) and not g.tot and (g.feindlich or g == z)); if l.is_empty(): break
+		var t: Figur = l[i % l.size()]; var wb := Ausbau.stufe("w_" + Spiel.waffe)
+		await _schlag(L, t, chance(L, t), int((randi_range(w.s[0], w.s[1]) * (1.0 + .12 * wb) + wucht(w) + wb) * .75), true, w.ton, false, 0, 4 + int(Spiel.attr.auge), "", wirkung())
+	beschaeftigt = false
+	if aktiv and not _feinde_da(): am_zug = null; return
+	if aktiv: _berechne(); zug_gewechselt.emit()
+
+func _einholen(v: Figur, z: Figur) -> void:
+	z.gelaehmt = maxi(z.gelaehmt, 2)
+	if z.daten.has("boss") or Karte.abstand(v.zelle, z.zelle) < 2.0: return
+	var best := z.zelle; var bw := Karte.abstand(v.zelle, z.zelle)
+	for q in karte.linie(z.zelle, v.zelle):
+		if q == z.zelle or q == v.zelle: continue
+		if not karte.begehbar(q) or karte.figur_auf(q) != null: break
+		if Karte.abstand(q, v.zelle) < bw: bw = Karte.abstand(q, v.zelle); best = q
+	if best == z.zelle: return
+	z.zelle = best; z.weg.clear(); Ton.fx("schwung_schwer", -6, 1.0, z.position)
+	if schnell: z.position = karte.mitte(best)
+	else: var tw := z.create_tween(); tw.tween_property(z, "position", karte.mitte(best), .28).set_ease(Tween.EASE_IN); await tw.finished
+	z._aktualisiere()
+
+# --- Wurfsachen ----------------------------------------------------------------------------
+func wurf_reicht(z: Vector2i) -> bool: return Karte.abstand(karte.strippe.zelle, z) <= Waffen.REICH + .5 and karte.sicht(karte.strippe.zelle, z)
+
+func wurffeld(d: String, z: Vector2i) -> Array:
+	var r: float = Waffen.GEGENSTAENDE[d].f; var l: Array = []; var n := int(ceil(r))
+	for j in range(-n, n + 1): for i in range(-n, n + 1): if Vector2(i, j).length() <= r and karte.wert(z + Vector2i(i, j)) != 1: l.append(z + Vector2i(i, j))
+	return l
+
+func wirf(d: String, z: Vector2i) -> void:
+	var L := karte.strippe; wurf = ""
+	if not aktiv or am_zug != L or beschaeftigt or not Spiel.hat(d): return
+	if L.ap < Waffen.WURF_AP: karte.hinweis.emit("Zu wenig Aktionspunkte (%d nötig)." % Waffen.WURF_AP); return
+	if not wurf_reicht(z): karte.hinweis.emit("So weit wirfst du nicht." if Karte.abstand(L.zelle, z) > Waffen.REICH else "Da ist etwas im Weg."); return
+	beschaeftigt = true; wegvorschau = []; L.ap -= Waffen.WURF_AP; Spiel.nimm(d, 1); L.blicke(z); L.spiele(2)
+	var gut := 58 + int(Spiel.attr.flink) * 3 + int(Spiel.attr.auge) * 2 + Spiel.fert("schiessen") / 4 - int(Karte.abstand(L.zelle, z) * 2)
+	if randi() % 100 >= gut: # verspringt um ein Feld
+		var q := z + Vector2i(randi_range(-1, 1), randi_range(-1, 1)); if q != z and karte.wert(q) != 1 and q != L.zelle: z = q; karte.hinweis.emit("Es springt auf und rollt ein Stück weiter.")
+	await _fliegt(d, L, z)
+	if L.anim == 2: L.spiele(0)
+	beschaeftigt = false; _hinterhalt = false
+	if aktiv and not _feinde_da(): am_zug = null; return
+	if aktiv: _berechne(); zug_gewechselt.emit()
+
+func _fliegt(d: String, v: Figur, z: Vector2i) -> void:
+	_still = 0; Ton.fx("schwung", -4, 1.0, v.position)
+	if not schnell: await karte.wurfbahn(v.position + Vector2(0, -90), karte.mitte(z), Daten.icon(d))
+	platzt(d, v, z); await _warte(.45)
+
+func platzt(d: String, v: Figur, z: Vector2i) -> void:
+	var g: Dictionary = Waffen.GEGENSTAENDE[d]; var feld := wurffeld(d, z); var wo := karte.mitte(z)
+	match d:
+		"rauchdose": Ton.fx("sprueh" if Ton.kennt("sprueh") else "daneben", -2, .7, wo); for q in feld: rauch[q] = 4
+		"brandflasche": Ton.fx("knall", -8, 1.5, wo); for q in feld: if karte.begehbar(q) and karte.wert(q) != 2: feuer[q] = 4
+		"schockkugel": Ton.fx("blitz", 0, 1.0, wo); karte.blitzfeld(feld)
+		"nagelbombe": Ton.fx("knall", -2, 1.2, wo); karte.knall(wo)
+		"fangnetz": Ton.fx("daneben", -2, .8, wo)
+	if d == "schockkugel" and karte.wert(z) == 2: _strom(z, int(g.s[0]), null)
+	for f: Figur in karte.figuren.duplicate():
+		if f.tot or f.phantom or not f.visible or not f.zelle in feld or f.daten.get("kind", false): continue
+		if f.daten.has("fass"):
+			if d in ["brandflasche", "nagelbombe"]: explodiere(f)
+			continue
+		if d == "rauchdose": continue
+		if v == karte.strippe and f != v and not f.feindlich and not f.ist_begleiter: karte.empoere(f); if not f in reihe: reihe.append(f)
+		if d == "fangnetz":
+			if f.daten.has("boss"): f.gelaehmt = maxi(f.gelaehmt, 2); karte.schwebetext(f.position, "Zerreißt das Netz", Stil.GRAU, 24)
+			else: f.zonen["netz"] = 2; f.gelaehmt = maxi(f.gelaehmt, 2); karte.schwebetext(f.position, "Gefangen", Stil.WASSER, 26)
+			continue
+		if d == "schockkugel": f.gelaehmt = maxi(f.gelaehmt, 3)
+		if d == "brandflasche" and not (f == karte.strippe and Tracht.satz("tiefsee")): f.brennt = maxi(f.brennt, 3)
+		var s := int(randi_range(g.s[0], g.s[1]) * (1.0 - .10 * Karte.abstand(f.zelle, z))) + (Spiel.entschieden() if v == karte.strippe else 0)
+		_schade(f, maxi(1, s - (Spiel.schutz_gegen(g.typ) if f == karte.strippe else Tracht.panzer(f, g.typ))), v if f != v else null, false, g.n)
+
+## Leute mit Erfahrung haben auch etwas dabei, aber jeder nur einmal
+func _wirft_was(f: Figur, ziele: Array) -> bool:
+	if f.ist_begleiter or f.ap < Waffen.WURF_AP or f.has_meta("wurf_" + str(gruppe)) or Wesen.art(f.id) != "mensch" or f.daten.has("boss") or gruppe.begins_with("ring") or duell: return false
+	if int(f.daten.get("rs", 0)) < 2 and Spiel.kapitel == 1: return false
+	var z: Figur = ziele[0]; var d := Karte.abstand(f.zelle, z.zelle)
+	if d < 3.0 or d > Waffen.REICH or not karte.sicht(f.zelle, z.zelle) or randf() > .16: return false
+	var ding: String = ["brandflasche", "schockkugel", "rauchdose"].pick_random() if Spiel.kapitel == 1 else ["brandflasche", "schockkugel", "nagelbombe", "fangnetz"].pick_random()
+	if ding == "rauchdose": z = f
+	elif reihe.any(func(g): return is_instance_valid(g) and g.feindlich and not g.tot and Karte.abstand(g.zelle, z.zelle) < 2.4): return false
+	f.set_meta("wurf_" + str(gruppe), true); f.ap -= Waffen.WURF_AP; _geschossen = true; f.blicke(z.zelle); f.spiele(2); karte.schwebetext(f.position + Vector2(0, -30), Daten.GEGENSTAENDE[ding].n + "!", Stil.SENF, 24)
+	await _fliegt(ding, f, z.zelle)
+	if is_instance_valid(f) and f.anim == 2: f.spiele(0)
+	return true
 
 func heile_im_kampf(ding: String) -> void:
 	if am_zug != karte.strippe or beschaeftigt: return

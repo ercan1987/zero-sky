@@ -1,6 +1,6 @@
 class_name Inventar extends HBoxContainer
 ## Anziehen und bewaffnen: links die Tasche, in der Mitte die Figur mit ihren Plaetzen, rechts Werte und das gewaehlte Ding.
-const FILTER := {"alles": ["Alles", []], "waffen": ["Waffen", ["waffe", "munition"]], "kleidung": ["Kleidung", ["ruestung"]], "heilung": ["Heilung", ["heilung"]], "rest": ["Sonstiges", ["material", "quest", "kram", "tove"]]}
+const FILTER := {"alles": ["Alles", []], "waffen": ["Waffen", ["waffe", "wurf", "munition"]], "kleidung": ["Kleidung", ["ruestung"]], "heilung": ["Heilung", ["heilung"]], "rest": ["Sonstiges", ["material", "quest", "kram", "tove"]]}
 static var _filter := "alles"
 var t: Tasche
 var wahl := ""
@@ -75,8 +75,8 @@ func _baue() -> void:
 	h.add_child(_spalte(["kopf", "gesicht", "koerper"]))
 	var rahmen := Panel.new(); rahmen.custom_minimum_size = Vector2(330, 516); rahmen.clip_contents = true; rahmen.add_theme_stylebox_override("panel", Stil.kasten(Color(Stil.TINTE, .9), 8)); h.add_child(rahmen)
 	var hg := TextureRect.new(); hg.texture = load("res://strippe3d/hinten.png"); hg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; hg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; hg.modulate = Color(.55, .60, .68); hg.mouse_filter = MOUSE_FILTER_IGNORE; hg.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 3); rahmen.add_child(hg)
-	_figur = Strippenblick.new(); _figur.m.waffe = Strippe3D.WAFFEN.get(int(Daten.GEGENSTAENDE[Spiel.waffe].spr), "haken"); _figur.m.trage(Spiel.tracht); _figur.m.zeige(Spiel.aussehen, Spiel.talente); _figur.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 3); rahmen.add_child(_figur)
-	_figur.set_drag_forwarding(Callable(), func(_p, d): return d is Dictionary and d.has("ding") and Daten.GEGENSTAENDE[d.ding].art in ["ruestung", "waffe", "heilung"], func(_p, d): if d.get("von", "") == "": benutze(d.ding, false))
+	_figur = Strippenblick.new(); _figur.m.waffe = Strippe3D.WAFFEN.get(int(Daten.GEGENSTAENDE[Spiel.waffe].spr), "haken"); _figur.m.ding = Spiel.waffe; _figur.m.trage(Spiel.tracht); _figur.m.zeige(Spiel.aussehen, Spiel.talente); _figur.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 3); rahmen.add_child(_figur)
+	_figur.set_drag_forwarding(Callable(), func(_p, d): return d is Dictionary and d.has("ding") and Daten.GEGENSTAENDE[d.ding].art in ["ruestung", "waffe", "heilung", "wurf"], func(_p, d): if d.get("von", "") == "": benutze(d.ding, false))
 	var hin := Stil.text("Ziehen dreht, Mausrad zoomt", 16, Color(Stil.SALZ, .5)); hin.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE); hin.offset_top = -24; hin.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hin.mouse_filter = MOUSE_FILTER_IGNORE; rahmen.add_child(hin)
 	h.add_child(_spalte(["arme", "beine", "ruecken"]))
 	var u := HBoxContainer.new(); u.add_theme_constant_override("separation", 8); m.add_child(u)
@@ -146,13 +146,15 @@ func _zeige_ding() -> void:
 	if wahl == "": _ding.add_child(Stil.text("Wähle etwas aus oder zieh es auf die Figur. Rechtsklick legt es sofort an oder ab.", 21, Stil.GRAU, null, true)); return
 	var d: Dictionary = Daten.GEGENSTAENDE[wahl]; var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); _ding.add_child(h); h.add_child(Stil.bild(Daten.icon(wahl), 92))
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(v); v.add_child(Stil.text(d.n, 27, Stil.SALZ, Stil.fett, true))
-	var kg := Tracht.gewicht(wahl); var u: String = {"waffe": "Waffe", "munition": "Munition", "heilung": "Heilmittel", "material": "Material", "quest": "Für einen Auftrag", "tove": "Für Tove"}.get(d.art, "Allerlei")
+	var kg := Tracht.gewicht(wahl); var u: String = {"waffe": "Waffe", "wurf": "Zum Werfen", "munition": "Munition", "heilung": "Heilmittel", "material": "Material", "quest": "Für einen Auftrag", "tove": "Für Tove"}.get(d.art, "Allerlei")
 	if d.art == "ruestung": u = "%s, %s" % [Tracht.PLAETZE[d.platz], Tracht.BAU[d.bau].to_lower()]
 	v.add_child(Stil.text(u + ("" if kg <= 0 else "  ·  %s kg" % (("%.2f" if kg < .1 else "%.1f") % kg).replace(".", ",")), 19, Stil.GRAU))
 	match d.art:
 		"waffe":
-			var s := Ausbau.stufe("w_" + wahl); var mal := 1.0 + .12 * s; var ar := Tracht.art_von(d.ton, int(d.rw) > 2, wahl)
-			_ding.add_child(Stil.text("Schaden %d bis %d (%s)" % [int(d.s[0] * mal) + s, int(d.s[1] * mal) + s, Tracht.ARTNAME[ar]], 21, Tracht.ARTFARBE[ar])); _ding.add_child(Stil.text("%d Aktionspunkte  ·  Reichweite %d%s" % [d.ap, d.rw, "  ·  Ausbau %d" % s if s > 0 else ""], 20, Stil.SALZ))
+			var s := Ausbau.stufe("w_" + wahl); d = Waffen.akt(wahl); var sch := Waffen.schaden(wahl); var ar: String = d.typ if Waffen.umbau("b", wahl) and d.has("typ") else Tracht.art_von(d.ton, d.f == "schiessen", wahl); var fa: Dictionary = Waffen.ART[Waffen.fam(wahl)]
+			_ding.add_child(Stil.text("Schaden %d bis %d (%s)" % [sch[0], sch[1], Tracht.ARTNAME[ar]], 21, Tracht.ARTFARBE[ar])); _ding.add_child(Stil.text("%d Aktionspunkte  ·  Reichweite %d%s" % [d.ap, d.rw, "  ·  Ausbau %d" % s if s > 0 else ""], 20, Stil.SALZ))
+			_ding.add_child(Stil.text(fa.immer + ".", 19, Stil.WASSER, null, true)); _ding.add_child(Stil.text("%s (Taste 3, +%d AP): %s." % [fa.zug[0], fa.zug[1], fa.zug[3]], 19, Stil.SENF, null, true))
+			for ub in ["a", "b"]: if Waffen.umbau(ub, wahl): _ding.add_child(Stil.text("Umbau %s: %s." % Waffen.UMBAU[Waffen.fam(wahl)][ub], 19, Stil.SALZ, null, true))
 			if d.has("mun"): _ding.add_child(Stil.text("%s: %d dabei" % [Daten.GEGENSTAENDE[d.mun].n, int(Spiel.inv.get(d.mun, 0))], 20, Stil.SENF))
 		"ruestung":
 			for w in Tracht.wirkung(wahl): _ding.add_child(Stil.text(w, 20, Stil.KORALLE.lightened(.25) if (w as String).begins_with("-") or (w as String).begins_with("Braucht") else Stil.WASSER, null, true))
@@ -160,6 +162,9 @@ func _zeige_ding() -> void:
 			if not ver.is_empty():
 				_ding.add_child(Stil.text("Beim Ablegen" if Tracht.an(wahl) else ("Statt %s" % Daten.GEGENSTAENDE[Spiel.tracht[d.platz]].n if Spiel.tracht.get(d.platz, "") != "" else "Beim Anlegen"), 18, Stil.GRAU)); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 0); _ding.add_child(g)
 				for x in ver: var l := Stil.text("%s  %d → %d" % x, 20, Color("6fe08a") if x[2] > x[1] else Stil.KORALLE.lightened(.2), Stil.eng_fett); l.custom_minimum_size.x = 180; g.add_child(l)
+		"wurf":
+			if d.has("s"): _ding.add_child(Stil.text("Schaden %d bis %d (%s)" % [d.s[0], d.s[1], Tracht.ARTNAME[d.typ]], 21, Tracht.ARTFARBE[d.typ]))
+			_ding.add_child(Stil.text(Waffen.WURFTEXT[wahl] + ".", 20, Stil.WASSER, null, true)); _ding.add_child(Stil.text("%d Aktionspunkte  ·  %d Felder weit" % [Waffen.WURF_AP, Waffen.REICH], 20, Stil.SALZ))
 		"heilung": _ding.add_child(Stil.text("Heilt %d Lebenspunkte" % int(d.heil), 21, Stil.WASSER))
 	_ding.add_child(Stil.text(d.get("txt", ""), 20, Color("c9d5df"), Stil.schrift, true))
 	var kr := HFlowContainer.new(); kr.add_theme_constant_override("h_separation", 8); kr.add_theme_constant_override("v_separation", 8); _ding.add_child(kr); var dran: bool = not k.aktiv or k.am_zug == t.haupt.karte.strippe
@@ -173,6 +178,10 @@ func _zeige_ding() -> void:
 			if k.aktiv: _ding.add_child(Stil.text("Umziehen geht nur außerhalb des Kampfes.", 18, Stil.GRAU))
 		"heilung":
 			_knopf(kr, "Benutzen" + (" (2 AP)" if k.aktiv else ""), dran and (Spiel.hp < Spiel.max_hp() or not Spiel.wunden.is_empty()), func(): benutze(wahl))
+			if wahl in Spiel.guertel: _knopf(kr, "Vom Gürtel nehmen", true, func(): nimm_ab("guertel%d" % Spiel.guertel.find(wahl)))
+			else: _knopf(kr, "An den Gürtel", true, func(): lege(wahl, "guertel%d" % maxi(0, Spiel.guertel.find(""))))
+		"wurf":
+			_knopf(kr, "Werfen", dran, func(): benutze(wahl))
 			if wahl in Spiel.guertel: _knopf(kr, "Vom Gürtel nehmen", true, func(): nimm_ab("guertel%d" % Spiel.guertel.find(wahl)))
 			else: _knopf(kr, "An den Gürtel", true, func(): lege(wahl, "guertel%d" % maxi(0, Spiel.guertel.find(""))))
 		"material": _knopf(kr, "Zur Werkbank", true, func(): t._blatt = "werkbank"; t._zeige())
@@ -190,7 +199,7 @@ func ziehe(von: Control, d: String, ort: String) -> Variant:
 func passt(d: String, ort: String) -> bool:
 	var g: Dictionary = Daten.GEGENSTAENDE[d]; var k: Kampf = t.haupt.karte.kampf
 	if ort.begins_with("hand"): return g.art == "waffe" and (not k.aktiv or k.am_zug == t.haupt.karte.strippe)
-	if ort.begins_with("guertel"): return g.art == "heilung"
+	if ort.begins_with("guertel"): return g.art in ["heilung", "wurf"]
 	return g.art == "ruestung" and g.platz == ort and not k.aktiv
 
 func lege(d: String, ort: String) -> void:
@@ -227,6 +236,7 @@ func benutze(d: String, ab := true) -> void:
 			if k.aktiv: Spiel.meldung.emit("Umziehen geht nur außerhalb des Kampfes.", Stil.SALZ); return
 			if ab or not Tracht.an(d): Spiel.ausruesten(d)
 			_angezogen()
+		"wurf": var h: Node = t.haupt; h.schliesse(); h.hud.nimm_wurf(d)
 		"heilung":
 			if Spiel.hp >= Spiel.max_hp() and Spiel.wunden.is_empty(): return
 			if k.aktiv: k.heile_im_kampf(d)
@@ -236,4 +246,4 @@ func benutze(d: String, ab := true) -> void:
 func _gewechselt() -> void: t.haupt.karte.kampf.waffenwechsel()
 func _angezogen() -> void:
 	var w: String = Strippe3D.WAFFEN.get(int(Daten.GEGENSTAENDE[Spiel.waffe].spr), "haken")
-	_figur.m.setze_waffe(w); _figur.m.trage(Spiel.tracht); t.haupt.karte.kleide_an(); t.haupt.karte.strippe.kleide(); Spiel.geaendert.emit(); frisch()
+	_figur.m.setze_waffe(w, Spiel.waffe); _figur.m.trage(Spiel.tracht); t.haupt.karte.kleide_an(); t.haupt.karte.strippe.kleide(); Spiel.geaendert.emit(); frisch()

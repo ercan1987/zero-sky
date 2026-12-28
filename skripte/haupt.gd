@@ -388,7 +388,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_S: if not offen(): hud.schleichen()
 		KEY_1: if not offen(): hud.waehle_art("normal")
 		KEY_2: if not offen(): hud.waehle_art("gezielt")
-		KEY_3: if not offen(): hud.waehle_art("laehmen")
+		KEY_3: if not offen(): hud.waehle_art("spezial")
 		KEY_4: if not offen(): hud.waehle_art("hacken")
 		KEY_5, KEY_6, KEY_7: if not offen(): hud.greife_guertel(e.keycode - KEY_5)
 		KEY_M when is_instance_valid(fahrt): if fahrt._land.visible: an_land()

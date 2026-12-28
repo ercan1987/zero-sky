@@ -5,13 +5,13 @@ var _bild: TextureRect
 var _w: Dictionary
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(318, 116); focus_mode = FOCUS_NONE; mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	custom_minimum_size = Vector2(302, 116); focus_mode = FOCUS_NONE; mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	for s in ["normal", "hover", "pressed", "disabled", "focus"]: add_theme_stylebox_override(s, StyleBoxEmpty.new())
 	_bild = Stil.bild("", 100); _bild.position = Vector2(8, 8); _bild.size = Vector2(100, 100); add_child(_bild)
 	mouse_entered.connect(queue_redraw); mouse_exited.connect(queue_redraw)
 
 func frisch() -> void:
-	_w = Daten.GEGENSTAENDE[Spiel.waffe]
+	_w = Waffen.akt(); _w.s = Waffen.schaden()
 	_bild.texture = load(Daten.icon(Spiel.waffe)) if Spiel.waffe != "faust" else null
 	queue_redraw()
 
@@ -32,11 +32,12 @@ func _draw() -> void:
 	draw_string(Stil.fett, Vector2(x, 30), "Cortexlink" if hack else str(_w.n), HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 8, 24, Stil.SALZ)
 	var z := "Hacken %d" % Spiel.fert("hacken") if hack else "Schaden %d bis %d" % [_w.s[0], _w.s[1]]
 	draw_string(Stil.eng, Vector2(x, 54), z, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("b9c7d3"))
-	var y := "%d AP  ·  %s" % [k.angriff_ap(), ("Reichweite %d" % (Kampf.HACK_RW if hack else int(_w.rw))) if hack or int(_w.rw) > 2 else "Nahkampf"]
+	var y := "%d AP  ·  %s" % [k.angriff_ap(), ("Reichweite %d" % (Kampf.HACK_RW if hack else int(_w.rw))) if hack or _w.f == "schiessen" else ("Nahkampf" if int(_w.rw) < 2 else "Nahkampf, %d Felder" % _w.rw)]
 	draw_string(Stil.eng, Vector2(x, 75), y, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("b9c7d3"))
 	if _w.has("mun") and not hack:
 		var n := int(Spiel.inv.get(_w.mun, 0)); var t := str(n); var b := maxf(30, Stil.eng_fett.get_string_size(t, 0, -1, 20).x + 12)
 		draw_rect(Rect2(108 - b, size.y - 32, b, 24), Color(Stil.TINTE, .85)); draw_string(Stil.eng_fett, Vector2(108 - b, size.y - 13), t, HORIZONTAL_ALIGNMENT_CENTER, b, 20, Stil.KORALLE if n == 0 else Stil.SENF)
-	var a := "Ziel wählen …" if scharf else "Angreifen"; var br := size.x - x - 10
+	var a := "%s werfen" % Daten.GEGENSTAENDE[k.wurf].n if k.wurf != "" else "Ziel wählen …" if scharf else "Angreifen"; var br := size.x - x - 10
 	draw_style_box(Stil.kasten(Stil.KORALLE if scharf else (Stil.KORALLE.darkened(.35) if is_hovered() else Stil.KORALLE.darkened(.55)), 4), Rect2(x, 84, br, 25))
-	draw_string(Stil.eng_fett, Vector2(x + 10, 103), a, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE); draw_string(Stil.eng, Vector2(x + br - 18, 102), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, .7))
+	draw_string(Stil.eng_fett, Vector2(x + 10, 103), a, HORIZONTAL_ALIGNMENT_LEFT, br - 14, 19, Color.WHITE)
+	if k.wurf == "": draw_string(Stil.eng, Vector2(x + br - 18, 102), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, .7))

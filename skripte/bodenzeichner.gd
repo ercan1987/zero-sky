@@ -20,6 +20,10 @@ func _ring(c: Vector2, r: float, f: Color, w := 2.5) -> void:
 func _draw() -> void:
 	if karte == null or karte.strippe == null: return
 	var k := karte.kampf
+	if k.wurf != "" and (not k.aktiv or k.am_zug == karte.strippe and not k.beschaeftigt): # wohin es fliegt und wen es erwischt
+		var z: Vector2i = karte.schwebt.zelle if karte.schwebt is Figur else karte.zelle_bei(karte.get_global_mouse_position()); var ok := k.wurf_reicht(z)
+		for q: Vector2i in (k.wurffeld(k.wurf, z) if ok else [z]): draw_colored_polygon(_raute(q, .46), Color(Stil.KORALLE if ok else Stil.GRAU, .38))
+		draw_set_transform(karte.strippe.position, 0, Vector2(1, .5)); draw_arc(Vector2.ZERO, (Waffen.REICH + .5) * 68, 0, TAU, 90, Color(Stil.SALZ, .35), 2.5, true); draw_set_transform(Vector2.ZERO)
 	if k.aktiv:
 		if k.am_zug == karte.strippe and not k.beschaeftigt:
 			for z: Vector2i in k.reichweite:

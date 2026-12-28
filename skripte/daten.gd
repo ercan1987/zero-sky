@@ -57,15 +57,15 @@ var GEGENSTAENDE := {
 	"messer": {"n": "Vibroklinge", "art": "waffe", "s": [4, 8], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 20, "ton": "treffer", "txt": "Schneidet Kabel, Tau und Argumente. Summt leise dabei."},
 	"haken": {"n": "Schockstange", "art": "waffe", "s": [6, 12], "ap": 3, "rw": 2, "f": "nahkampf", "spr": 2, "wert": 45, "ton": "blitz", "txt": "Zwei Meter Rohr, vorn 9000 Volt. Trifft auch über ein Feld hinweg."},
 	"axt": {"n": "Trennaxt", "art": "waffe", "s": [10, 19], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 110, "ton": "blech", "txt": "Die Klinge glüht. Gebaut, um Schiffsrümpfe zu zerlegen."},
-	"nagler": {"n": "Nadler", "art": "waffe", "s": [5, 10], "ap": 3, "rw": 9, "f": "schiessen", "spr": 7, "mun": "naegel", "wert": 95, "ton": "nagler", "txt": "Verschießt Stahlnadeln mit Druckluft. Baustellenwerkzeug mit Karriere."},
-	"harpune": {"n": "Railharpune", "art": "waffe", "s": [15, 26], "ap": 5, "rw": 13, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 190, "ton": "harpune", "txt": "Magnetspulen, ein Bolzen, keine zweite Meinung."},
-	"pistole": {"n": "Thermopistole", "art": "waffe", "s": [7, 12], "ap": 4, "rw": 8, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 3, "wert": 130, "ton": "leucht", "txt": "Setzt Ziele drei Runden lang in Brand. Auch im Regen."},
+	"nagler": {"n": "Nadler", "art": "waffe", "s": [4, 8], "ap": 3, "rw": 9, "f": "schiessen", "spr": 7, "mun": "naegel", "wert": 95, "ton": "nagler", "txt": "Verschießt Stahlnadeln mit Druckluft. Baustellenwerkzeug mit Karriere."},
+	"harpune": {"n": "Railharpune", "art": "waffe", "s": [18, 29], "ap": 5, "rw": 13, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 190, "ton": "harpune", "txt": "Magnetspulen, ein Bolzen, keine zweite Meinung."},
+	"pistole": {"n": "Thermopistole", "art": "waffe", "s": [12, 19], "ap": 4, "rw": 8, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 3, "wert": 130, "ton": "leucht", "txt": "Setzt Ziele drei Runden lang in Brand. Auch im Regen."},
 	"klinge2": {"n": "Monoklinge", "art": "waffe", "s": [9, 15], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 190, "ton": "treffer", "txt": "Ein Molekül breit. Die Scheide ist das Teure daran."},
 	"haken2": {"n": "Blitzlanze", "art": "waffe", "s": [12, 20], "ap": 3, "rw": 2, "f": "nahkampf", "spr": 2, "wert": 230, "ton": "blitz", "txt": "Was in London vom Blitzableiter übrig blieb. Zwei Meter Argument."},
-	"beil2": {"n": "Plasmabeil", "art": "waffe", "typ": "hitze", "s": [18, 30], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 320, "ton": "blech", "txt": "Schneidet Stahl wie Brot. Brot schneidet es zu schnell."},
+	"beil2": {"n": "Plasmabeil", "art": "waffe", "typ": "hitze", "s": [25, 38], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 320, "ton": "blech", "txt": "Schneidet Stahl wie Brot. Brot schneidet es zu schnell."},
 	"nagler2": {"n": "Doppelnadler", "art": "waffe", "s": [9, 16], "ap": 3, "rw": 10, "f": "schiessen", "spr": 7, "mun": "naegel", "wert": 260, "ton": "nagler", "txt": "Zwei Läufe, ein Abzug. Taucher setzen damit Pfeiler."},
-	"harpune2": {"n": "Gaußharpune", "art": "waffe", "s": [24, 38], "ap": 5, "rw": 15, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 420, "ton": "harpune", "txt": "Man hört sie erst, wenn sie schon da war."},
-	"pistole2": {"n": "Magmapistole", "art": "waffe", "s": [12, 19], "ap": 4, "rw": 9, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 4, "wert": 300, "ton": "leucht", "txt": "Setzt Ziele vier Runden lang in Brand. Nicht in die Tasche stecken, solange sie leuchtet."},
+	"harpune2": {"n": "Gaußharpune", "art": "waffe", "s": [26, 40], "ap": 5, "rw": 15, "f": "schiessen", "spr": 3, "mun": "bolzen", "wert": 420, "ton": "harpune", "txt": "Man hört sie erst, wenn sie schon da war."},
+	"pistole2": {"n": "Magmapistole", "art": "waffe", "s": [20, 31], "ap": 4, "rw": 9, "f": "schiessen", "spr": 4, "mun": "leucht", "brand": 4, "wert": 300, "ton": "leucht", "txt": "Setzt Ziele vier Runden lang in Brand. Nicht in die Tasche stecken, solange sie leuchtet."},
 	"naegel": {"n": "Stahlnadeln", "art": "munition", "wert": 1, "txt": "Munition für den Nadler."},
 	"bolzen": {"n": "Railbolzen", "art": "munition", "wert": 5, "txt": "Munition für die Railharpune."},
 	"leucht": {"n": "Thermopatronen", "art": "munition", "wert": 7, "txt": "Munition für die Thermopistole."},
@@ -166,16 +166,16 @@ var LADEN := {
 }
 
 var KISTEN := {
-	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1], ["wickel", 1]]},
-	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["tang", 2], ["helm", 1]], "geld": 25},
-	"alex/kiste_c": {"n": "Koffer hinter der Schule", "drin": [["fisch", 2], ["schrott", 1], ["gummistiefel", 1]]},
+	"alex/kiste_a": {"n": "Werkzeugkoffer", "drin": [["naegel", 12], ["schrott", 1], ["wickel", 1], ["rauchdose", 2]]},
+	"alex/kiste_b": {"n": "Koffer mit Schloss", "schloss": 35, "drin": [["leucht", 4], ["zuender", 1], ["tang", 2], ["helm", 1]], "geld": 25},
+	"alex/kiste_c": {"n": "Koffer hinter der Schule", "drin": [["fisch", 2], ["schrott", 1], ["gummistiefel", 1], ["schlagring", 1]]},
 	"quadriga/folie": {"n": "Rollen vom Fährwrack", "drin": [["folie", 2]]},
-	"quadriga/kiste_a": {"n": "Frachtkoffer der Linie", "drin": [["bolzen", 6], ["tran", 1]], "geld": 20},
-	"quadriga/kiste_b": {"n": "Koffer mit Codeschloss", "schloss": 45, "drin": [["pistole", 1], ["leucht", 6]], "geld": 30},
+	"quadriga/kiste_a": {"n": "Frachtkoffer der Linie", "drin": [["bolzen", 6], ["gummiharpune", 1], ["tran", 1]], "geld": 20},
+	"quadriga/kiste_b": {"n": "Koffer mit Codeschloss", "schloss": 45, "drin": [["pistole", 1], ["leucht", 6], ["schockkugel", 2]], "geld": 30},
 	"kuppel/kiste_a": {"n": "Koffer am Landeplatz", "drin": [["wasser", 2], ["naegel", 10]]},
 	"kuppel/kiste_b": {"n": "Saatkoffer", "schloss": 40, "drin": [["tran", 1], ["tang", 2]], "geld": 20},
-	"oberbaum/kiste_a": {"n": "Beutekoffer", "drin": [["naegel", 20], ["wasser", 2]], "geld": 45, "diebstahl": true},
-	"oberbaum/kiste_b": {"n": "Vorratskoffer", "drin": [["tang", 3], ["fisch", 2]], "diebstahl": true},
+	"oberbaum/kiste_a": {"n": "Beutekoffer", "drin": [["naegel", 20], ["nagelbombe", 2], ["wasser", 2]], "geld": 45, "diebstahl": true},
+	"oberbaum/kiste_b": {"n": "Vorratskoffer", "drin": [["tang", 3], ["fangnetz", 2], ["fisch", 2]], "diebstahl": true},
 	"oberbaum/kiste_c": {"n": "Koffer am Waggon", "schloss": 50, "drin": [["spule", 1], ["bolzen", 6]], "diebstahl": true},
 	"oberbaum/folie": {"n": "Zeltplane aus Spiegelfolie", "drin": [["folie", 1]], "diebstahl": true},
 	"teufelsberg/kiste_a": {"n": "Wartungskoffer", "drin": [["tran", 2], ["bolzen", 5], ["naegel", 15]]},
@@ -275,11 +275,11 @@ func _init() -> void:
 	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FIGUREN.merge(Spree.FIGUREN); LADEN.merge(Spree.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
 	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
 	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
-	_alex(); _folgen(); _akte(); Tracht.fuelle(LADEN); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
+	_alex(); _folgen(); _akte(); Tracht.fuelle(LADEN); Waffen.fuelle(LADEN); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Der grosse Alexanderplatz (siehe alexander.gd)
 func _alex() -> void:
-	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE); GEGENSTAENDE.merge(Tracht.gegenstaende())
+	GEGENSTAENDE.merge(Ausbau.GEGENSTAENDE); GEGENSTAENDE.merge(Tracht.gegenstaende()); GEGENSTAENDE.merge(Waffen.GEGENSTAENDE)
 	for t in Ausbau.TOVE: GEGENSTAENDE[t] = {"n": Ausbau.TOVE[t][0], "art": "tove", "wert": 0, "txt": Ausbau.TOVE[t][2]}
 	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); GEGENSTAENDE.merge(Nachlass.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()

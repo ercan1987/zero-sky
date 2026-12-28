@@ -277,7 +277,7 @@ def gestell(T,H):
     kasten(T,c+v(0,.10,-.10),(.27,.17,.26),lack('#4e5a3c','#6a6a62',.55,.8,.6,8),k,np.eye(3),.012,9); kasten(T,c+v(0,.187,-.10),(.16,.010,.05),lack('#c9c3b4','#555555',.5,.5,.4,1),k,np.eye(3),.004,5); kasten(T,c+v(-.02,.09,.10),(.22,.14,.13),stoff('#7a4b2c',0,.5,4,.9,'#53321d'),k,np.eye(3),.03,11); rohr(T,[c+v(x,.075,.215) for x in(-.18,-.06,.06,.18)],.045,stoff('#6d6446',0,.6,5,.9,'#4c4630'),k,14,24)
     for x in(-.08,.08): rohr(T,[c+v(x,.02,.27),c+v(x,.10,.27),c+v(x,.165,.17),c+v(x,.192,.03),c+v(x,.192,-.22),c+v(x,.10,-.245),c+v(x,.01,-.24)],.006,SCHWARZ,k,6,60)
     rohr(T,[c+v(-.13,.03,-.31),c+v(.13,.03,-.31)],.011,STAHL,k,9,6); _riemen(T,H,SCHWARZ,.042)
-if __name__=='__main__':
+if __name__=="__main__":
     a=sys.argv[1:]; gs=a[0] if a else 'mw'; nur=a[1:] or list(B)
     for g in gs:
         L=Leib(g); H=Huellen(L); gleich(H)

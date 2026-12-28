@@ -54,12 +54,23 @@ Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untä
 - An der Figur sichtbar: `werkzeuge/figuren/ruestung.py` (Hüllen um die echte Figur) + `ruestung_teile.py` (die Stücke) → `werkzeuge/tracht_import.gd` → `strippe3d/t/*.res`; Bilder für die Tasche: `test/kleider.tscn -- symbole`, dann `werkzeuge/symbole.py /tmp/sym`. Kratzer und Schmutz rechnet der Shader (`verschleiss`). Im Browser kommt alles als Paket `kleider.stadt` nach.
 - Bosse haben dafür mehr Leben und Schaden: `Daten.BOSS_MASS`, gemessen mit `bot.tscn -- bosse <gruppe>`.
 
+## Waffenarten, Wurfsachen, Umbauten (Fassung 24)
+- `skripte/waffen.gd` (Klasse Waffen): sieben Arten mit je drei Güten (21 Waffen). `ART` = was die Art von selbst kann und ihr besonderer Angriff (Taste 3, ersetzt „Lähmen“): Umwerfen, Schlitzen, Lähmen, Spalten, Salve, Einholen, Flammen. `akt()` liefert die Waffe in der Hand mit Umbau, `schaden()` mit Ausbau. Immer diese benutzen, nicht `Daten.GEGENSTAENDE[Spiel.waffe]`.
+- Umbauten: einer von zweien je Waffe an der Werkbank, gespeichert in `Spiel.ausbau["u_<waffe>"]` („a“ oder „b“). Preise `UMBAUPREIS`.
+- Wurfsachen (art „wurf“): Rauchdose, Brandflasche, Schockkugel, Nadelbüchse, Fangnetz. Werfen über Gürtel (5 bis 7) oder Tasche, 3 AP, 7 Felder. `Kampf.wurf` = in der Hand, `wirf()`, `platzt()`, `rauch` wie `feuer`. Leute mit Erfahrung werfen einmal je Kampf selbst (`_wirft_was`). Zwei Stück je Bau an der Werkbank (`REZEPTE`).
+- Wirkungen am Ziel stehen in `Figur.zonen`: blut, liegt, fest (eine Runde nicht umzuwerfen), netz, spalt, entw.
+- Klingen von hinten doppelt, aus dem Schleichen dreifach (nicht bei Bossen).
+- Modelle: `werkzeuge/figuren/waffen_teile.py` → `tracht_import.gd` → `strippe3d/t/<g>_w_<id>.res`, liegen im Paket `kleider.stadt`. Bilder: `test/kleider.tscn -- waffensymbole`, dann `werkzeuge/symbole.py`; Ansicht `-- waffen m <0|1> <0..3>`. Die Wurfsachen werden nur für die Bilder gebraucht und danach aus `strippe3d/t` gelöscht.
+- `werkzeuge/figuren/gewichte.py` hat 59 Punkte am Marsanzug geheilt, die beim Zielen als Stofffetzen mitflogen. `roh3d/` liegt nicht im Repo.
+- Balance: `bot.tscn -- messen` misst Runden bis zum Sieg je Waffe gegen Übungsgegner. Bosse sind mit voller Keramik noch zu leicht, das kommt mit den Stufen.
+- Stürzt Godot unter xvfb mit „signal 4“ ab: `rm -rf ~/.cache/mesa_shader_cache*` (Speicher von einem anderen Prozessor).
+
 ## Als Nächstes
 1. Konzept „Zero Sky: Inventar und Kampfsystem“ ist am 28.12.2026 freigegeben (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve), einzige Änderung: Aufstieg endet bei **Stufe 50**, jede dritte Stufe ein Talent (16 von 45). Schritte 1, 2 und 5 sind gebaut.
-2. Offen: Schritt 3 Waffenarten mit besonderen Angriffen, Wurfsachen, Umbauten, Schusswaffen auf drei Viertel des Nahkampfs. Schritt 4 Stufen bis 50, drei Talentbäume, Implantate nur noch als Fund, Kauf oder Belohnung.
-3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz, 152 Sätze fehlen). Danach `test/stimmen.tscn`, bauen.
+2. Schritt 3 (Waffenarten, Wurfsachen, Umbauten) ist in Fassung 24. Offen: Schritt 4 Stufen bis 50, drei Talentbäume, Implantate nur noch als Fund, Kauf oder Belohnung.
+3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz, 148 Sätze fehlen). Danach `test/stimmen.tscn`, bauen.
 
 ## Tests
-`godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
+`godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, `waffen` (Bilder: `waffenbilder`) alle Waffen und Wurfsachen, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
 
 Weitere Notizen: `KONZEPT_MARS.md` (Hauptfigur), `werkzeuge/stimmen/NEUE_STIMMEN.md` (Sprachausgabe), `werkzeuge/figuren/LIESMICH.md`, `werkzeuge/stadt/LIESMICH.md`.

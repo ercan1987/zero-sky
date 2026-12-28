@@ -181,7 +181,7 @@ func zeige(a: Dictionary, impl: Variant = "") -> void:
 	if hut != "": an += [hut + "_a", hut + "_v"]
 	for v: String in aus.verband: if not (anzug and v == "verbandarm"): an.append(v + "_v")
 	for x in (impl if impl is Array else [impl]): an.append("impl_%s_v" % x)
-	an.append("waffe_%s_v" % waffe)
+	an.append_array(_in_hand())
 	var fr := 0 if zu else int(aus.frisur); var glatze := fr == 0
 	if not glatze: an += ["haar_kurz", "haar_frisur%d" % fr]
 	if fr == 5: an.append("frisur5_v")
@@ -213,12 +213,19 @@ func _faerbe(l: Array, f: String) -> void:
 	if f != "": var h := Color(f).v; var k := lerpf(.55, 1.15, h); v.x *= k; v.y *= k; v.z *= k
 	for n in l: if _teile.has(n): for i in _teile[n]: i.material_override.set_shader_parameter("ton", v)
 
-func setze_waffe(w: String) -> void:
-	if w == waffe: return
-	var alt := waffe; waffe = w
+## Eigene Modelle in der Hand: liegen wie die Kleidung im Nachladepaket. Bis es da ist, sieht man die Grundform
+const EIGENE := ["schlagring", "schockfaust", "kolbenfaust", "messer", "saebel", "klinge2", "gabel", "haken2", "hammer", "beil2", "streuer", "nagler2", "gummiharpune", "harpune2", "zuender", "pistole2"]
+var ding := ""
+func _in_hand() -> Array:
+	return ["tr_w_" + ding] if ding in EIGENE and _lade_tracht("w_" + ding) else ["waffe_%s_v" % waffe]
+
+func setze_waffe(w: String, was := "") -> void:
+	if w == waffe and was == ding: return
+	waffe = w; ding = was
 	if D == null: return
 	setze("knochen", _knochen(w))
-	for x in [[alt, false], [w, true]]: if _teile.has("waffe_%s_v" % x[0]): for i in _teile["waffe_%s_v" % x[0]]: i.visible = x[1]
+	var da := _in_hand()
+	for n: String in _teile: if n.begins_with("waffe_") or n.begins_with("tr_w_"): for i in _teile[n]: i.visible = n in da
 	neu_schatten()
 
 func setze_bild(a: float, b := -1.0, f := 0.0) -> void:

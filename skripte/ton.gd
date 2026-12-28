@@ -162,6 +162,8 @@ func fx(n: String, db := -4.0, hoehe := 1.0, ort: Variant = null) -> void:
 		if ort is Vector2: p.position = ort
 		p.stream = _cache[name_]; p.volume_db = db; p.pitch_scale = hoehe * randf_range(.96, 1.04); p.play(); return
 
+func kennt(n: String) -> bool: return Tonliste.N.has(ALT.get(n, n))
+
 func spaeter(s: float, n: String, ort: Variant = null, db := -4.0) -> void:
 	get_tree().create_timer(s).timeout.connect(func(): fx(n, db, 1.0, ort))
 
