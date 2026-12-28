@@ -32,7 +32,12 @@
   "sanne": "A 35-year-old German woman, pilot and doctor, clear, professional voice, speaking over radio.",
   "abholer": "A native German man, 55, very deep, hollow, slow and flat voice, polite like an old automated station announcement, no emotion at all, every word clearly separated.",
   "lore": "A native German woman, 80, very thin, fragile, breathy voice, dreamy and slow, as if just waking up after a long sleep, gentle, a little Berlin warmth.",
-  "intendantin": "A native German woman, 74, refined theatre voice, soft, low, perfectly articulated, very polite, warm and infinitely tired, quiet authority, unhurried."
+  "intendantin": "A native German woman, 74, refined theatre voice, soft, low, perfectly articulated, very polite, warm and infinitely tired, quiet authority, unhurried.",
+  "kiel": "A native German man, 38, lean gang lieutenant, cold, flat, slightly metallic baritone voice, controlled anger, speaks precisely, with exhausted fear underneath.",
+  "ida": "A native German woman, 23, gardener, soft, slow, dreamy, breathy mezzo voice, gentle and otherworldly, childlike honesty, very quiet.",
+  "anselm": "A native German man, 61, spaceship helmsman, polite, tired, soft tenor voice with a slight tremble, precise articulation, deep guilt, self-ironic.",
+  "chor": "A group of exhausted 70-year-old German technicians, one hollow, monotone, chanting male voice, trance-like, slow and droning.",
+  "zwei": "A native German man, 55, very deep, hollow, slow and flat voice, polite like an old automated station announcement, no emotion at all, every word clearly separated."
  },
  "saetze": {
   "e1fb5727288d": "Shouts in fright, then bursts into relieved, astonished laughter, finally lowers his voice, worried.",
@@ -378,6 +383,8 @@
  "klang": {
   "abholer": "highpass=f=90,lowpass=f=2400,aecho=0.8:0.7:17|29|43:0.45|0.3|0.2,acompressor=threshold=-20dB:ratio=3",
   "lore": "highpass=f=140,lowpass=f=5200,aecho=0.8:0.6:19|37:0.28|0.18",
-  "intendantin": "highpass=f=260,lowpass=f=4600,aecho=0.8:0.5:60|110:0.14|0.08"
+  "intendantin": "highpass=f=260,lowpass=f=4600,aecho=0.8:0.5:60|110:0.14|0.08",
+  "zwei": "highpass=f=90,lowpass=f=2400,aecho=0.8:0.7:17|29|43:0.45|0.3|0.2,acompressor=threshold=-20dB:ratio=3",
+  "chor": "chorus=0.6:0.8:45|60|75:0.5|0.45|0.4:0.3|0.4|0.35:1.6|2.1|2.6,aecho=0.8:0.6:70|130:0.25|0.15"
  }
 }

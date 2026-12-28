@@ -84,7 +84,8 @@ func weiter() -> void:
 		if Spiel.ort == "see": w._wahl = Spiel.flugziel
 		if not await _hole(Daten.heimat(Spiel.ort)) or not await _hole(Spiel.ort): return
 	if Spiel.ort == "alex" and not Spiel.f("alex_willkommen"): z = Vector2i(-1, -1) # Spielstand vom alten, kleinen Platz
-	await _zu(); await _braucht(Spiel.ort); reise_an(Spiel.ort, z)
+	await _zu(); if Spiel.kapitel == 1: await _braucht("alex") # dort liegen auch die grossen Gegner
+	await _braucht(Spiel.ort); reise_an(Spiel.ort, z)
 
 # --- Kapitel 2: die Welt -----------------------------------------------------------
 func _weltkarte_allein() -> void:
@@ -135,6 +136,7 @@ func durchgang(ziel: String) -> void:
 
 ## Nachbarviertel im Hintergrund laden, waehrend du dich umsiehst
 func _hole_viertel(o: String) -> void:
+	if Haus.erreichbar() and not Pakete.da("hausstille"): Pakete.hole("hausstille", self, func(_mb): pass)
 	for v in Daten.karten(o) + ["see"]: if not Pakete.da(v): await Pakete.hole(v, self, func(_mb): pass)
 
 ## Was sich ueber dich herumgesprochen hat, seit du zuletzt hier warst
@@ -167,8 +169,16 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	Pakete.hole_sterben(Ton)
 	if o == "alex" and Spiel.kapitel == 1 and not Spiel.f("alex_willkommen"): Spiel.flaggen["alex_willkommen"] = true; hud.melde("Der Boden ist weich und schmatzt. Neben dir liegt deine Kapsel. Die Frau, die dich abgeschnitten hat, heißt Hatice und wartet im Foyer des Fernsehturms. Der Plan oben rechts (Taste M) zeigt dir den Weg.", Stil.SENF)
 	if o == "see" and Spiel.f("beute_feind") and not Spiel.f("beute_weg"): get_tree().create_timer(1.2).timeout.connect(func(): if karte and karte.ort == "see" and not karte.kampf.aktiv: karte.kampf.beginne("beute"))
-	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o)
+	if Spiel.kapitel == 2 and o == karte.heim: _neuigkeiten(o); _geschenk(o); Crew.hinweis(self, o)
+	if o == "hausstille": Haus.beginne(self)
+	if Akt3.steckt_an(o): _spaeter("rauschen", o)
+	elif Spiel.kapitel == 2 and Daten.in_welt(o) and Haus.ruft() != "": _spaeter(Haus.ruft(), o)
 	_auf()
+
+## Kurz nach der Ankunft meldet sich etwas
+func _spaeter(id: String, o: String) -> void:
+	await get_tree().create_timer(2.2).timeout
+	if karte and karte.ort == o and not karte.kampf.aktiv and not offen() and not is_instance_valid(fahrt) and (id != "rauschen" or Akt3.steckt_an(o)): rede(id, null)
 
 ## Beim ersten Mal steht gross da, wo man ist, danach nur noch als Meldung
 func _betreten(o: String, h: String) -> void:
@@ -196,11 +206,25 @@ func _erledige() -> void:
 			"beitritt": karte.hole_begleiter(a[1]); hud.melde("%s begleitet dich." % Daten.FIGUREN[a[1]].n)
 			"austritt": karte.entlasse(a[1]); hud.melde("%s bleibt zurück." % Daten.FIGUREN[a[1]].n)
 			"weg": karte.entferne(a[1])
-			"ende": schluss(a[1])
+			"ende": beende(a[1])
+			"akt": _akt(a[1])
+			"haus": if a[1] == "leer": rede("h_leer", null)
 			"sagt":
 				var wer: String = a[1].get_slice("|", 0); hud.melde("%s: »%s«" % [Daten.FIGUREN[wer].n, a[1].get_slice("|", 1)], Stil.SALZ)
 			"himmel": if karte: karte.himmel(a[1])
 	if karte: karte.aktualisiere_feinde()
+
+func _akt(w: String) -> void:
+	var was := w.get_slice(":", 1)
+	match w.get_slice(":", 0):
+		"2": Akt2.tu(self, was)
+		"3": Akt3.tu(self, was)
+		"4": Akt4.tu(self, was)
+
+## Der Hebel am Teufelsberg: Davor steht der Chor
+func beende(art: String) -> void:
+	if Akt4.chor_noetig(art): Akt4.beginne(self, art); return
+	schluss(art)
 
 func _pluendern(titel_: String, beute: Array, geld: int, k: String) -> void:
 	oeffne(Beutefenster.neu(self, titel_, beute, geld, k))
@@ -212,8 +236,10 @@ func seekarte() -> void:
 		if karte.ort == "alex" and not Spiel.f("hatice_getroffen") and not Spiel.wut.has("alex"): hud.melde("Das Boot liegt an einer Kette. Am Schloss hängt ein Schild: »Nur auf Wort von Hatice.« Sie wartet im Foyer des Fernsehturms.", Stil.SENF); Ton.fx("schloss_zu"); return
 		if Spiel.wut.has("alex"): Spiel.flaggen["boot_frei"] = true # wer sich mit allen anlegt, fragt nicht mehr
 		if karte.ort == "alex" and (Nacht.boot_zu() or Nacht.steht_aus()): rede("n_boot", null); return
+		if Akt2.kiel_steht_im_weg(karte.ort): Akt2.beginne_kiel(self); return
 		fahre(); return
 	if karte.ort == "see": await _zu(); reise_an(Spiel.flugziel); return
+	if karte.ort == "hausstille" and Spiel.f("haus_alarm"): hud.melde("Nicht jetzt. Hinter dir gehen Türen auf.", Stil.KORALLE); return
 	var s := Weltkarte.new(); s.haupt = self; oeffne(s)
 
 # --- Unterwegs in Berlin ------------------------------------------------------------------
@@ -247,6 +273,7 @@ func karten_ereignis(id: String) -> void:
 				oeffne(Handel.neu(self, a[1]))
 				while offen(): await get_tree().process_frame
 			"ende": schluss(a[1]); return
+			"akt": _akt(a[1]); return
 			"see":
 				await _zu(); await _braucht("see"); Spiel.see = a[1]; Spiel.tote.erase("see"); Spiel.leichen.erase("see"); Spiel.flaggen.erase("beute_weg"); Spiel.flaggen.erase("beute_feind")
 				for k in Reise.TRUHE: Spiel.kisten.erase("see/" + k)
@@ -300,6 +327,7 @@ func _begegnung(e: String, ziel: String) -> String:
 
 func _kampfende(sieg: bool) -> void:
 	if karte.kampf.gruppe == "abholer": Nacht.nach_kampf(self, sieg); return
+	if Bosse.ist(karte.kampf.gruppe): Bosse.nach_kampf(self, karte.kampf.gruppe, sieg); return
 	if sieg:
 		var fi: int = [0, 0, 6, 14][Ausbau.stufe("filter")]
 		if fi > 0 and Spiel.hp > 0: Spiel.hp = mini(Spiel.max_hp(), Spiel.hp + fi); Spiel.geaendert.emit()

@@ -52,6 +52,8 @@ var flugzeit := 0
 ## Zwischenlandung auf dem Wrack: wer dort ist und wohin es danach geht
 var see := ""
 var flugziel := ""
+## Wie laut du die anderen hoerst, seit du dich angesteckt hast (0 bis 100)
+var rauschen := 0
 ## Dein Ruf je Stadt, -100 bis 100
 var ruf := {}
 ## Was du getan hast und wann: [[tat, stadt, flugzeit]]. Nachrichten reisen langsamer als du.
@@ -61,7 +63,7 @@ func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
 	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; ruestung = ""
 	flaggen = {"akt1": true}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
-	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []
+	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; rauschen = 0
 	ausbau = {}; funde = {}; keim = randi() % 100000; boot = []; aufgedeckt = ""
 	hp = max_hp()
 
@@ -224,6 +226,8 @@ func probe(p: Array) -> bool:
 	return wert(p[0]) >= int(p[1])
 
 func wert(id: String) -> int:
+	if id == "rauschen": return rauschen
+	if id == "freiwillige": return Haus.freiwillige()
 	return int(attr[id]) + (2 if id == "kraft" and "hydraulik" in talente else 0) if attr.has(id) else fert(id)
 
 func wertname(id: String) -> String:
@@ -251,6 +255,8 @@ func wirke(liste: Array) -> void:
 			"ruhe":
 				hp = max_hp(); wunden = []; team_hp = {}; Ton.fx("heilen"); zeit_vergeht(10)
 			"ton": Ton.fx(t[1])
+			"rausch": rauschen = clampi(rauschen + int(t[1]), 0, 100)
+			"akt": aktion.emit("akt", t[1] + ":" + t[2])
 			"station": entscheide(t[1])
 			"aufbrechen":
 				var hier := Daten.heimat(ort); flaggen[hier + "_gewalt"] = true; aendere_ruf(hier, -15); setze_quest(hier, 2)
@@ -270,7 +276,7 @@ func wirke(liste: Array) -> void:
 			"beitritt": tritt_bei(t[1] if t.size() > 1 else "kira")
 			"austritt": tritt_aus(t[1] if t.size() > 1 else "kira")
 			_: aktion.emit(t[0], t[1] if t.size() > 1 else "")
-	_merke_taten(); geaendert.emit()
+	_merke_taten(); Crew.pruefe_gezaehlt(); geaendert.emit()
 
 ## Was gerade geschehen ist, wird zur Tat und spricht sich herum
 func _merke_taten() -> void:
@@ -310,7 +316,7 @@ func setze_quest(id: String, st: int) -> void:
 
 ## Eine namentlich bekannte Person ist tot: merken und Auftraege scheitern lassen
 func person_tot(id: String) -> void:
-	flaggen[id + "_tot"] = true
+	flaggen[id + "_tot"] = true; flaggen.erase(id + "_mit"); flaggen.erase(id + "_bleibt")
 	for q in Daten.QUEST_PERSON:
 		if Daten.QUEST_PERSON[q] == id and quest(q) > 0: setze_quest(q, 8)
 	if id == "juno": flaggen.erase("juno_heim")
@@ -391,7 +397,7 @@ func zeit_vergeht(n: int) -> void:
 func reisezeit(a: String, b: String) -> int:
 	if kapitel == 2: # Grosskreis, der Kormoran schafft 420 km/h
 		a = Daten.heimat(a); b = Daten.heimat(b)
-		var p: Array = [a, b].map(func(o): return (Daten.STAEDTE[o].STADT.lage if Daten.STAEDTE.has(o) else Daten.BERLIN) * PI / 180.0)
+		var p: Array = [a, b].map(func(o): return (Daten.STAEDTE[o].STADT.lage if Daten.STAEDTE.has(o) else Daten.ORTE.get(o, {}).get("lage", Daten.BERLIN)) * PI / 180.0)
 		return maxi(2, roundi(acos(clampf(sin(p[0].y) * sin(p[1].y) + cos(p[0].y) * cos(p[1].y) * cos(p[0].x - p[1].x), -1, 1)) * 6371 / 420.0))
 	var k := "%s-%s" % [a, b]
 	return Daten.WEGE.get(k, Daten.WEGE.get("%s-%s" % [b, a], 10))
@@ -419,7 +425,8 @@ func entscheide(art: String) -> void:
 	tu(o + ("_zu" if art == "zu" else ("_offen_b" if f(o + "_bereit") else "_offen_n"))); aktion.emit("himmel", art)
 	if art == "offen": aendere_ruf(o, 12 if f(o + "_bereit") else -20)
 	var n := entschieden()
-	if n >= Daten.REIHE.size(): setze_quest("schirm", 9); aktion.emit("ende", "welt")
+	Crew.haus_sucht()
+	if n >= Daten.REIHE.size(): setze_quest("schirm", 9); setze_quest("haus", 1); aktion.emit("haus", "leer")
 	else: meldung.emit("%d von 10 Stationen entschieden." % n, Stil.WASSER)
 
 ## Berlin ist entschieden, die Welt geht auf
@@ -431,7 +438,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 # --- Speichern ----------------------------------------------------------------
 ## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
 var aussehen := {}
-const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel"]
+const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -455,7 +462,7 @@ func _hole_alten_stand() -> void:
 
 const ALTES_AUSSEHEN := {"kleidung": "erde", "haltung": {}, "alter": 41.0, "frisur": 2, "bart": 2, "haarfarbe": 0, "auge": 0, "hut": "brille", "verband": ["verbandarm"], "brand": [1], "dreck": 1.0}
 func laden() -> Vector2i:
-	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""
+	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:
@@ -472,6 +479,8 @@ func laden() -> Vector2i:
 	if f("begleiter") and not "kira" in team: team.append("kira") # Spielstaende von frueher
 	if f("horcher_getroffen"): flaggen["war_teufelsberg"] = true
 	if kapitel == 1 and f("hatice_getroffen") and not d.has("aufgedeckt"): for o in ["quadriga", "kuppel", "oberbaum", "teufelsberg"]: flaggen["weiss_" + o] = true
+	if kapitel == 2 and f("ende_da") and quest("haus") < 9: flaggen.erase("ende_da") # vor Haus Stille zu Ende gespielt: Es geht weiter
+	if kapitel == 2 and entschieden() >= Daten.REIHE.size() and quest("haus") == 0: setze_quest("haus", 1); flaggen["haus_einladung"] = true
 	var z := Vector2i(int(d.zelle[0]), int(d.zelle[1]))
 	if _zieh_um(): z = Vector2i(-1, -1)
 	pruefe_auftraege([])
@@ -498,7 +507,7 @@ func _zieh_um() -> bool:
 # --- Berlin auf dem Wasser ---------------------------------------------------------------
 ## Der Stoerguertel um den Teufelsberg laesst nur durch, wer eine Kennung und einen abgeschirmten Anzug hat
 func kennung() -> bool: return f("losung") or hat("chip") or f("drohnen_aus")
-func guertel_frei() -> bool: return f("war_teufelsberg") or (kennung() and Ausbau.stufe("schirm") > 0)
+func guertel_frei() -> bool: return f("war_teufelsberg") or f("weg_tunnel") or f("weg_vesna") or f("weg_ida") or (kennung() and Ausbau.stufe("schirm") > 0)
 
 ## Kapitel 2 im Titel erst, wenn Berlin einmal entschieden wurde
 const BERLIN_FERTIG := "user://zero_sky_berlin_fertig"

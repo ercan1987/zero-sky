@@ -9,8 +9,9 @@ for a in sys.argv[1:]:
     else:
         import figuren2,gegner,berlin,leute
         import tokioleute,weltstadt
-        import abholer
+        import abholer,crew
         if n in abholer.ALLE: L=getattr(abholer,n)()
+        elif n in crew.ALLE: L=getattr(crew,n)()
         elif n in weltstadt.WER: L=weltstadt.bau(n)
         elif n in tokioleute.ALLE: L=getattr(tokioleute,n)()
         elif n in leute.ALLE: L=getattr(leute,n)()

@@ -299,8 +299,9 @@ static void see(){float dz=0;SKY=V(.34f,.42f,.48f);SUNC=V(.50f,.54f,.58f);FOGC=V
 
 #include "umland.c"
 #include "umland2.c"
+#include "haus.c"
 typedef struct{const char*n;void(*f)();int land;}Stadt;
-static Stadt ST[]={{"newyork",newyork,0},{"london",london,0},{"paris",paris,0},{"istanbul",istanbul,0},{"kairo",kairo,1},{"dubai",dubai,0},{"mumbai",mumbai,0},{"shanghai",shanghai,0},{"tokio",tokio,0},{"rio",rio,1},{"tokio_markt",tokio_markt,0},{"tokio_ring",tokio_ring,0},{"see",see,0},{"newyork_coney",newyork_coney,0},{"london_sperrwerk",london_sperrwerk,0},{"paris_spiegel",paris_spiegel,1},{"istanbul_insel",istanbul_insel,1},{"kairo_alexandria",kairo_alexandria,1},{"dubai_eis",dubai_eis,1},{"mumbai_werft",mumbai_werft,1},{"shanghai_garten",shanghai_garten,1},{"rio_wald",rio_wald,1}};
+static Stadt ST[]={{"newyork",newyork,0},{"london",london,0},{"paris",paris,0},{"istanbul",istanbul,0},{"kairo",kairo,1},{"dubai",dubai,0},{"mumbai",mumbai,0},{"shanghai",shanghai,0},{"tokio",tokio,0},{"rio",rio,1},{"tokio_markt",tokio_markt,0},{"tokio_ring",tokio_ring,0},{"see",see,0},{"newyork_coney",newyork_coney,0},{"london_sperrwerk",london_sperrwerk,0},{"paris_spiegel",paris_spiegel,1},{"istanbul_insel",istanbul_insel,1},{"kairo_alexandria",kairo_alexandria,1},{"dubai_eis",dubai_eis,1},{"mumbai_werft",mumbai_werft,1},{"shanghai_garten",shanghai_garten,1},{"rio_wald",rio_wald,1},{"hausstille",hausstille,0}};
 int main(int c,char**v){int sn=atoi(v[1]);SC=20+sn;STEP=atoi(v[2]);AA=atoi(v[3]);const char*nn=ST[sn].n;VD=V(-.61237f,-.61237f,-.5f);kitmats();dingmats();weltmats();umats();SEA=1;
  SUN=norm(V(-.25f,.6f,.95f));SUNC=V(.52f,.60f,.70f);SKY=V(.34f,.42f,.52f);BOUNCE=V(.12f,.16f,.18f);SUNK=2.2f;FOGC=V(.12f,.16f,.19f);EX=1.15f;
  ST[sn].f();int land_=ST[sn].land;

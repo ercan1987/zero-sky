@@ -3,6 +3,7 @@ class_name Reise extends RefCounted
 
 ## {id: {"n" Titel, "u" Untertitel, "bed" Bedingungen, "por" Portraet, "ab" Mindestflugzeit}}
 const EREIGNIS := {
+	"e_weiss": {"n": "Etwas auf dem Flügel", "u": "Neunhundert Meter über dem Meer", "bed": ["!lore_frei", "!ab3_vorbei"], "ab": 4},
 	"r_boot": {"n": "Ein Rettungsboot", "u": "Leer, aber das Licht brennt"},
 	"r_flasche": {"n": "Flaschenpost", "u": "Schlägt gegen den Schwimmer"},
 	"r_piraten": {"n": "Ein Netz über dem Wasser", "u": "Und Leute, die daran ziehen", "por": "hai", "ab": 4},
@@ -39,6 +40,19 @@ const LADEN := {"oyelaran": [["tran", 4], ["tang", 6], ["bolzen", 16], ["naegel"
 const TRUHE := {"kiste_a": {"n": "Kiste auf der Brücke", "drin": [["tran", 2], ["schrott", 2], ["bolzen", 8]], "geld": 60}, "kiste_b": {"n": "Kiste im Bug", "schloss": 55, "drin": [["leucht", 8], ["muenze", 2], ["tang", 2]], "geld": 90}}
 
 const D := {
+	"e_weiss": {
+		"erst": {"t": "Etwas läuft auf dem Flügel. Es läuft gegen den Wind, elf Schritte, Pause, elf Schritte. Dann klopft es an die Scheibe, höflich, mit einem Ring aus Stahl. Im Helm brennt weißes Licht.", "do": ["set:ab3_gesehen"], "a": [
+			{"t": "(Den Kormoran auf den Rücken legen.)", "probe": ["flink", 7], "zu": "rolle", "nein": "scheibe"},
+			{"t": "Lore. Heinz steht noch am Alex. (Und die Scheibe aufschieben.)", "wenn": ["krause_weiss", "!lore_tot", "!krause_tot"], "zu": "lore"},
+			{"t": "(Die Scheinwerfer auf Überlast legen.)", "probe": ["mechanik", 52], "zu": "licht", "nein": "scheibe"},
+			{"t": "Die Intendantin hat mich zum Tee eingeladen. Sie stören.", "wenn": ["haus_einladung"], "zu": "tee"},
+			{"t": "(Die Tür aufreißen und zutreten.)", "zu": "tritt"}]},
+		"rolle": {"t": "Einen Moment lang ist das Meer oben. Der Weiße läuft noch drei Schritte weiter, weil ihm niemand gesagt hat, dass der Boden jetzt woanders ist. Dann wird er sehr klein.", "do": ["set:ab3_vorbei", "xp:200"], "a": [{"t": "(Wieder richtig herum fliegen.)", "zu": ""}]},
+		"scheibe": {"t": "Die Scheibe bekommt einen Riss, dann einen zweiten. Ein Handschuh greift herein und hat dich am Kragen, bevor du einen Satz zu Ende denken kannst. Du beißt hinein. Es schmeckt nach Strom.", "do": ["schaden:14"], "a": [{"t": "(Zutreten.)", "zu": "tritt"}]},
+		"tritt": {"t": "Es ist, als würdest du gegen einen Kühlschrank treten, der dich mitnehmen will. Ihr hängt beide halb aus der Tür. Irgendetwas reißt, zum Glück an ihm. Er fällt lautlos, die Arme ausgestreckt, und sieht dabei die ganze Zeit zu dir hoch.", "do": ["schaden:16", "set:ab3_vorbei", "xp:180", "gib:zelle:3"], "a": [{"t": "(Die Tür zumachen. Beim dritten Versuch.)", "zu": ""}]},
+		"licht": {"t": "Vier Scheinwerfer, doppelte Spannung, eine halbe Sekunde. Er hebt beide Hände vor den Helm, wie jemand, der nachts die Küche betritt. Dann lässt er los.", "do": ["set:ab3_vorbei", "xp:200"], "a": [{"t": "(Sicherungen zählen.)", "zu": ""}]},
+		"tee": {"t": "Der Ring hält inne. Im Helm flackert es, als würde jemand in einem Kalender blättern. »Vermerkt«, sagt die Stimme. Dann setzt er sich auf den Flügel, die Hände auf den Knien, und fliegt ein Stück mit. Irgendwann, zwischen zwei Wolken, ist er nicht mehr da.", "do": ["set:ab3_vorbei", "xp:160"], "a": [{"t": "(Weiterfliegen.)", "zu": ""}]},
+		"lore": {"t": "Der Ring sinkt. Hinter dem Glas ist auf einmal ein Gesicht, sehr alt, sehr wach. »Der Bus?«, fragt sie. Du nickst. Sie dreht sich um, damit du an die zwei Hebel kommst. Es ist eng zu dritt im Kormoran. Sie schläft bis zur Landung, mit offenem Mund, und hält dabei deinen Ärmel fest.", "do": ["set:lore_frei", "set:lore_erkannt", "set:ab3_vorbei", "set:lore_flug", "xp:320"], "a": [{"t": "(Den leeren Anzug aus der Tür schieben.)", "zu": ""}]}},
 	"r_boot": {
 		"erst": {"t": "Ein orangefarbenes Rettungsboot, zwanzig Sitze, alle leer. Vorn brennt eine Lampe, als hätte sie jemand gerade erst angemacht. Auf einem Sitz steht ein Teller mit einem Fischbrötchen. Es ist noch warm.", "a": [
 			{"t": "Genau hinsehen.", "probe": ["auge", 6], "zu": "gesehen", "nein": "leer"},
@@ -259,6 +273,7 @@ static func waehle(stunden: int) -> String:
 		if not gut: continue
 		if d.has("wer"): nacht.append(e)
 		else: tag.append(e)
+	if "e_weiss" in tag: tag.erase("e_weiss"); if Spiel.entschieden() >= 4 or Spiel.f("angebot_ja"): return "e_weiss" # Haus Stille schickt noch einmal jemanden
 	if stunden >= 8 and not nacht.is_empty() and randf() < .45: return nacht.pick_random()
 	if "r_kopfgeld" in tag and randf() < .5: return "r_kopfgeld"
 	if tag.is_empty() or randf() > .8: return ""

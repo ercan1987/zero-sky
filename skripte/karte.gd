@@ -40,7 +40,7 @@ static var DINGE := {
 ## Die Staedte der Welt dazunehmen (einmal beim Start)
 static func nimm_staedte() -> void:
 	DINGE["alex"].merge(Alexander.DINGE); BESETZUNG["alex"].merge(Alexander.LEUTE)
-	DINGE["see"] = {"exit": "Der Kormoran"}; BESETZUNG["see"] = {}
+	DINGE["see"] = {"exit": "Der Kormoran"}; BESETZUNG["see"] = {}; DINGE["hausstille"] = Haus.DINGE; BESETZUNG["hausstille"] = Haus.LEUTE
 	for o in Daten.STAEDTE:
 		var c: Dictionary = Daten.STAEDTE[o]; BESETZUNG[o] = c.BESETZUNG
 		DINGE[o] = c.DINGE.merged({"station": "Pult von Station %d" % c.STADT.nr, "exit": "Der Kormoran"})
@@ -129,6 +129,8 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 		for k in sz.get_node("Marken").get_children(): marken[str(k.name)] = zelle_bei(k.position)
 		dt = load(Daten.bild("res://karten/%s_dinge" % o)); db = dt.get_image()
 		if db.is_compressed(): db.decompress()
+	if Crew.PLATZ.has(o) and marken.has(Crew.PLATZ[o][1]): marken["crew_" + Crew.PLATZ[o][0]] = _gut_zu_sehen(marken[Crew.PLATZ[o][1]] + Crew.PLATZ[o][2], marken[Crew.PLATZ[o][1]])
+	if o == "alex": marken["anselm"] = marken["krause"] + Vector2i(5, 4)
 	astar.region = Rect2i(0, 0, N, N); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE; astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.update()
@@ -240,6 +242,15 @@ func setze_ab(m: String) -> void:
 func _merke_platz() -> void:
 	var pl: Dictionary = Ortsplan.PLAETZE.get(ort, {})
 	for n in pl: if abstand(marken[pl[n]], strippe.zelle) < 9: Spiel.flaggen["war_%s_%s" % [ort, n]] = true
+
+## Naechstes Feld, das nicht hinter einem Haus liegt und zum selben Raum gehoert
+func _gut_zu_sehen(z: Vector2i, bei: Vector2i) -> Vector2i:
+	if stadt == null: return z
+	var best := z; var bd := 99.0
+	for j in range(-6, 7): for i in range(-6, 7):
+		var q := z + Vector2i(i, j); var n := q.y * N + q.x; var d := Vector2(i, j).length()
+		if d < bd and begehbar(q) and stadt.deck[n] == 0 and haus_bei(q) == haus_bei(bei) and erreichbar(q, bei) and Vector2(q - bei).length() > 1.5: bd = d; best = q
+	return best
 
 var _drin := 0
 func _haus_wechsel() -> void:
@@ -445,6 +456,7 @@ func gefolge_bricht(z: Figur, g: String) -> void:
 # --- Faesser, Knall, Blitze ----------------------------------------------------------
 ## Oelfaesser in der Naehe der Banden. Immer dieselben Plaetze, nie im Weg
 func _stelle_faesser() -> void:
+	if ort == "hausstille": return # hier steht nichts herum
 	var r := RandomNumberGenerator.new(); r.seed = hash(ort) + 7; var gang: Array = figuren.filter(func(f): return (f.daten.has("feind") and not gruppe(f).begins_with("ring")) or f.id in HAIE or f.id in ["krabbe", "drohne"])
 	var weg: Array = []
 	for k in Spiel.tote.get(ort, []): if str(k).begins_with("fass"): weg.append(k)
@@ -864,6 +876,8 @@ func _benutzt(m: String) -> void:
 	if Daten.KISTEN.has(k): _kiste(k); return
 	if m.begins_with("zum_"): durchgang.emit(heim if m == "zum_haupt" else heim + "_" + m.trim_prefix("zum_")); return
 	if Daten.in_welt(ort) and m != "exit": _stadtding(m); return
+	if ort == "hausstille" and Haus.DIALOGDINGE.has(m): rede.emit(Haus.DIALOGDINGE[m], null); return
+	if ort == "alex" and m == "kapsel" and Akt3.ada_wartet(): rede.emit("ada_brief", null); return
 	if ort == "alex" and Alexander.DIALOGDINGE.has(m): rede.emit(Alexander.DIALOGDINGE[m], null); return
 	if ort == "alex" and Alexander.HINWEISE.has(m):
 		for h in Alexander.HINWEISE[m]: if Spiel.pruefe(h[0]): hinweis.emit(h[1]); return
@@ -878,9 +892,13 @@ func _benutzt(m: String) -> void:
 			Spiel.wirke(["set:paket_da", "xp:90", "gib:gewebe:3"]); hinweis.emit("Dritte Koje von links. Eine junge Frau nimmt das Paket und fragt nicht, wo er ist. Sie packt es auch nicht aus. Sie sagt: »Er hat immer gesagt, er schickt vorher jemanden.« Dann gibt sie dir seine zweite Jacke.")
 		"kugel": hinweis.emit("Zweihundert Meter hoch hing sie einmal. Über den Fenstern spannt sich jetzt Zanges Spiegeldach." if Spiel.f("dach_dicht") else "Die Kugel des Fernsehturms. Beim Einschlag ist sie heruntergefallen und einfach liegen geblieben.")
 		"grab": hinweis.emit("»Jan Nowak. Er konnte nicht warten.« Jemand hat eine kleine Lampe hingestellt.")
+		"quadriga" when not Spiel.f("gm_vorbei"): rede.emit("tor", null)
+		"quadriga" when Spiel.f("quadriga_liegt"): hinweis.emit("Vier Pferde, eine Göttin, alle auf der Seite. Darunter ein leerer Panzer. Das Tor steht jetzt ohne sie da und sieht verlegen aus.")
+		"quadriga" when Spiel.f("gm_freund"): hinweis.emit("Zwischen den Hufen atmet es, ruhig und warm. Ein Fühler kommt heraus, tippt dir auf den Stiefel und zieht sich wieder zurück.")
 		"quadriga": hinweis.emit("Vier Pferde bis zu den Knien in der Zeit. Darunter liegt das ganze Brandenburger Tor im Wasser.")
 		"beet" when Spiel.quest("erde") == 1 and (Spiel.f("edda_tot") or Spiel.wut.has("kuppel")):
 			Spiel.gib("erde"); Spiel.setze_quest("erde", 9); hinweis.emit("Du gräbst mit beiden Händen. Niemand hält dich auf. Zwei Würmer sind auch dabei, und keiner sagt dir, wie sie heißen.")
+		"beet" when Spiel.quest("kuppel") == 9 and not Spiel.f("ida_vorbei"): rede.emit("unter", null)
 		"beet": hinweis.emit("Tomaten, Bohnen, Radieschen, Sonnenblumen. Es riecht nach etwas, wofür du kein Wort hast.")
 		"kaefig":
 			for f in figuren:

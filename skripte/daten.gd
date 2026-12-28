@@ -201,6 +201,7 @@ var QUESTS := {
 	"crew": ["Elf Vögel", {
 		1: "Elf Kapseln sind gefallen, deine ist nur eine davon. Die anderen sind weitergeflogen, jede in eine andere Richtung: Cass, Ivo, Sanne, Elim, Nuri, Ragna, Jaro, Wen, Mika und Anselm. Juno hat in der Nacht mitgehört. Vielleicht weiß auch der etwas, der auf dem Teufelsberg sendet.",
 		2: "Zehn Lampen blinken auf dem Pult im Teufelsberg, eine für jede Stadt mit einer Station. Dort müssen die Kapseln liegen. Juno rechnet die genauen Orte noch aus. Bis dahin: Augen auf, in jeder Stadt.",
+		3: "In jeder Stadt ist eine Kapsel heruntergekommen, und Haus Stille sucht mit. Wer zuerst da ist, hat jemanden gefunden. Manche kommen mit, manche bleiben, und wer bleibt, kann sich ans Pult seiner Stadt setzen.",
 		9: "Alle elf Vögel sind gezählt."}],
 	"erde": ["Eine Handvoll Erde", {
 		1: "Tiefhall braucht lebende Erde, und der Erdkasten ist leer. Rund um den Alex gibt es nur Schlamm voller Salz und Asche. Aber irgendwo in dieser Stadt baut jemand Gemüse an, angeblich unter violetten Lampen in der Reichstagskuppel.",
@@ -279,7 +280,7 @@ func _init() -> void:
 	FIGUREN.merge(Reise.FIGUREN); LADEN.merge(Reise.LADEN); FIGUREN.merge(Spree.FIGUREN); LADEN.merge(Spree.LADEN); FEINDGRUPPEN["beute"] = "see"; GRUPPEN["see"] = "Das Meer"; GRUPPEN["beute"] = "Die Treibgutfischer"
 	ORTE["see"] = {"n": "Treibendes Wrack", "u": "Irgendwo auf dem Meer", "musik": "wildnis", "nr": 0, "pos": Vector2.ZERO, "sonne": Color(.92, .98, 1.04), "schatten": Color(.66, .76, .86)}
 	for k in Reise.TRUHE: KISTEN["see/" + k] = Reise.TRUHE[k]
-	_alex(); _folgen(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
+	_alex(); _folgen(); _akte(); FIGUREN["fass"] = {"n": "Ölfass", "u": "Randvoll", "bild": "fass_0", "grp": "fass", "fass": true, "mut": 999, "hp": 5, "ap": 0, "aus": -10}
 
 ## Der grosse Alexanderplatz (siehe alexander.gd)
 func _alex() -> void:
@@ -288,6 +289,18 @@ func _alex() -> void:
 	GEGENSTAENDE.merge(Alexander.GEGENSTAENDE); GEGENSTAENDE.merge(Nacht.GEGENSTAENDE); GEGENSTAENDE.merge(Nachlass.GEGENSTAENDE); FIGUREN.merge(Alexander.FIGUREN); FIGUREN.merge(Nacht.FIGUREN); QUESTS.merge(Nacht.QUESTS); FORT.merge(Nacht.FORT); START.merge(Nacht.START); LADEN.merge(Alexander.LADEN); KISTEN.merge(Alexander.KISTEN); QUESTS.merge(Alexander.QUESTS); QUEST_PERSON.merge(Alexander.QUEST_PERSON)
 	SPRUECHE.merge(Alexander.SPRUECHE); SIEG.merge(Alexander.SIEG); START.merge(Alexander.START); FORT.merge(Alexander.FORT); GRUPPEN.merge(Alexander.GRUPPEN); GAST["alex"] = Alexander.GAST.duplicate()
 	for g in Alexander.GRUPPEN: FEINDGRUPPEN[g] = "alex"
+
+## Akt 2 bis 4, die Mannschaft und Haus Stille
+func _akte() -> void:
+	FIGUREN.merge(Alexander.AKTLEUTE); FIGUREN.merge(Crew.figuren()); FIGUREN.merge(Haus.FIGUREN)
+	for m in [Akt2, Akt3, Akt4, Haus]: QUESTS.merge(m.QUESTS)
+	GEGENSTAENDE.merge(Akt3.GEGENSTAENDE); GEGENSTAENDE.merge(Akt4.GEGENSTAENDE)
+	for m in [Akt2.START, Akt3.START, Haus.START]: for i in m: START[i] = m[i] + START.get(i, [])
+	for i in Crew.REIHE: START[i] = [[[i + "_geholt", i + "_vomstuhl"], "haus2"], [[i + "_geholt"], "haus"]] + Crew.start(i)
+	ORTE["hausstille"] = Haus.ORT.duplicate(); ORTE.hausstille.pos = karte_punkt(Haus.ORT.lage); GRUPPEN["hausstille"] = "Haus Stille"
+	KISTEN.merge(Haus.KISTEN); FORT.merge(Haus.FORT); GAST["hausstille"] = Haus.GAST
+	GAST.get_or_add("alex", {})["anselm"] = ["anselm", ["anselm_mit"]]
+	for o in Crew.PLATZ: var i: String = Crew.PLATZ[o][0]; GAST.get_or_add(o, {})["crew_" + i] = [i, ["!" + i + "_geholt", "!" + i + "_heil", "!" + i + "_tot"]]
 
 ## Was eine grosse Stadt ueber ihre Haeuser und Plaetze weiss: Untertitel, Ziele fuer den Plan, Wegweiser, zusaetzliche Marken
 func gross(o: String) -> Dictionary:

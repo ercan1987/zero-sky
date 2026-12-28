@@ -5,6 +5,7 @@ ORT={'tokio':('tokio',[(700,1000),(1500,700),(1900,1250),(2150,800),(1200,1200),
 TOK=('haruto','goro','emi','okabe','hisa','jun','sato','michiko','rika','kenta','nozomi','ringbew','nachtlaeufer','ronin','fumiko','shun','yuki','sumi','daigo','fukuhara','kaede','ren','tanuma','ogata','chiyo','masa','pendler','taucher','bastler','zehn','riese')
 WO={**{n:'tokio' for n in TOK},'hai':'haie','klinge':'haie','schuetze':'haie','vesna':'haie','edda':'kuppel','gaertner':'kuppel','horcher':'station'}
 import weltstadt; WO.update(weltstadt.ORTE); ORT.update(weltstadt.BILDER)
+import crew; WO.update({k:v for k,v in crew.ORTE.items()})
 NAME={'krabbe':None,'drohne':None}
 def portraet(L,n):
     os.makedirs(Z,exist_ok=True); sc=bpy.context.scene; vor={o.name for o in sc.objects}; w0=sc.world; k=L.gel('head')

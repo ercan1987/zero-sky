@@ -32,7 +32,7 @@ func _ready() -> void:
 	if figur and figur.daten.has("por") and id != "wache": por = figur.daten.por
 	if ResourceLoader.exists(Daten.bild("res://portraits/" + por)):
 		var p := Stil.bild(Daten.bild("res://portraits/" + por), 270); p.size_flags_vertical = SIZE_SHRINK_BEGIN; h.add_child(p); _bild = p as TextureRect
-	elif Nacht.NAMEN.has(id): _bild = Stil.bild(Daten.bild("res://portraits/intendantin"), 270) as TextureRect; _bild.size_flags_vertical = SIZE_SHRINK_BEGIN; _bild.visible = false; h.add_child(_bild)
+	elif [Nacht, Akt2, Akt3, Akt4, Haus].any(func(m): return m.NAMEN.has(id)): _bild = Stil.bild(Daten.bild("res://portraits/intendantin"), 270) as TextureRect; _bild.size_flags_vertical = SIZE_SHRINK_BEGIN; _bild.visible = false; h.add_child(_bild)
 	_por = por
 	var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 8); h.add_child(v)
 	var n: String = ("Laderegler" if id == "regler" else "Steuerpult") if figur == null else ("Spreehai am Posten" if id == "wache" else figur.anzeigename())
@@ -42,6 +42,7 @@ func _ready() -> void:
 		var c: Dictionary = Daten.stadt(Spiel.ort); u = c.STADT.n
 		n = "Station %d" % c.STADT.nr if id == "station" else str(Karte.DINGE[Spiel.ort].get(str(c.DIALOGDINGE.find_key(id)).get_slice("/", str(c.DIALOGDINGE.find_key(id)).count("/")), ""))
 	if Nacht.NAMEN.has(id): n = Nacht.NAMEN[id][0]; u = Nacht.NAMEN[id][1]
+	for m in [Akt2, Akt3, Akt4, Haus]: if m.NAMEN.has(id): n = m.NAMEN[id][0]; u = m.NAMEN[id][1]
 	if Reise.EREIGNIS.has(id): n = Reise.EREIGNIS[id].n; u = Reise.EREIGNIS[id].u
 	if Spree.FUNDE.has(id): n = Spree.FUNDE[id][0]; u = Spree.FUNDE[id][1]
 	elif Spree.EREIGNIS.has(id): n = Spree.EREIGNIS[id].n; u = Spree.EREIGNIS[id].u
@@ -57,7 +58,7 @@ func gehe_zu(k: String) -> void:
 	knoten = k
 	var d: Dictionary = Dialoge.D[id][k]
 	if d.has("do"): Spiel.wirke(d.do)
-	var sp: Array = Nacht.SPRECHER.get(d.get("wer", ""), _nu); _n.text = sp[0]; _u.text = sp[1]
+	var sp: Array = sprecher(d.get("wer", ""), _nu); _n.text = sp[0]; _u.text = sp[1]
 	if _bild: # manche Saetze sagt jemand anderes
 		var b: String = Daten.bild("res://portraits/" + str(d.get("bild", _por))); _bild.visible = ResourceLoader.exists(b)
 		if _bild.visible: _bild.texture = load(b)
@@ -75,8 +76,13 @@ func gehe_zu(k: String) -> void:
 		if a.has("probe"): b.add_theme_color_override("font_color", Stil.WASSER if ok else Color("f3a48c"))
 		_a.add_child(b)
 
+static func sprecher(wer: String, sonst: Array) -> Array:
+	if Spiel.ort == "hausstille" and wer == "ivo": return ["Ivo", "Kojennachbar"]
+	for m in [Akt2, Akt3, Akt4, Nacht]: if m.SPRECHER.has(wer) and not (m == Nacht and wer == "lore" and Spiel.f("lore_frei")): return m.SPRECHER[wer]
+	return sonst if wer != "lore" else ["Lore Krause", "Vorn rechts"]
+
 func _text(t: String) -> String:
-	t = Spree.text(Reise.text(t))
+	t = Haus.text(t); t = Spree.text(Reise.text(t))
 	if t.contains("@nah"): t = t.replace("@nah", {"kira": ["Ich bin noch hier, oder? Das ist meine Antwort. Frag nicht noch mal, sonst wird es peinlich.", "Müde. Aber die gute Sorte müde.", "Ich sehe dir zu. Mal sehen, was ich sehe.", "Frag mich, wenn ich nicht mehr wütend bin."],
 		"zehn": ["ICH HABE HEUTE KEIN EINZIGES MAL GEWARTET. ICH HABE NACHGEZÄHLT.", "GUT. ICH HABE ZWEI NEUE LIEDER.", "ICH LERNE NOCH, WORAN MAN DAS MERKT.", "ICH VERSTEHE IHRE LETZTEN ENTSCHEIDUNGEN NICHT. ICH MÖCHTE SIE GERN VERSTEHEN."],
 		"pip": ["Glänzend! Ich habe seit Tagen niemandem etwas berechnet, und es tut nicht einmal weh.", "Fabelhaft. Mir ist nur ein wenig zu viel Himmel.", "Der Hof tagt noch.", "Ich habe schon mit üblen Leuten verkehrt. Ich war meistens der übelste. Zurzeit bin ich mir da nicht sicher."]}.get(id, ["", "", "", ""])[Reise.NAH.map(func(z): return z[1]).find(Reise.naehe_wort(id))])

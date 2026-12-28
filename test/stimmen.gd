@@ -2,7 +2,8 @@ extends Node
 ## Sammelt alle vertonten Texte aus Berlin nach stimmen/texte.json und meldet, was noch keine Aufnahme hat.
 ## Aufruf: godot --headless --path . res://test/stimmen.tscn
 const LEUTE := ["bolle", "hatice", "zange", "linh", "kira", "stulle", "milo", "krause", "frau", "mann", "gaertner", "edda", "regler", "wache", "vesna", "juno", "horcher", "pult",
-	"rosa", "lumen", "quast", "addo", "jupp", "nour", "kalle", "wanda", "puppe_chef", "spaeher1", "a_kapsel", "a_uhr", "a_server", "a_neptun", "a_anzeige", "a_archiv", "a_altar", "a_plakat", "n_boot", "nacht", "abholer", "glocke"]
+	"rosa", "lumen", "quast", "addo", "jupp", "nour", "kalle", "wanda", "puppe_chef", "spaeher1", "a_kapsel", "a_uhr", "a_server", "a_neptun", "a_anzeige", "a_archiv", "a_altar", "a_plakat", "n_boot", "nacht", "abholer", "glocke",
+	"tor", "nest", "meuterei", "unter", "wurzeln", "rauschen", "ada_brief", "f_glocke", "oben2", "heimkehr", "angebot", "anselm", "chor", "stuhl"]
 const FLAGGEN := ["hatice_tot", "zange_tot", "linh_tot", "edda_tot", "bolle_tot", "horcher_tot", "evakuiert", "dach_dicht", "vesna_freund", "haie_tot", "blume", "milo_verraten"]
 var liste := []
 var _schon := {}
@@ -16,7 +17,7 @@ func _ready() -> void:
 		for k: String in Dialoge.D[id]:
 			if (id == "kira" and k.begins_with("welt")) or Dialoge.D[id][k].t.begins_with("@"): continue
 			_dazu(Dialoge.D[id][k].get("wer", id), Dialoge.D[id][k].t)
-	for e in Alexander.NACHKLANG + Nacht.NACHKLANG: for i in [1, 2]: if e[i] != "": _dazu("erz", e[i])
+	for e in Alexander.NACHKLANG + Nacht.NACHKLANG + Akt2.NACHKLANG + Akt3.NACHKLANG + Akt4.NACHKLANG: for i in [1, 2]: if e[i] != "": _dazu("erz", e[i])
 	for b in Dialoge.vorspann_berlin(): _dazu("erz", b[2])
 	for art in ["auf", "spaet", "langsam", "zu"]:
 		for kuppel in [0, 9]:

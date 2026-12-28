@@ -30,7 +30,7 @@ var _spur: PackedVector2Array = []
 var _zieh := false
 
 ## Wohin offene Auftraege fuehren
-const KURS := [[["quest:juno:1"], "oberbaum"], [["quest:dach:1", "!hat:folie:3"], "quadriga"], [["quest:kuppel:1"], "kuppel"], [["quest:erde:1"], "kuppel"], [["quest:zaehler:2"], "teufelsberg"], [["quest:warnung:1"], "alex"], [["quest:warnung:9", "quest:zaehler:3"], "teufelsberg"], [["quest:guertel:1", "!hat:spiegelkern:1"], "quadriga"], [["quest:guertel:1", "!hat:spiegelkern:1"], "f_funkturm"], [["quest:guertel:1", "!hat:spiegelkern:1"], "f_kranich"]]
+const KURS := [[["quest:kanal9:1"], "f_glocke"], [["quest:rauschen:1", "!linh_rs"], "alex"], [["quest:unterlicht:1"], "kuppel"], [["quest:meuterei:2"], "oberbaum"], [["quest:juno:1"], "oberbaum"], [["quest:dach:1", "!hat:folie:3"], "quadriga"], [["quest:kuppel:1"], "kuppel"], [["quest:erde:1"], "kuppel"], [["quest:zaehler:2"], "teufelsberg"], [["quest:warnung:1"], "alex"], [["quest:warnung:9", "quest:zaehler:3"], "teufelsberg"], [["quest:guertel:1", "!hat:spiegelkern:1"], "quadriga"], [["quest:guertel:1", "!hat:spiegelkern:1"], "f_funkturm"], [["quest:guertel:1", "!hat:spiegelkern:1"], "f_kranich"]]
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = Stil.thema; mouse_filter = MOUSE_FILTER_STOP; clip_contents = true
@@ -66,7 +66,7 @@ func _male_maske() -> void:
 func orte() -> Dictionary:
 	var r := {}
 	for o: String in Spree.LAGE: if Spree.bekannt(o): r[o] = [Daten.ORTE[o].n, Daten.ORTE[o].u, Spree.LAGE[o]]
-	for f: String in Spree.FUNDE: if Spree.sichtbar(Spree.FUNDE[f][2]): r[f] = Spree.FUNDE[f]
+	for f: String in Spree.FUNDE: if Spree.zu_sehen(f): r[f] = Spree.FUNDE[f]
 	return r
 
 func _bei(q: Vector2) -> String:
@@ -189,7 +189,7 @@ func _entdecke(laut: bool) -> void:
 
 func _melde_neues(laut: bool) -> void:
 	for f: String in Spree.FUNDE:
-		if Spiel.f("sah_" + f) or not Spree.sichtbar(Spree.FUNDE[f][2]): continue
+		if Spiel.f("sah_" + f) or not Spree.zu_sehen(f): continue
 		Spiel.flaggen["sah_" + f] = true
 		if laut: Ton.fx("quest", -8); melde("Entdeckt: %s. %s." % [Spree.FUNDE[f][0], Spree.FUNDE[f][1]], Stil.SENF); Spiel.gib_xp(15)
 	for o: String in Spree.LAGE:

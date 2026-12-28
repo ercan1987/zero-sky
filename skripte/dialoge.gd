@@ -8,7 +8,7 @@ extends Node
 
 func start_knoten(id: String) -> String:
 	var S := Spiel
-	if Reise.D.has(id) or Spree.D.has(id): return "erst"
+	if (Reise.D.has(id) or Spree.D.has(id)) and not Daten.START.has(id): return "erst"
 	if id in S.team and id != "kira": return "mit"
 	if id == "station" and not S.station_frei(Daten.heimat(S.ort)): return "gewalt"
 	if id == "station": return "erst" if S.f(Daten.heimat(S.ort) + "_bereit") else "warnung"
@@ -72,14 +72,19 @@ func _init() -> void:
 		for i in Daten.STAEDTE[o].D: D[i] = Daten.STAEDTE[o].D[i].duplicate()
 	for i in Alexander.D: D[i] = Alexander.D[i]
 	for i in Nacht.D: D[i] = Nacht.D[i]
-	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN, Nacht.FRAGEN]
+	for i in Reise.D: D[i] = Reise.D[i]
+	for i in Spree.D: D[i] = Spree.D[i]
+	for m in [Akt2.D, Akt3.D, Akt4.D, Crew.D]: for i in m: D[i] = m[i].duplicate()
+	for i in Haus.D: D.get_or_add(i, {}); D[i] = D[i].merged(Haus.D[i])
+	for i in Haus.STUEHLE: D[i].merge(Haus.STUEHLE[i])
+	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN, Nacht.FRAGEN, Akt2.FRAGEN, Akt3.FRAGEN, Akt4.FRAGEN, Crew.FRAGEN]
 	for o in Daten.STAEDTE: dazu.append(Daten.STAEDTE[o].get("FRAGEN", {}))
 	for q: Dictionary in dazu: for i in q: # Antworten fuer besondere Figuren und aus dem Umland, vor der letzten ("Gehen") eingesetzt
 		var z: Dictionary = q[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)
-		for k in z.an: for a in z.an[k]: D[i][k].a.insert(maxi(0, D[i][k].a.size() - 1), a)
+		for k in z.an:
+			if not D[i].has(k): push_error("Knoten fehlt: %s/%s" % [i, k]); continue
+			for a in z.an[k]: D[i][k].a.insert(maxi(0, D[i][k].a.size() - 1), a)
 	for i in Folgen.D: D.get_or_add(i, {}).merge(Folgen.D[i])
-	for i in Reise.D: D[i] = Reise.D[i]
-	for i in Spree.D: D[i] = Spree.D[i]
 	_begleiter()
 	for i in Folgen.NACH: # nach dem Hebel redet jeder zuerst darueber
 		for k in 3: D[i]["nach%d" % k] = {"t": Folgen.NACH[i][k], "do": ["set:nach_" + i, "xp:30"], "a": [{"t": ["Dann war es das wert.", "Es tut mir leid.", "Vielleicht ein andermal."][k], "zu": "@"}]}
@@ -469,7 +474,7 @@ func schluss(art: String) -> Array:
 		var h := "Milo stellt Frieda auf den höchsten Container. Sie braucht keine Lampe mehr. Am Nachmittag wirft sie einen Schatten, und Milo malt ihn mit Kreide nach." if hell else "Frieda schaut weiter nach oben, jeden Tag. Milo schaut manchmal mit."
 		if S.f("milo_verraten"): h = "Milo redet lange nicht mit dir. " + ("Dann steht eines Morgens eine Sonnenblume vor deiner Koje, in einer alten Konservendose." if hell else "Seine Lampe steht jetzt bei Stulle, im Regal.")
 		r.append(["alex", .9 if hell else 0.0, h])
-	for e in Alexander.NACHKLANG + Nacht.NACHKLANG:
+	for e in Alexander.NACHKLANG + Nacht.NACHKLANG + Akt2.NACHKLANG + Akt3.NACHKLANG + Akt4.NACHKLANG:
 		var satz: String = e[1] if hell else e[2]
 		if S.pruefe(e[0]) and satz != "" and not Nachlass.nennt_tote(satz): r.append(["alex", .9 if hell else 0.0, satz])
 	if S.morde() > 0:
@@ -497,17 +502,21 @@ func vorspann_welt() -> Array:
 		["quadriga", 0.0, "New York, London, Paris, Istanbul, Kairo, Dubai, Mumbai, Shanghai, Tokio, Rio. In jeder dieser Städte steht ein Pult. Und irgendwo da draußen sind zehn Kapseln heruntergekommen, mit zehn Leuten, die du beim Vornamen nennst. Ob es hell wird auf der Welt, entscheidet sich nicht an einem Ort. Es entscheidet sich an allen."]]
 
 func schluss_welt() -> Array:
-	var S := Spiel; var n: int = S.offene(); var r: Array = []; var hell := .9 if n >= 8 else (.45 if n >= 4 else 0.0)
-	if n >= 8: r.append(["teufelsberg", .8, "%d von elf Stationen lassen los. Der Schwarm hat nichts mehr, womit er die Lücken stopfen könnte. Er fällt in einer einzigen Nacht, rund um die Erde, und man sieht es von überall." % n])
+	var S := Spiel; var n: int = S.offene() if Haus.wirksam() else 0; var r: Array = []; var hell := .9 if n >= 8 else (.45 if n >= 4 else 0.0)
+	r.append_array(Haus.anfang(S.offene(), hell))
+	if not Haus.wirksam(): pass
+	elif n >= 8 or S.f("haus_langsam"): pass
 	elif n >= 4: r.append(["teufelsberg", .4, "%d von elf Stationen lassen los, die anderen halten fest. Der Himmel reißt auf wie ein altes Segel: hier ein Loch, dort ein Fetzen, und jeden Tag woanders." % n])
 	else: r.append(["teufelsberg", 0.0, "Nur %s von elf Stationen lässt los. Die übrigen schließen die Lücken, ehe jemand nach oben sehen kann. Der Himmel bleibt, wie er ist." % ("eine" if n == 1 else ("keine" if n == 0 else str(n))) if n != 2 and n != 3 else "Nur %d von elf Stationen lassen los. Die übrigen schließen die Lücken, ehe jemand nach oben sehen kann. Der Himmel bleibt, wie er ist." % n])
 	for o: String in Daten.REIHE:
 		var c: Dictionary = Daten.STAEDTE[o].SCHLUSS; var auf: bool = S.f(o + "_offen") and n >= 4
-		r.append([o, hell if auf else 0.0, c[("bereit" if S.f(o + "_bereit") else "offen") if auf else "zu"]])
+		r.append([o, hell if auf else 0.0, Haus.LANGSAM[o] if auf and S.f("haus_langsam") else c[("bereit" if S.f(o + "_bereit") else "offen") if auf else "zu"]])
 		var mehr: Array = []
 		for l in ["EPILOG", "NACHKLANG"]: for e in Daten.STAEDTE[o].get(l, []):
 			if S.pruefe(e[0]) and not Nachlass.nennt_tote(e[1]): mehr.append(e[1]); break
+		for e in Crew.ENDE: if e[2] == o and S.pruefe(e[0]): mehr.append(e[1])
 		if not mehr.is_empty(): r.append([o, hell * .8 if auf else 0.0, " ".join(mehr)])
+	r.append_array(Haus.crew(hell))
 	if S.morde() > 0 or Daten.REIHE.any(func(o): return Daten.STAEDTE[o].FIGUREN.keys().any(func(i): return S.f(i + "_tot"))):
 		r.append(["quadriga", hell * .6, "An manchen Stegen legt der Kormoran nicht mehr an. Dort kennt man deinen Namen, aber man sagt ihn leise."])
 	var bett: Array = []
@@ -517,5 +526,6 @@ func schluss_welt() -> Array:
 	if S.f("reise_funk"): bett.append("Und irgendwo im Süden fragt eine Stimme auf Kanal 16 nicht mehr, ob jemand da ist. Sie sagt nur noch: Guten Abend.")
 	if not bett.is_empty(): r.append(["oberbaum", hell * .7, " ".join(bett)])
 	var kira: bool = not S.f("kira_tot") and not S.f("kira_feind")
-	r.append(["alex", hell, ("Der Kormoran setzt in Berlin auf, mit dem letzten Tropfen. Am Steg stehen alle, die laufen können. " if S.f("berlin_offen") or n >= 4 else "Der Kormoran setzt in Berlin auf, im Nebel, mit dem letzten Tropfen. ") + ("Kira springt als Erste an Land und behauptet, es sei langweilig gewesen. " if kira else "") + ("Zwischen den Städten hängen jetzt Leitungen, und wer an einem Ende spricht, den hört man am anderen lachen. Nachts sieht man wieder Sterne. Einer davon ist rötlich." if n >= 4 else "Zwischen den Städten hängen jetzt Leitungen. Es ist dunkel, aber niemand sitzt mehr allein darin. Auch du nicht.")])
+	if not S.f("flug_du") and not S.f("haus_leitung"): r.append(["alex", hell, ("Der Kormoran setzt in Berlin auf, mit dem letzten Tropfen. Am Steg stehen alle, die laufen können. " if S.f("berlin_offen") or n >= 4 else "Der Kormoran setzt in Berlin auf, im Nebel, mit dem letzten Tropfen. ") + ("Kira springt als Erste an Land und behauptet, es sei langweilig gewesen. " if kira else "") + ("Zwischen den Städten hängen jetzt Leitungen, und wer an einem Ende spricht, den hört man am anderen lachen. Nachts sieht man wieder Sterne. Einer davon ist rötlich." if n >= 4 else "Zwischen den Städten hängen jetzt Leitungen. Es ist dunkel, aber niemand sitzt mehr allein darin. Auch du nicht.")])
+	r.append_array(Haus.schluss(hell))
 	return r

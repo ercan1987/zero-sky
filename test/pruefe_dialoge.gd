@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var fehler := 0
 	var gesetzt := {}; var gefragt := {}
-	var bekannt := ["nacht", "blitz", "set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "aufbrechen", "ruf", "tat", "nah", "wunde", "zeit", "see", "mild", "los", "tove", "schaden", "sicht", "treibe"]
+	var bekannt := ["nacht", "blitz", "set", "gib", "nimm", "geld", "xp", "fert", "quest", "einmal", "heile", "ruhe", "ton", "beitritt", "austritt", "laden", "kampf", "weg", "ende", "station", "aufbrechen", "ruf", "tat", "nah", "wunde", "zeit", "see", "mild", "los", "tove", "schaden", "sicht", "treibe", "rausch", "akt"]
 	for id in Dialoge.D:
 		for k in Dialoge.D[id]:
 			var n: Dictionary = Dialoge.D[id][k]
@@ -28,7 +28,7 @@ func _ready() -> void:
 				if wahl.has("!" + w): sicher = true
 			if not sicher: print("Sackgasse moeglich ", id, "/", k); fehler += 1
 			for w in wirk:
-				if w.begins_with("kampf:") and not w.get_slice(":", 1) in ["haie", "duell", "horcher", "abholer"] and not Daten.FEINDGRUPPEN.has(w.get_slice(":", 1)): print("Gruppe? ", w); fehler += 1
+				if w.begins_with("kampf:") and not w.get_slice(":", 1) in ["haie", "duell", "horcher", "abholer"] + Bosse.GRUPPEN.keys() and not Daten.FEINDGRUPPEN.has(w.get_slice(":", 1)): print("Gruppe? ", w); fehler += 1
 				if w.begins_with("laden:") and not Daten.LADEN.has(w.get_slice(":", 1)): print("Laden? ", w); fehler += 1
 				var t: PackedStringArray = w.split(":")
 				if not t[0] in bekannt: print("Wirkung? ", w); fehler += 1
@@ -70,13 +70,24 @@ func _ready() -> void:
 		for l in [c.get("FORT", {}).values(), c.get("NACHKLANG", []).map(func(e): return e[0]), c.get("EPILOG", []).map(func(e): return e[0]), c.get("GAST", {}).values().map(func(g): return g.values().map(func(x): return x[1]).reduce(func(a, b): return a + b))]:
 			for bed in l: for b in bed: if not b.contains(":"): gefragt[b.trim_prefix("!")] = o
 		for i in c.SPRUECHE: for z in c.SPRUECHE[i]: if z is Array: for b in z[0]: if not b.contains(":"): gefragt[b.trim_prefix("!")] = i
+	for m in Daten.START.keys(): for r in Daten.START[m]:
+		if Dialoge.D.has(m) and not Dialoge.D[m].has(r[1]): print("Start? ", m, " ", r[1]); fehler += 1
+		for b: String in r[0]: if not b.contains(":"): gefragt[b.trim_prefix("!")] = m
+	for l in [Akt2.NACHKLANG, Akt3.NACHKLANG, Akt4.NACHKLANG, Crew.ENDE]: for e in l: for b: String in e[0]: if not b.contains(":"): gefragt[b.trim_prefix("!")] = "Nachklang"
+	for f in ["haus", "crew", "akt2", "akt3", "akt4", "bosse", "karte", "nacht", "spiel", "spree"]: # im Ablauf gesetzt
+		var q := FileAccess.get_file_as_string("res://skripte/%s.gd" % f)
+		for x in RegEx.create_from_string("flaggen\\[\"([a-z0-9_]+)\"\\] = ").search_all(q): gesetzt[x.get_string(1)] = true
+		for x in RegEx.create_from_string("\"set:([a-z0-9_]+)\"").search_all(q): gesetzt[x.get_string(1)] = true
+		for x in RegEx.create_from_string("Spiel\\.f\\(\"([a-z0-9_]+)\"\\)|S\\.f\\(\"([a-z0-9_]+)\"\\)").search_all(q): var y := x.get_string(1) + x.get_string(2); if f in ["haus", "crew", "akt2", "akt3", "akt4"]: gefragt[y] = f
+	for i in Crew.REIHE: gesetzt[i + "_geholt"] = true
+	for m in Haus.DIALOGDINGE: if not Dialoge.D.has(Haus.DIALOGDINGE[m]): print("Dingdialog? ", m); fehler += 1
 	for d in Daten.GEGENSTAENDE:
 		if d != "faust" and not ResourceLoader.exists(Daten.icon(d)): print("Icon? ", d); fehler += 1
 	for t in Daten.TATEN: if not Daten.MEINUNG.has(t) and not Folgen.JEDE.keys().any(func(j): return t.ends_with("_" + j)): print("ohne Meinung: ", t)
 	for q in Daten.QUEST_PERSON: if not Daten.QUESTS.has(q) or not Dialoge.D.has(Daten.QUEST_PERSON[q]): print("Questperson? ", q); fehler += 1
 	for g in gefragt:
 		if g.ends_with("_tot") or g.ends_with("_weg") or g.ends_with("_feind"): continue
-		if not gesetzt.has(g) and not g in ["horcher_tot", "nacht_vorbei", "juno_heim", "begleiter", "mit_zehn", "mit_pip", "tk_ringer_verloren", "war_teufelsberg"]: print("Flagge nie gesetzt: ", g); fehler += 1
+		if not gesetzt.has(g) and not g in ["horcher_tot", "nacht_vorbei", "juno_heim", "begleiter", "mit_zehn", "mit_pip", "tk_ringer_verloren", "war_teufelsberg", "berlin_offen", "berlin_zu", "juno_tot", "ring_verloren", "war_hausstille"]: print("Flagge nie gesetzt: ", g, " (", gefragt[g], ")"); fehler += 1
 	for k in Daten.KISTEN:
 		for b in Daten.KISTEN[k].drin:
 			if not Daten.GEGENSTAENDE.has(b[0]): print("Kiste? ", k); fehler += 1

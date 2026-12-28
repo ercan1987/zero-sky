@@ -1,0 +1,127 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://karten/hausstille.webp" id="1"]
+
+[node name="Hausstille" type="Node2D"]
+
+[node name="Bild" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Marken" type="Node2D" parent="."]
+
+[node name="kiste_a" type="Marker2D" parent="Marken"]
+position = Vector2(592, 952)
+gizmo_extents = 26.0
+
+[node name="kiste_b" type="Marker2D" parent="Marken"]
+position = Vector2(2560, 832)
+gizmo_extents = 26.0
+
+[node name="kiste_c" type="Marker2D" parent="Marken"]
+position = Vector2(1936, 1432)
+gizmo_extents = 26.0
+
+[node name="exit" type="Marker2D" parent="Marken"]
+position = Vector2(1840, 1816)
+gizmo_extents = 26.0
+
+[node name="start" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1744)
+gizmo_extents = 26.0
+
+[node name="p1" type="Marker2D" parent="Marken"]
+position = Vector2(928, 784)
+gizmo_extents = 26.0
+
+[node name="p2" type="Marker2D" parent="Marken"]
+position = Vector2(1504, 976)
+gizmo_extents = 26.0
+
+[node name="p3" type="Marker2D" parent="Marken"]
+position = Vector2(2272, 784)
+gizmo_extents = 26.0
+
+[node name="p4" type="Marker2D" parent="Marken"]
+position = Vector2(880, 1096)
+gizmo_extents = 26.0
+
+[node name="p5" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1216)
+gizmo_extents = 26.0
+
+[node name="p6" type="Marker2D" parent="Marken"]
+position = Vector2(2176, 1120)
+gizmo_extents = 26.0
+
+[node name="g1" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 880)
+gizmo_extents = 26.0
+
+[node name="g2" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 880)
+gizmo_extents = 26.0
+
+[node name="g3" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1360)
+gizmo_extents = 26.0
+
+[node name="g4" type="Marker2D" parent="Marken"]
+position = Vector2(1168, 1336)
+gizmo_extents = 26.0
+
+[node name="mitte" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 1024)
+gizmo_extents = 26.0
+
+[node name="intendantin" type="Marker2D" parent="Marken"]
+position = Vector2(1744, 760)
+gizmo_extents = 26.0
+
+[node name="kalle" type="Marker2D" parent="Marken"]
+position = Vector2(1552, 1432)
+gizmo_extents = 26.0
+
+[node name="lore" type="Marker2D" parent="Marken"]
+position = Vector2(784, 1240)
+gizmo_extents = 26.0
+
+[node name="wache1" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 1504)
+gizmo_extents = 26.0
+
+[node name="wache2" type="Marker2D" parent="Marken"]
+position = Vector2(1888, 1504)
+gizmo_extents = 26.0
+
+[node name="stuehle" type="Marker2D" parent="Marken"]
+position = Vector2(1600, 496)
+gizmo_extents = 26.0
+
+[node name="pult" type="Marker2D" parent="Marken"]
+position = Vector2(1648, 760)
+gizmo_extents = 26.0
+
+[node name="tochter" type="Marker2D" parent="Marken"]
+position = Vector2(2464, 880)
+gizmo_extents = 26.0
+
+[node name="filter" type="Marker2D" parent="Marken"]
+position = Vector2(880, 760)
+gizmo_extents = 26.0
+
+[node name="lueftung" type="Marker2D" parent="Marken"]
+position = Vector2(2512, 1096)
+gizmo_extents = 26.0
+
+[node name="haken" type="Marker2D" parent="Marken"]
+position = Vector2(736, 976)
+gizmo_extents = 26.0
+
+[node name="tisch" type="Marker2D" parent="Marken"]
+position = Vector2(1312, 1264)
+gizmo_extents = 26.0
+
+[node name="koje" type="Marker2D" parent="Marken"]
+position = Vector2(2080, 1312)
+gizmo_extents = 26.0

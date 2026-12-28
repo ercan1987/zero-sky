@@ -19,7 +19,7 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -33,7 +33,7 @@ func pruef(b: bool, t: String) -> void:
 func start(attr := {"kraft": 5, "flink": 6, "auge": 8, "kopf": 3, "stimme": 3}, spez := ["schiessen", "nahkampf"], tal := "windleser") -> void:
 	Spiel.attr = attr.duplicate(); Spiel.rufname = "Jonne"; Spiel.neu(); Handel.lager.clear()
 	for s in spez: Spiel.bonus[s] = 20
-	Spiel.talente = [tal]; Spiel.hp = Spiel.max_hp()
+	Spiel.talente = [tal]; Spiel.hp = Spiel.max_hp(); Spiel.flaggen["angesteckt"] = true; Spiel.flaggen["ada_brief"] = true # das Rauschen hat einen eigenen Test
 
 func reden(id: String, wahl: Array) -> void:
 	var f: Figur = null
@@ -239,6 +239,10 @@ func enden() -> void:
 	H.reise_an("teufelsberg"); await w(.5); await reden("pult", ["Langsam", "Tausend"]); await w(3); await ende("pult")
 
 func ende(t: String) -> void:
+	if H.fenster is Dialogfenster and H.fenster.id == "chor": # am Hebel steht jetzt jemand
+		await _antwort(["umsehen", "aushalten", "abnehmen"]); await w(2.0)
+		if H.fenster is Dialogfenster and H.fenster.id == "stuhl": await _antwort(["ohne jemanden", "Mittwoch"])
+		await _warte_auf(func(): return H.fenster is Schlussbilder, "Schluss nach Chor " + t); await w(1.5)
 	pruef(H.fenster is Schlussbilder, "Schluss " + t); if not (H.fenster is Schlussbilder): return
 	print("ENDE ", t, ": ", H.fenster.bilder.size(), " Bilder")
 	for i in 12:
@@ -475,7 +479,8 @@ func reisen() -> void:
 		var gesehen := {}; var offen_: Array = [[]]
 		while not offen_.is_empty() and gesehen.size() < 60:
 			var pfad: Array = offen_.pop_front(); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"handeln": 30, "heilen": 30, "schiessen": 40, "mechanik": 40}); Spiel.attr.auge = 7; Spiel.attr.flink = 7; Spiel.attr.kraft = 7
-			Spiel.geld = 400; Spiel.gib("tee", 2, true); Spiel.flaggen["reise_blau"] = true; Spiel.team = ["kira", "zehn"] if not e.begins_with("r_pip") and e != "r_motor" else ["pip"]; for b in Spiel.team: Spiel.flaggen[Spiel.TEAM[b][0]] = true
+			Spiel.geld = 400; Spiel.gib("tee", 2, true); for x in ["krause_weiss", "haus_einladung"]: Spiel.flaggen[x] = e == "e_weiss"
+			Spiel.flaggen["reise_blau"] = true; Spiel.team = ["kira", "zehn"] if not e.begins_with("r_pip") and e != "r_motor" else ["pip"]; for b in Spiel.team: Spiel.flaggen[Spiel.TEAM[b][0]] = true
 			Spiel.ort = "berlin"; H._raeume(); H._begegnung(e, "london"); await w(.9)
 			if not (H.fenster is Dialogfenster): pruef(false, "Begegnung öffnet " + e); break
 			var i := 0; var ende_ := false
@@ -493,7 +498,7 @@ func reisen() -> void:
 			await w(.3)
 			while H.offen(): H.schliesse(); await w(.1)
 			await w(.4)
-		var alle: Array = Reise.D[e].keys(); var fehlt: Array = alle.filter(func(k): return not gesehen.has(e + "/" + k) and not k in ["nein", "leer", "treffer", "pech", "gelacht", "daneben", "teurer"]); pruef(fehlt.is_empty(), "%s nie gesehen: %s" % [e, fehlt])
+		var alle: Array = Reise.D[e].keys(); var fehlt: Array = alle.filter(func(k): return not gesehen.has(e + "/" + k) and not k in ["scheibe", "nein", "leer", "treffer", "pech", "gelacht", "daneben", "teurer"]); pruef(fehlt.is_empty(), "%s nie gesehen: %s" % [e, fehlt])
 	print("BEGEGNUNGEN fertig")
 	for art in ["piraten", "kopfgeld", "tanker"]:
 		var siege := 0
@@ -582,10 +587,13 @@ func welt() -> void:
 	for art in ["offen", "zu"]:
 		welt_start(KOPF, ["reden", "hacken"], "feinmech", alles); H.reise_an("newyork"); await w(.4)
 		for o in Daten.REIHE:
+			for x in ["haus_ruf1", "haus_ruf2"]: Spiel.flaggen[x] = true
 			if o != "newyork": await H.reise(o); await w(.5)
 			pruef(H.karte != null and H.karte.ort == o, "angekommen " + o); Spiel.flaggen[o + "_zugang"] = true; Spiel.flaggen[o + "_bereit"] = o != "paris"
 			if o == "dubai": Spiel.speichern(H.karte.strippe.zelle); Spiel.kapitel = 1; H.weiter(); await w(2.5); pruef(Spiel.kapitel == 2 and H.karte.ort == "dubai", "Laden in der Welt")
 			await reden("station", ["freigeben" if art == "offen" else "halten", "FREI" if art == "offen" else "HALTEN", "Weiter"])
+		await _antwort(["Kurs setzen"]); await _ruhe("rio"); H.ruhige_fluege = true; await H.reise("hausstille"); await _antwort(["Klingeln", "Schuhe ausziehen"]); await _ruhe("hausstille"); await reden("intendantin", ["Sich setzen", "Sie haben recht", "Zum Pult"]); await _ruhe("hausstille")
+		await _antwort_ding("pult", ["Alle Leitungen", "Griff ziehen", "Hier lebt", "Zuhören", "Niemand. Er", "Nach Berlin"])
 		await w(6); pruef(H.fenster is Schlussbilder, "Schluss der Welt"); print("SCHLUSS ", art, " Bilder ", H.fenster.bilder.size() if H.fenster is Schlussbilder else 0, " offen ", Spiel.offene())
 		for i in 20:
 			if H.fenster is Schlussbilder: H.fenster.weiter()
@@ -1013,7 +1021,7 @@ func spree() -> void:
 	start(); H.reise_an("alex"); await w(.4); Spiel.flaggen["hatice_getroffen"] = true; Spiel.flaggen["boot_frei"] = true; H.seekarte(); await w(.2); pruef(is_instance_valid(H.fahrt), "Reisekarte offen"); H.fahrt.tempo_echt = 1.0
 	pruef(not H.fahrt.orte().has("teufelsberg") and not H.fahrt.orte().has("oberbaum"), "Unbekanntes bleibt verborgen")
 	var st := Spiel.stunden; H.fahrt.fahre_nach(Vector2(1310, 1055)); await _faehrt(60); pruef(Spiel.stunden < st, "Zeit vergeht"); print("Fahrt kostete ", st - Spiel.stunden, " h, bekannt: ", H.fahrt.orte().keys()); pruef(H.fahrt.orte().has("quadriga"), "Brandenburger Tor entdeckt")
-	H.fahrt._waehle("quadriga"); H.fahrt._los(); await _faehrt(60); await w(3); pruef(H.karte.ort == "quadriga" and not is_instance_valid(H.fahrt), "gelandet"); pruef(H.karte.funde.any(func(f): return f.ding == "spiegelkern"), "Spiegelkern liegt da")
+	H.fahrt._waehle("quadriga"); H.fahrt._los(); await _faehrt(60); await w(3); pruef(H.karte.ort == "quadriga" and not is_instance_valid(H.fahrt), "gelandet"); Spiel.gib("spiegelkern", 1, true); Spiel.flaggen["gm_vorbei"] = true
 	H.fahre(); H.fahrt.fahre_nach(Spree.LAGE.teufelsberg); await _faehrt(90); await w(.3); pruef(H.fenster is Dialogfenster and H.fenster.id == "e_guertel", "Guertel meldet sich")
 	while H.fenster is Dialogfenster: H.fenster._a.get_child(H.fenster._a.get_child_count() - 1).pressed.emit(); await get_tree().process_frame
 	await w(.3); H.fahrt._waehle("teufelsberg"); H.fahrt._los(); await _faehrt(60); await w(.3); pruef(is_instance_valid(H.fahrt) and Spiel.quest("guertel") == 1, "Guertel haelt")
@@ -1245,3 +1253,243 @@ func tode() -> void:
 func _marke_von(id: String) -> String:
 	for f in H.karte.figuren: if f.id == id: return f.marke
 	return id
+
+# --- Akt 2 bis 4, Haus Stille -------------------------------------------------------------------
+func _warte_auf(f: Callable, was: String, s := 40.0) -> bool:
+	var z := 0.0
+	while not f.call() and z < s: await w(.2); z += .2
+	pruef(f.call(), was); return f.call()
+
+func _ruhe(o := "") -> void: # nichts offen, nichts gesperrt
+	await _warte_auf(func(): return not H.offen() and H.karte != null and not H.karte.kampf.aktiv and H.blende.color.a < .05 and (o == "" or H.karte.ort == o), "Ruhe nach dem Gespraech %s (offen %s, blende %.2f, ort %s)" % [o, H.fenster.id + "/" + H.fenster.knoten if H.fenster is Dialogfenster else str(H.fenster), H.blende.color.a, H.karte.ort if H.karte else "-"], 25)
+
+func _berlin(o: String, flaggen: Array, dinge := {}, attr := {}, spez := {}) -> void:
+	H._raeume(); start({"kraft": 5, "flink": 6, "auge": 6, "kopf": 6, "stimme": 6}.merged(attr, true)); H.reise_an(o); await w(.8)
+	Spiel.flaggen.erase("angesteckt"); Spiel.flaggen.erase("ada_brief")
+	for f in ["akt1", "nacht_vorbei", "boot_frei", "hatice_getroffen", "krause_getroffen"] + flaggen: Spiel.flaggen[f] = true
+	for d in dinge: Spiel.gib(d, dinge[d], true)
+	for s in spez: Spiel.bonus[s] = spez[s]
+	for q in ["zaehler", "juno"]: Spiel.quests[q] = 1
+	for g in H.karte.figuren: if g.id == "krabbe": g.feindlich = false; g.angst = true
+	H.karte.gesperrt = false
+
+func _gilt(l: Array, wo: String) -> void: for e: String in l: pruef(Spiel.pruefe([e]), "%s: %s" % [wo, e])
+func _stelle(z: Vector2i) -> void: var L: Figur = H.karte.strippe; L.weg.clear(); L.zelle = H.karte.freie_zelle(z); L.position = H.karte.mitte(L.zelle)
+
+func akte() -> void:
+	var nur := OS.get_cmdline_user_args(); var teil: String = nur[1] if nur.size() > 1 else ""
+	if teil in ["", "tor"]:
+		for l in [["tausch", {"zelle": 4}, {}, ["genauer", "zurücktreten", "Vier Energiezellen", "leise gehen"], ["gm_freund", "gm_vorbei", "hat:spiegelkern:1", "quest:tor:9"]],
+			["klau", {}, {"schleichen": 60}, ["genauer", "zurücktreten", "Von hinten", "Nicht umdrehen"], ["gm_kalt", "gm_vorbei", "hat:spiegelkern:1"]],
+			["fisch", {"fisch": 3, "zelle": 4}, {}, ["genauer", "zurücktreten", "Spur aus Fisch", "Energiezellen dalassen", "leise gehen"], ["gm_freund", "!hat:fisch:1"]],
+			["sturz", {}, {"mechanik": 60}, ["genauer", "zurücktreten", "Bolzen", "Den Kern nehmen", "Weggehen"], ["gm_tot", "quadriga_liegt"]],
+			["warten", {}, {}, ["genauer", "zurücktreten", "Warten, bis", "Alles lassen"], ["!gm_vorbei"]]]:
+			await _berlin("quadriga", [], l[1], {}, l[2]); H.karte._benutzt("quadriga"); await _antwort(l[3]); await _ruhe("quadriga"); _gilt(l[4], "tor " + l[0]); H.karte._benutzt("quadriga"); await w(.3); pruef(H.offen() == not Spiel.f("gm_vorbei"), "Quadriga danach"); H.schliesse(); print("AKT tor/", l[0])
+		for sieg in [true, false]:
+			await _berlin("quadriga", []); H.karte._benutzt("quadriga"); await _antwort(["Zugreifen", "(Kämpfen"]); await _boss(sieg)
+			await _antwort(["Kern nehmen. Den Rest", "(Gehen"] if sieg else ["Hinauskriechen", "Weitergehen"]); await _ruhe("quadriga"); _gilt(["gm_vorbei", "hat:spiegelkern:1"] if sieg else ["gm_nest", "!gm_vorbei"], "tor kampf %s" % sieg); print("AKT tor/kampf ", sieg)
+	if teil in ["", "kiel"]:
+		for l in [["reden", ["juno_frei"], {"reden": 60}, ["Benzin", "umsehen", "Vierzehn Batterien", "Dann sagst", "hinuntergehen"], ["kiel_bleibt", "quest:meuterei:2"], "oberbaum"],
+			["kabel", ["juno_frei", "vesna_freund"], {}, ["Benzin", "umsehen", "Das Kabel", "bevor sie"], ["kiel_bleibt"], "oberbaum"],
+			["herz", ["juno_frei"], {"hacken": 60}, ["Benzin", "umsehen", "Herz läuft", "Den Finger liegen", "vom Knopf"], ["kiel_tot"], "oberbaum"],
+			["boot", ["juno_frei"], {"schleichen": 60}, ["Benzin", "umsehen", "Ich komme mit", "Nicht umdrehen"], ["kiel_macht"], "fahrt"],
+			["sprung", ["juno_frei"], {}, ["Benzin", "umsehen", "Ins Wasser", "Schwimmen"], ["kiel_macht"], "fahrt"],
+			["liefern", ["juno_frei"], {}, ["Benzin", "umsehen", "Liefere mich", "Mitgehen", "Anselm", "Ich hole dich", "Woher?", "nicht in Haus Stille", "Überlegen", "Und die anderen", "Luft an", "umdrehen", "komme mit", "Augen schließen", "Zuhören", "Nein.", "Ausschalten"], ["kiel_geliefert", "anselm_mit", "ab2_geholt", "angebot_nein"], "fahrt"]]:
+			await _berlin("oberbaum", l[1], {}, {}, l[2]); await H.seekarte(); await _antwort(l[3])
+			if l[5] == "fahrt": await _warte_auf(func(): return is_instance_valid(H.fahrt) and not H.offen(), "auf dem Wasser nach " + l[0]); H.an_land()
+			else: await _ruhe(l[5])
+			_gilt(["kiel_vorbei"] + l[4], "kiel " + l[0]); print("AKT kiel/", l[0])
+		await _berlin("oberbaum", ["juno_frei", "bruecke_frei", "kiel_vorbei"], {"draht": 8}); Spiel.quests["meuterei"] = 2; H.karte.aktualisiere_feinde(); await reden("vesna", ["Pontons"]); await _antwort(["Ehre"]); _gilt(["vierzehn_neu", "quest:meuterei:9"], "Vesna danach")
+		for sieg in [true, false]:
+			await _berlin("oberbaum", ["juno_frei"]); await H.seekarte(); await _antwort(["Benzin", "umsehen", "Vesna! Wir zwei", "(Kämpfen"]); await _boss(sieg)
+			if sieg: await _antwort(["Verschwinde"]); await _antwort(["("]); await _ruhe("oberbaum"); _gilt(["kiel_vorbei"], "kiel kampf")
+			else: await _antwort(["Anselm"]); _gilt(["kiel_vorbei", "kiel_geliefert"], "kiel verloren"); H.schliesse()
+			print("AKT kiel/kampf ", sieg)
+	if teil in ["", "ida"]:
+		await _berlin("kuppel", ["edda_getroffen", "edda_belohnt"]); Spiel.quests["kuppel"] = 9; H.karte.aktualisiere_feinde(); await reden("gaertner1", ["müde", "Ich sehe nach"]); await _ruhe("kuppel"); await reden("edda", ["hintersten Beet", "Ich gehe hinunter"]); _gilt(["ida_gehoert", "quest:unterlicht:1"], "Edda"); await _ruhe("kuppel")
+		for l in _ida_wege():
+			await _berlin("kuppel", ["edda_getroffen", "edda_belohnt", "ida_gehoert", "ida_edda", "ida_lampen"], {}, {}, l[1]); Spiel.quests["kuppel"] = 9; Spiel.quests["unterlicht"] = 1; H.karte.aktualisiere_feinde()
+			H.karte._benutzt("beet"); await _antwort(l[2]); await _ruhe("kuppel"); _gilt(l[3], "ida " + l[0]); print("AKT ida/", l[0])
+		for sieg: bool in [true, false]:
+			await _berlin("kuppel", ["edda_belohnt", "ida_gehoert"]); Spiel.quests["kuppel"] = 9; H.karte.aktualisiere_feinde(); H.karte._benutzt("beet"); await _antwort(["Hinuntersteigen", "mit dir passiert", "Willst du hier", "Überlegen", "Lampen zerschlagen", "Anfangen"]); await _boss(sieg); await _warte_auf(func(): return H.fenster is Dialogfenster, "Gespraech nach dem Kuppelkampf")
+			await _durch(); await _ruhe("kuppel"); _gilt(["ida_vorbei"] if sieg else [], "ida kampf"); print("AKT ida/kampf ", sieg, " ", Spiel.flaggen.keys().filter(func(f): return f.begins_with("ida_") or f == "ernte_tot"))
+	if teil in ["", "rauschen"]:
+		await _berlin("quadriga", ["gm_vorbei", "ida_vorbei"]); H.reise_an("quadriga"); await _antwort(["Wer ist da", "ausatmen", "Sehr lange", "Anselm"]); await _ruhe("quadriga"); _gilt(["angesteckt", "rs_reden", "min:rauschen:50", "quest:kanal9:1"], "rauschen")
+		Spiel.speichern(H.karte.strippe.zelle); var rv: int = Spiel.rauschen; Spiel.rauschen = 0; Spiel.laden(); pruef(rv >= 50 and Spiel.rauschen == rv, "Rauschen gespeichert %d %d" % [rv, Spiel.rauschen])
+		H.reise_an("alex"); await w(1.0); Spiel.flaggen["linh_getroffen"] = true; await _hin("linh"); await reden("linh", ["Ich huste", "leiser machen", "besorge"]); Spiel.gib("schaltung", 3, true); Spiel.gib("draht", 4, true); await reden("linh", ["Hier sind Schaltkreise", "Danke, Linh"]); _gilt(["hat:daempfer:1", "quest:rauschen:9"], "Daempfer")
+		for f in ["nacht_erzaehlt", "hatice_morgen"]: Spiel.flaggen[f] = true
+		await _hin("hatice"); await reden("hatice", []); await _durch(); await reden("hatice", ["Kanal 9", "Danke"]); await _hin("kapsel"); H.karte._benutzt("kapsel"); await _antwort(["Weiterhören", "Ausschalten"]); _gilt(["weiss_stille"], "Ada"); await _ruhe("alex")
+		H.fahre(); await w(.4); pruef(H.fahrt.orte().has("f_glocke") if H.fahrt.has_method("orte") else true, "Glocke auf der Karte"); H.karten_ereignis("f_glocke")
+		await _antwort(["Zuhören", "Ich bin hier", "Woher wussten", "nicht in Haus", "Überlegen", "zwischen uns", "Luft an", "umdrehen"]); await _antwort(["Kämpfen"]); await _boss(true); await _antwort(["Beide Hebel", "zum Boot", "Draußen bleiben", "Leise gehen", "Tür zumachen", "Zuhören", "Und was", "Nein", "Ausschalten"]); await w(1.0)
+		_gilt(["lore_frei", "angebot_nein", "anselm_mit", "anselm_gedeckt"], "Lore"); H.reise_an("alex"); await w(1.0); pruef(_figur("anselm") != null, "Anselm am Alex"); await _hin("krause"); await reden("krause", ["Fahren Sie"]); await _hin("anselm"); await reden("anselm", []); await _durch(); print("AKT rauschen")
+	if teil in ["", "chor"]:
+		for l in [["horst", ["horcher_wahr", "horcher_getroffen"], {}, ["umsehen", "Horcher! Sag", "Warten", "Ton merken"], ["chor_frei", "frequenz"]], ["oma", ["gm_freund"], {}, ["umsehen", "sehr Großes", "Danke, Oma"], ["chor_frei"]], ["regler", [], {"hacken": 60}, ["umsehen", "Verstärker", "Zum Hebel"], ["chor_aus"]], ["aushalten", [], {}, ["umsehen", "aushalten", "abnehmen"], ["chor_in_dir", "frequenz"]], ["kampf", [], {}, ["umsehen", "freikämpfen", "Trotzdem"], []], ["verloren", [], {}, ["umsehen", "freikämpfen", "Trotzdem"], ["chor_in_dir"]]]:
+			await _berlin("teufelsberg", ["angesteckt", "losung", "wissen_himmel", "evakuiert"] + l[1], {}, {}, l[2]); Spiel.quests["zaehler"] = 3; H.karte.aktualisiere_feinde(); Spiel.wirke(["ende:auf"]); await _antwort(l[3])
+			if l[0] == "kampf": await _boss(true); await _antwort(["Geh zur", "Warten, bis", "Es wird gut"])
+			if l[0] == "verloren": await _boss(false); await _antwort(["Aufstehen"])
+			await _warte_auf(func(): return H.fenster is Schlussbilder, "Schluss nach dem Chor " + l[0]); _gilt(["chor_vorbei", "quest:chor:9"] + l[4], "chor " + l[0]); print("AKT chor/", l[0])
+		await _berlin("teufelsberg", ["angesteckt", "losung", "wissen_himmel", "evakuiert", "gm_freund", "juno_heim", "horcher_getroffen"]); Spiel.wirke(["ende:langsam"]); await _antwort(["umsehen", "sehr Großes", "Danke, Oma", "Horcher, noch", "Sonntag"]); await _warte_auf(func(): return H.fenster is Schlussbilder, "Schluss langsam"); _gilt(["stuhl_horcher"], "Stuhl")
+
+## Antwortet, bis ein Kampf beginnt oder nichts mehr offen ist: immer die erste Antwort, die kaempfen will, sonst die erste
+func _bis_kampf() -> void:
+	for i in 14:
+		await w(.3); if H.karte.kampf.aktiv: return
+		if not (H.fenster is Dialogfenster): await w(1.0); if not (H.fenster is Dialogfenster): return
+		var b: Array = H.fenster._a.get_children(); var k: Button = b[0]
+		for x in b: if "ampf" in x.text or "ämpf" in x.text or "erschlagen" in x.text or "greif" in x.text: k = x
+		k.pressed.emit()
+
+func _durch() -> void: # freundlich zu Ende klicken
+	for i in 24:
+		await w(.25)
+		if not (H.fenster is Dialogfenster): await w(1.2); if not (H.fenster is Dialogfenster): return
+		H.fenster._a.get_children()[randi() % H.fenster._a.get_child_count()].pressed.emit()
+
+func _ida_wege() -> Array:
+	var h := ["Hinuntersteigen", "mit dir passiert", "Willst du hier", "Überlegen"]
+	return [["sitzen", {}, h + ["neben dich setzen", "Sitzen bleiben", "Edda sollte"], ["ida_frei", "quest:unterlicht:9"]], ["tuer", {"reden": 60}, h + ["Du bist nicht das Nest", "aufhelfen", "Edda sollte"], ["ida_frei"]], ["lampen", {"hacken": 60}, h + ["Tageslicht umstimmen", "Klappe offen"], ["ida_schlaeft"]], ["schnitt", {"schleichen": 60}, h + ["Hauptwurzel", "Augen schließen"], ["ida_tot"]]]
+
+## Kaempft bis zum Sieg oder laesst sich besiegen
+func _boss(sieg: bool) -> void:
+	await _warte_auf(func(): return H.karte != null and H.karte.kampf.aktiv, "Bosskampf beginnt"); var k: Kampf = H.karte.kampf; if not k.aktiv: return
+	k.schnell = true; var L: Figur = H.karte.strippe
+	if not sieg:
+		L.hp = 1; Spiel.hp = 1; var z := 0.0
+		while k.aktiv and z < 90:
+			if k.am_zug == L and not k.beschaeftigt: k.beende_zug()
+			await w(.05); z += .05
+			if is_instance_valid(L) and L.hp > 1: L.hp = 1
+		pruef(not k.aktiv, "Niederlage kommt"); return
+	Spiel.bonus["nahkampf"] = 80; Spiel.bonus["schiessen"] = 80; L.hp = 900; L.hp_max = 900; Spiel.hp = 900; for d in {"harpune": 1, "bolzen": 200}: if not Spiel.hat(d): Spiel.gib(d, {"harpune": 1, "bolzen": 200}[d], true)
+	Spiel.waffe = "harpune"; await klug(k)
+
+## Kennt die Regeln: Beine, Lampen, Pfeifen, Solisten
+func klug(k: Kampf) -> bool: # auch ohne Wissen spielbar, aber so geht es gut
+	var L: Figur = H.karte.strippe; var r := 0; var karte: Karte = H.karte
+	while is_instance_valid(karte) and k.aktiv:
+		r += 1; if r > 9000: pruef(false, "Kampf %s haengt, Runde %d, am Zug %s, Feinde %s" % [k.gruppe, k.runde, k.am_zug.id if k.am_zug else "-", k.reihe.filter(func(f): return is_instance_valid(f) and f.feindlich and not f.tot).map(func(f): return [f.marke, f.hp, f.zelle])]); k.aktiv = false; return false
+		await get_tree().process_frame
+		if k.am_zug != L or k.beschaeftigt or L.tot: continue
+		var z: Array = k.reihe.filter(func(f): return is_instance_valid(f) and f.feindlich and not f.tot and not f.angst)
+		var zid: String = Bosse.ZIELE.get(k.gruppe, ""); if zid != "": z = karte.figuren.filter(func(f): return f.id == zid and not f.tot)
+		if k.gruppe == "chor": z = z.filter(func(f): return f.get_meta("solo", false) or f.id != "chorist")
+		if Spiel.hp < Spiel.max_hp() * .45 and Spiel.hat("tran") and L.ap >= 2: k.heile_im_kampf("tran"); continue
+		if z.is_empty(): k.beende_zug(); continue
+		z.sort_custom(func(a, b): return Karte.abstand(a.zelle, L.zelle) < Karte.abstand(b.zelle, L.zelle)); var b: Figur = z[0]; for f in z: if k.warum_nicht(f) == "": b = f; break
+		k.art = "normal"; k.zone = ""
+		if b.daten.get("boss", "") == "grossmutter" and not b.zonen.has("kipp"): k.art = "gezielt"; k.zone = "bein"
+		if L.ap >= k.angriff_ap() and k.warum_nicht(b) == "": await k.greife_an(b); continue
+		if L.ap < k.angriff_ap(): k.art = "normal"; k.beende_zug(); continue
+		var best := L.zelle; var bw := 1e9; var fern := int(Daten.GEGENSTAENDE[Spiel.waffe].rw) > 2
+		for q: Vector2i in k.reichweite: var d: float = Karte.abstand(q, b.zelle) + (0.0 if karte.sicht(q, b.zelle) else 12.0) + k.reichweite[q] * .1 + (30.0 if k.feuer.has(q) else 0.0) + (absf(Karte.abstand(q, b.zelle) - 5.0) if fern else 0.0); if d < bw: bw = d; best = q
+		if not karte.sicht(best, b.zelle): for q in karte.astar.get_id_path(L.zelle, b.zelle): if k.reichweite.has(q): best = q
+		if best == L.zelle: k.beende_zug(); continue
+		var alt := L.ap; await k.klick(best, null); if L.ap == alt: k.beende_zug()
+	return is_instance_valid(L) and not L.tot
+
+func _welt(flaggen: Array, fert := {}) -> void:
+	H._raeume(); welt_start(KOPF, ["reden", "hacken"], "feinmech", fert)
+	for f in flaggen: Spiel.flaggen[f] = true
+
+func hausende() -> void:
+	if OS.get_cmdline_user_args().size() < 2: await _mannschaft()
+	await _hauswege()
+
+func _mannschaft() -> void:
+	# Jeder aus der Mannschaft laesst sich finden und mitnehmen oder dalassen
+	for o: String in Crew.PLATZ:
+		var i: String = Crew.PLATZ[o][0]; await _welt(["weiss_verkauf", "weiss_vier", "anselm_mit", "weiss_stille", "lampen_da"], {"reden": 60, "mechanik": 60}); Spiel.geld = 400; Spiel.gib("tran", 6, true); Spiel.gib("erde", 1, true); Spiel.gib("liste", 1, true); H.reise_an(o); await w(1.0)
+		var f := _figur("crew_" + i); pruef(f != null, "Mannschaft da: " + i); if f == null: continue
+		var platz: Vector2i = H.karte.marken["crew_" + i]; pruef(Karte.abstand(f.zelle, platz) < 5 and H.karte.erreichbar(H.karte.strippe.zelle, f.zelle), "%s erreichbar, %.1f daneben" % [i, Karte.abstand(f.zelle, platz)])
+		H.karte.setze_ab(Crew.PLATZ[o][1]); await reden(i, []); var z := 0
+		while not Spiel.f(i + "_mit") and z < 40:
+			z += 1; await w(.2); if not (H.fenster is Dialogfenster): await reden(i, []); await w(.2)
+			if not (H.fenster is Dialogfenster): break
+			var b: Array = H.fenster._a.get_children(); var k: Button = b[0]; for x in b: if "mit nach Haus" in x.text or "Haus Stille" in x.text or "Komm mit" in x.text or "Türen eintreten" in x.text or "sechs Flaschen" in x.text or "komm mit" in x.text or "Komm mit" in x.text: k = x
+			k.pressed.emit()
+		H.schliesse(); pruef(Spiel.f(i + "_da") and Spiel.f(i + "_mit"), "%s kommt mit (%d Schritte)" % [i, z]); pruef(Crew.dabei() == [i], "dabei " + i); print("CREW ", i, " ", o, " ", f.zelle)
+	for l in [["kairo", "samira", ["nicht alt ist", "Er hatte Angst", "Unter freiem", "Mach's gut"], ["jaro_da", "jaro_sand"]], ["paris", "lucien", ["Handbuch", "aufschlagen", "Buch schließen"], ["paris_kapsel", "weiss_verkauf"]]]:
+		await _welt([]); H.reise_an(l[0]); await w(1.0); await reden(l[1], l[2]); _gilt(l[3], "Crew " + l[0])
+	# Die Drohung waechst
+	await _welt(["angebot_ja"]); H.reise_an("newyork"); await w(.6)
+	for o in ["newyork", "london", "paris"]: H.reise_an(o); await w(.6); Spiel.flaggen[o + "_zugang"] = true; Spiel.wirke(["station:offen"])
+	pruef(Crew.REIHE.any(func(i): return Spiel.f(i + "_geholt")), "Haus Stille holt jemanden"); print("geholt: ", Crew.REIHE.filter(func(i): return Spiel.f(i + "_geholt"))); H.reise_an("istanbul"); await _antwort(["Warum erzählen", "Ausschalten"]); _gilt(["haus_ruf1", "quest:haus:1"], "Ruf")
+	for o in ["istanbul", "kairo", "dubai"]: H.reise_an(o); await w(.6); Spiel.flaggen[o + "_zugang"] = true; Spiel.wirke(["station:zu"])
+	H.reise_an("mumbai"); await _antwort(["Milch", "Koordinaten"]); _gilt(["haus_einladung"], "Einladung"); pruef(Haus.erreichbar(), "Haus erreichbar")
+
+func _hauswege() -> void: # Wege hinein und alle Enden
+	var wege := [
+		["zahl, langsam", ["lampen_da", "elim_da", "sanne_da", "angesteckt"], {}, 10, "offen", 10, [["h_tor", ["Klingeln", "Schuhe ausziehen"]], ["intendantin", ["Sich setzen", "Eine Minute am Tag", "Dann stehen", "Dann frage"]], ["pult", ["Langsam. Tausend", "einzige Raste", "Tove? Regen", "Lachen", "Wen. Sie", "Nach Berlin"]]], ["haus_langsam", "flug_wen", "ich_berlin", "int_steht"], {"erde": 1}, ["wen_da"]],
+		["tochter, alles auf", ["frequenz"], {}, 7, "offen", 0, [["h_tor", ["Klingeln", "Schuhe ausziehen"]], ["tochter", ["Den Ton summen", "Weitersummen", "Zur Seite", "Zum Pult"]], ["pult", ["Alle Leitungen", "Griff ziehen", "Hier lebt noch", "Zuhören", "Ich. Mit der Erde"]]], ["haus_auf", "flug_du", "tochter_frei"], {"erde": 1}, []],
+		["leise, zu", [], {"schleichen": 60}, 6, "zu", 0, [["h_tor", ["Wäscherei", "(Weiter"]], ["intendantin", ["stehen", "Sie haben recht", "Zum Pult"]], ["pult", ["Alles so lassen", "Griff liegen", "Hier ist nichts", "Lampe ansehen", "Niemand. Er", "Weiter. Der"]]], ["haus_zu", "funk_luege", "ich_weiter"], {}, []],
+		["Luft, Leitung", [], {"mechanik": 60}, 10, "offen", 0, [["h_tor", ["Aufs Dach", "Hinuntersteigen"]], ["intendantin", ["stehen", "Ich setze mich dorthin", "Zum Pult"]], ["pult", ["ab heute sitze", "Dich setzen", "Nichts sagen", "Weiteratmen", "Nur die Erde", "Ich bleibe hier"]]], ["haus_leitung", "flug_leer"], {"erde": 1}, []],
+		["Sturm", ["cass_da", "cass_mit", "ragna_da", "ragna_mit", "kalle_weg", "kalle_mit", "vierzehn_neu", "mika_geholt"], {}, 6, "offen", 0, "sturm", ["haus_auf", "haus_sturm", "flug_du", "flug_hungrig"], {}, []],
+		["Gefasst", ["cass_da", "cass_mit"], {}, 6, "offen", 0, "gefasst", ["haus_gefasst", "cass_geholt"], {}, []]]
+	for l in wege:
+		await _welt(l[1] + l[9], l[2]); for d in l[8]: Spiel.gib(d, l[8][d], true)
+		for i in l[3]: var o: String = Daten.REIHE[i]; Spiel.flaggen[o + "_" + l[4]] = true; Spiel.quests[o] = 9; if i < l[5]: Spiel.flaggen[o + "_bereit"] = true
+		for f in ["haus_ruf1", "haus_ruf2", "haus_leer", "haus_einladung"]: Spiel.flaggen[f] = true
+		await H.reise("hausstille"); await w(.6); pruef(H.karte != null and H.karte.ort == "hausstille" and _figur("intendantin") != null, "In Haus Stille"); pruef(H.karte.figuren.all(func(f): return not f.feindlich), "Haus friedlich")
+		for m in H.karte.alle_dinge(): pruef(H.karte.dinge.has(m) and H.karte.begehbar(H.karte.marken[m]) and not H.karte.astar.get_id_path(H.karte.strippe.zelle, H.karte.marken[m]).is_empty() or H.karte.marken[m] == H.karte.strippe.zelle, "Haus-Ding erreichbar: " + m)
+		if l[6] is String:
+			pruef(Crew.dabei().all(func(i): return H.karte.figuren.any(func(f): return f.id == i)), "Mannschaft am Anleger"); await _antwort(["Tür eintreten", "(Kämpfen"]); print("  Mitstreiter ", H.karte.kampf.reihe.filter(func(f): return f.ist_begleiter).map(func(f): return f.id)); await _boss(l[6] == "sturm")
+			if l[6] == "sturm": await _antwort(["Hingehen"]); await _ruhe("hausstille"); await reden("mika", ["Gurt lösen", "hinter mir"]); await _antwort_ding("pult", ["Alle Leitungen", "Griff ziehen", "Hier lebt", "Zuhören", "leeren Händen"])
+			else: await _antwort(["Aufstehen. Jetzt", "festhalten"]); await _ruhe("hausstille"); await reden("cass", []); H.schliesse(); _gilt(l[7], l[0]); print("HAUS ", l[0]); continue
+		else:
+			for s in l[6]:
+				if s[0] == "h_tor": await _antwort(s[1]); await _ruhe("hausstille")
+				elif s[0] == "pult": await _antwort_ding(s[0], s[1])
+				elif s[0] == "tochter":
+					await _antwort_ding(s[0], s[1]); await _ruhe("hausstille")
+				else: await reden(s[0], s[1]); await _ruhe("hausstille")
+		await _warte_auf(func(): return H.fenster is Schlussbilder, "Ende " + l[0]); _gilt(l[7], l[0]); if not (H.fenster is Schlussbilder): continue
+		print("HAUS ", l[0], ": ", H.fenster.bilder.size(), " Bilder, freiwillig ", Haus.freiwillige()); for b in H.fenster.bilder: pruef(b[2] != "" and not "%" in b[2] and not "@" in b[2], "Bildtext " + str(b)); print("   ", b[0], " ", b[1], " ", b[2])
+		for i in 40:
+			if H.fenster is Schlussbilder: H.fenster.weiter()
+			await w(.05)
+		await w(4); pruef(H.fenster is Titel, "Titel nach Haus Stille")
+
+func _antwort_ding(m: String, l: Array) -> void: _stelle(H.karte.marken[m]); H.karte._benutzt(m); await _antwort(l)
+
+func aktbilder() -> void:
+	Engine.time_scale = 1.0; Strippenbild.blind = false; var a := OS.get_cmdline_user_args(); var teil: String = a[1] if a.size() > 1 else ""
+	if teil in ["", "berlin", "berlin2"]:
+		if teil != "berlin2": await _berlin("quadriga", []); H.karte._benutzt("quadriga"); await w(1.2); await foto("tor_text"); await _antwort(["Zugreifen", "(Kämpfen"]); await w(2.0); await foto("tor_kampf")
+		if teil != "berlin2":
+			var g: Figur = H.karte.figuren.filter(func(f): return f.id == "grossmutter")[0]; H.karte.kamera.position = g.position; await w(.8); await foto("tor_gross"); H.karte.kampf.aktiv = false
+			await _berlin("oberbaum", ["juno_frei"]); _stelle(H.karte.marken["vesna"]); await H.seekarte(); await w(1.0); await foto("kiel_text"); await _antwort(["Benzin", "umsehen", "Allein kämpfen"]); await w(4.0); await foto("kiel_kampf"); H.karte.kampf.aktiv = false
+		await _berlin("kuppel", ["edda_belohnt", "ida_gehoert"]); Spiel.quests["kuppel"] = 9; _stelle(H.karte.marken["beet"]); H.karte._benutzt("beet"); await _antwort(["Hinuntersteigen"]); await w(1); await foto("ida_text"); await _antwort(["mit dir passiert", "Willst du hier", "Überlegen", "Lampen zerschlagen", "Anfangen"]); await w(3); await foto("ida_kampf"); H.karte.kampf.aktiv = false
+		await _berlin("teufelsberg", ["angesteckt", "losung", "wissen_himmel"]); H.karte.aktualisiere_feinde(); _stelle(H.karte.marken["pult"]); Spiel.wirke(["ende:auf"]); await w(1.5); await foto("chor_text"); await _antwort(["umsehen", "freikämpfen", "Trotzdem"]); await w(3.0); await foto("chor_kampf"); H.karte.kampf.aktiv = false
+	if teil in ["", "haus"]:
+		await _welt(["cass_da", "cass_mit", "ragna_da", "ragna_mit", "mika_geholt", "ivo_geholt", "kalle_weg", "haus_drin"]); for o in Daten.REIHE.slice(0, 7): Spiel.flaggen[o + "_offen"] = true
+		var s := Weltkarte.new(); s.haupt = H; H.oeffne(s); H._auf(.1); await w(1.0); s._waehle("hausstille"); await w(.5); await foto("weltkarte"); H.schliesse()
+		H.reise_an("hausstille"); await w(2.0); await foto("haus_an"); _stelle(H.karte.marken["intendantin"]); await w(1.0); await foto("haus_mitte"); await reden("intendantin", []); await w(1.5); await foto("haus_text"); H.schliesse()
+		Spiel.flaggen.erase("haus_drin"); H.karte.setze_ab("start"); H.karte.kampf.beginne("haus"); await w(4.0); await foto("haus_kampf"); H.karte.kampf.aktiv = false
+	if teil in ["", "crew"]:
+		var o: String = a[2] if a.size() > 2 else "newyork"; await _welt([]); H.reise_an(o); await w(1.5); H.karte.setze_ab(Crew.PLATZ[o][1]); await w(1.5); await foto("crew_" + o); await reden(Crew.PLATZ[o][0], []); await w(1.5); await foto("crew_text_" + o)
+
+## Wie schwer sind die grossen Kaempfe fuer eine Figur, wie man sie dort wirklich hat?
+func bosse() -> void:
+	var nur := OS.get_cmdline_user_args(); var teil: String = nur[1] if nur.size() > 1 else ""
+	var L := {"grossmutter": ["quadriga", 4], "kiel": ["oberbaum", 4], "orchidee": ["kuppel", 4], "abholer2": ["see", 5], "chor": ["teufelsberg", 6], "haus": ["hausstille", 12]}
+	for g: String in L:
+		if teil != "" and g != teil: continue
+		for art in [["Nahkampf", {"kraft": 8, "flink": 6, "auge": 4}, "beil2" if false else "axt", {"nahkampf": 1.0}], ["Schuetze", {"kraft": 4, "flink": 6, "auge": 8}, "harpune", {"schiessen": 1.0}], ["schwach", {"kraft": 3, "flink": 4, "auge": 5, "kopf": 8, "stimme": 8}, "nagler", {}]]:
+			var siege := 0; var runden := 0; var rest := 0
+			for i in 5:
+				var st: int = L[g][1]
+				if g == "haus": await _welt(["cass_da", "cass_mit", "ragna_da", "ragna_mit"])
+				else: await _berlin(L[g][0], ["angesteckt", "kiel_vorbei"] if g == "chor" else [])
+				Spiel.attr.merge(art[1], true); Spiel.stufe = st
+				for s in art[3]: Spiel.bonus[s] = 14 + st * 7
+				Spiel.gib(art[2], 1, true); Spiel.gib("bolzen", 40, true); Spiel.gib("naegel", 60, true); Spiel.gib("tran", 4 if g != "haus" else 8, true); Spiel.gib("kette", 1, true); Spiel.ruestung = "kette"; Spiel.waffe = art[2]
+				if g == "haus": Spiel.ausbau["platten"] = 2; Spiel.ausbau["filter"] = 2
+				Spiel.hp = Spiel.max_hp(); if g == "abholer2": Spiel.see = "abholer"; Spiel.kapitel = 1
+				H.reise_an(L[g][0]); await w(1.0)
+				for f in H.karte.figuren: if f.id in ["krabbe", "drohne"]: f.feindlich = false; f.aus = true
+				if g in ["orchidee", "chor", "grossmutter"]: _stelle(H.karte.marken[{"orchidee": "beet", "chor": "pult", "grossmutter": "quadriga"}[g]])
+				H.karte.gesperrt = false; H.karte.kampf.beginne(g); var k: Kampf = H.karte.kampf; pruef(k.aktiv, "Kampf " + g); if not k.aktiv: continue
+				k.schnell = true; var sieg := await klug(k); runden += k.runde; if sieg and not H.karte.strippe.tot: siege += 1; rest += Spiel.hp
+				if k.beendet.is_connected(H._kampfende): pass
+				H._raeume(); await w(4.0); H.schliesse()
+			print("QUOTE ", g, " ", art[0], ": ", siege, "/5, Runden ", runden / 5, ", Leben uebrig ", rest / maxi(1, siege))

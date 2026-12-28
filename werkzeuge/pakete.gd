@@ -4,13 +4,15 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/staedte"))
 	var summe := 0; var alle := {}; var orte := ["newyork", "london", "paris", "istanbul", "kairo", "dubai", "mumbai", "shanghai", "tokio", "rio"]
 	for o in orte: alle.merge(Umland.stadt(o).FIGUREN)
-	alle.merge(Folgen.FIGUREN)
+	alle.merge(Folgen.FIGUREN); alle.merge(Alexander.AKTLEUTE); alle["kalle"] = Alexander.FIGUREN.kalle; alle["abholer"] = Alexander.NACHTLEUTE.abholer; alle["intendantin"] = {"bild": "intendantin_0", "por": "intendantin_da"}
+	for i in Alexander.CREWORT.values(): alle[i] = {"bild": i + "_0", "por": i}
 	for o in orte:
 		var c: Dictionary = Umland.stadt(o)
 		summe += _paket(o, o, c, c.BESETZUNG, c.DINGE, alle, orte)
 		for v: String in c.get("VIERTEL", {}): summe += _paket(v, o, c, c.VIERTEL[v].BESETZUNG, c.VIERTEL[v].DINGE, alle, orte)
 	summe += _stimmen("berlin"); summe += _alex(); summe += _sterben()
 	summe += _paket("see", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
+	summe += _paket("hausstille", "", {"DIALOGDINGE": {}}, {}, {}, alle, orte)
 	for b in ["pip_0", "zehn_0", "kira_3"]: if not _im_hauptpaket(b): printerr("FEHLT im Hauptpaket: Begleiter ", b)
 	print("Pakete zusammen ", summe / 1048576, " MB"); quit()
 
@@ -21,6 +23,9 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 		for a in orte: # Gaeste aus anderen Staedten
 			for g in Umland.stadt(a).get("GAST", {}).get(v, {}).values(): _dazu(leute, g[0])
 		for g in Folgen.GAST.get(v, {}).values(): _dazu(leute, g[0])
+		if Alexander.CREWORT.has(v): _dazu(leute, Alexander.CREWORT[v])
+		if v == "hausstille": for g in Alexander.HAUSLEUTE: _dazu(leute, g)
+		if v == "see": for g in ["abholer", "abholer_zwei"]: _dazu(leute, g)
 		if v == o:
 			for m in ["musik", "klang"]: if FileAccess.file_exists("res://audio/%s_%s.ogg.import" % [m, o]): bilder.append("audio/%s_%s.ogg" % [m, o])
 		for i: String in leute:
@@ -47,11 +52,12 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 func _alex() -> int:
 	var k := PCKPacker.new(); var ziel := ProjectSettings.globalize_path("res://docs/staedte/alex.stadt"); k.pck_start(ziel)
 	var bilder: Array = []
-	var alle := Alexander.FIGUREN.merged(Alexander.NACHTLEUTE)
+	var alle := Alexander.FIGUREN.merged(Alexander.NACHTLEUTE).merged(Alexander.AKTLEUTE)
 	for i: String in alle:
 		var d: Dictionary = alle[i]
 		if not _im_hauptpaket(d.bild): _dazu(bilder, "figuren/%s.webp" % d.bild)
 		if FileAccess.file_exists("res://portraits/%s.webp" % d.get("por", "-")): _dazu(bilder, "portraits/%s.webp" % d.por)
+	for p in ["lore", "intendantin"]: _dazu(bilder, "portraits/%s.webp" % p)
 	for f: String in bilder:
 		if f.begins_with("figuren/"): _pack(k, "res://" + f.replace(".webp", ".json"))
 		var cf := ConfigFile.new(); if cf.load("res://" + f + ".import") != OK: printerr("FEHLT ", f); continue

@@ -2,6 +2,22 @@ class_name Blick extends RefCounted
 ## Was man sieht, wenn man genau hinsieht: Personen, Dinge, Boden, Haeuser. Und was man damit tun kann.
 
 const LEUTE := {
+	"grossmutter": "Groß wie ein Bus und so alt, dass auf ihr andere Krabben wohnen. Der Spiegel auf ihrem Rücken wirft alles zurück. Die Beine nicht. Unter dem Bauch glimmt es orange.",
+	"kiel": "Rotes Auge, Kabel am Hals, kein Gramm zu viel. Er zählt beim Reden, man sieht es an den Fingern. In seiner Brust tickt etwas, das kein Herz ist.",
+	"kielhai": "Einer von vierzehn. Er sieht erst zu Kiel, dann zum Feuer, dann auf die eigene Brust.",
+	"ida": "Dreiundzwanzig und halb Beet. Aus ihren Schultern wachsen Blätter aus Blech. Sie sieht dich an, als hättest du sie gerade aus einem schönen Traum geweckt.",
+	"drohne_ida": "Sie trägt Blätter wie eine Schürze. Solange eine Lampe brennt, steht sie immer wieder auf.",
+	"lampe": "Violett, heiß, alt. Zwei Treffer, vielleicht drei.",
+	"pfeife": "Sie ist hohl und summt. Der Ton hält die Anzüge aufrecht. Ohne ihn sind es nur Anzüge.",
+	"chorist": "Schutzanzug von 2049, Kabel im Nacken, die Augen offen und woanders. Die Lippen bewegen sich auch dann, wenn er nicht dran ist.",
+	"anselm": "Einundsechzig, die Hände immer gefaltet, als würde er sie festhalten. Wenn man ihn etwas fragt, antwortet er sofort. Wenn man ihn nichts fragt, auch.",
+	"anzug": "Niemand drin. Er steht sehr gerade und legt den Kopf schief, sobald irgendwo etwas knarrt. Von hinten ist er weich.",
+	"abholer_zwei": "Weiß, sauber, zwei Meter hoch, neuere Nummer. Der erste hat aus dir gelernt, und dieser hier hat es gelesen. Hinten trägt er trotzdem zwei rote Flaschen.",
+	"intendantin": "Zweiundachtzig, Kragen gebügelt, Rücken gerade. Sie sieht einen an, wie man ein Kind ansieht, das gleich hinfallen wird. Man ist nicht sicher, wen sie dabei meint.",
+	"cass": "Öl am Kinn, Schraubenzieher hinter jedem Ohr. Sie sieht zuerst auf deine Nähte und dann in dein Gesicht.", "sanne": "Sitzt, wie andere stramm stehen. Auf ihrem Handschuh sind Striche, sauber in Fünferreihen. Es fehlt noch einer.",
+	"nuri": "Kopfhörer um den Hals, drei Teegläser vor sich, und sie redet mit jemandem, der nicht hier ist. Du kennst sie nicht anders.", "ragna": "Eis im Haar, Pickel in der Hand. Sie steht so, dass sie jeden Ausgang sieht, und lächelt so, dass man keinen davon nehmen möchte.",
+	"elim": "Er hat die Ärmel hochgekrempelt und die Maske in der Tasche. Auf seinen Unterarmen stehen Namen und Uhrzeiten.", "wen": "Klein, krumm, Erde unter den Nägeln, die sie sich selbst mitgebracht haben muss. Sie hört dir mit den Händen zu.",
+	"mika": "Zweiundzwanzig, voller Leuchtaufkleber. Er blinzelt nicht. Er blinzelt wirklich nicht.", "ivo": "Silberne Fäden in den Wimpern, Blätter im Haar. Er sieht glücklich aus, und es ist nicht leicht, das auszuhalten.",
 	"abholer": "Weiß, sauber, zwei Meter hoch. Der Anzug hat Motoren an den Knien, und sie laufen, auch wenn er steht. Von vorn ist er eine Wand. Hinten trägt er zwei rote Flaschen und einen Schlauch, der bis ins Wasser reicht.",
 	"hatice": "Vierundfünfzig, Rücken wie ein Mast, Augen wie nach einer Nachtschicht, die 2049 angefangen hat. An ihrem Gürtel hängen elf Schlüssel. Zu neun davon gibt es keine Tür mehr.",
 	"zange": "Ein Mann aus Leder, Öl und Kleinteilen. Drei Finger der linken Hand sind Werkzeug, und er benutzt sie zum Essen.",
@@ -38,6 +54,7 @@ const LEUTE := {
 	"hofkrabbe": "Sie hat sich aus einem Kinderwagen ein Haus gemacht. Der Kinderwagen war leer. Hoffentlich.",
 }
 const DINGE := {
+	"hausstille": {"stuehle": "Rotes Leder, sehr weich. In die Messingschilder hat jemand mit dem Fingernagel Namen geritzt.", "pult": "Eine Orgel aus Antennen. Elf Register, elf Städte. Man könnte darauf spielen. Vielleicht tut das jemand.", "tochter": "Hinter dem Glas schläft ein Mädchen. Alle Leitungen führen zu ihr oder von ihr weg, das ist schwer zu sagen.", "filter": "Dosen voller Luft, nach Jahren sortiert.", "lueftung": "Ein Ventilator wie ein Karussell. Er dreht sich, seit es dieses Haus gibt.", "haken": "Elf Haken für elf Anzüge.", "tisch": "Gedeckt für zwei. Der Tee dampft noch.", "koje": "Betten mit Nummern. Aus einem sieht dich jemand an.", "exit": "Der Kormoran. Er sieht hier sehr schmutzig aus und sehr lebendig."},
 	"alex": {"leck": "Daumendicke Kabel, jedes mit einem Zettel, und auf jedem Zettel steht etwas anderes als auf dem Plan.", "kugel": "Die Kugel des Fernsehturms. Beim Einschlag ist sie heruntergefallen und einfach liegen geblieben. Jetzt schlafen zweihundert Leute darin.", "exit": "Ein flaches Boot mit Elektromotor. Hatice nennt es Leihgabe, Bolle nennt es Sarg mit Aussicht.",
 		"kapsel": "Deine Kapsel. Von innen hast du sie größer in Erinnerung. Der Fallschirm hängt darüber wie ein Zirkuszelt nach der letzten Vorstellung.", "uhr": "Sie zeigt die Zeit in Städten, von denen es die Hälfte noch gibt. Berlin geht nach.", "neptun": "Ein Mann mit Dreizack, umgeben von Wasser, das ihn nicht mehr ernst nimmt.", "anzeige": "Klappbuchstaben. Ab und zu fällt einer um, und alle sehen hoch.", "server": "Der Rechner summt in Es. Auf dem Schirm klebt ein Zettel.",
 		"jukebox": "Verchromt, verbeult, geliebt. Taste B 7 ist blank gedrückt.", "archiv": "Vier Meter Akten. Unten sind sie nass, oben sind sie falsch.", "backofen": "Warm. Er war seit neun Jahren nicht aus.", "schalter": "Zwölf Schalter für zwölf Straßen. An elf klebt ein Zettel: AUS LASSEN.", "altar": "Sehr viel Licht für eine Kirche ohne Stromrechnung.", "plakat": "Siebzig Schichten Papier. Unter der obersten steht ein Konzert vom September 2049.", "wal": "Rippen, höher als du. Kinder haben Glöckchen daran gehängt."},

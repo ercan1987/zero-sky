@@ -6,7 +6,7 @@ class_name Ausweg extends RefCounted
 
 const BERLIN := ["alex", "quadriga", "kuppel", "oberbaum", "teufelsberg"]
 ## Womit ein Gespraech beginnen kann, wo es nicht in START steht (siehe Dialoge.start_knoten)
-const EINSTIEG := {"stulle/danach": ["dieb_geloest"], "milo/danach": ["blume"], "milo/spur": ["quest:stromdieb:2"], "edda/danach": ["edda_belohnt"], "edda/fertig": ["quest:kuppel:9"], "vesna/freund": ["vesna_freund"], "vesna/danach": ["juno_frei"], "kira/dank": ["juno_frei"], "kira/unterwegs": ["begleiter"], "juno/heim": ["juno_code", "juno_heim"], "juno/heim_erst": ["juno_heim"], "abholer/knie": ["#kampf"], "nacht/tuer": []}
+const EINSTIEG := {"tor/knie": ["#kampf"], "unter/dunkel": ["#kampf"], "meuterei/knie": ["#kampf"], "oben2/knie": ["#kampf"], "oben2/zwei": ["lore_tot"], "chor/knie": ["#kampf"], "chor/knie_allein": ["#kampf"], "chor/flur": [], "heimkehr/allein": ["krause_tot"], "stulle/danach": ["dieb_geloest"], "milo/danach": ["blume"], "milo/spur": ["quest:stromdieb:2"], "edda/danach": ["edda_belohnt"], "edda/fertig": ["quest:kuppel:9"], "vesna/freund": ["vesna_freund"], "vesna/danach": ["juno_frei"], "kira/dank": ["juno_frei"], "kira/unterwegs": ["begleiter"], "juno/heim": ["juno_code", "juno_heim"], "juno/heim_erst": ["juno_heim"], "abholer/knie": ["#kampf"], "nacht/tuer": []}
 ## Was nicht in Gespraechen steht, sondern im Programm: [Karte, Person oder "", Bedingungen, Wirkungen]
 const SONST := [
 	["alex", "", ["quest:stromdieb:1"], ["quest:stromdieb:2"]],
@@ -14,7 +14,7 @@ const SONST := [
 	["oberbaum", "vesna", ["#kampf"], ["set:bruecke_frei", "set:juno_frei", "quest:juno:9"]],
 	["kuppel", "", ["#kampf", "quest:kuppel:1"], ["quest:kuppel:9"]],
 	["teufelsberg", "horcher", ["#kampf"], ["set:horcher_tot", "set:wissen_himmel", "quest:zaehler:3"]],
-	["quadriga", "", [], ["gib:spiegelkern:1"]],
+	["quadriga", "", ["#kampf"], ["set:gm_vorbei"]], ["alex", "", ["angesteckt"], ["set:rs_da"]],
 	["alex", "", ["quest:nacht:1"], ["set:nacht_vorbei", "quest:nacht:2"]],
 	["alex", "", ["quest:nacht:2", "hatice_tot"], ["set:boot_frei", "quest:nacht:9"]], ["alex", "", ["quest:nacht:2", "zorn:alex"], ["set:boot_frei", "quest:nacht:9"]],
 	["kuppel", "", ["quest:erde:1", "edda_tot"], ["gib:erde:1", "quest:erde:9"]], ["kuppel", "", ["quest:erde:1", "zorn:kuppel"], ["gib:erde:1", "quest:erde:9"]],
@@ -59,6 +59,7 @@ func _laufe(karten: Array) -> void:
 			for g in Daten.SIEG: if Daten.FEINDGRUPPEN.get(g, "") == Daten.heimat(k) and gilt(["#kampf"]): F[g + "_weg"] = true; wirke(Daten.SIEG[g], "sieg " + g); _beute_gruppe(g)
 		if berlin:
 			for d in Spree.D: _rede(d)
+			if gilt(["quest:kanal9:1"]): _rede("f_glocke")
 			for i in Spree.LADEN.mettke: _gib(i[0], 999, "mettke")
 		if not _neu: return
 
@@ -72,11 +73,14 @@ func _wer(k: String) -> Array:
 	for m in Daten.GAST.get(k, {}): dazu.call(Daten.GAST[k][m][0], [Daten.GAST[k][m][1]])
 	match k:
 		"alex":
-			for i in Alexander.DIALOGDINGE.values() + ["nacht", "abholer", "glocke", "n_boot", "kira"]: dazu.call(i, [[]])
+			for i in Alexander.DIALOGDINGE.values() + ["nacht", "abholer", "glocke", "n_boot", "kira", "rauschen"]: dazu.call(i, [[]])
+			for i in ["ada_brief", "oben2", "angebot", "heimkehr"]: dazu.call(i, [["angesteckt"]])
 			dazu.call("juno", [["juno_heim"]])
-		"oberbaum": dazu.call("wache", [[]])
-		"kuppel": dazu.call("regler", [["quest:kuppel:1"]])
-		"teufelsberg": dazu.call("pult", [[]])
+		"oberbaum": dazu.call("wache", [[]]); dazu.call("meuterei", [["juno_frei"]])
+		"quadriga": dazu.call("tor", [[]]); dazu.call("nest", [[]])
+		"kuppel": dazu.call("regler", [["quest:kuppel:1"]]); dazu.call("unter", [["quest:kuppel:9"]]); dazu.call("wurzeln", [["quest:kuppel:9"]])
+		"teufelsberg": dazu.call("pult", [[]]); dazu.call("chor", [[]]); dazu.call("stuhl", [[]])
+		"hausstille": for i in Haus.DIALOGDINGE.values() + ["h_tor", "h_gefasst"]: dazu.call(i, [[]])
 	if Daten.in_welt(k):
 		var c: Dictionary = Daten.stadt(k)
 		for m: String in c.DIALOGDINGE:
@@ -89,7 +93,7 @@ func _fort(k: String, m: String, i: String) -> bool:
 		if Daten.FORT.has(s) and Daten.FORT[s].all(func(b): return not (b as String).begins_with("!") and beginn.get("flaggen", {}).get(b, false)): return true
 	return false
 
-func _guertel() -> bool: return F.has("war_teufelsberg") or ((F.has("losung") or I.get("chip", 0) > 0 or F.has("drohnen_aus")) and F.has("#schirm"))
+func _guertel() -> bool: return F.has("war_teufelsberg") or F.has("weg_tunnel") or F.has("weg_vesna") or F.has("weg_ida") or ((F.has("losung") or I.get("chip", 0) > 0 or F.has("drohnen_aus")) and F.has("#schirm"))
 
 func _einstiege(id: String) -> Array:
 	if _quellen.has(id): return _quellen[id]
@@ -161,6 +165,7 @@ func wirke(l: Array, quelle: String) -> void:
 				if int(beginn.get("quests", {}).get(t[1], 0)) <= n and not q.has(n): q[n] = true; _neu = true
 			"laden": for b in Daten.LADEN.get(t[1], []): _gib(b[0], 999, "laden " + t[1])
 			"beitritt", "mit": pass
+			"kampf": if t[1] == "haus" and not streng: wirke(["set:haus_frei", "set:anzuege_aus"], quelle)
 			"ende": if not F.has("#ende_" + t[1]): F["#ende_" + t[1]] = true; _neu = true
 
 func _gib(d: String, n: int, quelle: String) -> void:

@@ -95,12 +95,11 @@ static func finde_tove(t: String) -> void:
 ## Verteilt Fundstuecke auf einer Karte: fuer jeden Spielstand anders, bei jedem Besuch gleich. [[Nummer, Feld, Ding, Menge]]
 static func streue(k: Karte) -> Array:
 	var r: Array = []; var o := k.ort
-	if o == "see": return r
+	if o in ["see", "hausstille"]: return r
 	var weg: Array = Spiel.funde.get(o, [])
 	for t: String in TOVE: # die festen zuerst
 		if TOVE[t][3] == o and not Spiel.f(t) and k.marken.has(TOVE[t][4]):
 			r.append([t, k.freie_zelle(k.marken[TOVE[t][4]] + Vector2i(TOVE[t][5][0], TOVE[t][5][1]), k.strippe.zelle), t, 1])
-	if o == "quadriga" and not "kern" in weg: r.append(["kern", k.freie_zelle(k.marken.krabbe2, k.strippe.zelle), "spiegelkern", 1])
 	var rng := RandomNumberGenerator.new(); rng.seed = hash("%s%d" % [o, Spiel.keim]); var zahl := 72 if k.stadt else 9
 	var belegt := {}; var versuche := 0; var i := 0
 	while i < zahl and versuche < 6000:

@@ -55,6 +55,7 @@ func provoziere(z: Figur) -> void:
 		else: beginne("", z)
 		return
 	var g := karte.gruppe(z); var kira := karte.kira
+	if g == "haus" and not aktiv: beginne("haus"); return
 	karte.gefolge_bricht(z, g)
 	match g:
 		"haie": Spiel.flaggen["bruecke_feind"] = true
@@ -87,6 +88,7 @@ func beginne(g: String, erst: Figur = null) -> void:
 	if aktiv: return
 	karte.ziele_an(false); karte._jagd = null; _erst = erst; _schreck = erst
 	gruppe = g; duell = g == "duell"
+	var bg := Bosse.beginnt(self, g) if Bosse.ist(g) else []
 	if g == "haie": Spiel.flaggen["bruecke_feind"] = true; karte.aktualisiere_feinde()
 	if g == "abholer": Spiel.flaggen["abholer_feind"] = true; karte.aktualisiere_feinde()
 	if Daten.FEINDGRUPPEN.has(g): Spiel.flaggen[g + "_feind"] = true; karte.aktualisiere_feinde()
@@ -94,7 +96,8 @@ func beginne(g: String, erst: Figur = null) -> void:
 		if f.id == "vesna" and duell: f.feindlich = true
 		if f.id == "horcher" and g == "horcher": f.feindlich = true
 	var feinde := karte.figuren.filter(func(f): return f.feindlich and not f.tot)
-	if g == "": # nur wer in der Naehe ist, kaempft mit
+	if Bosse.ist(g): feinde = bg
+	elif g == "": # nur wer in der Naehe ist, kaempft mit
 		feinde = feinde.filter(func(f): return f == erst or Karte.abstand(f.zelle, karte.strippe.zelle) < 17)
 	elif g == "abholer": feinde = feinde.filter(func(f): return f.id == "abholer")
 	elif Daten.FEINDGRUPPEN.has(g):
@@ -115,8 +118,10 @@ func beginne(g: String, erst: Figur = null) -> void:
 	reihe = [karte.strippe]
 	for f in karte.gefolge: if not duell and not g.begins_with("ring") and not f.tot: reihe.append(f)
 	if g == "abholer": for f in Nacht.helfer(karte): reihe.append(f)
+	if Bosse.ist(g): for f in Bosse.helfer(self, g): if not f in reihe: reihe.append(f)
 	_totmann = "totmann" in Spiel.talente; zone = ""
 	for f in reihe + feinde: f.zonen = {}
+	if Bosse.ist(g): for f in feinde: if f.has_meta("alt_schlauch"): f.zonen["schlauch"] = true
 	for f in feinde: reihe.append(f)
 	if g == "abholer" and Spiel.f("n_blind"): for f in feinde: f.zonen["auge"] = 2; f.zonen["lampe"] = true
 	var ini := {}
@@ -132,6 +137,8 @@ func _laufe() -> void:
 		runde += 1; _still += 1
 		if _still > 5 and not duell and _verlaeuft(): return
 		wind_r = posmod(wind_r + randi_range(-2, 2), 8); wind_s = randi_range(0, 3)
+		if Bosse.ist(gruppe):
+			Bosse.runde(self); if _pruefe_ende(): return
 		for q in feuer.keys():
 			feuer[q] -= 1; if feuer[q] <= 0: feuer.erase(q)
 		for f in reihe.duplicate():
@@ -254,6 +261,7 @@ func klick(z: Vector2i, ziel: Variant) -> void:
 		beschaeftigt = true; wegvorschau = []; karte.strippe.geschw = 5.5; karte._folge = true
 		karte.strippe.gehe(p); await karte.strippe.angekommen
 		if p.any(func(q): return feuer.has(q)): karte.strippe.brennt = 2; karte.schwebetext(karte.strippe.position, "Du brennst!", Stil.KORALLE, 26)
+		if k > 5: Bosse.laut(self, karte.strippe.zelle) # wer rennt, ist zu hoeren
 		karte.strippe.ap -= k; beschaeftigt = false; _berechne(); zug_gewechselt.emit()
 	elif karte.begehbar(z): karte.hinweis.emit("Zu weit für diese Runde.")
 
@@ -310,7 +318,7 @@ func warum_nicht(z: Figur) -> String:
 	return ""
 
 ## Welche Koerperzonen man gerade anvisieren kann
-func zonen_von(z: Figur) -> Dictionary: return Boss.zonen(karte.strippe, z) if z.daten.has("boss") else ZONEN
+func zonen_von(z: Figur) -> Dictionary: return ZONEN if not z.daten.has("boss") else (Boss.zonen(karte.strippe, z) if z.daten.boss == "abholer" else Bosse.zonen(z))
 
 func greife_an(z: Figur) -> void:
 	if z.daten.get("kind", false): karte.hinweis.emit("Nein. Nicht auf ein Kind."); return
@@ -345,6 +353,7 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 	v.blicke(z.zelle); v.spiele(2)
 	await _warte(.22 if not fern else .24)
 	if fern:
+		Bosse.laut(self, v.zelle)
 		Ton.fx(SCHUSS.get(ton, "schuss_nagler"), -3, 1.0, v.position)
 		if not schnell: await karte.geschoss(v.position + Vector2(0, -78), z.position + Vector2(randf_range(-6, 6), -60), ton)
 	else:
@@ -360,11 +369,17 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		await _warte(.5)
 		if v.anim == 2: v.spiele(0)
 		return
+	if fern and Bosse.spiegelt(z, zo):
+		Ton.fx("daneben", -2, 1.2, z.position); karte.schwebetext(z.position, "Zurückgeworfen!", Stil.SENF, 28); karte.strahl(z.position + Vector2(0, -150), v.position + Vector2(0, -70), Color(1, .95, .7)); await _warte(.35)
+		if v.anim == 2: v.spiele(0)
+		_schade(v, maxi(2, s / 2 - (Spiel.schutz() if v == karte.strippe else 0)), z, false); await _warte(.3)
+		if v == karte.strippe and not v.has_meta("spiegelrat"): v.set_meta("spiegelrat", true); karte.hinweis.emit("Was den Spiegel trifft, kommt zurück. Gezielt auf die Beine, oder den Spiegel selbst zerbrechen.")
+		return
 	if randi() % 100 < c:
 		var k := randi() % 100 < krit
 		if k: s = int(s * 1.75)
 		var rs := Spiel.schutz() if z == karte.strippe else int(z.daten.get("rs", 0))
-		if z.daten.has("boss"): var sf := Boss.schutz(self, v, z, zo); rs = sf[0]; s = int(s * sf[1])
+		if z.daten.has("boss"): var sf := Boss.schutz(self, v, z, zo) if z.daten.boss == "abholer" else Bosse.schutz(self, v, z, zo); rs = sf[0]; s = int(s * sf[1])
 		if fern and ton == "harpune": rs = rs / 2
 		s = maxi(1, s - rs)
 		if not fern: Ton.fx(_nahklang(v, ton), -3, 1.0, z.position)
@@ -374,7 +389,9 @@ func _schlag(v: Figur, z: Figur, c: int, s: int, fern: bool, ton: String, lahm :
 		if lahm: z.gelaehmt = 3; karte.schwebetext(z.position + Vector2(0, 30), "Gelähmt −3 AP", Stil.WASSER, 22)
 		if brand > 0: z.brennt = brand
 		if v == karte.strippe and not fern and "kielholer" in Spiel.talente: z.gelaehmt += 1
-		if z.daten.has("boss") and zo != "": Boss.getroffen(self, z, zo)
+		if z.daten.has("boss") and zo != "":
+			if z.daten.boss == "abholer": Boss.getroffen(self, z, zo)
+			else: Bosse.getroffen(self, z, zo)
 		elif zo == "bein" or zo == "arm":
 			if not z.zonen.has(zo): karte.schwebetext(z.position + Vector2(0, 30), {"bein": "Lahm", "arm": "Arm getroffen"}[zo], Stil.WASSER, 22)
 			z.zonen[zo] = true
@@ -431,7 +448,8 @@ func _schade(z: Figur, s: int, v: Figur, krit: bool, was := "") -> void:
 	if krit and v: karte.hinweis.emit("Kritischer Treffer: %s nimmt %d Schaden." % [z.anzeigename(), s])
 	elif was != "": karte.hinweis.emit("%s verliert %d durch %s." % [z.anzeigename(), s, was])
 	if duell and z.id == "vesna" and z.hp <= 14: z.hp = 14; z.feindlich = false; return
-	if z.daten.has("boss") and z.hp <= z.hp_max * .3: Boss.knie(self, z); return
+	if z.daten.get("boss", "") == "abholer" and z.hp <= z.hp_max * .3: Boss.knie(self, z); return
+	if z.daten.has("boss") and z.daten.boss != "abholer" and z.hp <= z.hp_max * .3 and Bosse.knie(self, z): return
 	if z.hp <= 0: _stirb(z, v, krit or s >= z.hp_max * .5, was)
 	else: z.spiele(3); Ton.stimme(z, "weh")
 
@@ -448,6 +466,7 @@ func _stirb(z: Figur, von: Figur = null, hart := false, was := "") -> void:
 		karte.hinweis.emit("%s geht zu Boden." % z.anzeigename()); return
 	karte.hinweis.emit("%s ist besiegt." % z.anzeigename()); var stumm := Spiel.stumme()
 	Spiel.gib_xp(int(z.daten.get("xp", 20)))
+	if gruppe in ["haus", "orchidee"]: return # steht vielleicht wieder auf, und Beute gibt es keine
 	if gruppe.begins_with("ring"): return # steht nach dem Kampf wieder auf
 	if Spiel.wut.has(karte.heim) and karte.gruppe(z) == karte.heim: Spiel.wut[karte.heim].tote = int(Spiel.wut[karte.heim].tote) + 1; Spiel.aendere_ruf(karte.heim, -20); Spiel.tu(karte.heim + "_blut")
 	if Daten.FIGUREN.has(z.marke) or z.id in ["kira", "juno"] or z.daten.get("wer", false): Spiel.person_tot(z.id)
@@ -544,7 +563,13 @@ func _fliehe(f: Figur) -> void:
 
 # --- Gegner und Begleiterin -----------------------------------------------------------------
 func _ki(f: Figur) -> void:
-	if f.daten.has("boss"): await Boss.zug(self, f); return
+	if f.daten.has("boss"):
+		if f.daten.boss == "abholer": await Boss.zug(self, f)
+		else: await Bosse.zug(self, f)
+		return
+	await _ki_gewoehnlich(f)
+
+func _ki_gewoehnlich(f: Figur) -> void:
 	_ueberlegt(f)
 	if f.flieht: await _fliehe(f); return
 	var guard := 0
@@ -653,7 +678,7 @@ func schiesse_fass(z: Figur) -> void:
 
 ## Ein Oelfass geht hoch: Schaden im Umkreis, brennender Boden, Nachbarfaesser gehen mit
 func explodiere(fa: Figur) -> void:
-	if fa.tot: return
+	if fa.tot or Bosse.ding(self, fa): return
 	fa.tot = true; fa.visible = false; _still = 0; karte.raeume_fass(fa); Ton.fx("knall", 0, 1.0, fa.position); karte.knall(fa.position); karte.blut.brandfleck(fa.position)
 	var opfer: Array = []
 	for f in karte.figuren.duplicate():

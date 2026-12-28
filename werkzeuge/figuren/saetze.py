@@ -8,6 +8,7 @@ S={'strippe_1':('strippe_haken',dict(art='hieb')),'strippe_2':('strippe_stange',
 S.update({n+'_0':(n,dict(art='schlag',schritt=q)) for n,q in dict(haruto=.75,goro=.8,emi=.8,okabe=.8,hisa=.55,jun=.8,sato=.6,nozomi=.8,ringbew=.8,nachtlaeufer=1.,fumiko=.45,shun=.9,yuki=.85,sumi=.75,daigo=.8,kaede=.6,ren=.95,ogata=.65,masa=.95,pendler=.8,bastler=.85,zehn=.65,riese=.7).items()})
 S.update({'michiko_0':('michiko',dict(art='stoss')),'rika_0':('rika',dict(art='hieb')),'kenta_0':('kenta',dict(art='hieb')),'ronin_0':('ronin',dict(art='hieb')),'fukuhara_0':('fukuhara',dict(art='schuss',pistole=1,dreh=0,blitzfarbe=GLUT,schritt=.9)),'tanuma_0':('tanuma',dict(art='stoss',schritt=.75)),'chiyo_0':('chiyo',dict(art='stoss',schritt=.7)),'taucher_0':('taucher',dict(art='stoss'))})
 S['abholer_2']=('abholer',dict(art='stoss',schritt=.6))
+S.update({n+'_0':(n,dict(art='schlag',schritt=q)) for n,q in dict(cass=.9,ivo=.75,sanne=.85,elim=.7,nuri=.9,wen=.6,mika=.95,anselm=.6,ida=.6,chorist=.4,intendantin=.5).items()}); S.update(ragna_0=('ragna',dict(art='stoss')),kiel_0=('kiel',dict(art='hieb')))
 import weltstadt; S.update(weltstadt.saetze(KALT,GLUT))
 if __name__=='__main__':
     for n in sys.argv[1:]: p,st=S[n]; satz(f'/home/claude/figur/puppen/{p}.npz',n,st)

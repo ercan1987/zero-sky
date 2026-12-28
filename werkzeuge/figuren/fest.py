@@ -9,6 +9,8 @@ FEST.update({n:TOK for n in('haruto','goro','emi','okabe','hisa','jun','sato','m
 FEST['abholer']={R:'Stange Fang Klemme Funke','head':'',S2:'Platte_ Leiste Strich Text Ruecken Flasche Flaschh Schelle Ventil Hahn Kupplung Leine Rippe Schlauch','spine01':'Kragen Hals_ Helm Tubus Scheibe Tiefe Bolzen Gitter Seite Seitl Lampenarm Lampe Birne Halsring Schraube Stutzen'}
 import weltstadt
 TOK2={k:v+' '+weltstadt.FEST2.get(k,'') for k,v in TOK.items()}; FEST.update({n:TOK2 for n in weltstadt.WER})
+import re as _r
+CREW='cass ivo sanne elim nuri ragna wen mika anselm kiel ida chorist'.split(); FEST.update({n:{**TOK2,'head':TOK2['head']+' Finne Blattk','spine01':'Halsring','spine02':TOK2['spine02']+' Platte_ Leiste_ Text Lampl_'} for n in CREW})
 def festmachen(n,waffe):
     sc=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get()
     def pkt(o):

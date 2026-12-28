@@ -1,3 +1,4 @@
+import sys
 """Der Abholer: weisser Taucheranzug mit Motor, Kugelhelm, Luftflaschen und Schlauch. Sauber, wo alles andere dreckig ist."""
 from gegner import *
 ALLE=('abholer',)
@@ -77,7 +78,8 @@ def intendantin():
     """Die Intendantin auf dem Bildschirm: gepflegt, muede, keine Falte im Kragen"""
     c=anfang(0,74,.35,.18,.60,.50,{'head/head-age-incr':.4,'cheek/l-cheek-bones-incr':.8,'cheek/r-cheek-bones-incr':.8,'cheek/l-cheek-volume-decr':.4,'cheek/r-cheek-volume-decr':.4,'nose/nose-scale-vert-incr':.4,'mouth/mouth-angles-down':.2,'eyes/l-eye-bag-incr':.8,'eyes/r-eye-bag-incr':.8,'neck/neck-scale-vert-incr':.3},{'spine02':(-1,0,0),'neck01':(-2,0,0),'head':(3,-4,0)},(.34,-.12,.08)); L=c.L; g=c.g; r=REG; ko=np.arange(len(r))<13380
     anzug(c,'female_casualsuit02','#39434a',.0); zz=L.J['neck01____head'][2]; tu=K.textil('Kragen',farbe='#e9e8e2',ton='#c9c8c0',menge=.15,rau=.9,web=500)
-    L.schale('Jacke',np.isin(r,[2,4])&ko&(L.A[:,2]<zz+.03),.016,K.textil('Jacke',farbe='#39444b',ton='#2c353b',menge=.2,rau=.92,web=420),.004); schal(L,tu,3,.019)
+    L.schale('Jacke',np.isin(r,[2,4])&ko&(L.A[:,2]<zz+.03),.008,K.textil('Jacke',farbe='#39444b',ton='#2c353b',menge=.2,rau=.92,web=420),.004); schal(L,tu,3,.019)
+    if '--koerper' in sys.argv or 1: hs=K.textil('Hosen',farbe='#39444b',ton='#2c353b',menge=.2,rau=.92,web=420); L.schale('Hosen',np.isin(r,[3,7,8])&ko&(L.A[:,2]>c.fz+.02),.007,hs,.003); ki=K.textil('Kittelw',farbe='#dfe1dc',ton='#bfc4c0',menge=.18,rau=.92,web=460); L.mantel('Kittelw',ki,saum=.26,fall=.07,dick=.040,rest=.13,biege=.8,bilder=60,aermel={'L':.95,'R':.95},offen=.10,wand=.004)
     br=c.br; koerperform('Brosche','zyl',altblech('Silber','#c8ccca',.05,.25),(.034,.034,.008),g('neck01')+Z(.02,-.118,-.050),(math.pi/2-.3,0,0),.002,11); [koerperform('Perle','kugel',altblech('Perle','#e9e6da',.0,.2),(.013,.013,.013),c.kf(q*.083,.0,.006),seg=12) for q in(-1,1)]
     def s_(a,b_):
         k=c.k; straehnen(c,'#e4e2da',lambda p:p[2]>k[2]+.098-.45*max(0,p[1]-k[1]+.03) and p[2]>k[2]-.01,34000,.075,lambda p,n:Z(-p.x*1.2,1.2,-.05),kraus=.015,fallen=.25,norm=.05,bueschel=0,grau=.1,dick=.0003); kn=c.kf(0,.060,.185); o=koerperform('Knoten','kugel',K.textil('Kb',farbe='#cfccc2',ton='#b0ada2',menge=.3),(.115,.110,.080),kn,seg=20); monster.fell(o,12000,.03,K.strang('Kn','#e4e2da',.85,grau=.1,streu=.2),None,(.6,.2,.3),.0004,.3)

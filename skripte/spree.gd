@@ -24,6 +24,7 @@ const FUNDE := {
 	"f_sterne": ["Planetarium am Insulaner", "Eintritt frei, Himmel innen", Vector2(1200, 1610)],
 	"f_garten": ["Glashaus in Dahlem", "Es ist warm. Warum ist es warm?", Vector2(870, 1625)],
 	"f_rad": ["Das Riesenrad", "Dreht sich, wenn keiner hinsieht", Vector2(2800, 1470)],
+	"f_glocke": ["Taucherglocke Nummer zwei", "Jemand liest Namen vor", Vector2(1040, 985)],
 	"f_ubahn": ["Bahnhof Mehringdamm", "Unter Wasser, und jemand klopft", Vector2(1640, 1235)],
 	"f_flak": ["Bunker im Humboldthain", "Drei Meter Beton, eine Tür", Vector2(1560, 335)],
 	"f_charite": ["Charité, Bettenhaus", "Zwanzig Stockwerke, neun davon trocken", Vector2(1475, 545)],
@@ -267,7 +268,8 @@ static func text(t: String) -> String:
 	return t
 
 static func bekannt(o: String) -> bool: return WISSEN[o].any(func(b): return Spiel.pruefe(b))
-static func erledigt(f: String) -> bool: return Spiel.f("fund_" + f)
+static func erledigt(f: String) -> bool: return Spiel.f("fund_" + f) or (f == "f_glocke" and Spiel.f("anselm_vorbei"))
+static func zu_sehen(f: String) -> bool: return sichtbar(FUNDE[f][2]) and (f != "f_glocke" or Spiel.quest("kanal9") > 0)
 
 # --- Was schon zu sehen ist ---------------------------------------------------------------
 static var _g := PackedByteArray()

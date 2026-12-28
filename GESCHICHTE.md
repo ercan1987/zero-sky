@@ -1,4 +1,4 @@
-# Zero Sky: die Geschichte (verbindlich, Stand 27.12.2026)
+# Zero Sky: die Geschichte (verbindlich, Stand 28.12.2026, vollständig gebaut)
 Ausführlich für den Nutzer: https://claude.ai/artifact/QMnoQG4nW3ye9mPswMbYp6 (Reiter Geschichte, Wege und Folgen, Akt 1). Hier steht, was beim Bauen nicht verletzt werden darf.
 
 ## Frage hinter allem
@@ -34,5 +34,13 @@ Wen darf man opfern, damit die anderen leben? Alex (2051), Tiefhall (2088) und H
 Ausgang: nacht_vertrieben, nacht_erkannt, nacht_abgewiesen, nacht_getaeuscht, nacht_versteckt, nacht_geholt, nacht_verkauft, nacht_allein. Dazu kalle_weg, kalle_verraten, kalle_versprochen, n_kalle, lore_gesehen, lore_erkannt, lore_tot, krause_weiss, krause_luege, pakt_offen, pakt_schweigen, wort_gegeben, weiss_hausstille, weiss_intendantin, weiss_elf, weiss_liste, weiss_bestellt.
 Damit weiterbauen: wort_gegeben (Intendantin erinnert daran), weiss_liste (Verdacht gegen Anselm), kalle_versprochen (Kalle sitzt in Haus Stille), Handschuh (Lore fragt danach).
 
+## Gebaut: Akt 2 bis 4 und die Welt (28.12.2026)
+- **Akt 2** (`akt2.gd`, Reihenfolge frei): Großmutter am Brandenburger Tor (gm_freund, gm_kalt, gm_tot, gm_waisen), Kiel auf der Oberbaumbrücke (kiel_bleibt, kiel_ab, kiel_tot, kiel_macht, kiel_geliefert; danach vierzehn_alex oder vierzehn_neu), Ida unter der Kuppel (ida_frei, ida_schlaeft, ida_tot, ernte_tot, lampen_da).
+- **Akt 3** (`akt3.gd`): Rauschen nach zwei Prüfungen oder am Teufelsberg (rs_*, daempfer), Adas Brief in der Kapsel, Anselm in der zweiten Glocke (anselm_mit mit _verraten/_gedeckt, anselm_dort, anselm_tot, anselm_gegangen), Abholer auf dem Wrack (lore_frei, ab2_*), Angebot der Intendantin (angebot_ja, angebot_nein, angebot_luege).
+- **Akt 4** (`akt4.gd`): Zwischen Entscheidung und Hebel steht der Chor (chor_frei, _aus, _tot, _in_dir, _umgangen; frequenz). Wer langsam öffnet, bestimmt, wer sitzen bleibt (stuhl_*). Drei weitere Wege durch den Störgürtel: weg_tunnel, weg_vesna, weg_ida.
+- **Mannschaft** (`crew.gd`): in acht Städten jemand (x_da, x_mit, x_bleibt, x_geholt, x_weiss), Jaro tot in Kairo, Anselms leere Kapsel in Paris. Wer mitkommt, hilft in Haus Stille. Wer bleibt, sitzt freiwillig am Pult.
+- **Haus Stille sucht mit** (`Crew.haus_sucht`): Wer die Orte verraten hat, verliert ab der zweiten Station bei jeder Entscheidung jemanden. Meldungen nach drei und sechs Stationen (`Haus.ruft`), der Abholer auf dem Flügel (`e_weiss` in reise.gd).
+- **Haus Stille** (`haus.gd`, Karte `hausstille`): erreichbar ab sechs entschiedenen Stationen oder vier Mitreisenden. Die zehn Hebel gelten nur, wenn das Haus sie gelten lässt. Wege: klingeln, Dach, Wäscherei, Anzug, Sturm; mit der Intendantin reden (Zahl, Löffel, Platz), ihre Tochter Klara wecken (Ton des Chors, Ivo, zuhören, belüften). Enden: haus_auf, haus_langsam (braucht acht Freiwillige), haus_zu, haus_leitung; dann Funk nach Tiefhall (funk_*), wer den Storch fliegt (flug_*), was aus dir wird (ich_*).
+
 ## Offen
-Akt 2 (Brücke/Kiel, Tor/Großmutter, Kuppel/Orchidee), Akt 3 (Rauschen, Anselm, Abholer zum zweiten Mal), Akt 4 (Chor, neue Enden), Welt in drei Ringen, Haus Stille.
+Weltstädte und Haus Stille haben keine Sprachausgabe.

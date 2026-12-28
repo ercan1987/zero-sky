@@ -12,7 +12,7 @@ const NICHT := ["suppe", "handschuh", "zusage", "telefon"]
 ## Was man weiss, sobald man es in der Hand hat
 const WISSEN := {"dienstplan": ["set:losung"], "bootsschluessel": ["set:boot_frei"], "erde": ["quest:erde:9"]}
 ## Was allein durch einen Tod gilt
-const FOLGE := {"horcher": ["set:wissen_himmel", "quest:zaehler:3"]}
+const FOLGE := {"intendantin": ["set:haus_frei", "quest:haus:3"], "horcher": ["set:wissen_himmel", "quest:zaehler:3"]}
 
 static var _merk := {}
 static func von(id: String) -> Array:
