@@ -64,6 +64,7 @@ static func zeichne(k: CanvasItem, z: String, c: Color) -> void:
 		"ziel":
 			k.draw_arc(Vector2(13, 13), 8.5, 0, TAU, 28, c, w, true); k.draw_circle(Vector2(13, 13), 2, c)
 			for i in 4: var v := Vector2.from_angle(i * PI / 2); k.draw_line(Vector2(13, 13) + v * 6, Vector2(13, 13) + v * 13, c, w, true)
+		"umsehen": k.draw_arc(Vector2(11, 11), 7.5, 0, TAU, 28, c, w, true); k.draw_line(Vector2(16.5, 16.5), Vector2(23, 23), c, 3.2, true)
 		"normal": k.draw_line(Vector2(5, 21), Vector2(21, 5), c, 3, true); k.draw_line(Vector2(5, 13), Vector2(13, 21), c, w, true)
 		"gezielt": k.draw_arc(Vector2(13, 13), 9, 0, TAU, 28, c, w, true); k.draw_arc(Vector2(13, 13), 4, 0, TAU, 18, c, w, true); k.draw_circle(Vector2(13, 13), 1.6, c)
 		"laehmen": k.draw_polyline([Vector2(15, 2), Vector2(6, 14), Vector2(13, 14), Vector2(10, 24), Vector2(20, 11), Vector2(13, 11), Vector2(15, 2)], c, w, true)

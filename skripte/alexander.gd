@@ -96,7 +96,7 @@ const HINWEISE := {
 	"wal": [[[], "Ein Wal, oder was die Krabben übrig gelassen haben. Als das Wasser ging, war er schneller als die Leute und langsamer als das Wasser."]]}
 
 const KISTEN := {
-	"alex/kiste_rat": {"n": "Asservatenkiste", "schloss": 40, "drin": [["leucht", 6], ["tran", 1]], "geld": 35},
+	"alex/kiste_rat": {"n": "Asservatenkiste", "schloss": 40, "schluessel": "hatice_rathaus", "drin": [["leucht", 6], ["tran", 1]], "geld": 35},
 	"alex/kiste_kirche": {"n": "Opferstock", "drin": [["muenze", 1], ["schrott", 1]], "geld": 18},
 	"alex/kiste_kauf": {"n": "Koffer der Fundstelle", "schloss": 30, "drin": [["grundbuch", 1], ["muenze", 1], ["naegel", 20]], "geld": 30, "diebstahl": "puppen", "ruhig": ["puppen_ruhe"]},
 	"alex/kiste_hotel": {"n": "Koffer an der Rezeption", "drin": [["tee", 2], ["bolzen", 5]], "geld": 25, "diebstahl": "spaeher"}}

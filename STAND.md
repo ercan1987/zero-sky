@@ -32,6 +32,26 @@ Tests: `bot -- akte [tor|kiel|ida|rauschen|chor]`, `bot -- hausende [wege]`, `bo
 Notausgänge: Schlafen in der Kapsel, Wachbuch am Funkturm (Kennung ohne Menschen), Hochbeet (Erde ohne Edda), Stationspult mit Gewalt (`Spiel.aufbrechbar`, nur nach einem Mord in der Stadt).
 **Pflicht bei jedem neuen Akt:** `test/ausweg.tscn` muss `AUSWEG Fehler: 0` melden, dazu `bot -- tode`. Wirkungen, die nur im Programm stehen, in `Ausweg.SONST` nachtragen.
 
+## Durchsuchen, Untersuchen, Stehlen (Fassung 22)
+| Was | Wo |
+|---|---|
+| Wo welches Möbel steht, mit Bildmaske | `karten/*.moebel`, gebaut mit `werkzeuge/moebel` (`stadt.sh`, `klein.sh`, `packen.py`; 20 s je Stadt, kein neues Rechnen der Bilder) |
+| Laden, Treffer, Umriss, Safes verteilen | `skripte/moebel.gd` |
+| Inhalt, Schlösser, Verstecke, Besitz, Zeugen, Folgen | `skripte/beute.gd` |
+| Beobachtungen je Art und Stadt | `skripte/schau.gd` |
+| Hinweise, Rätsel, Geschichten an bestimmten Möbeln | `skripte/merkwuerdig.gd` (Liste `L`, einfach ergänzen) |
+| Fragen, die erst durch Hinsehen auftauchen | `skripte/genau.gd` |
+| Menü und Taten | `skripte/blick.gd`, `skripte/blickmenue.gd`, `skripte/zahlenschloss.gd` |
+| Sprechblasen | `skripte/sprechblase.gd`, Aufruf `karte.sage(figur, text)` |
+
+Regeln: Rot heißt, ein lebender Anwohner im selben Haus (draußen im Umkreis) hätte etwas dagegen. `Beute.bemerkt` rechnet je Person aus Blickrichtung, Entfernung, Licht und Schleichwert. Erwischt: erst Warnung, dann Kampf (`Kampf.wehre_dich`); Banden sofort. Zustand: `Spiel.moebel`, `reste`, `ertappt`, `notizen`.
+Die Losung für den Teufelsberg gibt es jetzt auch aus drei Notizen am Alex.
+Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untätig ist), Bilder `bot -- suchbilder [ort]`.
+
+## Als Nächstes (Wünsche vom 28.12.)
+1. Inventarfenster, in dem man die Figur anzieht und bewaffnet, Rüstung an der Figur sichtbar.
+2. Konzept Kampfsystem (Balance, Stufen, Talente, Rüstungsarten, Waffenarten) erst vorlegen, nach Freigabe bauen.
+
 ## Tests
 `godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
 

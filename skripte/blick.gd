@@ -108,6 +108,105 @@ static func ding(k: Karte, m: String) -> Array:
 	if t == "" and Daten.in_welt(k.ort): t = str(Daten.stadt(k.ort).HINWEISE.get(m, "Ein Pult hinter Glas. Zwei Stellungen, FREI und HALTEN." if m == "station" else ("Der Kormoran. Älter als der Einschlag und beleidigt, wenn man klopft." if m == "exit" else "Sieht aus, als wäre schon einmal jemand daran gewesen. Von hier erkennst du nicht mehr.")))
 	return [k.ding_name(m), "", t if t != "" else "Von hier erkennst du nicht mehr."]
 
+# --- Untersuchen ---------------------------------------------------------------------------
+static func name_von(k: Karte, w: Variant, z: Vector2i) -> String:
+	if w is Figur: return w.anzeigename()
+	if w is String: return k.ding_name(w)
+	if w is Fund: return w.anzeigename()
+	if w is int: return moebelname(k, k.moebel.d[w])
+	return feld(k, z)[0]
+
+static func moebelname(k: Karte, m: Dictionary) -> String:
+	return Schau.name_von(m.art) + (" (leer)" if Beute.leer(k, m) else "")
+
+static func fremd(k: Karte, w: Variant) -> Figur:
+	if w is int: return Beute.besitzer(k, k.moebel.d[w].zelle, k.moebel.d[w].haus, k.moebel.d[w].art) if Beute.behaelter(k.moebel.d[w]) and not Beute.leer(k, k.moebel.d[w]) else null
+	if w is Fund: return Beute.besitzer(k, w.zelle, w.haus)
+	if w is String and Daten.KISTEN.has(k.ort + "/" + w) and not Spiel.kisten.get(k.ort + "/" + w, false): return Beute.kiste_besitz(k, w)
+	return null
+
+## Genau hinsehen: Der Text steht danach oben links, und manchmal geht dadurch etwas Neues
+static func untersuche(k: Karte, w: Variant, z: Vector2i) -> void:
+	if w is int: _untersuche_moebel(k, k.moebel.d[w]); return
+	var t: Array = figur(k, w) if w is Figur else (ding(k, w) if w is String else ([w.anzeigename(), "", Ausbau.TOVE[w.ding][1] if Ausbau.TOVE.has(w.ding) else str(Daten.GEGENSTAENDE[w.ding].txt)] if w is Fund else feld(k, z)))
+	k.hinweis.emit("%s%s: %s" % [t[0], " (%s)" % t[1] if t[1] != "" else "", t[2]])
+	if w is Figur and not w.tot:
+		if not w == k.strippe: k.strippe.blicke(w.zelle)
+		var n: String = "gesehen_" + w.id
+		if Genau.FRAGEN.has(w.id) and not Spiel.f(n): Spiel.flaggen[n] = true; k.hinweis.emit("Darauf könntest du %s ansprechen." % w.anzeigename())
+	elif w is String and Genau.DINGE.has(k.ort + "/" + w):
+		var g: Dictionary = Genau.DINGE[k.ort + "/" + w]; var f := "genau_%s_%s" % [k.ort, w]
+		if not Spiel.f(f) and Spiel.pruefe(g.get("wenn", [])): Spiel.flaggen[f] = true; k.hinweis.emit(g.t); Spiel.wirke(g.get("do", [])); if g.has("notiz"): Spiel.notiere(f, g.notiz)
+
+static func _untersuche_moebel(k: Karte, m: Dictionary) -> void:
+	var a := Beute.akte(k, m, true); var neu: bool = not a.has("u"); a["u"] = true; k.strippe.blicke(m.zelle); var n := Schau.name_von(m.art)
+	if k.moebel.merk.has(m.nr) and Spiel.pruefe(k.moebel.merk[m.nr].get("wenn", [])):
+		var e: Dictionary = k.moebel.merk[m.nr]; k.hinweis.emit("%s: %s" % [n, e.t])
+		if neu:
+			Spiel.wirke(e.get("do", [])); if e.has("notiz"): Spiel.notiere(e.id, e.notiz)
+			Merkwuerdig.nach_fund(k)
+		return
+	if k.moebel.hinweise.has(m.nr):
+		var s: int = k.moebel.hinweise[m.nr]; var t := Beute.zahltext(Beute.zahl(k, s), absi(hash(k.ort + str(s)))); k.hinweis.emit("%s: %s" % [n, t]); Spiel.notiere("zahl_%s_%d" % [k.ort, s], "%s, %s: %s" % [k.stadt.hausname(m.haus) if k.stadt else Daten.ORTE[k.ort].n, n, t])
+		if neu: Spiel.gib_xp(10)
+		return
+	k.hinweis.emit("%s: %s" % [n, Schau.text(m, k.ort, k.heim)])
+	if Beute.behaelter(m) and Beute.leer(k, m): k.hinweis.emit("Leer. Du warst gründlich.")
+	elif Beute.behaelter(m) and Beute.schloss(k, m) > 0: k.hinweis.emit("Verschlossen, Stufe %d." % Beute.schloss(k, m))
+	var v := Beute.versteck(k, m)
+	if v == "" or a.has("v") or not k.moebel.erreichbar(m): return
+	var auge: int = 0 if v == "safe" else int(Beute.VERSTECK[m.art][2]); if int(Spiel.attr.auge) < auge: return
+	a["v"] = 1; k.hinweis.emit("Du siehst genauer hin. Das Bild hängt an Scharnieren. Dahinter: ein Safe, drei Ringe." if v == "safe" and m.art == "gemaelde" else ("Du siehst genauer hin. Die Rückwand sitzt nicht richtig. Dahinter ist Stahl: ein Safe, drei Ringe." if v == "safe" else "Du siehst genauer hin. " + Schau.GEHEIM[v][0])); Spiel.gib_xp(8)
+
+static func oeffne_versteck(k: Karte, m: Dictionary) -> void:
+	var a := Beute.akte(k, m, true); var v := Beute.versteck(k, m)
+	if not a.has("vr"): a["vr"] = Beute.schatz(k, m)
+	if v != "safe": k.hinweis.emit(Schau.GEHEIM[v][2])
+	k.pluendern_m.emit("Safe" if v == "safe" else "Versteck", a.vr, m, fremd_von(k, m), true)
+
+static func fremd_von(k: Karte, m: Dictionary) -> Figur: return Beute.besitzer(k, m.zelle, m.haus, m.art)
+
+static func _geh(k: Karte, m: Dictionary, danach: Callable) -> void:
+	var z := k.moebel.platz(m, true)
+	if z.x < 0: k.hinweis.emit("Da kommst du nicht heran."); return
+	k.laufe_zu(z, func(): k.strippe.blicke(m.zelle); danach.call())
+
+## Aufmachen, was sich aufmachen laesst
+static func durchsuche(k: Karte, m: Dictionary) -> void:
+	if not k.moebel.erreichbar(m): k.hinweis.emit("Da kommst du nicht heran."); return
+	if Beute.leer(k, m): k.hinweis.emit("Leer."); return
+	_geh(k, m, func():
+		var s := Beute.schloss(k, m)
+		if s > 0 and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < s: Ton.fx("schloss_zu"); k.hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [s, maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
+		var a := Beute.akte(k, m, true)
+		if s > 0: a["auf"] = true; Spiel.gib_xp(18); Ton.fx("schloss_auf"); Ton.spaeter(.5, "kiste")
+		else: Ton.fx("kiste", -4)
+		if not a.has("r"): a["r"] = Beute.inhalt(k, m) if s == 0 else _nach_schloss(k, m)
+		if a.r.is_empty(): a["leer"] = true; k.hinweis.emit(["Nichts, was du brauchen könntest.", "Staub. Ordentlicher Staub, aber Staub.", "Jemand war vor dir da.", "Leer, bis auf eine Büroklammer. Du lässt ihr die Freiheit.", "Nur Dinge, die einmal jemandem wichtig waren."].pick_random()); return
+		k.pluendern_m.emit(Schau.name_von(m.art), a.r, m, fremd_von(k, m), false))
+
+static func _nach_schloss(k: Karte, m: Dictionary) -> Array:
+	var r := RandomNumberGenerator.new(); r.seed = Beute._z(k, m, 1); r.randi_range(0, 99); return Beute._wuerfle(k, m.art, r, int(Beute.INHALT[m.art][1]) + (1 if int(Beute.INHALT[m.art][2]) < 100 else 0))
+
+## Mit Gewalt: laut, und jeder in der Naehe weiss Bescheid
+static func brich_auf(k: Karte, m: Dictionary) -> void:
+	_geh(k, m, func():
+		var a := Beute.akte(k, m, true); Ton.fx("treffer_blech"); a["r"] = _nach_schloss(k, m); a["auf"] = true; k.hinweis.emit("Es kracht. Das hat man bis zur nächsten Ecke gehört.")
+		if a.r.size() > 1 and randf() < .4: a.r.pop_back(); k.hinweis.emit("Etwas darin hat das nicht überlebt.")
+		var b := fremd_von(k, m)
+		for f in k.figuren:
+			if f.feindlich and not f.tot and Karte.abstand(f.zelle, k.strippe.zelle) < 16: k.kampf.beginne(""); if k.kampf.aktiv: return
+		if b and Karte.abstand(b.zelle, k.strippe.zelle) < 14: Beute.ertappt(k, b); return
+		k.pluendern_m.emit(Schau.name_von(m.art), a.r, m, null, false))
+
+static func _schritt(k: Karte, m: Dictionary) -> void:
+	_geh(k, m, func():
+		var a := Beute.akte(k, m, true); var i := int(a.get("s", 0)); var e: Dictionary = k.moebel.merk[m.nr].dann[i]
+		if e.has("p"):
+			var ok: bool = Spiel.geld >= int(e.p[1]) if e.p[0] == "geld" else (Spiel.wert(e.p[0]) if e.p[0] in Spiel.attr else Spiel.fert(e.p[0])) >= int(e.p[1])
+			if not ok: k.hinweis.emit(e.get("n", "Das gelingt dir nicht.")); return
+		a["s"] = i + 1; k.hinweis.emit(e.t); Spiel.wirke(e.get("do", [])))
+
 static func feld(k: Karte, z: Vector2i) -> Array:
 	if z.x < 0 or z.y < 0 or z.x >= k.N or z.y >= k.N: return ["Weit weg", "", "Dunst, und dahinter mehr Dunst."]
 	var h := 0
@@ -122,6 +221,14 @@ static func feld(k: Karte, z: Vector2i) -> Array:
 	var v := k.wert(z); var i := absi(z.x * 7 + z.y * 13)
 	var l: Array = BODEN if v == 0 else (WASSER if v == 2 else (WAND if v == 1 or v == 4 else TIEF))
 	return [["Boden", "Trümmer", "Seichtes Wasser", "Tiefes Wasser", "Trümmer"][clampi(v, 0, 4)] if not (v == 3 and h == 0 and k.stadt == null) else "Kein Durchkommen", "", l[i % l.size()]]
+
+## Hinsetzen bringt nichts. Oder fast nichts
+static func _ruhe(k: Karte, m: Dictionary) -> void:
+	var a := Beute.akte(k, m, true)
+	if a.has("sass"): k.hinweis.emit("Du sitzt. Es ist genauso schön wie vorhin."); return
+	a["sass"] = true; var n := mini(3, Spiel.max_hp() - Spiel.hp)
+	if n > 0: Spiel.hp += n; k.strippe.hp = Spiel.hp; Spiel.geaendert.emit()
+	k.hinweis.emit("Du setzt dich. Eine Minute lang will niemand etwas von dir." + (" (+%d Leben)" % n if n > 0 else ""))
 
 # --- Stehlen ------------------------------------------------------------------------------
 static func _dieb(k: Karte, f: Figur) -> String: return "stahl_%s_%s" % [k.ort, f.marke]
@@ -161,7 +268,27 @@ static func taten(k: Karte, w: Variant, z: Vector2i, hud: Hud) -> Array:
 		if stehlbar(k, f): r.append(["schleichen", "Bestehlen  (%d %%)" % chance(k, f), func(): k.laufe_zu(k.nahe(f.zelle, 1.7), func(): stiehl(k, f)), true])
 		if f.ist_begleiter and Spiel.hat("tang") and f.hp < f.hp_max: r.append(["heilen", "Verbinden (1 Nanoverband)", func(): Spiel.nimm("tang"); f.hp = mini(f.hp_max, f.hp + 18); Spiel.team_hp[f.id] = f.hp; Ton.fx("heilen"); Spiel.mag(f.id, 1), true])
 		if not f.aus and not f.daten.get("kind", false): r.append(["normal", "Angreifen", func(): k.greife_person_an(f), true])
-	elif w is Fund: r.append(["tasche", "Aufheben", func(): k.laufe_zu(k.nahe(w.zelle, .5)), true])
+	elif w is Fund: r.append(["tasche", "Aufheben" if fremd(k, w) == null else "Stehlen", func(): k.nimm_fund(w), true])
+	elif w is int:
+		if ka.aktiv: return r
+		var m: Dictionary = k.moebel.d[w]; var a := Beute.akte(k, m)
+		if not k.moebel.erreichbar(m): return r
+		if Beute.behaelter(m) and not Beute.leer(k, m):
+			var s := Beute.schloss(k, m); var kann := maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) >= s; var verb: String = Beute.VERB.get(m.art, "Durchsuchen")
+			r.append(["tasche", verb if s == 0 else "Schloss knacken (Stufe %d)" % s, func(): durchsuche(k, m), kann])
+			if s > 0 and not kann: r.append(["normal", "Aufbrechen (Kraft 6, laut)", func(): brich_auf(k, m), Spiel.wert("kraft") >= 6])
+		if a.has("v") and not a.get("vleer", false):
+			var v := Beute.versteck(k, m)
+			if v == "safe":
+				if a.get("safe_auf", false): r.append(["tasche", "In den Safe greifen", func(): _geh(k, m, func(): oeffne_versteck(k, m)), true])
+				else:
+					r.append(["zeigen", "Safe: Zahl einstellen", func(): _geh(k, m, func(): hud.haupt.oeffne(Zahlenschloss.neu(hud.haupt, k, m))), true])
+					var h := 52 + Beute.stufe_ort(k); r.append(["hacken", "Safe knacken (Technik %d)" % h, func(): _geh(k, m, func(): Beute.akte(k, m, true)["safe_auf"] = true; Spiel.gib_xp(45); Ton.fx("schloss_auf"); oeffne_versteck(k, m)), Spiel.fert("mechanik") >= h])
+			elif v != "": r.append(["tasche", Schau.GEHEIM[v][1], func(): _geh(k, m, func(): oeffne_versteck(k, m)), true])
+		if a.has("u") and k.moebel.merk.has(w):
+			var dann: Array = k.moebel.merk[w].get("dann", []); var i := int(a.get("s", 0))
+			if i < dann.size(): r.append(["zeigen", dann[i].l, func(): _schritt(k, m), true])
+		if a.has("u") and m.art in ["stuhl", "bank", "sofa"]: r.append(["heilen", "Kurz ausruhen", func(): _geh(k, m, func(): _ruhe(k, m)), true])
 	elif w is String:
 		if ka.aktiv: return r
 		var g2: String = k.ort + "/" + w

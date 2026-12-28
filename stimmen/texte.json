@@ -60,6 +60,16 @@
 		"datei": "6f2966f38f77"
 	},
 	{
+		"wer": "bolle",
+		"text": "Nee. Aber mein Vorjänger hatte ooch eene, und wie der tot war, wusste keener, wem die jetzt jehört. Da ham sich zwee drum jekloppt. Jetzt steht mein Name druff, und drunter, janz kleen, steht schon der Nächste. Damit nachher keener streitet.",
+		"datei": "f6a617cb2073"
+	},
+	{
+		"wer": "bolle",
+		"text": "Milo. Aba sach ihm dit nich. Der soll erst ma elfe werden.",
+		"datei": "ed0a0fc2e8f8"
+	},
+	{
 		"wer": "hatice",
 		"text": "Du stehst. Gut. Drei Nächte hingst du da oben an einer Strippe, und der halbe Alex hat gewettet, ob sie hält. Hatice Brandt. Ich habe dich abgeschnitten. Jetzt sag mir eins: In der Nacht, in der du vom Himmel gefallen bist, ging in jedem Auge hier ein Zähler an. Ist das deiner?",
 		"datei": "151a48eb7909"
@@ -245,6 +255,16 @@
 		"datei": "fb554f88cf56"
 	},
 	{
+		"wer": "hatice",
+		"text": "Du guckst genau hin. Gut. Der große war meine Wohnung. Der kleine ein Fahrradschloss. Das Fahrrad war grün. … Man wirft keinen Schlüssel weg, nur weil die Tür nicht mehr da ist. Die Tür hat ja nichts falsch gemacht.",
+		"datei": "33f9b57d7138"
+	},
+	{
+		"wer": "hatice",
+		"text": "Einer für die Kugel. Und einer für das Rathaus, unten links, wo sie früher die beschlagnahmten Sachen hatten. Ich gehe da nicht mehr hin. Nimm ihn. Wenn du etwas findest: Es gehört keinem, der noch fragt.",
+		"datei": "fcede3ebd8b9"
+	},
+	{
 		"wer": "zange",
 		"text": "Nicht anfassen, das steht unter Strom. Das da auch. Das da ist mein Mittagessen. Zange, angenehm. Ich nehme Dinge auseinander und verkaufe, was übrig bleibt. … Dein Anzug. Hängst du an dem?",
 		"datei": "c04e72a8ccad"
@@ -293,6 +313,11 @@
 		"wer": "zange",
 		"text": "Kabelschere, vom Flughafen. Die beißt durch alles, was nicht zurückbeißt. Fünfundzwanzig Watt. Und bring sie wieder, ich schlafe damit.",
 		"datei": "534298c7984a"
+	},
+	{
+		"wer": "zange",
+		"text": "Natürlich selbst gemacht. Mit rechts. Der Zeigefinger ist ein Dreizehner, der Mittelfinger ein Kreuzschlitz, und der Ringfinger ist ein Löffel. Man muss ja auch leben. … Hier, da sind noch Teile übrig. Falls dir mal was fehlt.",
+		"datei": "86a9ba6437df"
 	},
 	{
 		"wer": "linh",
@@ -383,6 +408,11 @@
 		"wer": "linh",
 		"text": "Halt still. Gleich hörst du mich doppelt. … Und jetzt nur noch einmal? Gut. Daumen nach vorn ist leise, Daumen nach hinten ist alles. Dreh ihn nie ganz zu. Wer eine Weile nichts gehört hat, vergisst, dass die anderen noch da sind.",
 		"datei": "57b1321d0155"
+	},
+	{
+		"wer": "linh",
+		"text": "Vierzig Liter Wasser am Tag, nur für diese zwei Hände. Es gibt Leute, die nennen das Verschwendung. Die kommen dann mit einer offenen Wunde und nennen es anders. … Zeigen Sie Ihre. Gut. Sie waschen sich auch. Nehmen Sie das hier mit.",
+		"datei": "4429ea835fdc"
 	},
 	{
 		"wer": "kira",
@@ -485,6 +515,11 @@
 		"datei": "57c37bbbe6ce"
 	},
 	{
+		"wer": "stulle",
+		"text": "Weiß ich. Mit dem linken seh ich nah, mit dem rechten seh ich weit, und dazwischen ist ein Streifen, da seh ich gar nichts. Da stell ich immer die Leute hin, die was von mir wollen. … Du stehst übrigens gerade links. Das ist ein Kompliment.",
+		"datei": "04c94ca8819d"
+	},
+	{
 		"wer": "milo",
 		"text": "Bist du die Strippe? Die echte, vom Turm? Gibt es da, wo du herkommst, Hunde?",
 		"datei": "c02d4e5eee81"
@@ -543,6 +578,11 @@
 		"wer": "milo",
 		"text": "Zum Beispiel vier Energiezellen, in eine Decke gewickelt? Das macht meine Tante mit meinem Bett. Dann denkt man die ganze Nacht, da ist jemand.",
 		"datei": "76bf5aea33a9"
+	},
+	{
+		"wer": "milo",
+		"text": "Hab ich nicht. … Na gut. Ich hab ein Geheimversteck in einem Auto. Da wachsen drei Radieschen. Wenn du es findest, darfst du reingucken, aber nur gucken. Und wenn du was dalässt, sag ich nicht, dass ich es weiß.",
+		"datei": "2c37e9d2feca"
 	},
 	{
 		"wer": "krause",
@@ -618,6 +658,11 @@
 		"wer": "krause",
 		"text": "Se sitzt vorn rechts. Se hat jefragt, ob ick noch immer so ruckartich anfahre. Ick hab jesacht, Lore, der Motor is seit achtundvierzig Jahren aus. Da hat se jelacht. … Dr. Voss sacht, 'n paar Wochen. Ick hab sechsundvierzig Jahre jewartet, da nehm ick doch 'n paar Wochen. Wat glaubst'n du.",
 		"datei": "403a46e70f31"
+	},
+	{
+		"wer": "krause",
+		"text": "Danach is mir der Himmel uff'n Bus jefallen, junger Mensch. Dit zählt nich als Unfall, hab ick nachjelesen. Höhere Jewalt. Die Nadel darf ick behalten. … Willste wat wissen? Ick putz die jeden Morjen. Is ja sonst keener mehr im Dienst.",
+		"datei": "a200d377fa6b"
 	},
 	{
 		"wer": "frau",
@@ -723,6 +768,11 @@
 		"wer": "edda",
 		"text": "Sie sagt, er atmet. Vierzig Sekunden ein, elf Sekunden aus. Beim Ausatmen kann man hindurch. Sie hat es dir aufgemalt, mit Buntstift. Die Sonne in der Ecke hat nichts zu bedeuten, sie malt die jetzt überall hin.",
 		"datei": "55fde3a0fc3d"
+	},
+	{
+		"wer": "edda",
+		"text": "Von den Lampen. Violett macht Punkte. Am Anfang habe ich sie gezählt. Mein Vater hat gesagt, jede ist ein Tag, an dem es geregnet hat und wir trotzdem etwas ernten konnten. (Sie hält dir eine Tomate hin.) Hier. Das ist ungefähr diese hier, an der Nase.",
+		"datei": "1927358c4b5b"
 	},
 	{
 		"wer": "regler",
@@ -863,6 +913,11 @@
 		"wer": "vesna",
 		"text": "Das Feld frisst Motoren und Anzüge. Es frisst keine Ruder. Vier meiner Leute haben nichts Elektrisches am Leib außer schlechtem Geschmack. Setz dich in die Mitte, zieh das Ding aus, das da summt, und halt die Klappe, bis Land kommt.",
 		"datei": "44a1cbacf2a3"
+	},
+	{
+		"wer": "vesna",
+		"text": "Das ist kein Bild für dich, das ist mein Mittagessen. Wer führt, isst zuletzt und legt zuerst nichts aus der Hand. Du hast ein gutes Auge. Pass auf, dass es keiner braucht.",
+		"datei": "bead1d938e56"
 	},
 	{
 		"wer": "juno",
@@ -1035,6 +1090,16 @@
 		"datei": "da2e1dcad8eb"
 	},
 	{
+		"wer": "horcher",
+		"text": "Siebzehntausenddreihundertsechsundsechzig. Der Reißverschluss klemmt seit Tag neun. Danach war es eine Frage der Gewohnheit. … Wissen Sie, was mir fehlt? Mich an der Nase zu kratzen. Sagen Sie das bitte nicht im Bericht.",
+		"datei": "af75d2db07a2"
+	},
+	{
+		"wer": "horcher",
+		"text": "Nein. Den gibt es nicht. (Er schweigt lange. Dann hebt er sehr langsam die Hand und klopft sich von außen gegen das Glas, genau da, wo die Nase ist.) Das hilft übrigens überhaupt nicht.",
+		"datei": "763c09e79f45"
+	},
+	{
 		"wer": "pult",
 		"text": "Das Steuerpult des Schirms. Drei Monitore, einer zeigt den Himmel von oben. Er ist weiß.",
 		"datei": "5b29cab34026"
@@ -1118,6 +1183,11 @@
 		"wer": "rosa",
 		"text": "Die ganze Nacht? Dasselbe Lied? … Ich habe vierzig Jahre lang dasselbe Lied gehört, Schätzchen, ich halte das aus. Ich mache die Tür auf. Dann hat der ganze Platz etwas davon.",
 		"datei": "d7853b78fd48"
+	},
+	{
+		"wer": "rosa",
+		"text": "Weiß ich. Ich wische sie auch nicht ab. Solange einer noch was schuldig ist, muss er ja irgendwann wiederkommen. So sehe ich das. Und bei dem da oben, siebenunddreißig Watt, da würde ich ihm sogar was rausgeben.",
+		"datei": "7baf4298e5d5"
 	},
 	{
 		"wer": "lumen",
@@ -1250,6 +1320,16 @@
 		"datei": "50cebd7f13f1"
 	},
 	{
+		"wer": "quast",
+		"text": "Das Amt besteht aus einer Behördenleitung, einer Poststelle, einem Personalrat und einer Kantine. Ich führe die Ämter in Personalunion. Der Personalrat hat im Übrigen Bedenken gegen die Behördenleitung. Wir reden seit März nicht miteinander.",
+		"datei": "f51fe317c422"
+	},
+	{
+		"wer": "quast",
+		"text": "Hat mittwochs Suppe. Heute ist Mittwoch, wenn ich das so festlege. (Er stempelt ein Blatt.) Heute ist Mittwoch. Bitte sehr.",
+		"datei": "551c512b92a7"
+	},
+	{
 		"wer": "addo",
 		"text": "Nicht anfassen. Doch, anfassen, das ist der ganze Sinn. Nur nicht mit nassen Händen. Philomena Addo, geboren im Wedding, vierter Stock. Damals hieß das Hinterhaus. Später hieß es Glück.",
 		"datei": "de5cd6f414f6"
@@ -1320,6 +1400,11 @@
 		"datei": "381cdb0195c3"
 	},
 	{
+		"wer": "addo",
+		"text": "Eine Brille macht alles ein bisschen deutlicher. Eine Lupe macht eine einzige Sache sehr deutlich. In meinem Alter muss man sich entscheiden, mein Kind. Übrigens: Wer in fremden Regalen liest, soll auch die Unterseiten der Stühle lesen. Die Leute schreiben das Wichtigste immer dahin, wo sie selbst nicht hinsehen müssen.",
+		"datei": "d820594b7baa"
+	},
+	{
 		"wer": "jupp",
 		"text": "Meine Damen, meine Herren, meine Unentschlossenen! Du da. Du hast Arme. Das reicht hier als Bewerbung. Jupp Kanter. Ich sage an, du fällst um, alle haben einen schönen Abend.",
 		"datei": "05d8ddc44255"
@@ -1358,6 +1443,11 @@
 		"wer": "jupp",
 		"text": "Champion! Ich habe deinen Namen auf die Bande geschrieben. Falsch, aber groß.",
 		"datei": "1743d94f880c"
+	},
+	{
+		"wer": "jupp",
+		"text": "MEINE DAMEN UND HERREN! Einmal links, einmal rechts, und einmal ist mir die Tür vom Kühlschrank … (leiser) … das bleibt unter uns. Hör zu. Alle zielen auf den Kopf. Kopf ist klein und bewegt sich. Beine. Ein Gegner ohne Beine ist ein Möbelstück.",
+		"datei": "1cb4c7388384"
 	},
 	{
 		"wer": "nour",
@@ -1408,6 +1498,11 @@
 		"wer": "nour",
 		"text": "Sie zeichnen seit gestern nur noch. Einer hat eine Stadt gemalt, in der jedes Haus ein Boot auf dem Dach hat. Er hat gesagt, das sei keine Angst, das sei Planung.",
 		"datei": "ae35cbb75748"
+	},
+	{
+		"wer": "nour",
+		"text": "Vier Minuten in der großen Pause. Die Kinder denken, ich bete. Neulich hat sich die ganze dritte Klasse danebengestellt und mitgemacht. Seitdem haben wir jeden Tag vier Minuten Stille, und die Eltern halten mich für ein pädagogisches Genie.",
+		"datei": "06f03bb34d0e"
 	},
 	{
 		"wer": "kalle",
@@ -1468,6 +1563,11 @@
 		"wer": "kalle",
 		"text": "Neun Stunden im Keller, mit vierzig Litern Brühe auf dem Schoß. Irgendwann hat draußen etwas gezählt, bis elf, ganz sauber. Weißt du, wie schwer das ist, nicht nachzusehen, wenn man Koch ist? … Iss. Heute zahlst du nicht.",
 		"datei": "e1178a1fa5c3"
+	},
+	{
+		"wer": "kalle",
+		"text": "Wenn man ihn leer macht, muss man ihn sauber machen. Und wenn man ihn sauber macht, sieht man den Boden. Ich will den Boden nicht sehen. Da ist was eingebrannt vom ersten Tag. Mein Kollege hatte da noch gewürzt. … Nimm dir. Geht aufs Haus.",
+		"datei": "8edb6ad7ae57"
 	},
 	{
 		"wer": "wanda",
@@ -1933,6 +2033,16 @@
 		"wer": "lore",
 		"text": "Das hat der Letzte auch gesagt. … Drei Nächte, dann kommt es wieder, und dann weiß ich nichts mehr von dir. Nimm den Handschuh mit. Da steht mein Name drin. Falls ich frage.",
 		"datei": "25dff453bd46"
+	},
+	{
+		"wer": "abholer",
+		"text": "Der Weiße sitzt auf einem der Stühle, die Hände auf den Knien, der Helm offen. Hier drinnen muss er nicht suchen. Aus dem Kragen sieht eine sehr alte Frau zur Decke und bewegt die Lippen. Es ist ein Lied. Es geht um einen Bus.",
+		"datei": "d08d9de15646"
+	},
+	{
+		"wer": "abholer",
+		"text": "»Vorn rechts«, sagt sie, ohne den Kopf zu drehen. »Da zieht es nicht so.« Du findest die zwei Hebel am Rücken, und der Anzug geht auf wie ein Schrank. Sie wiegt fast nichts. Du setzt sie in den Kormoran, vorn rechts, und legst ihr eine Decke um. Als du gehst, summt sie den dritten Vers.",
+		"datei": "d1397738b3a8"
 	},
 	{
 		"wer": "glocke",
@@ -2613,6 +2723,21 @@
 		"wer": "anselm",
 		"text": "Elf Stationen, elf Sender. Jede Kapsel hat sich den nächsten gesucht. Meine war für Paris eingestellt, sie ist leer dort heruntergekommen. Darin liegt noch mein Handbuch. Falls dir jemand nicht glaubt, dass ich es war: Es steht alles darin, mit Datum. Ich bin ein sehr ordentlicher Verräter.",
 		"datei": "015b067fb8e0"
+	},
+	{
+		"wer": "anselm",
+		"text": "Elf von elf. Ich sitze gut, danke. Sie waren überrascht, dass ich selbst gekommen bin. Ich habe ihnen gesagt, ich hätte die Formulare entworfen. … Du solltest nicht hier sein. Wobei. Das habe ich beim letzten Mal auch gesagt, und da war ich hinterher ganz froh.",
+		"datei": "520dacee8312"
+	},
+	{
+		"wer": "anselm",
+		"text": "Nicht … (Er sieht auf den Gurt. Er hebt ihn an, mit zwei Fingern, wie einen Topfdeckel.) Oh. Oh, das ist gemein. Das ist wirklich gemein. Ich habe wochenlang sehr würdevoll gelitten.",
+		"datei": "4375930889ad"
+	},
+	{
+		"wer": "anselm",
+		"text": "Ich stehe hier nur. Ich übe.",
+		"datei": "d567588ac64f"
 	},
 	{
 		"wer": "chor",

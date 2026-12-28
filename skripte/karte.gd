@@ -7,6 +7,8 @@ signal pluendern(titel: String, beute: Array, geld: int, schluessel: String)
 signal ausgang
 signal durchgang(ziel: String)
 signal hinweis(text: String)
+## Ein Moebel steht offen: Titel, Inhalt (wird leer, wenn man nimmt), das Moebel, wem es gehoert, ob es ein Versteck ist
+signal pluendern_m(titel: String, beute: Array, m: Dictionary, wem: Figur, versteck: bool)
 signal ende(art: String)
 signal verloren
 signal zielwechsel
@@ -82,6 +84,7 @@ var schwebt: Variant = null
 var zeige_alles := false
 var dinge := {}
 var funde: Array[Fund] = []
+var moebel := Moebel.new()
 ## Zielmodus: der naechste Klick auf eine Person ist ein Angriff
 var zielen := false:
 	set(v):
@@ -140,6 +143,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 		elif v == 2: astar.set_point_weight_scale(Vector2i(i, j), 1.6)
 	for k: String in dd:
 		var g := Ding.new(); g.setup(k, dd[k], dt, db); g.kiste = Daten.KISTEN.has(o + "/" + k); dinge[k] = g; add_child(g)
+	moebel.lade(self); add_child(moebel)
 	_raeume_dinge()
 	add_child(blut); blut.bereite(self); _liegend.y_sort_enabled = true; add_child(_liegend)
 	_unten = Bodenzeichner.new(); _unten.karte = self; add_child(_unten)
@@ -151,7 +155,8 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 	kampf = Kampf.new(); kampf.karte = self; add_child(kampf)
 	add_child(kamera); kamera.make_current(); kamera.position_smoothing_enabled = true; kamera.position_smoothing_speed = 7
 	_bevoelkere(marken[tor] if marken.has(tor) else start)
-	for e in Ausbau.streue(self): var fu := Fund.neu(self, e); funde.append(fu); _ebene.add_child(fu)
+	moebel.richte_ein()
+	for e in Ausbau.streue(self): var fu := Fund.neu(self, e); funde.append(fu); _liegend.add_child(fu)
 	kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
 	if stadt: _haus_wechsel(); stadt.sofort(kamera.position); _verberge(true)
 	Ton.musik(info.musik); Ton.klang(heim); Ton.drinnen(_drin > 0)
@@ -239,6 +244,8 @@ func setze_ab(m: String) -> void:
 	if stadt: _haus_wechsel(); stadt.sofort(kamera.position, kamera.zoom.x); _verberge(true)
 
 ## Offene Plaetze gelten als bekannt, sobald man dort war
+func setze_kamera() -> void: _folge = true; kamera.position = _begrenzt(strippe.position); kamera.reset_smoothing()
+
 func _merke_platz() -> void:
 	var pl: Dictionary = Ortsplan.PLAETZE.get(ort, {})
 	for n in pl: if abstand(marken[pl[n]], strippe.zelle) < 9: Spiel.flaggen["war_%s_%s" % [ort, n]] = true
@@ -393,7 +400,11 @@ func _raeume_fluechtige() -> void:
 		if not is_instance_valid(f) or f.tot or f.feindlich: _fort.erase(f); continue
 		if not im_bild(f.position, 90) or (f.verborgen and f.modulate.a < .05): f.weg.clear(); f.visible = false; _fort.erase(f)
 		elif not f.laeuft():
-			if f.has_meta("versuche") and int(f.get_meta("versuche")) > 2: _fort.erase(f); hinweis.emit("%s kommt nicht weg und hebt die Hände." % f.anzeigename()); continue
+			if int(f.get_meta("versuche", 0)) > 6: # kein Ausweg: dann eben doch
+				_fort.erase(f); f.remove_meta("versuche")
+				if abstand(f.zelle, strippe.zelle) < 8 and sicht(f.zelle, strippe.zelle) and not kampf.aktiv and not gesperrt: f.angst = false; f.feindlich = true; sage(f, "Na gut! Dann eben so!"); kampf.beginne("", null)
+				else: f.visible = false
+				continue
 			f.set_meta("versuche", int(f.get_meta("versuche", 0)) + 1); _renn_weg(f)
 
 ## Schritte: eigene deutlich, fremde nur in der Naehe
@@ -514,7 +525,7 @@ func gruppe(f: Figur) -> String:
 ## Wie gefaehrlich wirkst du gerade?
 func drohung() -> float:
 	var s: Array = Daten.GEGENSTAENDE[Spiel.waffe].s
-	return 14.0 + Spiel.stufe * 6 + (s[0] + s[1]) * .7 + 8 * gefolge.size() + 8 * int(Spiel.wut.get(heim, {}).get("tote", 0))
+	return 10.0 + minf(Spiel.stufe, 12) * 2.2 + (s[0] + s[1]) * .45 + 5 * gefolge.size() + 6 * mini(int(Spiel.wut.get(heim, {}).get("tote", 0)), 4)
 
 ## Kampf (true) oder Flucht (false): Mut, eigene Staerke und Freunde in der Naehe gegen deine Bedrohung
 func entschluss(f: Figur) -> bool:
@@ -539,6 +550,29 @@ func empoere(f: Figur, laut := true) -> void:
 	if laut:
 		var r: Array = Daten.RUFE_FLUCHT if f.flieht else Daten.RUFE_KAMPF.get(gruppe(f), [])
 		if not r.is_empty(): schwebetext(f.position, r.pick_random(), Stil.SENF if f.flieht else Stil.KORALLE, 26)
+
+## Wer mit dem Streit nichts zu tun hat, bringt sich in Sicherheit und kommt danach zurueck
+func weicht_aus() -> void:
+	for f in figuren:
+		if f == strippe or f.tot or f.aus or f.feindlich or f.ist_begleiter or f.phantom or not f.visible or f in kampf.reihe or f.daten.has("fass") or Wesen.art(f.id) != "mensch" or abstand(f.zelle, strippe.zelle) > 13 or (stadt and haus_bei(f.zelle) != haus_bei(strippe.zelle)): continue
+		var best := f.zelle; var bw := abstand(f.zelle, strippe.zelle) + (5.0 if not sicht(f.zelle, strippe.zelle) else 0.0)
+		for i in 40:
+			var z := f.zelle + Vector2i(randi_range(-11, 11), randi_range(-11, 11))
+			if not begehbar(z) or figur_auf(z) != null or (stadt and not erreichbar(f.zelle, z)): continue
+			var w := abstand(z, strippe.zelle) + (5.0 if not sicht(z, strippe.zelle) else 0.0)
+			if w > bw: bw = w; best = z
+		if best == f.zelle: continue
+		if not f.has_meta("zurueck"): f.set_meta("zurueck", f.zelle)
+		if kampf.schnell: f.zelle = best; f.position = mitte(best); continue
+		var p := astar.get_id_path(f.zelle, best); if p.size() > 1: p.pop_front(); f.geschw = 6.5; f.gehe(p)
+
+func kommt_zurueck() -> void:
+	for f in figuren:
+		if not f.has_meta("zurueck"): continue
+		var z: Vector2i = f.get_meta("zurueck"); f.remove_meta("zurueck")
+		if f.tot or f.angst or f.feindlich or f.zelle == z: continue
+		if kampf.schnell or not f.visible: f.zelle = z; f.position = mitte(z); f._aktualisiere(); continue
+		var p := astar.get_id_path(f.zelle, z); if p.size() > 1: p.pop_front(); f.geschw = 2.4; f.gehe(p)
 
 ## Kinder nehmen an keinem Kampf teil: Sie rennen weg und sind nie ein Ziel
 func versteckt_sich(f: Figur) -> void:
@@ -590,11 +624,16 @@ func entferne(marke: String) -> void:
 			figuren.erase(f); f.queue_free(); return
 
 # --- Erkundung ---------------------------------------------------------------------
+## Wer unter der Maus war, kann inzwischen fort sein
+func pruefe_schwebt() -> void: if typeof(schwebt) == TYPE_OBJECT and not is_instance_valid(schwebt): schwebt = null
+
 func _process(dt: float) -> void:
+	pruefe_schwebt()
 	var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if not gesperrt and v != Vector2.ZERO:
 		_folge = false; kamera.position = _begrenzt(kamera.position + v * 900 * dt)
-	if strippe and strippe.laeuft() and _folge: kamera.position = _begrenzt(strippe.position)
+	_schau_ueber_rand(dt)
+	if strippe and strippe.laeuft() and _folge: kamera.position = _begrenzt(strippe.position + _rand)
 	if stadt and strippe:
 		stadt.folge(strippe.position, (strippe.position.y - HOEHE / 2) / 24.0, strippe.zelle, dt); _haus_wechsel()
 		stadt.zweit = _kampfhaus()
@@ -609,6 +648,8 @@ func _process(dt: float) -> void:
 		var z := freie_zelle(strippe.zelle, b.zelle)
 		var p := astar.get_id_path(b.zelle, z)
 		if p.size() > 1: p.pop_front(); b.geschw = 6.2 if stadt else 4.9; b.gehe(p)
+	_umher -= dt
+	if _umher < 0 and not gesperrt: _umher = randf_range(.35, 1.1); _schau_umher()
 	_wander -= dt
 	if _wander < 0:
 		_wander = randf_range(1.5, 4) if stadt == null else randf_range(.25, .8)
@@ -621,6 +662,41 @@ func _process(dt: float) -> void:
 				var p := astar.get_id_path(f.zelle, z)
 				if p.size() > 1 and p.size() < 12 + (weit - 4) * 2: p.pop_front(); f.geschw = 2.2; f.gehe(p)
 		if not gesperrt: _wahrnehmung()
+
+## Wer irgendwo steht, sieht nicht den ganzen Tag in dieselbe Richtung
+var _umher := 1.0
+func _schau_umher() -> void:
+	var l := figuren.filter(func(f): return f != strippe and not f.ist_begleiter and not f.laeuft() and not f.tot and not f.aus and not f.feindlich and not f.daten.has("fass") and f.anim == 0 and f.visible and abstand(f.zelle, strippe.zelle) < 18)
+	if l.is_empty(): return
+	var f: Figur = l.pick_random()
+	if f.angst:
+		if Wesen.art(f.id) == "mensch" and abstand(f.zelle, strippe.zelle) < 6 and not f in _fort: _renn_weg(f)
+		return
+	if randf() < .5: f.richtung = posmod(f.richtung + [-2, -1, -1, 1, 1, 2].pick_random(), 8); f.queue_redraw()
+
+## Maus am Bildrand: Der Blick wandert in diese Richtung, hoechstens einen halben Bildschirm von der Figur weg
+var _rand := Vector2.ZERO
+var _rand_an := false
+const SAUM := 26.0
+func _schau_ueber_rand(dt: float) -> void:
+	if strippe == null: return
+	var g := get_viewport_rect().size; var p := get_viewport().get_mouse_position(); var v := Vector2.ZERO
+	if not gesperrt and _maus_da and get_window().has_focus():
+		if p.x <= SAUM: v.x = -1
+		elif p.x >= g.x - SAUM: v.x = 1
+		if p.y <= SAUM: v.y = -1
+		elif p.y >= g.y - SAUM: v.y = 1
+	if v == Vector2.ZERO:
+		if _rand_an and strippe.laeuft(): _rand = _rand.move_toward(Vector2.ZERO, dt * 900); _rand_an = _rand != Vector2.ZERO
+		return
+	if not _rand_an: _rand = kamera.position - strippe.position; _rand_an = true
+	var halb := g / kamera.zoom / 2.0; _rand += v.normalized() * dt * 1150.0 / kamera.zoom.x; _rand = _rand.clamp(-halb, halb)
+	_folge = strippe.laeuft(); kamera.position = _begrenzt(strippe.position + _rand); _rand = kamera.position - strippe.position if _rand.distance_to(kamera.position - strippe.position) > 1.0 else _rand
+
+var _maus_da := true
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_WM_MOUSE_EXIT: _maus_da = false
+	elif was == NOTIFICATION_WM_MOUSE_ENTER: _maus_da = true
 
 func _begrenzt(p: Vector2) -> Vector2:
 	var h := get_viewport_rect().size / kamera.zoom / 2
@@ -638,7 +714,6 @@ func sichtweite() -> float:
 func _nach_schritt() -> void:
 	_pruefe_phantome()
 	if kampf.aktiv: return
-	_hebe_auf()
 	if _jagd != null and is_instance_valid(_jagd) and not _jagd.tot:
 		strippe.ap = Spiel.max_ap()
 		if kampf.warum_nicht(_jagd) == "":
@@ -720,8 +795,12 @@ func _unter_maus(p: Vector2) -> Variant:
 		for m in dinge:
 			if not dinge[m].verborgen and dinge[m].getroffen(p): return m
 		for f in funde: if f.getroffen(p): return f
+		var mo := moebel.bei(p)
+		if mo >= 0: return mo
 	elif dinge.has("exit") and dinge.exit.getroffen(p): return "exit"
 	return null
+
+static func _gleich(a: Variant, b: Variant) -> bool: return typeof(a) == typeof(b) and a == b
 
 func _saum(f: Figur) -> void:
 	f.saum(Stil.KORALLE if (f.feindlich or zielen) and not f.tot else Stil.SENF)
@@ -738,11 +817,27 @@ func _faerbe_dinge() -> void:
 		if zeige_alles and not leer: s = maxf(s, .9)
 		if kampf.aktiv: s = .8 if m == "exit" and kampf.kann_ablegen() else 0.0
 		if an: s = 1.0 if not leer else .6
+		if (an or nah) and g.kiste and not leer and Beute.kiste_besitz(self, m): g.farbe(Stil.ROT)
 		if g.verborgen: s = 0.0
 		g.soll = s; g.soll_fu = .16 if an else 0.0
-	for f in funde: f.nah = zeige_alles or abstand(f.zelle, strippe.zelle) < 6 or schwebt == f
+	for f in funde: f.hell = zeige_alles or _gleich(schwebt, f); f.fremd = f.hell and Beute.besitzer(self, f.zelle, f.haus) != null
+	_zeige_moebel()
 	for f in figuren:
 		if f.tot and not (schwebt is Figur and f == schwebt): f.saum(Color(Stil.SENF, .9) if not f.beute.is_empty() and not kampf.aktiv else Color(0, 0, 0, 0))
+
+## Umriss des Moebels unter der Maus: gelb = da ist vielleicht etwas drin, rot = das gehoert jemandem, blass = nur zum Ansehen
+func _zeige_moebel() -> void:
+	var w := {}
+	if not kampf.aktiv and not zielen:
+		if zeige_alles:
+			for m: Dictionary in moebel.d:
+				if w.size() > 70: break
+				if not Beute.behaelter(m) or m.z0 > 2.5 or Beute.leer(self, m) or not im_bild(m.r.get_center(), 40) or abstand(m.zelle, strippe.zelle) > 26 or not moebel.sichtbar(m) or not moebel.erreichbar(m): continue
+				w[m.nr] = [Stil.ROT if Beute.besitzer(self, m.zelle, m.haus, m.art) else Stil.SENF, .75, .04]
+		if schwebt is int:
+			var m: Dictionary = moebel.d[schwebt]; var voll := Beute.behaelter(m) and not Beute.leer(self, m) and moebel.erreichbar(m)
+			w[m.nr] = [Stil.ROT if voll and Beute.besitzer(self, m.zelle, m.haus, m.art) else (Stil.SENF if voll else Stil.SALZ), 1.0 if voll else .38, .16 if voll else .05]
+	moebel.zeige(w)
 
 ## Dinge, die ein laufender Auftrag braucht, leuchten von selbst
 func wichtig(m: String) -> bool:
@@ -765,7 +860,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
 		var p := get_global_mouse_position()
 		var n = _unter_maus(p)
-		if n is Figur != schwebt is Figur or n != schwebt:
+		if not _gleich(n, schwebt):
 			if schwebt is Figur and is_instance_valid(schwebt): schwebt.saum(Color(0, 0, 0, 0))
 			schwebt = n
 			if n is Figur: _saum(n)
@@ -784,20 +879,26 @@ func _unhandled_input(e: InputEvent) -> void:
 				for f in figuren: if f.visible and not f.verborgen and f.getroffen_von_maus(p) and (f.tot or f == strippe): w = f
 			blick.emit(w, zelle_bei(p))
 
-## Im Vorbeigehen aufheben, was herumliegt
-func _hebe_auf() -> void:
-	var weit := 3.0 if Ausbau.stufe("visier") > 0 else 1.6
-	for f in funde.duplicate():
-		if f.verborgen or abstand(f.zelle, strippe.zelle) > weit: continue
-		funde.erase(f); if schwebt is Fund and schwebt == f: schwebt = null
-		if Ausbau.TOVE.has(f.ding): Ausbau.finde_tove(f.ding); schwebetext(f.position, "Für Tove: %s" % f.anzeigename(), Stil.SENF, 28)
-		else:
-			Spiel.funde.get_or_add(ort, []).append(f.nr)
-			if f.ding == "watt": Spiel.geld += f.menge; Ton.fx("geld", -9); Spiel.geaendert.emit()
-			else: Spiel.gib(f.ding, f.menge, true); Ton.fx("nehmen", -6)
-			schwebetext(f.position, "+%d %s" % [f.menge, Daten.GEGENSTAENDE[f.ding].n], Stil.SENF if f.ding == "spiegelkern" else Stil.WASSER, 24)
-			if not Spiel.f("material_erklaert"): Spiel.flaggen["material_erklaert"] = true; hinweis.emit("Material! Damit baust du deinen Anzug, deine Waffen und dein Boot aus: Tasche (Taste I), Werkbank.")
-		f.queue_free()
+## Hingehen und aufheben. Liegt es bei jemandem zu Hause, ist es Diebstahl
+func nimm_fund(f: Fund) -> void:
+	laufe_zu(nahe(f.zelle, 1.6), func():
+		if not is_instance_valid(f) or not f in funde: return
+		strippe.blicke(f.zelle)
+		if not Beute.greife(self, Beute.besitzer(self, f.zelle, f.haus)): return
+		_nimm(f))
+
+func _nimm(f: Fund) -> void:
+	funde.erase(f); if _gleich(schwebt, f): schwebt = null
+	if Ausbau.TOVE.has(f.ding): Ausbau.finde_tove(f.ding); schwebetext(f.position, "Für Tove: %s" % f.anzeigename(), Stil.SENF, 28)
+	else:
+		Spiel.funde.get_or_add(ort, []).append(f.nr)
+		if f.ding == "watt": Spiel.geld += f.menge; Ton.fx("geld", -9); Spiel.geaendert.emit()
+		else: Spiel.gib(f.ding, f.menge, true); Ton.fx("nehmen", -6)
+		schwebetext(f.position, "+%d %s" % [f.menge, Daten.GEGENSTAENDE[f.ding].n], Stil.WASSER, 24); erklaere_material(f.ding)
+	f.queue_free()
+
+func erklaere_material(d: String) -> void:
+	if d in Ausbau.MATERIAL and not Spiel.f("material_erklaert"): Spiel.flaggen["material_erklaert"] = true; hinweis.emit("Material! Damit baust du deinen Anzug, deine Waffen und dein Boot aus: Tasche (Taste I), Werkbank.")
 
 ## Mit Gewalt: geht schnell, macht Laerm, und manchmal geht etwas kaputt
 func brich_auf(m: String) -> void:
@@ -809,7 +910,8 @@ func brich_auf(m: String) -> void:
 		if f.feindlich and not f.tot and abstand(f.zelle, strippe.zelle) < 20: hinweis.emit("%s hat es auch gehört." % f.anzeigename()); kampf.beginne("", null); if kampf.aktiv: return
 	var drin: Array = d.drin.duplicate(true)
 	if drin.size() > 1 and randf() < .4 and Daten.GEGENSTAENDE[drin[-1][0]].art != "quest": hinweis.emit("%s hat das nicht überlebt." % Daten.GEGENSTAENDE[drin[-1][0]].n); drin.pop_back()
-	pluendern.emit(d.n, drin, int(d.get("geld", 0)), k)
+	if int(d.get("geld", 0)) > 0: drin.append(["watt", int(d.geld)])
+	Spiel.reste[k] = drin; pluendern.emit(d.n, drin, 0, k)
 
 func beschreibe(f: Figur) -> String:
 	if f.daten.has("fass"): return "Ein Ölfass, randvoll. Ein Schuss genügt."
@@ -833,7 +935,8 @@ func klick(p: Vector2) -> void:
 		elif f.feindlich: kampf.beginne("")
 		else: sprich_an(f)
 	elif schwebt is String: benutze(schwebt)
-	elif schwebt is Fund: laufe_zu(schwebt.zelle)
+	elif schwebt is Fund: nimm_fund(schwebt)
+	elif schwebt is int and Beute.MOEBELSTUECK.has(moebel.d[schwebt].art) and moebel.erreichbar(moebel.d[schwebt]) and not Beute.leer(self, moebel.d[schwebt]): Blick.durchsuche(self, moebel.d[schwebt])
 	else:
 		var z := zelle_bei(p)
 		if not begehbar(z): z = freie_zelle(z, strippe.zelle)
@@ -843,16 +946,21 @@ func sprich_an(f: Figur) -> void:
 	if f.daten.has("fass"): hinweis.emit("Ein Ölfass, randvoll. Ein Schuss genügt. Besser nicht danebenstehen."); return
 	if f.aus: hinweis.emit("%s: abgeschaltet." % f.anzeigename()); return
 	if f.id in ["drohne", "krabbe"]: hinweis.emit("Die Drohne ist dunkel." if f.aus else "Die Drohne mustert dich und verliert das Interesse."); return
-	if f.angst: hinweis.emit(["»Komm mir nicht zu nahe!«", "»Ich habe nichts gesehen. Wirklich nichts.«", "»Bitte. Geh einfach.«"].pick_random()); f.blicke(strippe.zelle); return
+	if f.angst: sage(f, ["Komm mir nicht zu nahe!", "Ich habe nichts gesehen. Wirklich nichts.", "Bitte. Geh einfach."].pick_random()); f.blicke(strippe.zelle); return
 	laufe_zu(nahe(f.zelle, 2.3), func():
 		if f.tot or f.feindlich: return
 		f.weg.clear(); strippe.blicke(f.zelle); f.blicke(strippe.zelle)
 		var id := f.id
 		if f.marke == "wache": id = "wache"
-		if Daten.SPRUECHE.has(id): schwebetext(f.position, "…", Stil.WASSER, 26); hinweis.emit(spruch(id)); return
-		if id in ["hai", "haiklinge", "schuetze"]: hinweis.emit("»Red mit Vesna, nicht mit mir.«"); return
-		if id == "wache" and Spiel.f("bruecke_frei"): hinweis.emit("»Vesna sitzt unten am Feuer.«"); return
+		if Daten.SPRUECHE.has(id): sage(f, spruch(id)); return
+		if id in ["hai", "haiklinge", "schuetze"]: sage(f, "Red mit Vesna, nicht mit mir."); return
+		if id == "wache" and Spiel.f("bruecke_frei"): sage(f, "Vesna sitzt unten am Feuer."); return
 		rede.emit(id, f))
+
+## Eine Sprechblase ueber dem Kopf
+func sage(f: Figur, t: String) -> void:
+	for b in _oben.get_children(): if b is Sprechblase and b.f == f: b.queue_free()
+	_oben.add_child(Sprechblase.neu(f, t)); Ton.fx("klick", -16)
 
 ## Was Leute auf der Strasse sagen: Geruechte ueber dich, Eigenes, und je nach Ruf ein anderer Ton
 func spruch(id: String) -> String:
@@ -927,20 +1035,19 @@ func _stadtding(m: String) -> void:
 func _kiste(k: String) -> void:
 	var d: Dictionary = Daten.KISTEN[k]
 	if Spiel.kisten.get(k, false): hinweis.emit("Leer."); return
-	if d.has("schloss") and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < Spiel.schloss(int(d.schloss)):
+	var mit_schluessel: bool = d.has("schluessel") and Spiel.f(d.schluessel)
+	if d.has("schloss") and not mit_schluessel and maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) < Spiel.schloss(int(d.schloss)):
 		Ton.fx("schloss_zu"); hinweis.emit("Verschlossen. Technik oder Hacken %d nötig, du hast %d." % [Spiel.schloss(int(d.schloss)), maxi(Spiel.fert("mechanik"), Spiel.fert("hacken"))]); return
-	var flink := "klettfinger" in Spiel.talente
-	if not flink and d.get("diebstahl", false) and ort == "oberbaum" and not Spiel.f("vesna_freund") and not Spiel.f("bruecke_feind"):
+	var wem := Beute.kiste_besitz(self, k.get_slice("/", 1))
+	if wem:
+		var g := gruppe(wem)
 		for f in figuren:
-			if f.id in HAIE and not f.tot and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
-				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne("haie"); return
-	if not flink and d.get("diebstahl") is String and not (d.has("ruhig") and Spiel.pruefe(d.ruhig)) and not Spiel.f(d.diebstahl + "_feind") and not Spiel.f(d.diebstahl + "_weg"):
-		for f in figuren:
-			if gruppe(f) == d.diebstahl and not f.tot and not f.angst and not f.aus and abstand(f.zelle, strippe.zelle) < sichtweite() * .8 and sicht(f.zelle, strippe.zelle):
-				hinweis.emit("»Finger weg!« Du wurdest beim Stehlen erwischt."); kampf.beginne(d.diebstahl); return
+			if gruppe(f) != g and not (g == "haie" and f.id in HAIE) or f.tot or f.angst or f.aus or f.feindlich or f.ist_begleiter: continue
+			if randi() % 100 < Beute.bemerkt(self, f): sage(f, Beute.RUFE.pick_random()); hinweis.emit("%s hat dich beim Stehlen erwischt." % f.anzeigename()); kampf.beginne(g); return
 	if d.has("schloss"): Spiel.gib_xp(35); Ton.fx("schloss_auf"); Ton.spaeter(.55, "kiste")
 	else: Ton.fx("kiste")
-	pluendern.emit(d.n, d.drin.duplicate(true), int(d.get("geld", 0)), k)
+	if not Spiel.reste.has(k): Spiel.reste[k] = d.drin.duplicate(true) + ([["watt", int(d.geld)]] if int(d.get("geld", 0)) > 0 else [])
+	pluendern.emit(d.n, Spiel.reste[k], 0, k)
 
 func schwebetext(p: Vector2, t: String, c: Color, gr := 30) -> void:
 	var l := Stil.text(t, gr, c, Stil.eng_fett)

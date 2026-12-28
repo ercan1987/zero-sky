@@ -54,6 +54,11 @@ var see := ""
 var flugziel := ""
 ## Wie laut du die anderen hoerst, seit du dich angesteckt hast (0 bis 100)
 var rauschen := 0
+## Was in Moebeln noch steckt, was man daran entdeckt hat, wo man beim Stehlen erwischt wurde, was man sich notiert hat
+var moebel := {}
+var reste := {}
+var ertappt := {}
+var notizen := {}
 ## Dein Ruf je Stadt, -100 bis 100
 var ruf := {}
 ## Was du getan hast und wann: [[tat, stadt, flugzeit]]. Nachrichten reisen langsamer als du.
@@ -63,9 +68,14 @@ func neu() -> void:
 	bonus = {}; talente = []; stufe = 1; xp = 0; punkte = 0; talent_offen = 0; attr_offen = 0; wunden = []
 	geld = 40; inv = {"messer": 1, "tang": 2, "wasser": 1}; waffe = "messer"; ruestung = ""
 	flaggen = {"akt1": true}; quests = {}; kisten = {}; tote = {}; leichen = {}; ort = "alex"; stunden = START_STUNDEN; wut = {}
-	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; rauschen = 0
+	team = []; team_hp = {}; naehe = {}; schleicht = false; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
 	ausbau = {}; funde = {}; keim = randi() % 100000; boot = []; aufgedeckt = ""
 	hp = max_hp()
+
+## Etwas Wichtiges beobachtet: steht danach unter Auftraege
+func notiere(id: String, t: String) -> void:
+	if notizen.get(id, "") == t: return
+	notizen[id] = t; meldung.emit("Notiert (Taste J)", Stil.WASSER)
 
 func f(n: String) -> bool:
 	return flaggen.get(n, false)
@@ -438,7 +448,7 @@ func beginne_welt(berlin_offen: bool) -> void:
 # --- Speichern ----------------------------------------------------------------
 ## Aussehen der Spielfigur aus dem Figuren-Builder, siehe Aussehen.VORGABE
 var aussehen := {}
-const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen"]
+const FELDER := ["ausbau", "funde", "keim", "boot", "aufgedeckt", "aussehen", "rufname", "attr", "bonus", "talente", "stufe", "xp", "punkte", "talent_offen", "attr_offen", "wunden", "hp", "geld", "inv", "waffe", "ruestung", "flaggen", "quests", "kisten", "tote", "leichen", "ort", "stunden", "team", "team_hp", "naehe", "wut", "kapitel", "flugzeit", "ruf", "taten", "see", "flugziel", "rauschen", "moebel", "reste", "ertappt", "notizen"]
 
 func speichern(zelle := Vector2i(-1, -1)) -> bool:
 	var d := {}
@@ -462,7 +472,7 @@ func _hole_alten_stand() -> void:
 
 const ALTES_AUSSEHEN := {"kleidung": "erde", "haltung": {}, "alter": 41.0, "frisur": 2, "bart": 2, "haarfarbe": 0, "auge": 0, "hut": "brille", "verband": ["verbandarm"], "brand": [1], "dreck": 1.0}
 func laden() -> Vector2i:
-	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0
+	wut = {}; leichen = {}; kapitel = 1; flugzeit = 0; ruf = {}; taten = []; wunden = []; attr_offen = 0; aussehen = {}; ausbau = {}; funde = {}; keim = 0; boot = []; aufgedeckt = ""; rauschen = 0; moebel = {}; reste = {}; ertappt = {}; notizen = {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(PFAD))
 	if not d is Dictionary: return Vector2i(-2, -2)
 	for k in FELDER:

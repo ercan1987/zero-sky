@@ -9,6 +9,9 @@ static func neu(h: Node) -> Journal:
 			if (st >= 8) != durch: continue
 			v.add_child(Stil.text(Daten.QUESTS[q][0] + ({9: "  (erledigt)", 8: "  (gescheitert)"}.get(st, "")), 27, Stil.GRAU if durch else Stil.SENF, Stil.fett))
 			v.add_child(Stil.text(Daten.QUESTS[q][1].get(st, "Wer dir das aufgetragen hat oder dabei helfen konnte, lebt nicht mehr oder redet nicht mehr mit dir."), 22, Stil.GRAU if durch else Stil.SALZ, Stil.schrift, true))
+	if not Spiel.notizen.is_empty():
+		v.add_child(Stil.text("Was dir aufgefallen ist", 27, Stil.WASSER, Stil.fett)); var l: Array = Spiel.notizen.values(); l.reverse()
+		for t: String in l: v.add_child(Stil.text("– " + t, 22, Stil.SALZ, Stil.schrift, true))
 	return f
 
 ## In der Welt stehen die neuen Auftraege oben

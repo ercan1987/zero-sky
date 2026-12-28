@@ -77,7 +77,7 @@ func _init() -> void:
 	for m in [Akt2.D, Akt3.D, Akt4.D, Crew.D]: for i in m: D[i] = m[i].duplicate()
 	for i in Haus.D: D.get_or_add(i, {}); D[i] = D[i].merged(Haus.D[i])
 	for i in Haus.STUEHLE: D[i].merge(Haus.STUEHLE[i])
-	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN, Nacht.FRAGEN, Akt2.FRAGEN, Akt3.FRAGEN, Akt4.FRAGEN, Crew.FRAGEN]
+	var dazu: Array = [Eigenart.DAZU, Alexander.FRAGEN, Nacht.FRAGEN, Akt2.FRAGEN, Akt3.FRAGEN, Akt4.FRAGEN, Crew.FRAGEN, Genau.FRAGEN]
 	for o in Daten.STAEDTE: dazu.append(Daten.STAEDTE[o].get("FRAGEN", {}))
 	for q: Dictionary in dazu: for i in q: # Antworten fuer besondere Figuren und aus dem Umland, vor der letzten ("Gehen") eingesetzt
 		var z: Dictionary = q[i]; D[i] = D[i].duplicate(true); D[i].merge(z.neu)

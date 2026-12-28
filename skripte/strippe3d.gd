@@ -2,7 +2,7 @@ class_name Strippe3D extends Node3D
 ## Das 3D-Modell der Spielfigur. Baut sich aus dem Aussehen (Dictionary) zusammen; steht im Figuren-Builder, laeuft auf der Karte und liefert das Portraet.
 
 const P := "res://strippe3d/"
-const WAFFEN := {1: "haken", 2: "stange", 3: "harpune", 4: "pistole", 5: "axt", 7: "nadler"}
+const WAFFEN := {0: "faust", 1: "haken", 2: "stange", 3: "harpune", 4: "pistole", 5: "axt", 7: "nadler"}
 const TEMPO := [5.0, 15.0, 14.0, 8.0, 12.0]
 const BILDER := [6, 10, 8, 3, 8]
 const ERSTES := [0, 6, 16, 24, 27]
@@ -96,15 +96,17 @@ func _lade(g: String) -> void:
 func boden_zeigen() -> void:
 	_boden = MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(4, 4); _boden.mesh = q; _boden.material_override = _mat(6); _boden.position.y = .002; add_child(_boden)
 
+## Faeuste: dieselbe geschlossene Hand wie beim Messer, nur leer
+static func _griff(w: String) -> String: return "haken" if w == "faust" else w
 const SOHLE := .022     # so weit steht die Stiefelsohle des Anzugs unter der Fusssohle
 var _haltung := {}
 var _hbild := {}
 ## Koerperhaltung: dreht Wirbelsaeule, Hals und Schultern in allen Bewegungsbildern. Die Arme drehen gegen, damit Griffe und Zielrichtung bleiben.
 func _knochen(w: String) -> ImageTexture:
 	var r := float(_haltung.get("ruecken", 0)); var k := float(_haltung.get("kopf", 0)); var s := float(_haltung.get("stand", 0))
-	if D.namen.is_empty() or (absf(r) < .01 and absf(k) < .01 and absf(s) < .01): return bildtex(D.bewegung[w].m)
+	if D.namen.is_empty() or (absf(r) < .01 and absf(k) < .01 and absf(s) < .01): return bildtex(D.bewegung[_griff(w)].m)
 	if _hbild.has(w): return _hbild[w]
-	var im: Image = D.bewegung[w].m.duplicate(); var f: PackedFloat32Array = im.get_data().to_float32_array(); var n := D.knochen; var hoch := im.get_height(); var br := im.get_width() * 4
+	var im: Image = D.bewegung[_griff(w)].m.duplicate(); var f: PackedFloat32Array = im.get_data().to_float32_array(); var n := D.knochen; var hoch := im.get_height(); var br := im.get_width() * 4
 	var dreh := {"spine03": Vector3(-r * 7, 0, s * 5), "spine02": Vector3(-r * 5, 0, s * 3), "spine01": Vector3(-r * 5, 0, 0), "neck01": Vector3(r * 7 - k * 8, 0, -s * 4), "head": Vector3(r * 5 - k * 8, 0, -s * 3)}
 	var gegen := Basis(Vector3.RIGHT, deg_to_rad(r * 17)); var folge: Array = range(n); var tiefe := func(b: int) -> int:
 		var t := 0
@@ -188,7 +190,7 @@ func setze_waffe(w: String) -> void:
 
 func setze_bild(a: float, b := -1.0, f := 0.0) -> void:
 	setze("bild_a", a); setze("bild_b", a if b < 0 else b); setze("misch", f if b >= 0 else 0.0)
-	var B: Dictionary = D.bewegung[waffe]; var feuer: bool = B.mund != Vector3.ZERO and int(a) == ERSTES[2] + 3; var m: Vector3 = B.mund; var w := _drehung.basis * Vector3(m.x, m.z, -m.y) * float(_stand.get("groesse", 1.0)); muendung = w if feuer else Vector3.INF
+	var B: Dictionary = D.bewegung[_griff(waffe)]; var feuer: bool = B.mund != Vector3.ZERO and int(a) == ERSTES[2] + 3; var m: Vector3 = B.mund; var w := _drehung.basis * Vector3(m.x, m.z, -m.y) * float(_stand.get("groesse", 1.0)); muendung = w if feuer else Vector3.INF
 	setze("blitz", Vector4(w.x, w.y, w.z, 1.1) if feuer else Vector4.ZERO); setze("blitzfarbe", Vector3(B.farbe.r, B.farbe.g, B.farbe.b)); neu_schatten()
 var muendung := Vector3.INF
 

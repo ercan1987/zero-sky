@@ -39,6 +39,9 @@ var feuer := {}
 ## Felder in Laufweite, auf denen Schuetzen dich schlechter treffen
 var schutzfelder := {}
 var _totmann := false
+## Fuer die Testlaeufe: wer in seinem Zug nichts getan hat
+static var zuege := 0
+static var untaetig: Array = []
 var _geschossen := false
 var _erst: Figur   # Ziel des Erstschlags
 var _schreck: Figur  # wer angegriffen wurde; alle anderen brauchen in Runde 1 einen Moment
@@ -74,6 +77,16 @@ func provoziere(z: Figur) -> void:
 			if aktiv and not f in reihe: reihe.append(f)
 	if aktiv: greife_an(z)
 	else: beginne(g if g in ["horcher", "abholer"] else "", z)
+
+## Jemand wehrt sich gegen dich, etwa weil du klaust: Er faengt an, nicht du
+func wehre_dich(z: Figur) -> void:
+	if aktiv or z.tot or z.aus: return
+	if not Spiel.wut.has(karte.heim): Spiel.wut[karte.heim] = {"seit": Spiel.stunden, "tote": 0}
+	Spiel.wut[karte.heim].seit = Spiel.stunden; var g := karte.gruppe(z)
+	for f in karte.figuren.duplicate():
+		if f == karte.strippe or f.tot or f.aus or f.feindlich or f.ist_begleiter or f.phantom: continue
+		if f == z or (karte.gruppe(f) == g and Karte.abstand(f.zelle, z.zelle) < 14 and karte.sicht(f.zelle, z.zelle)): karte.empoere(f, f != z)
+	beginne("")
 
 func _kira_bricht() -> void:
 	var k := karte.kira
@@ -120,7 +133,7 @@ func beginne(g: String, erst: Figur = null) -> void:
 	if g == "abholer": for f in Nacht.helfer(karte): reihe.append(f)
 	if Bosse.ist(g): for f in Bosse.helfer(self, g): if not f in reihe: reihe.append(f)
 	_totmann = "totmann" in Spiel.talente; zone = ""
-	for f in reihe + feinde: f.zonen = {}
+	for f in reihe + feinde: f.zonen = {}; f.remove_meta("standhaft")
 	if Bosse.ist(g): for f in feinde: if f.has_meta("alt_schlauch"): f.zonen["schlauch"] = true
 	for f in feinde: reihe.append(f)
 	if g == "abholer" and Spiel.f("n_blind"): for f in feinde: f.zonen["auge"] = 2; f.zonen["lampe"] = true
@@ -129,6 +142,7 @@ func beginne(g: String, erst: Figur = null) -> void:
 	if erst or (g == "abholer" and (Spiel.f("n_blind") or Spiel.f("n_hinterhalt"))): ini[karte.strippe] = 999.0
 	reihe.sort_custom(func(a, b): return ini[a] > ini[b])
 	Ton.musik("kampf"); Ton.fx("kampf_an", -3); gestartet.emit()
+	if not duell and not g.begins_with("ring") and not Bosse.ist(g): karte.weicht_aus()
 	if not schnell and not feinde.is_empty(): var laut: Figur = feinde[0]; get_tree().create_timer(.45).timeout.connect(func(): if is_instance_valid(laut) and not laut.tot: Ton.stimme(laut, "an"))
 	_laufe()
 
@@ -141,11 +155,20 @@ func _laufe() -> void:
 			Bosse.runde(self); if _pruefe_ende(): return
 		for q in feuer.keys():
 			feuer[q] -= 1; if feuer[q] <= 0: feuer.erase(q)
+		_verstaerkung()
 		for f in reihe.duplicate():
 			if not aktiv: return
 			if not is_instance_valid(f) or f.tot or f.angst: continue
 			await _zug(f)
 			if _pruefe_ende(): return
+
+## Wer dir feind ist und den Kampf mitbekommt, steht nicht daneben, sondern kommt dazu
+func _verstaerkung() -> void:
+	if duell or gruppe.begins_with("ring") or Bosse.ist(gruppe) or gruppe == "abholer" or gruppe == "horcher": return
+	for f in karte.figuren:
+		if not f.feindlich or f.tot or f.aus or f.angst or f in reihe or f.phantom or f.daten.has("fass") or f.daten.has("boss"): continue
+		if Karte.abstand(f.zelle, karte.strippe.zelle) > 16 or (karte.stadt and not karte.erreichbar(f.zelle, karte.strippe.zelle)): continue
+		reihe.append(f); f.zonen = {}; f.weg.clear(); f.position = karte.mitte(f.zelle); f._aktualisiere(); karte.hinweis.emit("%s kommt dazu." % f.anzeigename())
 
 func _zug(f: Figur) -> void:
 	am_zug = f
@@ -172,7 +195,8 @@ func _zug(f: Figur) -> void:
 		beschaeftigt = true; _geschossen = false; zug_gewechselt.emit()
 		if not schnell and not f.flieht: karte.kamera.position = karte._begrenzt(f.position)
 		await _warte(.08 if f.flieht else .3)
-		await _ki(f)
+		var ap0 := f.ap; var z0 := f.zelle; var hp0 := karte.strippe.hp; await _ki(f)
+		if is_instance_valid(f) and not f.tot and aktiv: zuege += 1; if f.zelle == z0 and f.ap == ap0 and not _geschossen and karte.strippe.hp == hp0: untaetig.append("%s d%d %s" % [f.id, int(Karte.abstand(f.zelle, karte.strippe.zelle)), "flieht" if f.flieht else ""])
 
 func _warte(s: float) -> void:
 	if schnell: await get_tree().process_frame
@@ -484,7 +508,7 @@ func _verlaeuft() -> bool:
 		if is_instance_valid(f) and f.flieht and not f.tot and f.feindlich: _entkommt(f, false)
 	if not _feinde_da(): return _pruefe_ende()
 	aktiv = false; am_zug = null; reichweite = {}; wegvorschau = []; beschaeftigt = false
-	karte.hinweis.emit("Keiner findet den anderen."); Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
+	karte.hinweis.emit("Keiner findet den anderen."); Ton.musik(Daten.ORTE[karte.ort].musik); karte.kommt_zurueck(); beendet.emit(true); return true
 
 func _feinde_da() -> bool:
 	for f in reihe:
@@ -508,7 +532,7 @@ func _pruefe_ende() -> bool:
 		if gruppe.begins_with("ring"):
 			for f in reihe: if f.tot: f.steh_auf(); f.angst = false; f.feindlich = false; f.hp = f.hp_max
 		if karte.ort == "kuppel" and Spiel.quest("kuppel") == 1 and karte.figuren.all(func(f): return f.tot or f.id != "drohne"): Spiel.wirke(["quest:kuppel:9"])
-		Ton.musik(Daten.ORTE[karte.ort].musik); beendet.emit(true); return true
+		Ton.musik(Daten.ORTE[karte.ort].musik); karte.kommt_zurueck(); beendet.emit(true); return true
 	return false
 
 ## Ist eine ganze Gruppe erledigt oder verjagt, wirkt ihr Eintrag aus SIEG
@@ -531,16 +555,21 @@ func _anderswo(g: String) -> bool:
 # --- Flucht -----------------------------------------------------------------------------------
 func _ueberlegt(f: Figur) -> void:
 	if duell or f.flieht or int(f.daten.get("mut", 999)) >= 999 or not f.feindlich: return
-	if f.hp < f.hp_max * .6 and not karte.entschluss(f):
+	# Mut verliert man hoechstens einmal, und nicht wegen eines Kratzers
+	if f.has_meta("standhaft"): return
+	if f.hp >= f.hp_max * .34: return
+	f.set_meta("standhaft", true)
+	if not karte.entschluss(f):
 		f.flieht = true; karte.schwebetext(f.position, Daten.RUFE_FLUCHT.pick_random(), Stil.SENF, 26); karte.hinweis.emit("%s verliert den Mut." % f.anzeigename())
 
 func _entkommt(f: Figur, melden := true) -> void:
-	f.feindlich = false; f.flieht = false; f.angst = true; f.weg.clear(); f.spiele(0); f.saum(Color(0, 0, 0, 0))
+	f.feindlich = false; f.flieht = false; f.angst = true; f.saum(Color(0, 0, 0, 0))
 	if melden: karte.hinweis.emit("%s rennt davon und kämpft nicht mehr." % f.anzeigename())
 	if karte.gruppe(f) == "haie" or Daten.FEINDGRUPPEN.has(karte.gruppe(f)): # die Bande kommt nicht zurueck
 		Spiel.gib_xp(int(f.daten.get("xp", 20)) / 2); karte.lass_verschwinden(f)
 		if not Spiel.tote.has(karte.ort): Spiel.tote[karte.ort] = []
 		Spiel.tote[karte.ort].append(f.marke)
+	else: karte.lass_verschwinden(f) # Anwohner laufen weiter, bis sie ausser Sicht sind
 
 func _fliehe(f: Figur) -> void:
 	var L := karte.strippe; var felder := _felder(f, f.ap); var bz := f.zelle; var bw := -1e9; var jetzt := 0.0
@@ -550,15 +579,17 @@ func _fliehe(f: Figur) -> void:
 		if z == f.zelle: jetzt = w
 		if w > bw: bw = w; bz = z
 	var w2: Dictionary = Daten.GEGENSTAENDE[f.daten.get("waffe", "faust")]; var kosten := int(f.daten.get("wap", w2.ap))
-	if bw < jetzt + 1.0 and f.ap >= kosten and chance(f, L) > 0 and Karte.abstand(f.zelle, L.zelle) < 4: # in die Enge getrieben
-		var s: Array = f.daten.get("s", w2.s); f.ap -= kosten
-		await _schlag(f, L, chance(f, L), randi_range(s[0], s[1]), int(f.daten.get("rw", w2.rw)) > 2, f.daten.get("ton", w2.ton)); return
+	if bw < jetzt + 1.0 and Karte.abstand(f.zelle, L.zelle) < 9: # in die Enge getrieben: dann wird gekaempft, bis zum Schluss
+		f.flieht = false; f.set_meta("standhaft", true); karte.schwebetext(f.position, ["Dann komm doch!", "Lass mich in Ruhe!", "Nicht mit mir!"].pick_random(), Stil.KORALLE, 26)
+		if f.daten.has("bildk"): f.setze_bild(f.daten.bildk)
+		await _ki_gewoehnlich(f); return
 	if bz != f.zelle:
 		var weg := _weg(bz); f.ap = 0
 		if schnell: f.zelle = bz; f.position = karte.mitte(bz)
 		else:
 			f.geschw = 12.0; f.gehe(weg); await f.angekommen
 	var d := Karte.abstand(f.zelle, L.zelle)
+	if aktiv and bz == f.zelle and f.ap > 0 and d > 8.5: _entkommt(f); return # weiter geht es nicht, aber weit genug weg ist es auch
 	if aktiv and (d > 20 or (d > 13 and not karte.sicht(f.zelle, L.zelle))): _entkommt(f)
 
 # --- Gegner und Begleiterin -----------------------------------------------------------------
@@ -609,17 +640,41 @@ func _ki_gewoehnlich(f: Figur) -> void:
 			if d < bw - .01: bw = d; bz = z
 		# Nahkaempfer und alle ohne Sicht folgen dem echten Weg, sonst bleiben sie hinter Containern haengen
 		if rw <= 2 or bz == f.zelle or not karte.sicht(bz, ziele[0].zelle):
-			var pz := f.zelle
-			for q in karte.astar.get_id_path(f.zelle, ziele[0].zelle):
-				if felder.has(q): pz = q
+			var pz := _naeher(f, ziele, felder)
 			if pz != f.zelle: bz = pz
-			if bz == f.zelle: return
+			if bz == f.zelle: # kein Weg: aus der Schusslinie gehen, statt sich abschiessen zu lassen
+				if not await _wirft(f, ziele): await _duckt(f, ziele)
+				return
 		var weg := _weg(bz); f.ap -= int(felder[bz])
 		if weg.is_empty(): return
 		if schnell: f.zelle = bz; f.position = karte.mitte(bz)
 		else:
 			f.geschw = 6.0; f.gehe(weg); await f.angekommen
 	if f.anim == 1: f.spiele(0)
+
+## Kommt jemand nicht heran, steht er nicht herum, sondern wirft, was gerade daliegt
+func _wirft(f: Figur, ziele: Array) -> bool:
+	if f.ap < 3 or f.has_meta("geworfen") and int(f.get_meta("geworfen")) == runde or Wesen.art(f.id) != "mensch": return false
+	for z: Figur in ziele:
+		if Karte.abstand(f.zelle, z.zelle) > 8 or not karte.sicht(f.zelle, z.zelle): continue
+		f.set_meta("geworfen", runde); f.ap -= 3; _geschossen = true; karte.schwebetext(f.position, ["Fang!", "Hier, du Mistkerl!", "Ein Stein!"].pick_random(), Stil.SENF, 22)
+		await _schlag(f, z, clampi(int(f.daten.get("fert", 40)) - 6 - int(Spiel.ausweichen() * .5 if z == karte.strippe else 0), 15, 70), randi_range(1, 4) + (Spiel.schutz() / 2 if z == karte.strippe else 0), true, "wurf"); return true
+	return false
+
+## Flutet vom Ziel aus ueber alle begehbaren Felder und nennt das erreichbare Feld, das dem Ziel auf dem echten Weg am naechsten liegt. Andere Kaempfer versperren so niemandem mehr den Weg
+func _naeher(f: Figur, ziele: Array, felder: Dictionary) -> Vector2i:
+	for t: Figur in ziele.slice(0, 3):
+		var weit := {t.zelle: 0.0}; var q: Array = [t.zelle]; var i := 0; var best := f.zelle; var bw := 1e9
+		while i < q.size() and i < 4200:
+			var z: Vector2i = q[i]; i += 1
+			if felder.has(z) and z != t.zelle and weit[z] + felder[z] * .02 < bw: bw = weit[z] + felder[z] * .02; best = z
+			if weit[z] > bw + 3.0: break
+			for n: Vector2i in [z + Vector2i(1, 0), z + Vector2i(-1, 0), z + Vector2i(0, 1), z + Vector2i(0, -1), z + Vector2i(1, 1), z + Vector2i(-1, 1), z + Vector2i(1, -1), z + Vector2i(-1, -1)]:
+				if weit.has(n) or not karte.begehbar(n): continue
+				if n.x != z.x and n.y != z.y and not (karte.begehbar(Vector2i(n.x, z.y)) and karte.begehbar(Vector2i(z.x, n.y))): continue
+				weit[n] = weit[z] + 1.0; q.append(n)
+		if bw < 1e8: return best
+	return f.zelle
 
 # --- Rollen ---------------------------------------------------------------------------------
 ## Sanitaeter flicken, Stoerer funken dazwischen. true, wenn etwas geschehen ist

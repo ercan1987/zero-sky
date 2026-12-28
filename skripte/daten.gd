@@ -53,7 +53,7 @@ static func implantat(t: String) -> String:
 
 var GEGENSTAENDE := {
 	"watt": {"n": "Watt", "art": "geld", "wert": 1, "txt": "Geladene Zellen. Das Geld der Stadt."},
-	"faust": {"n": "Fäuste", "art": "waffe", "s": [2, 5], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 0, "ton": "treffer"},
+	"faust": {"n": "Fäuste", "art": "waffe", "s": [2, 5], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 0, "wert": 0, "ton": "treffer"},
 	"messer": {"n": "Vibroklinge", "art": "waffe", "s": [4, 8], "ap": 2, "rw": 1, "f": "nahkampf", "spr": 1, "wert": 20, "ton": "treffer", "txt": "Schneidet Kabel, Tau und Argumente. Summt leise dabei."},
 	"haken": {"n": "Schockstange", "art": "waffe", "s": [6, 12], "ap": 3, "rw": 2, "f": "nahkampf", "spr": 2, "wert": 45, "ton": "blitz", "txt": "Zwei Meter Rohr, vorn 9000 Volt. Trifft auch über ein Feld hinweg."},
 	"axt": {"n": "Trennaxt", "art": "waffe", "s": [10, 19], "ap": 4, "rw": 1, "f": "nahkampf", "spr": 5, "wert": 110, "ton": "blech", "txt": "Die Klinge glüht. Gebaut, um Schiffsrümpfe zu zerlegen."},

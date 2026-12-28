@@ -45,6 +45,7 @@ func _paket(v: String, o: String, c: Dictionary, besetzung: Dictionary, dinge: D
 			if cf.load(im) != OK: printerr("FEHLT ", im); continue
 			_pack(k, im)
 			for d in cf.get_value("deps", "dest_files", []): _pack(k, d)
+		if FileAccess.file_exists("res://karten/%s.moebel" % v): _pack(k, "res://karten/%s.moebel" % v)
 		if FileAccess.file_exists("res://karten/%s.stadt" % v): _pack(k, "res://karten/%s.stadt" % v)
 		k.flush(); var gr := FileAccess.open(ziel, FileAccess.READ).get_length(); print(v, " ", gr / 1024, " KB, ", roh.size() + bilder.size(), " Dateien"); return gr
 

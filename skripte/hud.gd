@@ -184,7 +184,7 @@ func melde(t: String, c := Stil.SALZ) -> void:
 	_log.add_child(l)
 	while _log.get_child_count() > 7:
 		var a := _log.get_child(0); _log.remove_child(a); a.queue_free()
-	var tw := l.create_tween(); tw.tween_interval(7.0); tw.tween_property(l, "modulate:a", 0.0, 1.0); tw.tween_callback(l.queue_free)
+	var tw := l.create_tween(); tw.tween_interval(maxf(7.0, t.length() * .07)); tw.tween_property(l, "modulate:a", 0.0, 1.0); tw.tween_callback(l.queue_free)
 
 func ortsschild(a: String, b: String) -> void:
 	if is_instance_valid(_ort): _ort.queue_free()
@@ -199,7 +199,7 @@ func _process(_dt: float) -> void:
 	var w := get_node("Ecke").find_child("Wind", true, false)
 	if w.visible: w.queue_redraw()
 	if karte.zielen and not karte.kampf.aktiv: karte.strippe.ap = Spiel.max_ap()
-	var s = karte.schwebt
+	karte.pruefe_schwebt(); var s = karte.schwebt
 	if not (s is Figur) or not is_instance_valid(s) or haupt.offen(): _tag.visible = false; return
 	_tag.text = _figurtext(s); _tag.visible = true; _tag.reset_size(); var q: Vector2 = karte.get_viewport().get_canvas_transform() * s.scheitel() + Vector2(46, 4)
 	if q.x + _tag.size.x > size.x - 8: q.x -= 92 + _tag.size.x
@@ -237,7 +237,7 @@ func _figurtext(s: Figur) -> String:
 ## Schilder sitzen auf der Oberkante dessen, was man sieht, und weichen einander aus
 func _male_namen() -> void:
 	if not is_instance_valid(karte): return
-	var tr := karte.get_viewport().get_canvas_transform(); var k := karte.kampf; _belegt.clear()
+	karte.pruefe_schwebt(); var tr := karte.get_viewport().get_canvas_transform(); var k := karte.kampf; _belegt.clear()
 	if k.aktiv:
 		for f in karte.figuren:
 			if f.tot or f.angst or not f.visible or f.verborgen or not (f.feindlich or f == karte.strippe or f.ist_begleiter): continue
@@ -254,13 +254,19 @@ func _male_namen() -> void:
 			if not (an or nah or karte.zeige_alles) or karte.zielen or g.verborgen: continue
 			_schildchen(tr * g.oben(), karte.ding_name(m), Stil.GRAU if leer else (Stil.SENF if g.kiste else Stil.WASSER), 22 if an else 20, _schloss(m) if not leer else "")
 		for f in karte.funde:
-			if not f.verborgen and (karte.zeige_alles or karte.schwebt == f): _schildchen(tr * (f.position + Vector2(0, -34)), f.anzeigename(), Stil.SENF if Ausbau.TOVE.has(f.ding) else Stil.WASSER, 18)
+			if not f.verborgen and (karte.zeige_alles or Karte._gleich(karte.schwebt, f)): _schildchen(tr * (f.position + Vector2(0, -34)), f.anzeigename(), Stil.SENF if Ausbau.TOVE.has(f.ding) else Stil.WASSER, 18)
 			elif Ausbau.stufe("visier") > 0 and not f.verborgen and not karte.zielen: _schildchen(tr * (f.position + Vector2(0, -34)), "·", Stil.WASSER, 14)
 		for f in karte.figuren:
 			if f == karte.strippe or not f.visible or f.verborgen or (karte.schwebt is Figur and f == karte.schwebt): continue
 			if f.tot:
 				if not f.beute.is_empty() and (karte.zeige_alles or Karte.abstand(f.zelle, karte.strippe.zelle) < 6): _schildchen(tr * f.scheitel(), "%s durchsuchen" % f.anzeigename(), Stil.SENF)
 			elif karte.zeige_alles: _schildchen(tr * f.scheitel(), f.anzeigename(), Stil.KORALLE if f.feindlich else (Stil.SENF if f.daten.has("fass") else Stil.SALZ))
+		if karte.schwebt is int and not karte.zielen and not haupt.offen():
+			var m: Dictionary = karte.moebel.d[karte.schwebt]; var voll := Beute.behaelter(m) and karte.moebel.erreichbar(m)
+			if voll: # was nur zum Ansehen ist, bekommt kein Schild
+				var w := Beute.besitzer(karte, m.zelle, m.haus, m.art) if not Beute.leer(karte, m) else null; var s := Beute.schloss(karte, m)
+				_schildchen(tr * karte.moebel.oben(m), Blick.moebelname(karte, m), Stil.GRAU if Beute.leer(karte, m) else (Stil.ROT.lightened(.15) if w else Stil.SENF), 22, ("Schloss %d" % s if s > maxi(Spiel.fert("mechanik"), Spiel.fert("hacken")) else "") + ("  gehört %s" % w.anzeigename() if w else ""))
+		if Spiel.schleicht: _schildchen(tr * karte.strippe.scheitel(), Beute.risikotext(karte), Stil.WASSER if Beute.risiko(karte) < 15 else (Stil.SENF if Beute.risiko(karte) < 50 else Stil.ROT.lightened(.2)), 18)
 	if karte.zielen and not haupt.offen():
 		var p := _namen.get_local_mouse_position(); var c := Stil.KORALLE
 		_namen.draw_arc(p, 19, 0, TAU, 40, c, 2.2, true)
@@ -313,7 +319,7 @@ func _male_ap(c: Control) -> void:
 	if not karte.kampf.aktiv:
 		if karte.zielen: _spruch(c, "Wen greifst du an?  Rechtsklick bricht ab.", Stil.KORALLE.lightened(.3))
 		return
-	var f := karte.kampf.am_zug
+	karte.pruefe_schwebt(); var f := karte.kampf.am_zug
 	if f == null: return
 	if f != karte.strippe: _spruch(c, "%s %s" % [f.anzeigename(), "flieht" if f.flieht else "ist am Zug"], Stil.SALZ); return
 	var n := Spiel.max_ap(); var x0 := 520 - (n * 34 + 96) / 2.0

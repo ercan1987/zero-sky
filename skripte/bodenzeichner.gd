@@ -34,4 +34,19 @@ func _draw() -> void:
 			if f == k.am_zug: _ring(f.position, 48 + sin(Time.get_ticks_msec() * .006) * 3, Color(Stil.SENF, .95), 4)
 	else:
 		if _mt > 0: _ring(karte.mitte(_m), 14 + 40 * _mt, Color(Stil.SALZ, _mt * 1.4), 3)
-		if Spiel.schleicht: _ring(karte.strippe.position, 38, Color(Stil.WASSER, .7), 2)
+		if Spiel.schleicht: _ring(karte.strippe.position, 38, Color(Stil.WASSER, .7), 2); _blicke()
+
+## Beim Schleichen: wohin die Leute sehen
+func _blicke() -> void:
+	for f in karte.figuren:
+		if f.verborgen or not f.visible or not (Beute.mensch(f) or (f.feindlich and not f.tot and not f.aus)) or Karte.abstand(f.zelle, karte.strippe.zelle) > 15: continue
+		var c := Beute.bemerkt(karte, f); var fa := Stil.KORALLE if c > 50 or f.feindlich else (Stil.SENF if c > 15 else Stil.SALZ); var p := PackedVector2Array([f.position]); var w := f.richtung * PI / 4
+		for i in 13:
+			var a := w + lerpf(-1.1, 1.1, i / 12.0); var weit := 0.0; var v := Vector2.from_angle(a) # bis zur naechsten Wand
+			while weit < 7.0:
+				var z := f.zelle + Vector2i((v * (weit + .7)).round()); var we := karte.wert(z)
+				if we == 3 or we == 1 and weit > 1.0: break
+				weit += .7
+			p.append(f.position + Vector2((v.x - v.y) * 48, (v.x + v.y) * 24) * maxf(weit, .5))
+		if Geometry2D.triangulate_polygon(p).is_empty(): continue
+		draw_colored_polygon(p, Color(fa, .10 if c <= 15 else .17)); p.append(f.position); draw_polyline(p, Color(fa, .30), 1.5, true)

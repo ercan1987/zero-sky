@@ -43,7 +43,7 @@ Eigenes Setting, eigene Figuren, Grafik, Regeln, Texte und Musik. Schriften: Cha
 - Browser-Version bauen: `GODOT=/pfad/zu/godot sh web/bauen.sh`, Ergebnis liegt in `docs/`. Lokal testen mit `python3 -m http.server -d docs`.
 
 ## Steuerung
-Linksklick gehen, reden, benutzen · Rechtsklick ansehen · Mausrad Zoom · Pfeiltasten Kamera · M Stadtplan · **Waffe anklicken oder A: jede Person angreifen** (Rechtsklick bricht ab) · 1 bis 4 Angriffsart (4 = Hacken) · Q Waffe wechseln · H heilen · S schleichen · Tab umsehen · I Tasche · C Werte · J Aufträge · Leertaste Zug beenden · Esc Menü
+Linksklick gehen, reden, durchsuchen · Rechtsklick untersuchen und weitere Möglichkeiten · Mausrad Zoom · Pfeiltasten oder Maus am Bildrand umsehen · M Stadtplan · **Waffe anklicken oder A: jede Person angreifen** (Rechtsklick bricht ab) · 1 bis 4 Angriffsart (4 = Hacken) · Q Waffe wechseln · H heilen · S schleichen · Tab umsehen · I Tasche · C Werte · J Aufträge · Leertaste Zug beenden · Esc Menü
 
 ## Angreifen und Folgen
 Jede Person hat Mut, Werte und eine Gruppe (`FIGUREN` in `daten.gd`). Wer angegriffen wird oder dazugehört, vergleicht Mut, eigene Stärke und Freunde in der Nähe mit deiner Bedrohung (Stufe, Waffe, Begleitung, Tote) und kämpft oder flieht; wer schwer verletzt ist, überlegt es sich noch einmal (`entschluss()` in `karte.gd`). Orte merken sich Angriffe, Tote lassen Aufträge scheitern. Kinder sind kein Ziel.

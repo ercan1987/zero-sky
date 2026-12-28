@@ -157,6 +157,7 @@ func reise_an(o: String, z := Vector2i(-1, -1), tor := "") -> void:
 	karte = Karte.new(); add_child(karte); move_child(karte, 0)
 	karte.lade(o, z, tor)
 	karte.rede.connect(func(id, f): rede(id, f))
+	karte.pluendern_m.connect(func(t, b, m, w, v): oeffne(Beutefenster.neu(self, t, b, 0, "", m, w, v)))
 	karte.pluendern.connect(_pluendern); karte.ausgang.connect(seekarte); karte.durchgang.connect(durchgang)
 	karte.hinweis.connect(func(t): hud.melde(t))
 	karte.betreten.connect(func(h): _betreten(o, h))

@@ -14,6 +14,7 @@ const SONST := [
 	["oberbaum", "vesna", ["#kampf"], ["set:bruecke_frei", "set:juno_frei", "quest:juno:9"]],
 	["kuppel", "", ["#kampf", "quest:kuppel:1"], ["quest:kuppel:9"]],
 	["teufelsberg", "horcher", ["#kampf"], ["set:horcher_tot", "set:wissen_himmel", "quest:zaehler:3"]],
+	["alex", "", [], ["set:losung"]], # drei Notizen, siehe Merkwuerdig
 	["quadriga", "", ["#kampf"], ["set:gm_vorbei"]], ["alex", "", ["angesteckt"], ["set:rs_da"]],
 	["alex", "", ["quest:nacht:1"], ["set:nacht_vorbei", "quest:nacht:2"]],
 	["alex", "", ["quest:nacht:2", "hatice_tot"], ["set:boot_frei", "quest:nacht:9"]], ["alex", "", ["quest:nacht:2", "zorn:alex"], ["set:boot_frei", "quest:nacht:9"]],

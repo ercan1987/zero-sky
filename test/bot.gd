@@ -19,7 +19,7 @@ func _ready() -> void:
 	elif modus == "film": await film()
 	elif modus == "stadt": await stadt()
 	elif modus == "alexplatz": await alexplatz()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -475,7 +475,7 @@ func taktik() -> void:
 
 ## Jede Begegnung, jeder Zweig, dazu Landung auf dem Wrack und die Begleiter
 func reisen() -> void:
-	for e: String in Reise.EREIGNIS:
+	for e: String in (Reise.EREIGNIS if not "kampf" in OS.get_cmdline_user_args() else {}):
 		var gesehen := {}; var offen_: Array = [[]]
 		while not offen_.is_empty() and gesehen.size() < 60:
 			var pfad: Array = offen_.pop_front(); welt_start(KOPF, ["reden", "hacken"], "feinmech", {"handeln": 30, "heilen": 30, "schiessen": 40, "mechanik": 40}); Spiel.attr.auge = 7; Spiel.attr.flink = 7; Spiel.attr.kraft = 7
@@ -1493,3 +1493,104 @@ func bosse() -> void:
 				if k.beendet.is_connected(H._kampfende): pass
 				H._raeume(); await w(4.0); H.schliesse()
 			print("QUOTE ", g, " ", art[0], ": ", siege, "/5, Runden ", runden / 5, ", Leben uebrig ", rest / maxi(1, siege))
+
+
+# --- Durchsuchen, Untersuchen, Stehlen -------------------------------------------------------
+func _ort(o: String, attr := {}) -> void:
+	if Daten.in_welt(o): welt_start({"kraft": 6, "flink": 6, "auge": 8, "kopf": 6, "stimme": 5}.merged(attr, true), [], "windleser"); Spiel.flaggen["%s_zugang" % Daten.heimat(o)] = true
+	else:
+		start({"kraft": 6, "flink": 6, "auge": 8, "kopf": 6, "stimme": 5}.merged(attr, true)); for f in ["alex_willkommen", "nacht_vorbei", "hatice_getroffen", "boot_frei"]: Spiel.flaggen[f] = true
+	H._raeume(); H.reise_an(o); await w(1.0); H.schliesse(); H.karte.gesperrt = false
+
+func suchen() -> void:
+	var a := OS.get_cmdline_user_args(); var orte: Array = a.slice(1) if a.size() > 1 else ["alex", "quadriga", "kuppel", "oberbaum", "teufelsberg"] + Daten.STAEDTE.keys()
+	for o: String in orte:
+		await _ort(o); var k: Karte = H.karte; var mo := k.moebel; var err := mo.d.filter(func(m): return mo.erreichbar(m)).size(); var beh: Array = mo.d.filter(func(m): return Beute.behaelter(m) and mo.erreichbar(m))
+		var bes := {}; for m in beh: var b := Beute.besitzer(k, m.zelle, m.haus, m.art); if b: bes[b.id] = bes.get(b.id, 0) + 1
+		print("SUCHE %s: %d Dinge, %d erreichbar, %d Behälter, %d verschlossen, Safes %d, Merkwürdiges %d, Verstecke %d, Eigentum %s" % [o, mo.d.size(), err, beh.size(), beh.filter(func(m): return Beute.schloss(k, m) > 0).size(), mo.safes.size(), mo.merk.size(), mo.d.filter(func(m): return Beute.versteck(k, m) != "").size(), bes])
+		for e in Merkwuerdig.L: if e.ort == o: pruef(mo.merk.values().has(e), "%s: %s hat keinen Platz" % [o, e.id])
+		for m in mo.d:
+			pruef(Schau.TEXTE.has(m.art) and Schau.NAMEN.has(m.art), "Kein Text für " + m.art); Blick.untersuche(k, int(m.nr), m.zelle)
+			for t in Blick.taten(k, int(m.nr), m.zelle, H.hud): pruef(t.size() == 4, "Taten")
+		for f in k.figuren: Blick.untersuche(k, f, f.zelle)
+		for d: String in k.dinge: Blick.untersuche(k, d, Vector2i.ZERO)
+		if o == "alex": pruef(Spiel.f("losung"), "Losung zusammengesetzt")
+		var watt := Spiel.geld; var vor: Dictionary = Spiel.inv.duplicate(); var voll := 0; Spiel.bonus["mechanik"] = 90
+		for f in k.figuren: if f != k.strippe: f.set_meta("war", f.visible); f.visible = false
+		for m in beh:
+			_stelle(mo.platz(m)); Blick.durchsuche(k, m); await get_tree().process_frame; if k.strippe.laeuft(): await w(.6)
+			if H.fenster is Beutefenster: voll += 1; H.fenster.alles()
+			H.schliesse()
+			pruef(Beute.leer(k, m), "%s Nr. %d (%s) danach leer, schloss %d, platz %s steht %s" % [o, m.nr, m.art, Beute.schloss(k, m), mo.platz(m), k.strippe.zelle])
+		var z := 0
+		for nr: int in mo.safes:
+			var m: Dictionary = mo.d[nr]; _stelle(mo.platz(m)); var s := Zahlenschloss.neu(H, k, m); H.oeffne(s); var zi: String = s.ziel; s.z = [int(s.ziel[0]), int(s.ziel[1]), int(s.ziel[2])]; s.zieh(); await get_tree().process_frame; pruef(H.fenster is Beutefenster, "Safe offen"); if H.fenster is Beutefenster: H.fenster.alles(); z += 1
+			print("  Safe in %s: %s  %s" % [k.stadt.hausname(m.haus), zi, Spiel.notizen.get("zahl_%s_%d" % [o, nr], "OHNE HINWEIS")])
+		var neu := {}; for d in Spiel.inv: var n2 := int(Spiel.inv[d]) - int(vor.get(d, 0)); if n2 > 0: neu[d] = n2
+		print("  voll %d von %d, Safes %d, Watt +%d, %s" % [voll, beh.size(), z, Spiel.geld - watt, neu])
+		for f in k.figuren: if f.has_meta("war"): f.visible = f.get_meta("war")
+		for i in k.moebel.merk: for s2 in 4: if k.moebel.merk[i].get("dann", []).size() > int(Beute.akte(k, mo.d[i], true).get("s", 0)): _stelle(mo.platz(mo.d[i])); Spiel.geld = maxi(Spiel.geld, 50); Blick._schritt(k, mo.d[i]); await get_tree().process_frame
+		await w(.3); H.schliesse()
+	# Diebstahl: Blickrichtung und Koennen
+	await _ort("alex"); var k: Karte = H.karte; var wem: Figur = null; var ziel := {}
+	for m in k.moebel.d: if Beute.behaelter(m) and k.moebel.erreichbar(m) and ziel.is_empty(): var b := Beute.besitzer(k, m.zelle, m.haus, m.art); if b and not b.daten.get("wer", false): wem = b; ziel = m
+	if ziel.is_empty(): for m in k.moebel.d: if Beute.behaelter(m) and k.moebel.erreichbar(m) and ziel.is_empty(): var b := Beute.besitzer(k, m.zelle, m.haus, m.art); if b: wem = b; ziel = m
+	pruef(wem != null, "Jemandem gehört etwas"); if wem == null: return
+	for f in k.figuren: if f != wem and f != k.strippe and not f.ist_begleiter: f.visible = false
+	k.gesperrt = true; _stelle(k.moebel.platz(ziel)); wem.zelle = k.freie_zelle(k.strippe.zelle + Vector2i(2, 2)); wem.position = k.mitte(wem.zelle); wem.blicke(k.strippe.zelle); var tab := []
+	for s in [0, 30, 60, 90]:
+		Spiel.bonus["schleichen"] = s; var z2 := []
+		for sch in [false, true]: Spiel.schleicht = sch; for r in [0, 2, 4]: var alt := wem.richtung; wem.richtung = posmod(alt + r, 8); z2.append(Beute.bemerkt(k, wem)); wem.richtung = alt
+		tab.append([Spiel.fert("schleichen"), z2])
+	print("BEMERKT [Schleichwert, [offen: vorn, seitlich, hinten, geduckt: vorn, seitlich, hinten]] ", tab)
+	Spiel.schleicht = false; Beute.akte(k, ziel, true)["r"] = [["draht", 2], ["tang", 1]]; Beute.akte(k, ziel, true).erase("leer"); wem.blicke(k.strippe.zelle); k.pluendern_m.emit("Test", Beute.akte(k, ziel).r, ziel, wem, false); await w(.2)
+	pruef(H.fenster is Beutefenster, "Fremdes Regal offen"); var draht := int(Spiel.inv.get("draht", 0)); H.fenster.alles(); await w(.3); pruef(int(Spiel.inv.get("draht", 0)) == draht and not H.offen(), "Erwischt, nichts genommen"); pruef(not Spiel.ertappt.is_empty(), "Vorfall gemerkt"); pruef(not k.kampf.aktiv, "Erst eine Warnung")
+	k.kampf.schnell = true; for i in 3: if not k.kampf.aktiv: wem.blicke(k.strippe.zelle); Beute.ertappt(k, wem); await w(.3)
+	pruef(k.kampf.aktiv or wem.flieht or wem.angst, "Beim zweiten, dritten Mal gibt es Ärger"); print("DIEB ", wem.id, " kampf ", k.kampf.aktiv, " flieht ", wem.flieht)
+	# Spielstand
+	H.schliesse(); var mk := JSON.stringify(Spiel.moebel); Spiel.speichern(k.strippe.zelle); Spiel.moebel = {}; Spiel.laden(); pruef(JSON.stringify(Spiel.moebel).length() >= mk.length() - 40 and not Spiel.moebel.is_empty(), "Möbel gespeichert")
+
+func suchbilder() -> void:
+	Engine.time_scale = 1.0; Strippenbild.blind = false; var a := OS.get_cmdline_user_args(); var o: String = a[1] if a.size() > 1 else "alex"
+	await _ort(o); var k: Karte = H.karte
+	var h: Array = k.moebel.d.filter(func(m): return m.art in ["regal", "buecherregal"] and m.haus > 0 and k.moebel.erreichbar(m) and Beute.besitzer(k, m.zelle, m.haus, m.art) != null); var frei: Array = k.moebel.d.filter(func(m): return m.art in ["regal", "buecherregal", "schrank"] and m.haus > 0 and k.moebel.erreichbar(m) and Beute.besitzer(k, m.zelle, m.haus, m.art) == null)
+	for x in [["fremd", h], ["frei", frei]]:
+		if x[1].is_empty(): continue
+		var m: Dictionary = x[1][x[1].size() / 2]; _stelle(k.moebel.platz(m)); k.setze_kamera(); await w(1.6); k.schwebt = int(m.nr); k._dt = 0; await w(.4); k._dt = 9; k.schwebt = int(m.nr); await foto("such_" + x[0])
+		H.hud.blicke(int(m.nr), m.zelle); await w(.4); await foto("such_menue_" + x[0]); H.hud.blick_zu(); Blick.untersuche(k, int(m.nr), m.zelle); await w(.4); k._dt = 0; k.zeige_alles = true; await w(.4); await foto("such_alles_" + x[0]); k.zeige_alles = false
+		if x[0] == "fremd": hud_schleich(k); await w(.4); await foto("such_schleich"); Spiel.schleicht = false
+	var f: Array = k.figuren.filter(func(g): return g.id in ["mann", "frau"] or g.daten.get("bummelt", false))
+	if not f.is_empty(): _stelle(k.freie_zelle(f[0].zelle + Vector2i(1, 2))); k.setze_kamera(); k.sage(f[0], k.spruch(f[0].id)); await w(1.0); await foto("such_blase")
+	if not k.funde.is_empty(): var fu: Fund = k.funde.filter(func(g): return k.haus_bei(g.zelle) == 0)[0]; _stelle(k.freie_zelle(fu.zelle + Vector2i(2, 1))); k.setze_kamera(); await w(1.4); await foto("such_fund")
+
+	k.zeige_alles = false; Spiel.waffe = "faust"; k.kleide_an(); k.kamera.zoom = Vector2(1.7, 1.7); _stelle(k.freie_zelle(k.marken.get("uhr", k.strippe.zelle) + Vector2i(4, 4))); k.strippe.richtung = 1; k.setze_kamera(); await w(1.2); await foto("such_faust"); k.strippe.spiele(2); await w(.28); await foto("such_faust_schlag")
+
+func hud_schleich(_k: Karte) -> void: Spiel.schleicht = true; H.hud.frisch()
+
+## Wehren sich die Leute wirklich? Greift nacheinander Anwohner und Banden an und zaehlt, wer kaempft, flieht oder nur dasteht
+func mut() -> void:
+	var a := OS.get_cmdline_user_args(); var orte: Array = a.slice(1) if a.size() > 1 else ["alex", "newyork", "tokio"]
+	for o: String in orte: for st in [1, 6]:
+		await _ort(o); var ids := {}; for f in H.karte.figuren: if f != H.karte.strippe and not f.daten.get("kind", false) and not f.daten.has("fass") and not f.tot and not f.aus and not ids.has(f.id): ids[f.id] = f.marke
+		Kampf.zuege = 0; Kampf.untaetig = []; var aus := {"besiegt": [], "geflohen": [], "gewonnen": [], "nichts": []}; var hart := 0
+		for id: String in ids.keys().slice(0, 22):
+			await _ort(o); var k: Karte = H.karte; Spiel.stufe = st; Spiel.hp = Spiel.max_hp(); if o == "alex": Spiel.waffe = "messer"
+			var f: Figur = null; for g in k.figuren: if g.id == id and not g.tot: f = g; break
+			if f == null: continue
+			k.kampf.schnell = true; _stelle(f.zelle + Vector2i(1, 1)); k.kampf.provoziere(f); await w(.05); if not k.kampf.aktiv: aus.nichts.append(id); continue
+			var L: Figur = k.strippe; var r := 0; var ka := k.kampf
+			while ka.aktiv and r < 1500 and is_instance_valid(L) and not L.tot:
+				r += 1; await get_tree().process_frame
+				if ka.am_zug != L or ka.beschaeftigt: continue
+				if ka.runde > 30: break
+				var ziele: Array = ka.reihe.filter(func(g): return is_instance_valid(g) and g.feindlich and not g.tot and not g.flieht)
+				if ziele.is_empty(): if ka.nur_fluechtende(): ka.lass_laufen()
+				else: pass
+				if ziele.is_empty(): ka.beende_zug(); continue
+				ziele.sort_custom(func(x, y): return Karte.abstand(x.zelle, L.zelle) < Karte.abstand(y.zelle, L.zelle)); ka.art = "normal"
+				if ka.warum_nicht(ziele[0]) == "": await ka.greife_an(ziele[0]); continue
+				var best := L.zelle; var bw := Karte.abstand(L.zelle, ziele[0].zelle); for q: Vector2i in ka.reichweite: if Karte.abstand(q, ziele[0].zelle) < bw - .5: bw = Karte.abstand(q, ziele[0].zelle); best = q
+				if best == L.zelle or L.ap < 2: ka.beende_zug(); continue
+				await ka.klick(best, null)
+			aus["gewonnen" if not is_instance_valid(L) or L.tot else ("besiegt" if not is_instance_valid(f) or f.tot else "geflohen")].append(id); ka.aktiv = false
+		print("MUT %s Stufe %d: %s | Züge %d, untätig %d %s" % [o, st, aus, Kampf.zuege, Kampf.untaetig.size(), Kampf.untaetig.slice(0, 14)])

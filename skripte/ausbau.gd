@@ -22,7 +22,7 @@ const TEILE := {
 	"filter": ["Atemfilter", "anzug", [["+8 Leben", {"gewebe": 5, "zelle": 1}], ["+16 Leben, und nach jedem Kampf kommen 6 Punkte zurück", {"gewebe": 9, "zelle": 3, "schaltung": 2}], ["+26 Leben, und nach jedem Kampf kommen 14 Punkte zurück", {"gewebe": 15, "zelle": 6, "schaltung": 4}]]],
 	"gelenke": ["Servogelenke", "anzug", [["+1 Aktionspunkt", {"draht": 5, "zelle": 3, "schaltung": 1}], ["+8 Ausweichen", {"draht": 9, "zelle": 5, "schaltung": 3}], ["Noch ein Aktionspunkt", {"draht": 14, "zelle": 8, "schaltung": 6}]]],
 	"schirm": ["Abschirmung", "anzug", [["Der Störgürtel um den Teufelsberg lässt dich durch. +5 Hacken", {"draht": 6, "schaltung": 4, "spiegelkern": 1}], ["+12 Hacken, Strom und Feuer schaden dir nur halb", {"draht": 9, "schaltung": 7, "spiegelkern": 1}], ["+20 Hacken, Störer kommen nicht mehr durch", {"draht": 14, "schaltung": 11, "spiegelkern": 1}]]],
-	"visier": ["Visier", "anzug", [["Du siehst Fundstücke schon von Weitem. +4 Schießen", {"schaltung": 3, "zelle": 2}], ["+10 Schießen", {"schaltung": 6, "zelle": 4, "draht": 3}], ["+10 Schießen und 8 % mehr kritische Treffer", {"schaltung": 10, "zelle": 6, "draht": 6}]]],
+	"visier": ["Visier", "anzug", [["Du siehst, wo etwas herumliegt. +4 Schießen", {"schaltung": 3, "zelle": 2}], ["+10 Schießen", {"schaltung": 6, "zelle": 4, "draht": 3}], ["+10 Schießen und 8 % mehr kritische Treffer", {"schaltung": 10, "zelle": 6, "draht": 6}]]],
 	"motor": ["Bootsmotor", "boot", [["Ein Viertel schneller", {"draht": 6, "zelle": 3}], ["Um die Hälfte schneller", {"draht": 10, "zelle": 6, "schaltung": 2}], ["Drei Viertel schneller", {"draht": 15, "zelle": 9, "schaltung": 4}]]],
 	"lampe": ["Suchlicht", "boot", [["Ein Drittel mehr Sicht auf der Karte", {"zelle": 3, "schaltung": 2}], ["Zwei Drittel mehr Sicht", {"zelle": 5, "schaltung": 4}], ["Doppelte Sicht", {"zelle": 8, "schaltung": 6}]]],
 	"rumpf": ["Bootsrumpf", "boot", [["Ein Viertel weniger Überfälle", {"keramik": 5, "gewebe": 3}], ["Halb so viele Überfälle", {"keramik": 9, "gewebe": 5}], ["Kaum noch jemand legt sich mit dir an", {"keramik": 14, "gewebe": 8}]]],
@@ -100,7 +100,7 @@ static func streue(k: Karte) -> Array:
 	for t: String in TOVE: # die festen zuerst
 		if TOVE[t][3] == o and not Spiel.f(t) and k.marken.has(TOVE[t][4]):
 			r.append([t, k.freie_zelle(k.marken[TOVE[t][4]] + Vector2i(TOVE[t][5][0], TOVE[t][5][1]), k.strippe.zelle), t, 1])
-	var rng := RandomNumberGenerator.new(); rng.seed = hash("%s%d" % [o, Spiel.keim]); var zahl := 72 if k.stadt else 9
+	var rng := RandomNumberGenerator.new(); rng.seed = hash("%s%d" % [o, Spiel.keim]); var zahl := 16 if k.stadt else 4 # das meiste steckt in Regalen, Schraenken und Kisten
 	var belegt := {}; var versuche := 0; var i := 0
 	while i < zahl and versuche < 6000:
 		versuche += 1

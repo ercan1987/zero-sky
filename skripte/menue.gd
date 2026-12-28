@@ -16,7 +16,7 @@ static func neu(h: Node) -> Menue:
 	i.add_child(stimmknopf(26))
 	for b: String in Ton.laut: i.add_child(_regler(b))
 	i.add_child(Stil.knopf("Zum Titel", func(): await h._zu(); h.titel(), 26))
-	i.add_child(Stil.text("Linksklick: gehen, reden, benutzen · Rechtsklick: ansehen\nWaffe anklicken oder A: jede Person angreifen\nMausrad: Zoom · Pfeiltasten: Kamera\nQ: Waffe wechseln · H: heilen · S: schleichen\nTab: alles Benutzbare zeigen\nI: Tasche · C: Werte · J: Aufträge\n1 bis 4: Angriffsart · Leertaste: Zug beenden", 21, Stil.GRAU))
+	i.add_child(Stil.text("Linksklick: gehen, reden, durchsuchen · Rechtsklick: untersuchen und mehr\nRot umrandet: gehört jemandem. S: schleichen, dann siehst du, wohin die Leute schauen\nWaffe anklicken oder A: jede Person angreifen\nMausrad: Zoom · Pfeiltasten oder Maus am Bildrand: umsehen\nQ: Waffe wechseln · H: heilen\nTab: alles zeigen, was man durchsuchen kann\nI: Tasche · C: Werte · J: Aufträge\n1 bis 4: Angriffsart · Leertaste: Zug beenden", 21, Stil.GRAU))
 	return f
 
 static func stimmknopf(gr: int) -> Button:

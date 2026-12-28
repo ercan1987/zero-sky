@@ -87,7 +87,7 @@ func _ready() -> void:
 	for q in Daten.QUEST_PERSON: if not Daten.QUESTS.has(q) or not Dialoge.D.has(Daten.QUEST_PERSON[q]): print("Questperson? ", q); fehler += 1
 	for g in gefragt:
 		if g.ends_with("_tot") or g.ends_with("_weg") or g.ends_with("_feind"): continue
-		if not gesetzt.has(g) and not g in ["horcher_tot", "nacht_vorbei", "juno_heim", "begleiter", "mit_zehn", "mit_pip", "tk_ringer_verloren", "war_teufelsberg", "berlin_offen", "berlin_zu", "juno_tot", "ring_verloren", "war_hausstille"]: print("Flagge nie gesetzt: ", g, " (", gefragt[g], ")"); fehler += 1
+		if not gesetzt.has(g) and not (g.begins_with("gesehen_") and Genau.FRAGEN.has(g.trim_prefix("gesehen_"))) and not g in ["horcher_tot", "nacht_vorbei", "juno_heim", "begleiter", "mit_zehn", "mit_pip", "tk_ringer_verloren", "war_teufelsberg", "berlin_offen", "berlin_zu", "juno_tot", "ring_verloren", "war_hausstille"]: print("Flagge nie gesetzt: ", g, " (", gefragt[g], ")"); fehler += 1
 	for k in Daten.KISTEN:
 		for b in Daten.KISTEN[k].drin:
 			if not Daten.GEGENSTAENDE.has(b[0]): print("Kiste? ", k); fehler += 1

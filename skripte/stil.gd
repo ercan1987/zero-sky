@@ -5,6 +5,7 @@ const EMAILLE := Color("10161f")
 const EMAILLE_HELL := Color("1d2a3a")
 const SALZ := Color("e6edf3")
 const KORALLE := Color("ff2e88")
+const ROT := Color("ff3524") # fremdes Eigentum
 const SENF := Color("ffb43a")
 const WASSER := Color("2be4ff")
 const GRAU := Color("8496a6")
