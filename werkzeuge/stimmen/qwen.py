@@ -22,8 +22,8 @@ def rechne(auftraege,modell,kante=600): # (ziel, zufallszahl, vorbild oder None,
     n='Base' if modell=='nachbau' else 'VoiceDesign'; m='VoiceDesign' if modell=='entwurf' else 'Base'; # gespielt: Sprechermodell mit Regie, Stimmkodierer vom Nachbau-Modell
     p=f'/tmp/qwen_{os.getpid()}.tsv'
     open(p,'w').write(''.join('\t'.join(str(x) if x else '-' for x in a)+'\n' for a in auftraege))
-    r=sp.run([Q+'/llama.cpp/b/bin/llama-tts','-m',f'{Q}/Qwen3-TTS-12Hz-1.7B-{n}-Q4_K_M.gguf','--mmproj',f'{Q}/mmproj-Qwen3-TTS-12Hz-1.7B-{m}-bf16.gguf','-p','x','--tts-lang','german','-t','2','-c','4096','-n',str(kante),'--temp','0.9','--top-k','50','--top-p','1.0','--repeat-penalty','1.05'],env={**os.environ,'QWEN_AUFTRAG':p},capture_output=True,text=True)
-    if r.returncode: print(r.stderr[-1500:])
+    r=sp.run([Q+'/llama.cpp/'+('b2' if os.path.exists(Q+'/llama.cpp/b2/bin/llama-tts') else 'b')+'/bin/llama-tts','-m',f'{Q}/Qwen3-TTS-12Hz-1.7B-{n}-Q4_K_M.gguf','--mmproj',f'{Q}/mmproj-Qwen3-TTS-12Hz-1.7B-{m}-bf16.gguf','-p','x','--tts-lang','german','-t','2','-c','4096','-n',str(kante),'--temp','0.9','--top-k','50','--top-p','1.0','--repeat-penalty','1.05'],env={**os.environ,'QWEN_AUFTRAG':p},capture_output=True,text=True)
+    if r.returncode: raise SystemExit('llama-tts stuerzt ab (Code %s). Code -4 heisst: fuer einen anderen Prozessor gebaut, siehe NEUE_STIMMEN.md. '%r.returncode+r.stderr[-400:])
 _ohr=None
 def hoer(datei):
     global _ohr

@@ -4732,5 +4732,581 @@
 "sek": 12.5,
 "versuche": 1,
 "gehoert": "Sie riecht ihn bevor du fertig bist, ein Bein, noch eins, und dann geht sie an dir vorbei, so vorsichtig, wie nur sehr große Tiere gehen. Du hast ungefähr so lange wie drei Fische reichen."
+},
+"220b0e869cb8": {
+"wer": "horcher",
+"guete": 0.034,
+"fehler": 0.034,
+"stimme": 0.77,
+"sek": 22.5,
+"versuche": 1,
+"gehoert": "Nein. Ich habe acht Steine beschriftet. Sehr sorgfältig. Beim achten hat mich Doktor Baer aus dem Fenster angesehen. 2059 wurde es heller und der Schwarm fing an zu taumeln und sie haben gesagt, Horst, wir atmen das jetzt ein, alle acht, du nicht, einer muss die Knöpfe drücken. Seitdem halten sie und ich bin der, der die Knöpfe drückt. Das war's."
+},
+"61c603cfeac9": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 14.4,
+"versuche": 1,
+"gehoert": "Sie lassen niemanden an den Hebel. Sie halten. Das ist das Einzige, was Sie noch wissen. Ich habe es einmal versucht vor zwölf Jahren. Ich lag drei Tage im Flur. Danach habe ich angefangen, zum Mars zu funken. Mit irgendwem muss man ja reden."
+},
+"a3d0e4890891": {
+"wer": "horcher",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.67,
+"sek": 15.9,
+"versuche": 1,
+"gehoert": "Ada, Lindo, aus der Seestraße, dritter Stock mit dem Balkon. Ich habe ihr Fernrohr genommen, als das Schiff weg war. Ich wollte sehen, ob sie ankommt, und dann hat sie all die Jahre. Was hat sie gesagt? Hat sie etwas gesagt?"
+},
+"df611b537d16": {
+"wer": "horcher",
+"guete": 0.049,
+"fehler": 0.049,
+"stimme": 0.76,
+"sek": 18.1,
+"versuche": 1,
+"gehoert": "Sie wusste ihn. Weißt du, ich habe mir 4.000 Gründe ausgedacht. Kaputte Antennen, Sonnenstürme, dass sie da saß und Angst hatte, war nicht dabei. Das ist der erste, den ich verstehe. Nimm das Fernrohr. Es gehört auf einen Balkon. Und wenn du die Acht hörst, sag ihnen, ich komme mit."
+},
+"89ab4e459031": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 10.5,
+"versuche": 1,
+"gehoert": "Zurückgefunkt, jeden Abend. Das ist schön. Das ist so schön, dass ich es nicht nachmessen werde. Nimm das Fernrohr. Wer so gut lügt, sollte weit sehen können."
+},
+"91b0fe8569c9": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.75,
+"sek": 17.0,
+"versuche": 1,
+"gehoert": "Weil der Schwarm auf Lungen hört. Wer Fäden hat, sendet mit. An den Hebel muss jemand, der nicht mit sendet, oder jemand, der alle hört und trotzdem ruhig bleibt. Den ersten gibt es kaum noch. Den zweiten habe ich noch nie getroffen. Haus stille behilft sich mit Leuten wie dir."
+},
+"da2e1dcad8eb": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 11.6,
+"versuche": 1,
+"gehoert": "100 Tage in Berlin. Jahre, wenn alle elf mitmachen. Jeden Tag derselbe Stuhl. Es ist kein schlechter Stuhl. Man sieht den Grunewald oder jedenfalls sieht man, wo er war."
+},
+"af75d2db07a2": {
+"wer": "horcher",
+"guete": 0.23,
+"fehler": 0.23,
+"stimme": 0.68,
+"sek": 13.8,
+"versuche": 3,
+"gehoert": "17.366. Der Reißverschluss klemmt seit Tag 9. Danach war es eine Frage der Gewohnheit. Wissen Sie, was mir fehlt? Mich an der Nase zu kratzen. Sagen Sie das bitte nicht im Bericht."
+},
+"763c09e79f45": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 4.4,
+"versuche": 1,
+"gehoert": "Nein, den gibt es nicht. Das hilft übrigens überhaupt nicht."
+},
+"e7bb20574699": {
+"wer": "horcher",
+"guete": 0.021,
+"fehler": 0.021,
+"stimme": 0.8,
+"sek": 17.8,
+"versuche": 1,
+"gehoert": "Bär, Malis, Ute, ihr alle, hier ist Horst. Ich hätte es euch vor zwölf Jahren sagen müssen, und ich habe lieber dem Mars geschrieben. Es hat geklappt. Wir sind fertig. Es ist Feierabend."
+},
+"1f4275cdabf0": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.76,
+"sek": 10.2,
+"versuche": 1,
+"gehoert": "Sieben. Sieben und einer. Das hätte ich ihnen ersparen können mit einem einzigen Satz. Geh an deinen Hebel. Ich bleibe hier bei Ute."
+},
+"a1490294288e": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 7.0,
+"versuche": 1,
+"gehoert": "Nein. Ich bin 48 Jahre lang zur Seite gegangen. Ich kann das sehr gut. Ich mache es nicht mehr."
+},
+"9eff563b84b0": {
+"wer": "horcher",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.75,
+"sek": 12.3,
+"versuche": 1,
+"gehoert": "Du wartest. Das hat auch noch keiner gemacht. Gut. Dann drückt einen Hebel. Aber sag mir vorher, dass es gut wird. Du musst es nicht glauben. Du musst es nur sagen."
+},
+"07f891ce465f": {
+"wer": "horcher",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 8.9,
+"versuche": 1,
+"gehoert": "Hundert Tage. Nach 17.000. Das ist ja praktisch schon Feierabend. Bringst du mir ab und zu eine Zeitung? Es muss keine Neue sein."
+},
+"3bfd08b106d7": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 12.7,
+"versuche": 1,
+"gehoert": "Kiel, mein zweiter, kam mit einem Loch in der Brust und ohne Schuhe und jetzt kann er alles was ich kann und rechnen kann er auch, seit ein paar Tagen rechnet er zu viel, wenn du die Brücke verlässt geh nicht langsam."
+},
+"52a4d8c4000e": {
+"wer": "vesna",
+"guete": 0.069,
+"fehler": 0.069,
+"stimme": 0.89,
+"sek": 18.2,
+"versuche": 1,
+"gehoert": "38 Jahre hat meine Mutter an dieser Brücke gebaut, aus Waggons, Türen und schlechter Laune. Jetzt schwimmt sie nach Spandau. Ich habe 14 Leute auf einem Ponton und Strom bis Donnerstag, sag was Kluges, Strippe. Oder sag gar nichts und bleib kurz stehen."
+},
+"63aec0bdb1e7": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 20.9,
+"versuche": 1,
+"gehoert": "Ja. Am ersten Tag für 14 Batterien neu in Folie. Dann hast du hier gestanden und Watt gezählt wie jemand, der noch nie bezahlt hat und ich habe dem Weißen gesagt, das Geschäft ist geplatzt. Kiel fand, ein Geschäft platzt nicht. Er wusste von mir, wie man es macht. Das ist das Dumme an guten Schülern."
+},
+"a34c1d47dcb0": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 10.6,
+"versuche": 1,
+"gehoert": "An den Alex, zu Bolle und seiner Stange, vor drei Wochen haben wir denen noch die Kabel vom Generator geschnitten. Gut, ich gehe vorne weg. Wenn einer wirft, dann auf mich."
+},
+"c343065d4da4": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 10.4,
+"versuche": 1,
+"gehoert": "Ein Schiff. Mit Kunstherzen als Batterien, falls der Motor schlapp macht. Gib den Draht her. Wenn wir je irgendwo ankommen, benennen wir die Toilette nach dir."
+},
+"97cc60d56ba6": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 6.2,
+"versuche": 1,
+"gehoert": "Klar, schaffen wir. Schafft man ja immer bis zu dem Tag, an dem nicht. Mach's gut, Strippe!"
+},
+"44a1cbacf2a3": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 15.2,
+"versuche": 1,
+"gehoert": "Das Feld frisst Motoren und Anzüge. Es frisst keine Ruder. Vier meiner Leute haben nichts Elektrisches am Leib außer schlechtem Geschmack. Setz dich in die Mitte, zieh das Ding aus, das da summt und halt die Klappe, bis Land kommt."
+},
+"bead1d938e56": {
+"wer": "vesna",
+"guete": 0.007,
+"fehler": 0.007,
+"stimme": 0.84,
+"sek": 10.2,
+"versuche": 1,
+"gehoert": "Das ist kein Bild für dich, das ist mein Mittagessen. Wer führt, ist zuletzt und legt zuerst nichts aus der Hand. Du hast ein gutes Auge. Pass auf, dass es keiner braucht."
+},
+"6a7304179494": {
+"wer": "vesna",
+"guete": 0.008,
+"fehler": 0.008,
+"stimme": 0.78,
+"sek": 10.0,
+"versuche": 1,
+"gehoert": "2? Du kannst nicht zählen, Streppe. Ich zähle für 3. Kiel. Als du zu mir kamst, hattest du ein Loch in der Brust und keine Schuhe. Die Schuhe will ich zurück."
+},
+"9d20d6a07bf5": {
+"wer": "vesna",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 12.1,
+"versuche": 1,
+"gehoert": "Mir. Zieh die Schuhe aus. Die Schuhe habe ich gesagt. Und dann hilfst du mir Alma vom zweiten Waggon zu holen, die kann nicht schwimmen. Los. Danach bringe ich dich um. Oder am Sonntag."
+},
+"f25b43818c72": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 17.2,
+"versuche": 1,
+"gehoert": "Die Rohre? Nein. Meine Nichte. Ida hat im Winter drei Drohnen hereingelassen, weil sie ihr Leid taten. Seitdem bauen sie an ihr. Ich habe eine Klappe darauf gesetzt und oben Bohnen gesät. Und die Bohnen? Strippe. Die wachsen dreimal so schnell wie alle anderen."
+},
+"2dd4b1e33ecf": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 12.9,
+"versuche": 1,
+"gehoert": "Ich habe sie da unten gelassen, weil sie mich gebeten hat, dass die Bohnen wachsen, habe ich erst danach gemerkt. Und danach habe ich nicht mehr gefragt, ob sie wieder herauf will, so, jetzt weißt du womit wir hier düngen."
+},
+"dbb5fdf2e518": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 15.5,
+"versuche": 1,
+"gehoert": "Drei Lampen speisen das Nest, schalt sie aus und das Nest stirbt und mit ihm die ganze Ernte. Man könnte sie auch umstimmen auf Tageslicht am Regler vorn. Ich traue mich nicht. Ich habe noch nie Tageslicht gesehen, das nicht geschätzt war."
+},
+"fc2958b60561": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 3.5,
+"versuche": 1,
+"gehoert": "Heute gieße ich nicht. Heute gießt mal jemand anderes."
+},
+"cd5703e93395": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.75,
+"sek": 10.2,
+"versuche": 1,
+"gehoert": "Sie schnarcht. Hast du das gehört? Sie hat schon als Kind geschnarcht. Ein Nest schnarcht nicht. Danke. Ich bleibe heute Nacht hier unten bei ihr und lerne, wie Tageslicht aussieht."
+},
+"a7af592059b2": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 11.0,
+"versuche": 1,
+"gehoert": "Ich weiß, die Bohnen haben aufgehört zu wachsen, alle im selben Moment, ich stand davor. Lass mich hier bitte weitermachen, wenn ich jetzt die Schere hinlege, hebe ich sie nicht mehr auf."
+},
+"f34b3f83a6dc": {
+"wer": "edda",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.79,
+"sek": 14.5,
+"versuche": 1,
+"gehoert": "An Licht gewöhnen. Wie Setzlinge. Jeden Tag eine Minute mehr und wer die Blätter hängen lässt, kommt zurück in den Schatten. Nimm die mittlere Reihe. Sag Lin, sie soll die Leute nicht gießen, wenn sie in der Sonne stehen."
+},
+"55fde3a0fc3d": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 13.1,
+"versuche": 1,
+"gehoert": "Sie sagt er atmet. 40 Sekunden ein, 11 Sekunden aus. Beim Ausatmen kann man hindurch. Sie hat es dir aufgemalt mit Buntstift. Die Sonne in der Ecke hat nichts zu bedeuten. Sie malt die jetzt überall hin."
+},
+"1927358c4b5b": {
+"wer": "edda",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 15.5,
+"versuche": 1,
+"gehoert": "Von den Lampen. Violett macht Punkte. Am Anfang habe ich sie gezählt. Mein Vater hat gesagt, jede ist ein Tag, an dem es geregnet hat und wir trotzdem etwas ernten konnten. Hier. Das ist ungefähr diese hier an der Nase."
+},
+"f6a617cb2073": {
+"wer": "bolle",
+"guete": 0.063,
+"fehler": 0.063,
+"stimme": 0.84,
+"sek": 13.0,
+"versuche": 1,
+"gehoert": "Nee, aber mein Vorjänger hatte auch Ene und wie der Tod war wusste keiner, wem die jetzt je hört. Da haben sich zweit rum gekloppt. Jetzt steht mein Name drauf und drunter Jans Klehen steht schon der nächste. Damit nachher keiner streitet."
+},
+"ed0a0fc2e8f8": {
+"wer": "bolle",
+"guete": 0.087,
+"fehler": 0.087,
+"stimme": 0.74,
+"sek": 4.4,
+"versuche": 1,
+"gehoert": "Milo, aber sag ihm das nicht, der soll erst mal Elfe werden."
+},
+"f51fe317c422": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.81,
+"sek": 15.6,
+"versuche": 1,
+"gehoert": "Das Amt besteht aus einer Behördenleitung, einer Poststelle, einem Personalrat und einer Kantine. Ich führe die Ämter in Personalunion. Der Personalrat hat im übrigen Bedenken gegen die Behördenleitung. Wir reden seit März nicht miteinander."
+},
+"551c512b92a7": {
+"wer": "quast",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.78,
+"sek": 7.5,
+"versuche": 1,
+"gehoert": "Hat Mittwochs Suppe. Heute ist Mittwoch, wenn ich das so festlege. Heute ist Mittwoch, bitte sehr."
+},
+"86a9ba6437df": {
+"wer": "zange",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.79,
+"sek": 13.9,
+"versuche": 1,
+"gehoert": "Natürlich selbst gemacht. Mit rechts. Der Zeigefinger ist ein Dreizähner, der Mittelfinger ein Kreuzschlitz und der Ringfinger ist ein Löffel. Man muss ja auch leben. Hier, da sind noch Teile übrig, falls dir mal was fehlt."
+},
+"04c94ca8819d": {
+"wer": "stulle",
+"guete": 0.022,
+"fehler": 0.022,
+"stimme": 0.7,
+"sek": 13.9,
+"versuche": 1,
+"gehoert": "Weiß ich, mit dem Linken sehe ich nah, mit dem Rechten sehe ich weit und dazwischen ist ein Streifen, da sehe ich gar nichts. Da stelle ich immer die Leute hin, die was von mir wollen. Du stehst übrigens gerade links. Das ist ein Kompliment."
+},
+"7baf4298e5d5": {
+"wer": "rosa",
+"guete": 0.101,
+"fehler": 0.101,
+"stimme": 0.73,
+"sek": 13.0,
+"versuche": 3,
+"gehoert": "Weiß ich. Ich wische sie auch nicht ab. Solange einer noch was schuldig ist, muss er ja irgendwann wiederkommen. So sehe ich das. Und bei dem da oben 37 Watt, da würde ich ihm sogar was rausgeben."
+},
+"1cb4c7388384": {
+"wer": "jupp",
+"guete": 0.005,
+"fehler": 0.005,
+"stimme": 0.79,
+"sek": 17.8,
+"versuche": 1,
+"gehoert": "Meine Damen und Herren, einmal links, einmal rechts und einmal ist mir die Tür vom Kühlschrank. Das bleibt unter uns, hört zu, alle zielen auf den Kopf, Kopf ist klein und bewegt sich, Beine, ein Gegner ohne Beine ist ein Möbelstück."
+},
+"06f03bb34d0e": {
+"wer": "nour",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.74,
+"sek": 14.2,
+"versuche": 1,
+"gehoert": "Vier Minuten in der großen Pause, die Kinder denken, ich bete, neulich hat sich die ganze dritte Klasse daneben gestellt und mitgemacht. Seitdem haben wir jeden Tag vier Minuten stille und die Eltern halten mich für ein pädagogisches Genie."
+},
+"4624a87868e0": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 12.8,
+"versuche": 1,
+"gehoert": "Es wird dunkel, dann dunkler. Kurz vor morgen steht sie auf, legt drei Beine über die Eier, als wollte sie sagen, ich bin gleich wieder da. Dann lässt sie sich ins Wasser."
+},
+"864ae4dfaedb": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 16.0,
+"versuche": 1,
+"gehoert": "Du legst das warme Bündel zwischen die Eier und drehst den Kern heraus. Ein Fühler kommt aus dem Dunkeln, tastet das Bündel ab, dann deine Hand, dann wieder das Bündel. Sie zieht die Decke zurecht, du hast den Eindruck, dass dir gerade verziehen wurde und zwar für alles."
+},
+"3496efe876c9": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 14.8,
+"versuche": 1,
+"gehoert": "Sie steht über den Eiern und zittert. Du legst das Bündel hin und gehst rückwärts die Hände offen. Sie sieht dich an mit allen Augen, die sie noch hat. Dann setzt sie sich. Manchmal bekommt man eine zweite Gelegenheit und sie riecht nach Fisch."
+},
+"43a4ba6baac5": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 11.9,
+"versuche": 1,
+"gehoert": "Die Beine geben nach. Der Spiegel kippt zur Seite und darunter liegt sie sehr alt und erstaunlich weich. Mit dem letzten gesunden Bein schiebt sie die Eier hinter sich. Der Kern liegt frei."
+},
+"9e3d802e6fed": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 10.0,
+"versuche": 1,
+"gehoert": "Du drehst ihn heraus. Das Orange unter ihr wird rot, dann braun, dann ist es nur noch dunkel. Sie rückt näher an die Eier heran, als könnte das reichen."
+},
+"06f8483295a8": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.77,
+"sek": 4.5,
+"versuche": 1,
+"gehoert": "Es geht schnell. Danach ist das Brandenburger Tor nur noch ein Tor."
+},
+"b63a0fc4a70c": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 5.6,
+"versuche": 1,
+"gehoert": "200 Eier. Sie glimmen noch, aber jedes ein bisschen weniger als eben."
+},
+"2e364aa15b03": {
+"wer": "tor",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 8.5,
+"versuche": 1,
+"gehoert": "Das Glimmen kommt zurück. Irgendwann werden sie schlüpfen und fragen, wo sie ist. Zum Glück fragen Krabben auf Krabbenart und die versteht keiner."
+},
+"5ca65e0632e1": {
+"wer": "nest",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 16.9,
+"versuche": 1,
+"gehoert": "Es ist dunkel und warm, und es riecht nach Fisch und Kupfer. Etwas Schweres hat sich über dich gelegt, ganz vorsichtig. Neben deinem Gesicht glimmt ein Ei, dann noch eins. Du begreifst es erst nach einer Weile, sie hat dich nicht verschont, sie hat dich dazu gezählt."
+},
+"0628b1c1f8b1": {
+"wer": "nest",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.87,
+"sek": 11.6,
+"versuche": 1,
+"gehoert": "Seit dem Absturz hast du nicht so geschlafen. Du träumst von Tiefall, aber die Wolken an der Decke bewegen sich. Als du aufwachst, ist eins ihrer Beine um dich gelegt, so wie man einen Arm um jemanden legt."
+},
+"0ee023460002": {
+"wer": "nest",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.87,
+"sek": 8.8,
+"versuche": 1,
+"gehoert": "Du drehst ihn heraus, während sie über dir atmet. Sie hält ganz still. Mütter halten still, wenn Kinder an etwas ziehen."
+},
+"b2ff2401c051": {
+"wer": "nest",
+"guete": 0.014,
+"fehler": 0.014,
+"stimme": 0.85,
+"sek": 11.7,
+"versuche": 1,
+"gehoert": "Es wird warm, eine andere Wärme, aber sie nimmt sie an. Als du unter ihr hervor kriegst, tastet sie kurz nach dir und lässt dich dann los. Große Kinder gehen eben irgendwann."
+},
+"96ce6c40ec28": {
+"wer": "nest",
+"guete": 0.009,
+"fehler": 0.009,
+"stimme": 0.87,
+"sek": 9.4,
+"versuche": 1,
+"gehoert": "Sie lässt dich gehen, hinter dir wird es dunkel. Du hörst wie sie zählt auf ihrer Art, ein Klopfen für jedes Ei. Beim letzten klopft sie zweimal."
+},
+"bbdb862ac036": {
+"wer": "nest",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 4.3,
+"versuche": 1,
+"gehoert": "Draußen ist es kälter als vorher. Das liegt nicht am Wetter."
+},
+"d7162dce05d8": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.85,
+"sek": 12.6,
+"versuche": 1,
+"gehoert": "Jemand wirft eine Laterne. Die Waggons brennen, als hätten sie seit 48 Jahren darauf gewartet. Auf der einen Seite steht Kiel mit vier Leuten, auf der anderen das Feuer und dazwischen du."
+},
+"6cd334ccf7a8": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.82,
+"sek": 5.6,
+"versuche": 1,
+"gehoert": "Verschlüsselt. Er hört das Piepen in der eigenen Brust und legt langsam den Kopf schief."
+},
+"e8c1123ab38c": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 17.4,
+"versuche": 1,
+"gehoert": "Er sagt es. Leise gegen das Feuer. Einen Augenblick lang ist nur das Brennen zu hören, dann kommt eine Frau mit einer Flosse auf dem Helm, zieht ein Kabel aus ihrer eigenen Brust und hält es ihm hin. Dann der Nächste. Sie löschen die Brücke nicht, aber sie gehen alle gemeinsam herunter."
+},
+"a709ac98c676": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.88,
+"sek": 13.8,
+"versuche": 1,
+"gehoert": "Ein Klick, den nur ihr zwei hört. Kiel fasst sich an die Brust, erstaunt wie jemand, der seinen Schlüssel nicht findet. Er geht auf die Knie, die anderen treten zurück. Du hast den Finger noch auf dem Knopf."
+},
+"5c564643b838": {
+"wer": "erz",
+"guete": 0.019,
+"fehler": 0.019,
+"stimme": 0.85,
+"sek": 12.3,
+"versuche": 1,
+"gehoert": "Klick. Er atmet ein, als wäre es das erste Mal. Dann sieht er dich an und du verstehst, dass er sich diesen Blick merken wird. Er springt über das Geländer und zwei gehen mit. Die anderen bleiben bei Wesner."
+},
+"299ecd90d8e0": {
+"wer": "erz",
+"guete": 0.02,
+"fehler": 0.02,
+"stimme": 0.88,
+"sek": 11.1,
+"versuche": 1,
+"gehoert": "Es dauert 40 Sekunden. Niemand sagt etwas. Wesner nimmt die Mütze ab. Du bist vom Himmel gefallen und kannst Herzen ausschalten. Ab heute wird man dir überall sehr höflich antworten."
+},
+"5fd4560236c0": {
+"wer": "erz",
+"guete": 0.014,
+"fehler": 0.014,
+"stimme": 0.87,
+"sek": 18.4,
+"versuche": 1,
+"gehoert": "Du gehst zwischen ihnen her, brav, die Hände offen, am dritten Pfeiler ist ein Geländer zu wenig. Als sie es merken, bist du schon auf dem Wasser und hinter dir fällt die Brücke in sich zusammen. Du hörst Wesner schreien. Es klingt nicht nach Angst, es klingt nach Kiel's Namen."
+},
+"928327b389b9": {
+"wer": "erz",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.83,
+"sek": 14.6,
+"versuche": 1,
+"gehoert": "Das Wasser ist kalt und voller Funken. Unten ist es still. Als du auftauchst, brennt über dir alles und eine Kiste mit deinen Sachen treibt davon. Kiel steht am Rand und sieht dir nach. Jetzt gehört ihm alles, was noch brennt."
 }
 }

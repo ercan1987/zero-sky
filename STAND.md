@@ -82,7 +82,7 @@ Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untä
 
 ## Als Nächstes
 1. Das Konzept „Zero Sky: Inventar und Kampfsystem“ (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve) ist vollständig gebaut (Fassungen 23 bis 25, Nachbesserung 26).
-2. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz). Danach `test/stimmen.tscn`, bauen.
+2. Berliner Stimmen fertig aufnehmen, es fehlt nur noch der Erzähler: `aufnehmen.py erz` (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz). Danach `test/stimmen.tscn`, bauen.
 3. `docs` belegt rund 865 MB, GitHub Pages erlaubt etwa 1 GB. Vor Stimmen für die Weltstädte Platz schaffen.
 
 ## Tests

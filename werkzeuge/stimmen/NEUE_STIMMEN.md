@@ -18,3 +18,7 @@ Runde zwei: ada 2, tove 0, krause 1, zange 2, kalle 1, wanda 2, jupp 1, erz 1 (m
 - `gespielt` (Entwurfsmodell mit Kodierer des Nachbau-Modells): unzuverlaessig.
 ## Stand
 Alle 339 Berliner Saetze sind aufgenommen (52 Minuten, 23 MB) und liegen in stimmen/berlin. Aussprache-Korrekturen stehen in `qwen.py` (ZAHLEN, DIALEKT): Zahlen ausschreiben, Spree als Schpree.
+
+## Wenn keine Aufnahmen herauskommen
+`llama-tts` ist für den Prozessor gebaut, auf dem es übersetzt wurde. Auf einem anderen Rechner stürzt es sofort ab (Code -4). Dann neu bauen, ohne Anpassung an den Prozessor:
+`cmake -B b2 -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DGGML_AVX512=ON -DGGML_AVX512_VNNI=ON && cmake --build b2 --target llama-tts -j2`. `qwen.py` nimmt `b2`, wenn es da ist. Rechne mit ein bis zwei Minuten je Satz.
