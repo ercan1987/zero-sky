@@ -74,10 +74,16 @@ Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untä
 - Messwerte: `bot.tscn -- bosse <name>` und `-- bandenkampf [15|30|45]`. Passend ausgerüstet gewinnt man gegen Großmutter und Kiel 4 bis 5 von 6, gegen den zweiten Abholer immer, im Haus Stille leise fast immer und laut fast nie. Unpassend ausgerüstet fast nie.
 - Bilder: `werkzeuge/figuren/implantat_teile.py`, dann `kleider.tscn -- waffensymbole i`, danach `strippe3d/t/*_w_i_*` löschen.
 
+## Nachbesserung (Fassung 26)
+- Zweiter Abholer (`boss.gd`: `gelernt`, `_entladung`): dreht sich nach jedem Treffer in den Rücken um, lädt ab zwei Dritteln Kraft den Anzug auf und entlädt ihn einen Zug später im Umkreis von 3 Feldern. Angekündigte Schläge (auch der Spiegel der Großmutter) leuchten am Boden rot.
+- Haus Stille: Eine getroffene Orgelpfeife heult und lockt die Anzüge zu sich statt zum Schützen.
+- Pfützen: `karten/pfuetzen.json` aus `werkzeuge/stadt/nass.py` sagt je Großstadt, welche Felder nass gemalt sind. `Karte.nass(z)`: Strom läuft hindurch, Feuer geht aus, sie bremsen nicht. Dubai ist trocken.
+- Tests: `angriff <Teil> 8` (Teile 0 bis 7), `pfuetzen` (Bild mit rosa Feldern), `bosse abholer2 weich` (weicht der Entladung aus), `aktbilder ab2`.
+
 ## Als Nächstes
-1. Das Konzept „Zero Sky: Inventar und Kampfsystem“ (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve) ist vollständig gebaut (Fassungen 23 bis 25).
+1. Das Konzept „Zero Sky: Inventar und Kampfsystem“ (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve) ist vollständig gebaut (Fassungen 23 bis 25, Nachbesserung 26).
 2. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz). Danach `test/stimmen.tscn`, bauen.
-3. Der zweite Abholer ist für gut Ausgerüstete noch zu leicht.
+3. `docs` belegt rund 865 MB, GitHub Pages erlaubt etwa 1 GB. Vor Stimmen für die Weltstädte Platz schaffen.
 
 ## Tests
 `godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, `waffen` (Bilder: `waffenbilder`) alle Waffen und Wurfsachen, `talente` (Bilder: `talentbilder`) Stufen, Talente und Implantate, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.

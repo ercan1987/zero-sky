@@ -3,9 +3,9 @@ class_name Bosse extends RefCounted
 ## grossmutter  Der Spiegel wirft Schuesse zurueck. Beine brechen, dann kippt sie.
 ## kiel         Die Bruecke brennt und wird jede Runde kuerzer. Bei halber Kraft zieht er einem seiner Leute die Batterie.
 ## orchidee     Ida darf man nicht treffen. Drei Lampen wecken die Drohnen immer wieder auf.
-## abholer2     Wie beim ersten Mal, nur auf einem Schiff.
+## abholer2     Er hat gelernt: Er dreht sich nach jedem Treffer in den Ruecken um und entlaedt den Anzug. Beides steht in boss.gd.
 ## chor         Nur wer gerade allein singt, ist verwundbar.
-## haus         Leere Anzuege. Sie sehen nichts, sie hoeren. Wer schiesst oder rennt, lockt sie an.
+## haus         Leere Anzuege. Sie sehen nichts, sie hoeren. Wer schiesst oder rennt, lockt sie an. Eine getroffene Pfeife heult und lockt sie zu sich.
 
 const GRUPPEN := {"grossmutter": ["grossmutter"], "kiel": ["kiel", "kielhai"], "orchidee": ["ida", "drohne_ida"], "abholer2": ["abholer", "abholer_zwei"], "chor": ["chorist", "drohne_chor"], "haus": ["anzug", "abholer_zwei"]}
 const ZIELE := {"orchidee": "lampe", "haus": "pfeife"}
@@ -50,7 +50,7 @@ static func beginnt(kampf: Kampf, g: String) -> Array:
 			for i in 4: r.append(stelle(k, "anzug", [Vector2i(-6, -6), Vector2i(6, -6), Vector2i(-6, 6), Vector2i(7, 4), Vector2i(0, 8)][i] + k.marken.get("mitte", L.zelle), "anzug%d" % i))
 			if not Spiel.f("lore_frei") and not Spiel.f("ab2_besiegt"): r.append(stelle(k, "abholer_zwei", k.marken.get("mitte", L.zelle) + Vector2i(0, -5)))
 			for i in 3: stelle(k, "pfeife", [Vector2i(-9, -5), Vector2i(-5, -9), Vector2i(9, -4)][i] + k.marken.get("mitte", L.zelle), "pfeife%d" % i)
-			kampf.set_meta("laerm", L.zelle); k.hinweis.emit("Die Anzüge sehen nichts. Sie hören. Wer schießt oder rennt, lockt sie an. Drei Orgelpfeifen halten sie aufrecht.")
+			kampf.set_meta("laerm", L.zelle); k.hinweis.emit("Die Anzüge sehen nichts. Sie hören. Wer schießt oder rennt, lockt sie an. Drei Orgelpfeifen halten sie aufrecht, und eine getroffene Pfeife heult lauter als jeder Schuss.")
 	for f: Figur in r: f.feindlich = true; f.angst = false; f.aus = false
 	return r
 

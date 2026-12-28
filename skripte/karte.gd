@@ -66,6 +66,7 @@ var kira: Figur:
 		for b in gefolge: if b.id == "kira": return b
 		return null
 var faesser: Array[Figur] = []
+var pfuetzen := {}             # nasse Felder in den grossen Staedten: Strom laeuft hindurch, Feuer geht aus, aber sie bremsen nicht
 var astar := AStarGrid2D.new()
 var kamera := Camera2D.new()
 var kampf: Kampf
@@ -112,6 +113,7 @@ func lade(o: String, start := Vector2i(-1, -1), tor := "") -> void:
 		stadt = Stadtbild.new(); add_child(stadt); stadt.lade(o); _bild = stadt.mat
 		N = stadt.kopf.n; OFF = stadt.kopf.off; BREITE = stadt.masse.x; HOEHE = stadt.masse.y
 		raster = stadt.raster(); licht = stadt.licht(); dd = stadt.kopf.dinge; db = stadt.atlas(); dt = ImageTexture.create_from_image(db)
+		_lies_pfuetzen()
 		for k: String in stadt.kopf.marken: marken[k] = Vector2i(int(stadt.kopf.marken[k][0]), int(stadt.kopf.marken[k][1]))
 		var mehr: Dictionary = Daten.gross(o).MARKEN
 		for k: String in mehr: marken[k] = Vector2i(mehr[k][0] + OFF, mehr[k][1] + OFF)
@@ -194,6 +196,15 @@ func zelle_bei(p: Vector2) -> Vector2i:
 func wert(z: Vector2i) -> int:
 	if z.x < 0 or z.y < 0 or z.x >= N or z.y >= N: return 3
 	return raster[z.y * N + z.x]
+
+## Steht hier Wasser, durch das Strom laeuft?
+func nass(z: Vector2i) -> bool: return wert(z) == 2 or pfuetzen.has(z)
+
+## Die Pfuetzen, die der Stadtrenderer gemalt hat (werkzeuge/stadt/nass.py), je Feld ein Bit
+func _lies_pfuetzen() -> void:
+	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karten/pfuetzen.json")); if not alle.has(ort) or int(alle.n) != N: return
+	var b := Marshalls.base64_to_raw(alle[ort]).decompress((N * N + 7) / 8, FileAccess.COMPRESSION_DEFLATE)
+	for i in N * N: if b[i >> 3] & (1 << (i & 7)) and raster[i] == 0 and stadt.hz[i] == 0: pfuetzen[Vector2i(i % N, i / N)] = true
 
 func begehbar(z: Vector2i) -> bool:
 	var v := wert(z)

@@ -25,8 +25,15 @@ func _draw() -> void:
 		for q: Vector2i in (k.wurffeld(k.wurf, z) if ok else [z]): draw_colored_polygon(_raute(q, .46), Color(Stil.KORALLE if ok else Stil.GRAU, .38))
 		draw_set_transform(karte.strippe.position, 0, Vector2(1, .5)); draw_arc(Vector2.ZERO, (Waffen.reich() + .5) * 68, 0, TAU, 90, Color(Stil.SALZ, .35), 2.5, true); draw_set_transform(Vector2.ZERO)
 	if k.aktiv:
+		var gefahr := {} # angekuendigte Schlaege: Wer hier stehen bleibt, bekommt sie ab
+		for f in karte.figuren:
+			if f.tot or not (f.has_meta("lad") or f.has_meta("ziel")): continue
+			var m: Vector2i = f.zelle if f.has_meta("lad") else f.get_meta("ziel"); var weit := 3.2 if f.has_meta("lad") else 1.5
+			for j in range(-3, 4): for i in range(-3, 4): var q := m + Vector2i(i, j); if Karte.abstand(q, m) <= weit and karte.begehbar(q): gefahr[q] = true
+		for q: Vector2i in gefahr: draw_colored_polygon(_raute(q, .47), Color(Stil.KORALLE, .42 + .14 * sin(Time.get_ticks_msec() * .006)))
 		if k.am_zug == karte.strippe and not k.beschaeftigt:
 			for z: Vector2i in k.reichweite:
+				if gefahr.has(z): continue
 				draw_colored_polygon(_raute(z, .46), Color(.33, .9, .85, .24 if k.reichweite[z] <= k.am_zug.ap - Kampf.waffe_ap() else .11))
 			for z: Vector2i in k.schutzfelder: # halber Schild: Schuetzen treffen dich dort schlechter
 				var c := karte.mitte(z); draw_polyline([c + Vector2(-9, -6), c + Vector2(-9, 2), c + Vector2(0, 9), c + Vector2(9, 2), c + Vector2(9, -6), c + Vector2(-9, -6)], Color(Stil.SALZ, .6), 2, true)

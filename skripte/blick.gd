@@ -63,6 +63,7 @@ const DINGE := {
 	"oberbaum": {"kaefig": "Ein Hundezwinger für einen sehr großen Hund. Das Schloss ist neuer als der Rest der Brücke.", "exit": "Dein Boot. Jemand hat in deiner Abwesenheit den Akku gestreichelt."},
 	"teufelsberg": {"pult": "Drei Monitore. Der mittlere zeigt den Himmel von oben. Er ist weiß, und er bewegt sich.", "tuer": "Neun Namen, acht sind durchgestrichen. Die Striche werden nach unten hin zittriger.", "mast": "Die Schüssel zeigt senkrecht nach oben. Sie hört nicht zu. Sie sendet.", "exit": "Dein Boot. Von hier oben sieht es aus wie ein Fehler."}}
 const BODEN := ["Beton, Schlamm, Beton. Dazwischen glitzert es silbern: Fäden aus dem Regen von gestern.", "Eine Schuhsohle, Größe sechsunddreißig. Der Rest ist weitergegangen.", "Muscheln auf einem Zebrastreifen. Sie haben Vorfahrt.", "Hier lief einmal eine Straßenbahn. Die Schienen führen genau bis zu der Stelle, an der sie aufhören.", "Asche, in Schichten wie ein Kuchen. Ganz unten liegt der September 2049.", "Jemand hat mit Kreide einen Kreis gemalt und »HIER WAR TROCKEN« hineingeschrieben.", "Risse im Boden, und in einem davon Moos. Echtes. Es sieht aus, als hielte es die Luft an.", "Ein Kabel, das von nirgendwo nach nirgendwo führt. Es ist warm."]
+const PFUETZE := ["Eine Pfütze. Nur ein Fingerbreit Wasser, aber ein Kabel darin reicht für alle, die mit nassen Füßen dastehen.", "Regen, Meer und etwas Öl, zu gleichen Teilen. Die Leuchtschrift darin steht auf dem Kopf und liest sich so auch nicht schlechter.", "In der Pfütze liegt eine Münze. Bei näherem Hinsehen ist es das Auge einer Puppe."]
 const WASSER := ["Knöcheltiefes Wasser, dunkel wie Kaffee. Strom läuft hier schneller als du.", "Auf der Oberfläche schwimmt ein Film aus Asche. Darunter zieht etwas Kleines vorbei, sehr beschäftigt.", "Dein Spiegelbild. Es sieht müde aus. Dahinter ist der Himmel, der sieht noch müder aus."]
 const TIEF := ["Tiefes Wasser. Zehn Meter weiter unten brennt eine Straßenlaterne.", "Das Meer, oder was davon zurückgeblieben ist. Es riecht nach Eisen."]
 const WAND := ["Trümmer. Da kommst du nicht drüber, aber es hat auch noch niemand behauptet.", "Eine Wand, die einmal zu einem Zimmer gehörte. An einer Stelle hängt noch Tapete mit kleinen Segelbooten."]
@@ -220,7 +221,8 @@ static func feld(k: Karte, z: Vector2i) -> Array:
 			return [n, Daten.gross(k.ort).HAEUSER.get(n, ""), "Dort warst du schon." if war else ("Man kann hineingehen. Du warst noch nicht dort." if Daten.gross(k.ort).ZIELE.has(n) else "")]
 		if h > 0 and n == "": return ["Eine Ruine", "", "Die Treppe endet im zweiten Stock. Darüber hängt noch eine Badewanne."]
 	var v := k.wert(z); var i := absi(z.x * 7 + z.y * 13)
-	var l: Array = BODEN if v == 0 else (WASSER if v == 2 else (WAND if v == 1 or v == 4 else TIEF))
+	var l: Array = PFUETZE if k.pfuetzen.has(z) else BODEN if v == 0 else (WASSER if v == 2 else (WAND if v == 1 or v == 4 else TIEF))
+	if k.pfuetzen.has(z): return ["Eine Pfütze", "", l[i % l.size()]]
 	return [["Boden", "Trümmer", "Seichtes Wasser", "Tiefes Wasser", "Trümmer"][clampi(v, 0, 4)] if not (v == 3 and h == 0 and k.stadt == null) else "Kein Durchkommen", "", l[i % l.size()]]
 
 ## Hinsetzen bringt nichts. Oder fast nichts

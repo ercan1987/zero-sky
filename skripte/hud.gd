@@ -255,7 +255,7 @@ func _figurtext(s: Figur) -> String:
 	for zo in s.zonen: if zo != "auge" or s.zonen.auge > 0: t += "\n" + {"arm": "Arm getroffen", "bein": "Lahm", "auge": "Geblendet", "schlauch": "Schlauch gekappt", "lampe": "Lampe zerschlagen", "flasche": "Flasche leck", "blut": "Blutet", "liegt": "Am Boden", "netz": "Im Netz", "entw": "Ohne Waffe", "fest": "Steht fest", "spalt": "Rüstung −%d" % int(s.zonen.get("spalt", 0))}.get(zo, zo)
 	if g == "" and Waffen.fam() == "klinge" and k.art != "hacken" and k.von_hinten(karte.strippe, s) > 1.0: t += "\nVon hinten: doppelter Schaden"
 	if g == "" and k.art != "hacken" and k.im_rauch(karte.strippe.zelle, s.zelle) and Daten.GEGENSTAENDE[Spiel.waffe].f == "schiessen": t += "\nRauch −38 %"
-	if s.feindlich and karte.wert(s.zelle) == 2: t += "\nSteht im Wasser"
+	if s.feindlich and karte.nass(s.zelle): t += "\nSteht im Wasser"
 	var wi := k.windwert(karte.strippe.zelle, s.zelle) if k.aktiv else 0
 	if g == "" and k.art != "hacken" and Daten.GEGENSTAENDE[Spiel.waffe].f == "schiessen":
 		if wi != 0: t += "\nWind %+d %%" % wi

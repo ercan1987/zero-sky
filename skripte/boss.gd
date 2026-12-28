@@ -19,11 +19,30 @@ static func zonen(v: Figur, z: Figur) -> Dictionary:
 	if z.zonen.has("schlauch"): a.erase("schlauch")
 	return a
 
+## Beim zweiten Treffen kennt er deine Tricks
+static func gelernt(k: Kampf) -> bool: return k.gruppe == "abholer2"
+
+## Unter zwei Dritteln der Kraft laedt er den Anzug auf und entlaedt ihn einen Zug spaeter. true, wenn sein Zug damit vorbei ist
+static func _entladung(k: Kampf, f: Figur) -> bool:
+	var ring: Array = []; for j in range(-3, 4): for i in range(-3, 4): var q := f.zelle + Vector2i(i, j); if Karte.abstand(q, f.zelle) <= 3.2 and k.karte.begehbar(q): ring.append(q)
+	if f.has_meta("lad"):
+		f.remove_meta("lad"); f.set_meta("entlud", k.runde); f.ap = 0; f.spiele(2); Ton.fx("strom", 0, .8, f.position); k.karte.blitzfeld(ring); await k._warte(.4)
+		for g in k.reihe.duplicate():
+			if is_instance_valid(g) and not g.tot and g != f and not g.feindlich and Karte.abstand(g.zelle, f.zelle) <= 3.2: g.gelaehmt = maxi(g.gelaehmt, 2); k._schade(g, randi_range(28, 38), f, false, "die Entladung")
+		await k._warte(.3); if is_instance_valid(f) and f.anim == 2: f.spiele(0)
+		return true
+	if f.hp > f.hp_max * .66 or (f.has_meta("entlud") and k.runde - int(f.get_meta("entlud")) < 2): return false
+	f.set_meta("lad", true); k.karte.blitzfeld(ring); Ton.fx("sonar", -2, .7, f.position); k.karte.schwebetext(f.position + Vector2(0, -40), "Lädt sich auf", Stil.KORALLE, 30); k.karte.hinweis.emit("Der Anzug summt, und das Wasser um ihn herum steht auf. Geh mindestens vier Felder weg, bevor er wieder dran ist."); f.ap = mini(f.ap, 4); await k._warte(.6)
+	return false
+
 ## [Schutz, Faktor] fuer einen Treffer
 static func schutz(k: Kampf, v: Figur, z: Figur, zo: String) -> Array:
 	var blind: bool = z.zonen.get("auge", 0) > 0
 	if hinten(v, z):
 		if v == k.karte.strippe: k.karte.schwebetext(z.position + Vector2(0, 34), "Rücken", Stil.SENF, 22)
+		if gelernt(k) and not blind and not z.tot:
+			z.blicke(v.zelle) # der Zweite laesst sich nur einmal ueberraschen, dann dreht er sich um
+			if not z.has_meta("dreh"): z.set_meta("dreh", true); k.karte.hinweis.emit("Er dreht sich sofort zu dir um. Das hat er gelernt. Kappe ihm das Licht, dann findet er dich nicht so schnell.")
 		return [0, 1.75 if zo == "flasche" else 1.4]
 	if zo == "schlauch": return [2, .6]
 	if v == k.karte.strippe and not z.has_meta("rat"): z.set_meta("rat", true); k.karte.hinweis.emit("Von vorn prallt fast alles ab. Auf dem Rücken trägt er zwei rote Flaschen, ganz ohne Schutz.")
@@ -48,7 +67,9 @@ static func zug(k: Kampf, f: Figur) -> void:
 		k.karte.schwebetext(f.position, "Sieht nichts", Stil.WASSER, 26); await k._warte(.5)
 		if Karte.abstand(f.zelle, z.zelle) <= 2.5 and randi() % 100 < 40: await k._schlag(f, z, k.chance(f, z), randi_range(f.daten.s[0], f.daten.s[1]), false, "blitz")
 		return
-	var gezogen := false; var n := 0
+	if gelernt(k):
+		if await _entladung(k, f): return
+	var gezogen: bool = f.has_meta("lad"); var n := 0
 	while k.aktiv and not f.tot and f.feindlich and f.ap > 0 and n < 6:
 		n += 1; var d := Karte.abstand(f.zelle, z.zelle)
 		if z.tot: break

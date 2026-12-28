@@ -23,7 +23,7 @@ func _ready() -> void:
 	elif modus in ["waffen", "waffenbilder"]: await waffen()
 	elif modus == "messen": await messen()
 	elif modus == "bandenkampf": await bandenkampf()
-	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "tracht", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
+	elif modus in ["umland", "umlandbilder", "tokio", "tokiobilder", "taktik", "taktikbilder", "pfuetzen", "reisen", "reisebilder", "welt", "weltkampf", "weltbilder", "zufall", "gruendlich", "spree", "spreebilder", "flucht", "nacht", "nachtkampf", "nachtfall", "tode", "akte", "bosse", "hausende", "aktbilder", "suchen", "suchbilder", "mut", "tracht", "nachtbilder", "tokioplatz", "altstand", "platz", "umzug"]: await call(modus)
 	else: await enden()
 	print("BOT fertig, Fehler: ", fehler); get_tree().quit(fehler)
 
@@ -150,14 +150,17 @@ func schau() -> void:
 		H.reise_an(o[0]); H.karte.gesperrt = true; _setze(o[1], Vector2i(0, 0)); await w(1.3); await foto(o[0] + "_" + o[1])
 
 ## Jede Person im Spiel einmal grundlos angreifen
+## Aufruf: angriff [Teil von Teilen], etwa "angriff 0 6", sonst dauert es eine halbe Stunde
 func angriffe() -> void:
+	var arg := OS.get_cmdline_user_args(); var nr := -1; var teile := int(arg[2]) if arg.size() > 2 else 1; var teil := int(arg[1]) if arg.size() > 1 else 0
 	for o: String in Karte.BESETZUNG:
 		for m: String in Karte.BESETZUNG[o]:
+			nr += 1; if nr % teile != teil: continue
 			if m in ["frau2", "mann2", "krabbe2", "krabbe3", "krabbe4", "drohne2", "drohne3", "hai1"]: continue
 			for st in [1, 5]:
 				start(); Spiel.stufe = st; Spiel.hp = Spiel.max_hp(); Spiel.gib("harpune" if st == 5 else "nagler", 1, true); Spiel.gib("bolzen", 40, true); Spiel.gib("naegel", 60, true); Spiel.gib("kette", 1, true); Spiel.gib("tran", 6, true)
 				Spiel.ausruesten("harpune" if st == 5 else "nagler"); Spiel.ausruesten("kette"); Spiel.bonus.schiessen += 14 * (st - 1); Spiel.flaggen["losung"] = true; Spiel.flaggen["bruecke_frei"] = true
-				Spiel.quests = {"juno": 1, "dach": 1, "stromdieb": 1, "warnung": 1}
+				Spiel.quests = {"juno": 1, "dach": 1, "stromdieb": 1, "warnung": 1}; if Daten.in_welt(o) or o == "see" or o == "hausstille": continue # die Staedte prueft bandenkampf
 				H.reise_an(o); await w(.4)
 				var f := _figur(m); if f == null: pruef(false, "fehlt: " + m); continue
 				var L: Figur = H.karte.strippe; L.zelle = H.karte.freie_zelle(f.zelle + Vector2i(2, 2)); L.position = H.karte.mitte(L.zelle)
@@ -434,13 +437,21 @@ func tokiobilder() -> void:
 	H.reise_an("tokio"); await w(.4); await _hin("station"); Spiel.wirke(["station:offen"]); await w(5.5); await foto("himmel_frei")
 	Spiel.flaggen.erase("tokio_offen"); Spiel.flaggen["tokio_zu"] = true; H.reise_an("tokio"); await w(.4); await _hin("station"); await w(2); await foto("himmel_halten")
 
+## Weiss das Spiel, wo Pfuetzen gemalt sind? Zeichnet mit "zeig" die nassen Felder ueber das Bild
+func pfuetzen() -> void:
+	Engine.time_scale = 1.0; var a := OS.get_cmdline_user_args()
+	for o: String in (a.slice(1) if a.size() > 1 else ["alex"] + Daten.STAEDTE.keys()):
+		await _ort(o); var k: Karte = H.karte; print("FELD ", o, " ", k.N, " ", k.OFF); pruef(k.pfuetzen.size() > 100 or o == "dubai", "Pfützen in %s: %d" % [o, k.pfuetzen.size()]); if k.pfuetzen.is_empty(): continue
+		H.hud.visible = false; for z: Vector2i in k.pfuetzen: if Karte.abstand(z, k.strippe.zelle) < 16: var p := Polygon2D.new(); p.polygon = k._unten._raute(z, .4); p.color = Color(1, 0, .6, .30); k._oben.add_child(p)
+		await w(2.5); await foto("pf_" + o); H.hud.visible = true
+
 func taktik() -> void:
 	var fass := 0
 	for o: String in Karte.BESETZUNG:
 		welt_start(FAUST, ["schiessen", "nahkampf"], "windleser") if Daten.in_welt(o) else start(); H.reise_an(o); await w(.3); var K: Karte = H.karte; var ro := {}
 		for f in K.figuren: if f.rolle != "": ro[f.rolle] = ro.get(f.rolle, 0) + 1
 		for fa in K.faesser: pruef(K.wert(fa.zelle) == 1 and fa.visible, "Fass steht")
-		fass += K.faesser.size(); print("ORT ", o, " Fässer ", K.faesser.size(), " Rollen ", ro)
+		fass += K.faesser.size(); print("ORT ", o, " Fässer ", K.faesser.size(), " Rollen ", ro, " nasse Felder ", K.raster.count(2))
 		for f in K.figuren: pruef(f.daten.has("fass") or f == K.strippe or f.id == "juno" or not K.astar.get_id_path(K.strippe.zelle, K.freie_zelle(f.zelle)).is_empty(), "Weg trotz Fass zu %s/%s" % [o, f.id])
 	pruef(fass > 12, "genug Fässer: %d" % fass)
 	# Fass neben Feinden, Kettenreaktion, Feuer
@@ -468,7 +479,7 @@ func taktik() -> void:
 	pruef(K.strippe.gelaehmt > 0, "Störer raubt AP")
 	# Strom im Wasser
 	var nass := Vector2i(-1, -1)
-	for j in K.N: for i in K.N: if K.wert(Vector2i(i, j)) == 2 and K.wert(Vector2i(i + 1, j)) == 2: nass = Vector2i(i, j)
+	for z: Vector2i in K.pfuetzen: if K.nass(z + Vector2i(1, 0)): nass = z; break
 	pruef(nass.x > 0, "nasse Felder in New York")
 	if nass.x > 0:
 		q.zelle = nass; a.zelle = nass + Vector2i(1, 0); a.hp = 50; k._strom(nass, 8, q); pruef(a.hp == 42, "Strom läuft weiter: %d" % a.hp)
@@ -1381,6 +1392,13 @@ func klug(k: Kampf) -> bool: # auch ohne Wissen spielbar, aber so geht es gut
 		if k.gruppe == "chor": z = z.filter(func(f): return f.get_meta("solo", false) or f.id != "chorist")
 		if Spiel.hp < Spiel.max_hp() * .45 and Spiel.hat("tran") and L.ap >= 2: k.heile_im_kampf("tran"); continue
 		if z.is_empty(): k.beende_zug(); continue
+		if "weich" in OS.get_cmdline_user_args() and z[0].has_meta("lad") and Karte.abstand(z[0].zelle, L.zelle) <= 3.3: # weicht der Entladung aus
+			var wohin := L.zelle; var am := 99; for q: Vector2i in k.reichweite: if Karte.abstand(q, z[0].zelle) > 3.3 and k.reichweite[q] < am: am = k.reichweite[q]; wohin = q
+			if wohin != L.zelle:
+				if L.ap - am >= k.angriff_ap() and k.warum_nicht(z[0]) == "": await k.greife_an(z[0]); continue
+				await k.klick(wohin, null); if L.zelle != wohin: await get_tree().process_frame
+				if int(Daten.GEGENSTAENDE[Spiel.waffe].rw) <= 2: k.beende_zug()
+				continue
 		z.sort_custom(func(a, b): return Karte.abstand(a.zelle, L.zelle) < Karte.abstand(b.zelle, L.zelle)); var b: Figur = z[0]; for f in z: if k.warum_nicht(f) == "": b = f; break
 		k.art = "normal"; k.zone = ""
 		if b.daten.get("boss", "") == "grossmutter" and not b.zonen.has("kipp"): k.art = "gezielt"; k.zone = "bein"
@@ -1458,6 +1476,9 @@ func _hauswege() -> void: # Wege hinein und alle Enden
 func _antwort_ding(m: String, l: Array) -> void: _stelle(H.karte.marken[m]); H.karte._benutzt(m); await _antwort(l)
 
 func aktbilder() -> void:
+	if "ab2" in OS.get_cmdline_user_args(): # zweiter Abholer: Aufladen und Entladung
+		Engine.time_scale = 1.0; Strippenbild.blind = false; await _berlin("see", []); Spiel.see = "abholer"; Spiel.stufe = 14; Spiel.hp = Spiel.max_hp(); H.reise_an("see"); await w(1.5); H.karte.gesperrt = false; H.karte.kampf.beginne("abholer2"); await w(3.0)
+		var ab: Figur = H.karte.figuren.filter(func(f): return f.id == "abholer")[0]; ab.hp = int(ab.hp_max * .6); ab.set_meta("lad", true); H.karte.strippe.zelle = H.karte.freie_zelle(ab.zelle + Vector2i(1, 1)); H.karte.strippe.position = H.karte.mitte(H.karte.strippe.zelle); H.karte.kampf.am_zug = ab; ab.remove_meta("lad"); Boss._entladung(H.karte.kampf, ab); await w(.12); await w(1.6); H.karte.kampf.aktiv = true; H.karte.kampf.am_zug = H.karte.strippe; ab.set_meta("lad", true); await w(.2); await foto("ab2_laedt"); Boss._entladung(H.karte.kampf, ab); await w(.12); await foto("ab2_entlaedt"); return
 	Engine.time_scale = 1.0; Strippenbild.blind = false; var a := OS.get_cmdline_user_args(); var teil: String = a[1] if a.size() > 1 else ""
 	if teil in ["", "berlin", "berlin2"]:
 		if teil != "berlin2": await _berlin("quadriga", []); H.karte._benutzt("quadriga"); await w(1.2); await foto("tor_text"); await _antwort(["Zugreifen", "(Kämpfen"]); await w(2.0); await foto("tor_kampf")
