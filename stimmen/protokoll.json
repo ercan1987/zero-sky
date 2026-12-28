@@ -4615,5 +4615,68 @@
 "sek": 14.9,
 "versuche": 1,
 "gehoert": "Das hören wir seit deinem Absturz. Ich dachte, es ist eine Aufzeichnung. Eine Aufzeichnung holt keine Luft. Bolle hat es angepeilt, südlich der Siegesäule, wo die Spree am tiefsten ist. Fahr nicht hin, wollte ich sagen. Dann habe ich mir überlegt, was ich täte."
+},
+"33f9b57d7138": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.65,
+"sek": 14.0,
+"versuche": 1,
+"gehoert": "Du guckst genau hin. Gut. Der Große war meine Wohnung, der kleine ein Fahrradschloss. Das Fahrrad war grün. Man wirft keinen Schlüssel weg, nur weil die Tür nicht mehr da ist. Die Tür hat ja nichts falsch gemacht."
+},
+"fcede3ebd8b9": {
+"wer": "hatice",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.73,
+"sek": 13.4,
+"versuche": 1,
+"gehoert": "einer für die Kugel und einer für das Rathaus unten links, wo sie früher die beschlagnahmten Sachen hatten. Ich gehe da nicht mehr hin. Nimm ihn. Wenn du etwas findest, es gehört keinem, der noch fragt."
+},
+"ab05b5c08a40": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.86,
+"sek": 15.4,
+"versuche": 1,
+"gehoert": "11 Betten, 11 Lampen. Weißt du was die da oben immer übersehen? Dass ein Himmel, der aufgeht, zuerst die umbringt, die am tiefsten liegen. Jetzt habe ich wenigstens einen Anfang. Eine Minute am Tag. Dann zwei."
+},
+"b1da5e257685": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 16.5,
+"versuche": 1,
+"gehoert": "Zeig den Ärmel. Ja, willkommen in Berlin. Drei bis vier Wochen kratzt es, dann hörst du andere und dann musst du dich entscheiden, ob du zuhörst. Ich habe bei elf Leuten gesehen, wie das ist, wenn man es nicht tut. Sie werden sehr müde."
+},
+"2fbdfb4bf966": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.84,
+"sek": 9.1,
+"versuche": 1,
+"gehoert": "Leiser geht. Drei Schaltkreise, vier Stück Draht und ich baue dir einen Regler hinter's Ohr. Weg geht es davon nicht. Aber du bestimmst, wann du die Tür aufmachst."
+},
+"57b1321d0155": {
+"wer": "linh",
+"guete": 0.006,
+"fehler": 0.006,
+"stimme": 0.87,
+"sek": 15.0,
+"versuche": 1,
+"gehoert": "Halt still. Gleich hörst du mich doppelt. Und jetzt nur noch einmal? Gut. Daumen nach vorn ist leise, Daumen nach hinten ist alles. Dreh ihn nie ganz zu. Wer eine Weile nichts gehört hat, vergiss, dass die anderen noch da sind."
+},
+"4429ea835fdc": {
+"wer": "linh",
+"guete": 0.0,
+"fehler": 0.0,
+"stimme": 0.79,
+"sek": 15.5,
+"versuche": 1,
+"gehoert": "40 Liter Wasser am Tag, nur für diese zwei Hände. Es gibt Leute, die nennen das Verschwendung. Die kommen dann mit einer offenen Wunde und nennen es anders. Zeigen sie ihre. Gut, sie waschen sich auch. Nehmen sie das hier mit."
 }
 }

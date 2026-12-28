@@ -57,7 +57,7 @@ Tests: `bot -- suchen [ort]`, `bot -- mut [ort]` (wer kämpft, flieht oder untä
 ## Als Nächstes
 1. Konzept „Zero Sky: Inventar und Kampfsystem“ ist am 28.12.2026 freigegeben (https://claude.ai/artifact/4ZwHPtDU3roNPPYYM84uve), einzige Änderung: Aufstieg endet bei **Stufe 50**, jede dritte Stufe ein Talent (16 von 45). Schritte 1, 2 und 5 sind gebaut.
 2. Offen: Schritt 3 Waffenarten mit besonderen Angriffen, Wurfsachen, Umbauten, Schusswaffen auf drei Viertel des Nahkampfs. Schritt 4 Stufen bis 50, drei Talentbäume, Implantate nur noch als Fund, Kauf oder Belohnung.
-3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz, 161 Sätze fehlen). Danach `test/stimmen.tscn`, bauen.
+3. Berliner Stimmen fertig aufnehmen (`werkzeuge/stimmen/aufnehmen.py <Sprecher…>`, setzt fort, wo es aufgehört hat; gut 1 Minute je Satz, 152 Sätze fehlen). Danach `test/stimmen.tscn`, bauen.
 
 ## Tests
 `godot --headless --path . res://test/bot.tscn -- <spree|flucht|enden|alexplatz|kampf|angriff|umzug|altstand|reisen|platz tokio|welt>`, Bilder mit `spreebilder` (xvfb, nach /tmp/bilder), `tracht` prüft Kleidung und Inventar, dazu `test/pruefe_dialoge.tscn`, `test/stimmen.tscn`, `test/speicher.tscn`.
